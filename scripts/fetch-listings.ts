@@ -1,6 +1,8 @@
-// Snapshot SaaS engineering listings from public job-board APIs into public/data/listings.json.
-// Run by hand: bun scripts/fetch-listings.ts. Keyless read endpoints meant for career pages.
-import { writeFileSync } from "node:fs";
+// Snapshot engineering listings from public job-board APIs into public/data/listings.json,
+// and each company's stack (skills named across all its engineering posts) into
+// scripts/data/stacks.json for fetch-companies.ts. Keyless read endpoints meant for career pages.
+// Run: bun scripts/fetch-listings.ts && bun scripts/fetch-companies.ts
+import { mkdirSync, writeFileSync } from "node:fs";
 import { extractRequirements, htmlToText } from "../src/lib/jobs/extract";
 import type { JobListing } from "../src/lib/jobs/types";
 import { safeHref } from "../src/lib/portfolio/url";
@@ -8,10 +10,14 @@ import { safeHref } from "../src/lib/portfolio/url";
 const GREENHOUSE: [string, string][] = [
   ["vercel", "Vercel"], ["stripe", "Stripe"], ["figma", "Figma"], ["discord", "Discord"], ["cloudflare", "Cloudflare"],
   ["datadog", "Datadog"], ["gitlab", "GitLab"], ["duolingo", "Duolingo"], ["reddit", "Reddit"], ["dropbox", "Dropbox"],
+  ["anthropic", "Anthropic"], ["scaleai", "Scale AI"], ["databricks", "Databricks"], ["airbnb", "Airbnb"], ["pinterest", "Pinterest"],
+  ["instacart", "Instacart"], ["robinhood", "Robinhood"], ["coinbase", "Coinbase"], ["lyft", "Lyft"],
 ];
 const ASHBY: [string, string][] = [
   ["linear", "Linear"], ["supabase", "Supabase"], ["ramp", "Ramp"], ["notion", "Notion"], ["vanta", "Vanta"], ["replit", "Replit"],
+  ["openai", "OpenAI"], ["cohere", "Cohere"], ["perplexity", "Perplexity"], ["elevenlabs", "ElevenLabs"], ["runway", "Runway"],
 ];
+const LEVER: [string, string][] = [["palantir", "Palantir"], ["spotify", "Spotify"]];
 const ENG = /\b(?:software|frontend|front-end|backend|back-end|full[- ]?stack|product engineer|engineer|developer|sre|site reliability|platform)\b/i;
 const NOT_ENG = /\b(?:manager|director|recruit|sales|solutions|support|account|designer|head of|vp|counsel|marketing|analyst|partner|customer|success|security engineer|hardware|mechanical|electrical|relations|it operations|forward[- ]deployed)\b/i;
 const PER_COMPANY = 3;
@@ -40,10 +46,23 @@ function listing(base: Omit<JobListing, "req" | "text">, text: string): JobListi
 }
 
 const out: JobListing[] = [];
+// Company name -> skill -> number of engineering posts naming it.
+const stacks = new Map<string, { posts: number; skills: Map<string, number> }>();
+function count(company: string, jobs: { title: string; text: string }[]) {
+  const eng = jobs.filter((j) => ENG.test(j.title) && !NOT_ENG.test(j.title));
+  const entry = { posts: eng.length, skills: new Map<string, number>() };
+  for (const j of eng) {
+    const r = extractRequirements(j.title, j.text.slice(0, 8000));
+    // A company's own product ("Stripe" at Stripe) is not part of its stack.
+    for (const k of new Set([...r.required, ...r.preferred])) if (k.toLowerCase() !== company.toLowerCase()) entry.skills.set(k, (entry.skills.get(k) ?? 0) + 1);
+  }
+  stacks.set(company, entry);
+}
 for (const [slug, company] of GREENHOUSE) {
   const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
   if (!res.ok) continue;
   const { jobs } = (await res.json()) as { jobs: { id: number; title: string; content: string; absolute_url: string; location?: { name?: string } }[] };
+  count(company, jobs.map((j) => ({ title: j.title, text: htmlToText(j.content) })));
   for (const j of pick(jobs)) {
     const location = j.location?.name;
     out.push(listing({ id: `gh-${slug}-${j.id}`, company, title: j.title.trim(), location, remote: /remote/i.test(location ?? ""), url: j.absolute_url, source: "greenhouse", fetchedAt }, htmlToText(j.content)));
@@ -53,11 +72,36 @@ for (const [slug, company] of ASHBY) {
   const res = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
   if (!res.ok) continue;
   const { jobs } = (await res.json()) as { jobs: { id: string; title: string; location?: string; isRemote?: boolean; jobUrl?: string; descriptionHtml?: string; descriptionPlain?: string; isListed?: boolean }[] };
-  for (const j of pick(jobs.filter((x) => x.isListed !== false))) {
+  const listed = jobs.filter((x) => x.isListed !== false);
+  count(company, listed.map((j) => ({ title: j.title, text: j.descriptionHtml ? htmlToText(j.descriptionHtml) : (j.descriptionPlain ?? "") })));
+  for (const j of pick(listed)) {
     const text = j.descriptionHtml ? htmlToText(j.descriptionHtml) : (j.descriptionPlain ?? "");
     out.push(listing({ id: `ashby-${slug}-${j.id}`, company, title: j.title.trim(), location: j.location, remote: j.isRemote, url: j.jobUrl, source: "ashby", fetchedAt }, text));
   }
 }
+
+for (const [slug, company] of LEVER) {
+  const res = await fetch(`https://api.lever.co/v0/postings/${slug}?mode=json`);
+  if (!res.ok) continue;
+  const jobs = (await res.json()) as { id: string; text: string; hostedUrl?: string; descriptionPlain?: string; additionalPlain?: string; lists?: { text: string; content: string }[]; categories?: { location?: string }; workplaceType?: string }[];
+  const text = (j: (typeof jobs)[number]) => [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text}\n${htmlToText(l.content)}`), j.additionalPlain].filter(Boolean).join("\n");
+  const withTitle = jobs.map((j) => ({ ...j, title: j.text }));
+  count(company, withTitle.map((j) => ({ title: j.title, text: text(j) })));
+  for (const j of pick(withTitle)) {
+    const location = j.categories?.location;
+    out.push(listing({ id: `lever-${slug}-${j.id}`, company, title: j.title.trim(), location, remote: j.workplaceType === "remote" || /remote/i.test(location ?? ""), url: j.hostedUrl, source: "lever", fetchedAt }, text(j)));
+  }
+}
+
+// A skill counts toward a company's stack once it is named in 2+ posts, or in any post when there are few.
+mkdirSync("scripts/data", { recursive: true });
+const stackOut = Object.fromEntries(
+  [...stacks].map(([company, { posts, skills }]) => [
+    company,
+    { posts, fetchedAt, skills: [...skills].filter(([, n]) => n >= Math.min(2, posts)).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, posts: n })) },
+  ]),
+);
+writeFileSync("scripts/data/stacks.json", `${JSON.stringify(stackOut, null, 1)}\n`);
 
 writeFileSync("public/data/listings.json", `${JSON.stringify(out)}\n`);
 console.log(`${out.length} listings`);

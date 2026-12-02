@@ -45,7 +45,11 @@ This is Next 16, and some of its APIs differ from older versions. Read [AGENTS.m
 
 Dokimasia reads, edits and exports resumes in the [JSON Resume](https://jsonresume.org/schema) format. A PDF is read into the same shape. It uses the schema's main sections (basics, work, education, projects, skills and the rest), so an exported file opens in JSON Resume's themes and tools. Dokimasia keeps its own settings under `meta.dokimasia`.
 
-The schema is the work of the [JSON Resume project](https://github.com/jsonresume) and its contributors, under the MIT license. Dokimasia is not affiliated with it.
+The job tab also opens and saves files in JSON Resume's [job schema](https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/job-schema.json), and its company data follows their [company schema](https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/company-schema.json). Each group of rules links to the matching [JSON Resume writing guides](https://jsonresume.org/guides).
+
+The schemas and guides are the work of the [JSON Resume project](https://github.com/jsonresume) and its contributors, under the MIT license. Dokimasia is not affiliated with it.
+
+Company facts (size, headquarters, industry, founding year, S&P 500 membership) come from [Wikidata](https://www.wikidata.org), released under CC0. Company stacks are counted from each company's own public job posts.
 
 ## License
 

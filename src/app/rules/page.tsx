@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideLinks } from "@/components/guide-links";
 import { JsonLd } from "@/components/json-ld";
 import { GROUPS } from "@/components/rules";
 import { cite, studiesFor } from "@/data/studies";
@@ -58,6 +59,7 @@ export default function Rules() {
         return (
           <section key={g} id={g} className="mt-10 scroll-mt-6">
             <h2 className="border-t border-line pt-4 text-base font-semibold">{label}</h2>
+            <GuideLinks group={g} />
             <ol className="mt-4 divide-y divide-line">
               {rules.map((r) => {
                 const points = POINTS.get(r.meta.id) ?? [];

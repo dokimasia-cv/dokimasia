@@ -18,9 +18,24 @@ export type JobListing = {
   location?: string;
   remote?: boolean;
   url?: string;
-  source: "greenhouse" | "ashby" | "pasted";
+  source: "greenhouse" | "ashby" | "lever" | "pasted" | "file";
   fetchedAt?: string;
   /** The description `req` was read from. Left out of the shipped snapshot: the page only needs `req`. */
   text?: string;
+  req: JobRequirements;
+};
+
+/** The job a resume is matched against, saved with the resume. Company facts are copied in when it is chosen, so grading needs no lookup. */
+export type JobTarget = {
+  id?: string;
+  title: string;
+  company?: string;
+  url?: string;
+  location?: string;
+  remote?: boolean;
+  /** The company's most-named skills from its own job posts (scripts/fetch-listings.ts). */
+  stack?: string[];
+  employees?: number;
+  employeesAsOf?: string;
   req: JobRequirements;
 };

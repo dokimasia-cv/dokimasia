@@ -115,7 +115,7 @@ export type Resume = {
       /** Extra GitHub orgs to include in the GitHub check. */
       githubOrgs?: string[];
       /** Target job for the match score: a snapshot listing or a pasted description. */
-      job?: { id?: string; title: string; company?: string; url?: string; req: import("../jobs/types").JobRequirements };
+      job?: import("../jobs/types").JobTarget;
     };
     [key: string]: unknown;
   };

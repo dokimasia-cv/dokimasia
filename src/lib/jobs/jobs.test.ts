@@ -61,6 +61,26 @@ describe("match score", () => {
     expect(grade(base(["Built the API in Spring"], []), opts).match!.findings[0].evidence).toBe("missing: Node.js, LLMs");
   });
 
+  test("company stack adds at most its weight, and no stack changes nothing", () => {
+    const opts = { region: "us" as const, docType: "resume" as const, now: 2026 };
+    const r = base(["Built the React app on Go, Kubernetes, Terraform, Rust and Kafka"], ["React"]);
+    const plain = grade(r, { ...opts, job }).match!;
+    const withStack = grade(r, { ...opts, job: { ...job, company: "Acme", stack: ["Go", "Kubernetes", "Terraform", "Rust", "Kafka", "Scala"] } }).match!;
+    const stackPts = withStack.findings.find((x) => x.id === "company-stack")!.delta;
+    expect(stackPts).toBeGreaterThan(0);
+    expect(stackPts).toBeLessThanOrEqual(5);
+    expect(grade(r, { ...opts, job: { ...job, stack: [] } }).match!.score).toBe(plain.score);
+  });
+
+  test("an on-site listing elsewhere gets an unscored location note", () => {
+    const opts = { region: "us" as const, docType: "resume" as const, now: 2026 };
+    const r = { ...base(["Built the React app"], ["React"]), basics: { name: "J", location: { city: "Austin", region: "TX" } } };
+    const far = grade(r, { ...opts, job: { ...job, location: "New York, NY" } }).match!.findings.find((x) => x.id === "location");
+    expect(far?.delta).toBe(0);
+    expect(grade(r, { ...opts, job: { ...job, location: "Austin, TX" } }).match!.findings.some((x) => x.id === "location")).toBe(false);
+    expect(grade(r, { ...opts, job: { ...job, location: "New York, NY", remote: true } }).match!.findings.some((x) => x.id === "location")).toBe(false);
+  });
+
   test("missing required skills are named", () => {
     const r = grade(base(["Built the React app"], ["React"]), { region: "us", docType: "resume", now: 2026, job });
     expect(r.match!.findings.find((x) => x.id === "required-skills")?.evidence).toBe("missing: TypeScript, PostgreSQL");
@@ -74,4 +94,24 @@ describe("match score", () => {
 test("htmlToText decodes each layer once and leaves no tags", () => {
   expect(htmlToText("a &amp;amp;lt;b&amp;gt; c")).toBe("a &lt;b> c");
   expect(htmlToText("<scr<script>ipt>x")).toBe("x");
+});
+
+describe("job files", () => {
+  test("a JSON Resume job file maps its skills, level and place", async () => {
+    const { parseJobFile, toJobFile } = await import("./job-file");
+    const t = parseJobFile(JSON.stringify({ title: "Backend Engineer", company: "Acme", experience: "Senior", remote: "Full", skills: [{ name: "Backend", keywords: ["Go", "PostgreSQL"] }], qualifications: ["5+ years of experience"] }));
+    expect(t.req.required).toEqual(expect.arrayContaining(["Go", "PostgreSQL"]));
+    expect(t.req.seniority).toBe("senior");
+    expect(t.remote).toBe(true);
+    expect(parseJobFile(JSON.stringify(toJobFile(t))).req.required).toEqual(expect.arrayContaining(["Go", "PostgreSQL"]));
+  });
+
+  test("bad job files are refused with a reason", async () => {
+    const { parseJobFile, MAX_JOB_BYTES } = await import("./job-file");
+    expect(() => parseJobFile("{")).toThrow("not valid JSON");
+    expect(() => parseJobFile("[]")).toThrow("not a JSON Resume job");
+    expect(() => parseJobFile("{}")).toThrow("no title");
+    expect(() => parseJobFile(" ".repeat(MAX_JOB_BYTES + 1))).toThrow("too large");
+    expect(parseJobFile(JSON.stringify({ title: "T", url: "javascript:alert(1)" })).url).toBeUndefined();
+  });
 });

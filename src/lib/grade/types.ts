@@ -30,7 +30,7 @@ export type LayoutFacts = {
 // Returns true when a word is spelled correctly. Loaded lazily in the browser.
 export type SpellCheck = (word: string) => boolean;
 
-export type JobTarget = { title: string; req: import("../jobs/types").JobRequirements };
+export type JobTarget = import("../jobs/types").JobTarget;
 
 export type GradeOptions = {
   region: Region;

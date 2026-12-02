@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { findCompany, type Company } from "@/lib/jobs/company";
 import { extractRequirements } from "@/lib/jobs/extract";
-import type { JobListing } from "@/lib/jobs/types";
+import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
+import type { JobListing, JobTarget } from "@/lib/jobs/types";
+import { download } from "@/lib/render/download";
 import { safeHref } from "@/lib/portfolio/url";
 import type { Resume } from "@/lib/resume/types";
-import { Badge, Button, Empty, Field, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
+import { Badge, Button, Empty, ERROR, Field, FileButton, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
 
 type Target = NonNullable<NonNullable<Resume["meta"]>["dokimasia"]>["job"];
 
@@ -13,6 +16,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const MODES = [
   { id: "pick", label: "pick a listing" },
   { id: "paste", label: "paste a description" },
+  { id: "file", label: "open a job file" },
 ] as const;
 
 let cached: Promise<JobListing[]> | null = null;
@@ -21,11 +25,63 @@ function loadListings(): Promise<JobListing[]> {
   return cached;
 }
 
+let companiesCached: Promise<Company[]> | null = null;
+function loadCompanies(): Promise<Company[]> {
+  companiesCached ??= fetch(`${BASE_PATH}/data/companies.json`).then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : [])).catch(() => []);
+  return companiesCached;
+}
+
+// Copies the company facts matching uses into the saved job, so grading needs no lookup.
+function withCompany(job: JobTarget, companies: Company[]): JobTarget {
+  const c = findCompany(companies, job.company);
+  if (!c) return job;
+  return { ...job, stack: c.technologies.slice(0, 10).map((t) => t.name), employees: c.employees, employeesAsOf: c.employeesAsOf };
+}
+
+function CompanyCard({ company }: { company: Company }) {
+  const facts = [
+    company.industry,
+    company.employees && `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
+    company.headquarters?.city && `based in ${company.headquarters.city}`,
+    company.founded && `founded ${company.founded}`,
+    company.stage === "public" && "S&P 500",
+  ].filter(Boolean);
+  return (
+    <div className="border-t border-line pt-4">
+      <p className="text-xs text-muted">company</p>
+      <p className="mt-1">
+        {safeHref(company.url) ? (
+          <a className={LINK} href={safeHref(company.url)} target="_blank" rel="noopener noreferrer">{company.name} ↗</a>
+        ) : (
+          company.name
+        )}
+      </p>
+      {facts.length > 0 && <p className="mt-1 text-muted">{facts.join(" · ")}</p>}
+      {company.technologies.length > 0 ? (
+        <>
+          <p className="mt-3 text-xs text-muted">named most in its {company.meta.stackPosts} engineering posts</p>
+          <p className="mt-1 flex flex-wrap gap-1.5">
+            {company.technologies.slice(0, 10).map((t) => <Badge key={t.name}>{t.name} <span className="tabular-nums text-muted">{t.posts}</span></Badge>)}
+          </p>
+        </>
+      ) : (
+        <p className={cx(HINT, "mt-3")}>No public job board to read a stack from.</p>
+      )}
+      <p className={cx(HINT, "mt-3")}>
+        From <a className={LINK} href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> and the company&apos;s job posts, fetched {company.meta.fetchedAt}. Figures can be out of date.
+      </p>
+    </div>
+  );
+}
+
 export function JobPicker({ value, onChange }: { value?: Target; onChange: (job: Target | undefined) => void }) {
   const [listings, setListings] = useState<JobListing[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<"pick" | "paste">("pick");
+  const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("pick");
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [fileError, setFileError] = useState("");
+  const [pasteCompany, setPasteCompany] = useState("");
   const [pasteTitle, setPasteTitle] = useState("");
   const [pasteText, setPasteText] = useState("");
 
@@ -36,7 +92,21 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
         setStatus("ready");
       })
       .catch(() => setStatus("failed"));
+    loadCompanies().then(setCompanies);
   }, []);
+
+  const choose = (job: JobTarget) => onChange(withCompany(job, companies));
+  const onJobFile = async (file: File | undefined) => {
+    if (!file) return;
+    setFileError("");
+    try {
+      if (file.size > MAX_JOB_BYTES) throw new Error("That file is too large to be a job description.");
+      choose(parseJobFile(await file.text()));
+    } catch (e) {
+      setFileError(e instanceof Error ? e.message : "Could not read that file.");
+    }
+  };
+  const company = value ? findCompany(companies, value.company) : undefined;
 
   const shown = useMemo(() => {
     const q = query.toLowerCase();
@@ -80,8 +150,14 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
             </div>
           )}
         </dl>
+        {company && <CompanyCard company={company} />}
         <p className={HINT}>The match score and its findings are on the grade tab.</p>
-        <Button onClick={() => onChange(undefined)}>clear job</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => onChange(undefined)}>clear job</Button>
+          <Button onClick={() => download(new Blob([JSON.stringify(toJobFile(value), null, 2)], { type: "application/json" }), `${value.title.replace(/[^\w-]+/g, "-").toLowerCase()}.job.json`)}>
+            download job file
+          </Button>
+        </div>
       </div>
     );
   }
@@ -117,7 +193,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
                   <button
                     type="button"
                     className="block min-h-10 w-full cursor-pointer px-3 py-2 text-left hover:bg-surface focus-visible:-outline-offset-2"
-                    onClick={() => onChange({ id: l.id, title: l.title, company: l.company, url: l.url, req: l.req })}
+                    onClick={() => choose({ id: l.id, title: l.title, company: l.company, url: l.url, location: l.location, remote: l.remote, req: l.req })}
                   >
                     <span className="block">{l.title}</span>
                     <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>
@@ -128,8 +204,19 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
           )}
           {listings[0]?.fetchedAt && <p className={HINT}>Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.</p>}
         </>
+      ) : mode === "file" ? (
+        <>
+          <p className={HINT}>
+            A job in the <a className={LINK} href="https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/job-schema.json" target="_blank" rel="noopener noreferrer">JSON Resume job schema</a>. It is read in this browser.
+          </p>
+          <FileButton accept=".json,application/json" onFile={onJobFile}>choose a job file</FileButton>
+          {fileError && <p role="alert" className={ERROR}>{fileError}</p>}
+        </>
       ) : (
         <>
+          <Field label="company (optional)">
+            <Input value={pasteCompany} onChange={(e) => setPasteCompany(e.target.value)} />
+          </Field>
           <Field label="job title">
             <Input value={pasteTitle} onChange={(e) => setPasteTitle(e.target.value)} />
           </Field>
@@ -139,7 +226,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
           <Button
             variant="primary"
             disabled={!pasteText.trim()}
-            onClick={() => onChange({ title: pasteTitle || "Pasted job", req: extractRequirements(pasteTitle, pasteText) })}
+            onClick={() => choose({ title: pasteTitle || "Pasted job", company: pasteCompany.trim() || undefined, req: extractRequirements(pasteTitle, pasteText) })}
           >
             use this job
           </Button>

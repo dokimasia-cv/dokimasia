@@ -50,7 +50,7 @@ const FEATURES: { name: string; text: string; href?: string }[] = [
   { name: "grade", text: "Five scores from a public rule list. Every point shows the line that earned or lost it." },
   { name: "edit", text: "A form editor with a live PDF preview." },
   { name: "export", text: "PDF, Markdown or JSON Resume." },
-  { name: "job match", text: "Score your resume against a real listing or a description you paste." },
+  { name: "job match", text: "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack." },
   { name: "portfolio", text: "Checks your site and your GitHub profile." },
   { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
 ];

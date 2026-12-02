@@ -1,10 +1,15 @@
 import type { GradeContext } from "../grade/context";
 import { mentions } from "../grade/skills";
 import type { Finding, Score } from "../grade/types";
-import type { JobRequirements, Seniority } from "./types";
+import type { JobTarget, Seniority } from "./types";
 
 const LEVELS: Seniority[] = ["intern", "junior", "mid", "senior", "staff"];
-const WEIGHTS = { required: 50, preferred: 15, years: 20, level: 15 };
+// stack: overlap with what the company's own posts name most. Small, and left out when we have no stack.
+const WEIGHTS = { required: 50, preferred: 15, years: 20, level: 15, stack: 5 };
+const STACK_TOP = 10;
+const STACK_FULL = 5;
+// Below this many people a company tends to want someone who covers several areas (practitioner advice, not scored).
+const SMALL = 200;
 
 // A skill the listing asks for can be partly shown by a close relative. The factor
 // multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
@@ -30,7 +35,7 @@ function candidateLevel(ctx: GradeContext, years: number): Seniority {
 
 // Fit against one job, 0..100. Components a listing does not state are left out
 // and the rest are scaled up, so a listing with no years still scores out of 100.
-export function matchScore(ctx: GradeContext, job: { title: string; req: JobRequirements }): Score {
+export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   const { req } = job;
   const listed = ctx.skills.terms.join("\n");
   const parts: { weight: number; ratio: number; finding: (pts: number) => Finding }[] = [];
@@ -72,6 +77,17 @@ export function matchScore(ctx: GradeContext, job: { title: string; req: JobRequ
     });
   }
 
+  // The company's stack: the skills its own engineering posts name most, beyond this listing.
+  const stack = (job.stack ?? []).slice(0, STACK_TOP).filter((s) => !req.required.includes(s) && !req.preferred.includes(s));
+  if (stack.length) {
+    const shown = stack.filter((s) => credit(s) > 0);
+    parts.push({
+      weight: WEIGHTS.stack,
+      ratio: Math.min(1, shown.reduce((n, s) => n + credit(s), 0) / Math.min(STACK_FULL, stack.length)),
+      finding: (pts) => f("company-stack", pts, `${shown.length} of ${stack.length} other tools ${job.company ?? "the company"} names most in its job posts.`, shown.length ? note(shown) : undefined),
+    });
+  }
+
   const starts = (ctx.resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4))).filter((y) => y > 1900);
   const years = starts.length ? ctx.now - Math.min(...starts) : 0;
   if (req.years) {
@@ -98,6 +114,11 @@ export function matchScore(ctx: GradeContext, job: { title: string; req: JobRequ
   if (req.degree === "required" && !(ctx.resume.education ?? []).some((e) => /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`))) {
     findings.push(f("degree", 0, "Listing asks for a degree; none found. Apply anyway if you have equivalent experience."));
   }
+  const where = [ctx.resume.basics.location?.city, ctx.resume.basics.location?.region].filter(Boolean).join(" ").toLowerCase();
+  if (job.location && !job.remote && !(where && job.location.toLowerCase().split(/[,;/]| or /).some((p) => p.trim() && where.includes(p.trim().split(" ")[0]))))
+    findings.push(f("location", 0, `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`));
+  if (job.employees && job.employees < SMALL)
+    findings.push(f("company-size", 0, `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`));
   const score = Math.round(findings.reduce((n, x) => n + x.delta, 0));
   return { score: Math.max(0, Math.min(100, score)), findings };
 }

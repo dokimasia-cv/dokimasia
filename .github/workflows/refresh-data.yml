@@ -1,0 +1,38 @@
+name: Refresh job and company data
+
+# Monthly: new listings from the public job boards, stacks, and Wikidata company facts.
+# Opens a pull request with the diff so a person reads it before it ships. Needs
+# "Allow GitHub Actions to create and approve pull requests" on in the repo's Actions settings.
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/fetch-listings.ts
+      - run: bun scripts/fetch-companies.ts
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          branch="data/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Refresh listings and company data"
+          git push origin "$branch"
+          gh pr create --title "Refresh listings and company data ($(date -u +%Y-%m-%d))" --body "Monthly refresh from the public job boards and Wikidata. Check the diff for odd companies or stacks before merging."

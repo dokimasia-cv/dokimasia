@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cite, studiesFor } from "@/data/studies";
 import { RULES } from "@/lib/grade";
+import { GuideLinks } from "./guide-links";
 import type { RuleGroup } from "@/lib/grade/rules";
 
 // By topic, so a reader can find "everything about dates" in one place.
@@ -34,6 +35,7 @@ export function HowWeGrade() {
                 {label}
                 <span className="text-xs font-normal tabular-nums text-muted">{rules.length}</span>
               </h3>
+              <GuideLinks group={group} />
               <ul className="mt-2 space-y-2.5">
                 {rules.map((r) => (
                   <li key={r.meta.id} className="max-w-prose">

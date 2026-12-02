@@ -29,7 +29,7 @@ Vue|vue.js,vuejs|hard|frontend|2014
 Nuxt|nuxt.js|hard|frontend|2016
 Angular|angularjs|hard|frontend|2010
 Svelte|sveltekit|hard|frontend|2016
-Solid|solidjs|hard|frontend|2018
+SolidJS|solid.js,solid js|hard|frontend|2018
 Astro||hard|frontend|2021
 Remix||hard|frontend|2021
 Tailwind CSS|tailwind,tailwindcss|hard|frontend|2017
@@ -134,7 +134,7 @@ Anthropic API|claude api,anthropic sdk|hard|ml|2023
 LLMs|llm,large language models|hard|ml|2018
 Machine Learning|ml|hard|ml|1959
 Deep Learning||hard|ml|2006
-Computer Vision|cv,opencv|hard|ml|1966
+Computer Vision|opencv|hard|ml|1966
 NLP|natural language processing|hard|ml|1950
 Claude Code||hard|ai-tools|2025
 Claude||hard|ai-tools|2023
