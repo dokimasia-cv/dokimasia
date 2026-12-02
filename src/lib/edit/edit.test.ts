@@ -4,6 +4,7 @@ import { getAt, mapStrings, setAt } from "../resume/walk";
 import { readDate } from "./dates";
 import { applyFixes, cleanText, getFix, previewFixes, tidyUrl, titleCase } from "./fixes";
 import { bulletHints } from "./hints";
+import { describePath, isUnder, parentPath } from "./paths";
 import { checkEmail, checkPhone, checkUrl } from "./validate";
 import { swapOpener } from "./verbs";
 
@@ -147,5 +148,23 @@ describe("hints and checks", () => {
     expect(checkUrl("jane dot dev")).toBeDefined();
     expect(checkPhone("+1 (555) 010-0199")).toBeUndefined();
     expect(checkPhone("12345")).toBeDefined();
+  });
+});
+
+describe("paths for people and for jumps", () => {
+  test("describePath counts from one and skips meta", () => {
+    expect(describePath("work[1].highlights[2]")).toBe("experience 2, bullet 3");
+    expect(describePath("work[0].engagements[1].startDate")).toBe("experience 1, client 2, start");
+    expect(describePath("meta.offerready.sectionOrder")).toBe("section order");
+  });
+  test("parentPath walks up one level at a time to the root", () => {
+    const seen: string[] = [];
+    for (let p = "work[0].engagements[1].highlights[2]"; p; p = parentPath(p)) seen.push(p);
+    expect(seen).toEqual(["work[0].engagements[1].highlights[2]", "work[0].engagements[1].highlights", "work[0].engagements[1]", "work[0].engagements", "work[0]", "work"]);
+  });
+  test("isUnder does not match a longer sibling name", () => {
+    expect(isUnder("work[1].url", "work[1]")).toBe(true);
+    expect(isUnder("work[10]", "work[1]")).toBe(false);
+    expect(isUnder("workshop", "work")).toBe(false);
   });
 });
