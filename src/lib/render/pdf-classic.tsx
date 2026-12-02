@@ -242,7 +242,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
         {b.label && <Text style={s.headline}>{b.label}</Text>}
         <Text style={s.contact}>
           {contacts.map((c, i) => (
-            <Text key={c.text}>
+            <Text key={i}>
               {i > 0 && <Text style={s.muted}>{"  |  "}</Text>}
               {c.href ? <Link style={s.link} src={c.href}>{c.text}</Link> : <Text style={s.muted}>{c.text}</Text>}
             </Text>
