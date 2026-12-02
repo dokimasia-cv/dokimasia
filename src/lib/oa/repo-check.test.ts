@@ -53,6 +53,9 @@ describe("tree checks", () => {
   test("secret files, but not example env files", () => {
     expect(secretFiles([".env", "api/.env.local", ".env.production", ".env.example", "web/.env.sample", "certs/key.pem", "src/environment.ts", "config/service-account.json"])).toEqual([".env", "api/.env.local", ".env.production", "certs/key.pem", "config/service-account.json"]);
   });
+  test("a CI workflow named secrets.yml is not a secret file", () => {
+    expect(secretFiles([".github/workflows/secrets.yml", "config/secrets.yml"])).toEqual(["config/secrets.yml"]);
+  });
   test("manifest without a lockfile", () => {
     expect(missingLocks(["package.json", "go.mod", "go.sum"])).toEqual(["package.json"]);
     expect(missingLocks(["package.json", "bun.lock", "api/composer.json", "api/composer.lock"])).toEqual([]);

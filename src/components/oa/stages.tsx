@@ -1,120 +1,114 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Panel } from "@/components/panel";
+import { Badge, Button, Field, HINT, Input, LABEL, LINK, Meter, Textarea, cx } from "@/components/ui";
 import { CUSTOM_ID } from "@/lib/oa/custom";
 import { MIN_JUSTIFICATION, canReveal, scopeDiff, scopeTotals } from "@/lib/oa/score";
-import { TIERS, type Attempt, type Brief, type Decision, type DecisionAnswer, type ScopeChoice, type Tier } from "@/lib/oa/types";
-import { AREA, BUTTON, Check, FOCUS, INPUT, LINK, PRIMARY } from "./ui";
+import { TIERS, type Attempt, type Brief, type Decision, type DecisionAnswer, type ScopeChoice } from "@/lib/oa/types";
+import { Bullets, Check, Locked, RadioRow, RevealedMark, Segmented, useRevealFocus } from "./ui";
 
 export type StageProps = { brief: Brief; attempt: Attempt; update: (patch: Partial<Attempt>) => void };
 
+const MIN_LINES = 3;
 const lines = (s: string) => s.split("\n").filter((l) => l.trim().length > 2).length;
-const TIER_CLS: Record<Tier, string> = { must: "text-good", should: "text-warn", cut: "text-muted" };
-
-function Bullets({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-1">
-      {items.map((x) => (
-        <li key={x} className="grid grid-cols-[1rem_1fr] gap-1">
-          <span className="text-muted" aria-hidden="true">·</span>
-          <span>{x}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const hours = (n: number) => `${+n.toFixed(2)} h`;
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// A reveal region: focusable so it can take focus when it opens, without a ring on mouse use.
+const REGION = "animate-enter";
 
 export function BriefStage({ brief }: StageProps) {
+  const custom = brief.id === CUSTOM_ID;
   return (
-    <div className="space-y-8">
-      <Panel title="the brief">
-        <div className="max-w-3xl space-y-5">
-          {brief.sections.map((s) => (
-            <section key={s.heading}>
-              <h3 className="text-muted">{s.heading.toLowerCase()}</h3>
-              {s.body && <p className="mt-1 whitespace-pre-wrap">{s.body}</p>}
-              {s.items && <div className="mt-1"><Bullets items={s.items} /></div>}
-            </section>
-          ))}
-          {brief.links?.map((l) => (
-            <p key={l.href}>
-              <a className={LINK} href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
-            </p>
-          ))}
-        </div>
-      </Panel>
-      {brief.id !== CUSTOM_ID && (
-        <div className="grid gap-8 md:grid-cols-2">
-          <Panel title="constraints">
-            <Bullets items={[`time limit: ${brief.timeLabel}`, ...brief.stack]} />
-          </Panel>
-          <Panel title="deliverables">
-            <Bullets items={brief.deliverables} />
-          </Panel>
-          <Panel title="stated evaluation">
-            <Bullets items={brief.criteria} />
-          </Panel>
-          <Panel title="ai policy">
-            <p>{brief.aiPolicy}</p>
-          </Panel>
-        </div>
-      )}
-      <p className="text-xs text-muted">{brief.sourcePattern} Read it twice. The next step asks what it leaves open.</p>
+    <div className="space-y-6">
+      <div className={cx("grid items-start gap-8", !custom && "lg:grid-cols-[minmax(0,1fr)_21rem]")}>
+        <Panel title="the brief">
+          <div className="max-w-prose space-y-6 leading-relaxed">
+            {brief.sections.map((s) => (
+              <section key={s.heading}>
+                <h3 className="font-semibold">{s.heading}</h3>
+                {s.body && <p className="mt-2 whitespace-pre-wrap break-words">{s.body}</p>}
+                {s.items && <Bullets className="mt-2" items={s.items} />}
+              </section>
+            ))}
+            {brief.links?.map((l) => (
+              <p key={l.href}>
+                <a className={LINK} href={l.href} target="_blank" rel="noreferrer">
+                  {l.label}
+                  <span aria-hidden="true"> ↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            ))}
+          </div>
+        </Panel>
+        {!custom && (
+          <div className="space-y-8">
+            <Panel title="constraints">
+              <Bullets items={[`time limit: ${brief.timeLabel}`, ...brief.stack]} />
+            </Panel>
+            <Panel title="deliverables">
+              <Bullets items={brief.deliverables} />
+            </Panel>
+            <Panel title="stated evaluation">
+              <Bullets items={brief.criteria} />
+            </Panel>
+            <Panel title="ai policy">
+              <p>{brief.aiPolicy}</p>
+            </Panel>
+          </div>
+        )}
+      </div>
+      <p className={HINT}>{brief.sourcePattern}</p>
     </div>
   );
 }
 
 export function ClarifyStage({ brief, attempt, update }: StageProps) {
-  const enough = lines(attempt.assumptions) >= 3;
+  const written = lines(attempt.assumptions);
+  const open = attempt.assumptionsRevealed;
   const spotted = brief.ambiguities.filter((a) => attempt.spotted[a.id]).length;
+  const region = useRevealFocus<HTMLDivElement>(open);
   return (
-    <div className="space-y-8">
+    <div className="max-w-3xl space-y-8">
       <Panel title="your assumptions">
-        <label htmlFor="oa-assumptions" className="block max-w-3xl">
-          What does the brief leave open? List each gap on its own line, with what you would assume or ask. Write yours before you see ours.
-        </label>
-        <textarea id="oa-assumptions" className={`${AREA} mt-3`} rows={10} value={attempt.assumptions} onChange={(e) => update({ assumptions: e.target.value })} placeholder={"- the brief does not say whether ...\n  I would assume ... and state it in the README"} />
-        {!attempt.assumptionsRevealed && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" className={PRIMARY} disabled={!enough} onClick={() => update({ assumptionsRevealed: true })}>reveal our list</button>
-            {!enough && <span className="text-xs text-muted">Write at least three lines first.</span>}
+        <Field label="what the brief leaves open, one gap per line, with what you would assume or ask">
+          <Textarea rows={10} value={attempt.assumptions} aria-describedby="oa-assumptions-count" onChange={(e) => update({ assumptions: e.target.value })} placeholder={"- the brief does not say whether ...\n  I would assume ... and state it in the README"} />
+        </Field>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!open && <Button variant="primary" disabled={written < MIN_LINES} onClick={() => update({ assumptionsRevealed: true })}>reveal our list</Button>}
+          <p id="oa-assumptions-count" className="text-xs tabular-nums text-muted">
+            {plural(written, "line")} written{!open && ` · ${written < MIN_LINES ? `${MIN_LINES - written} more to unlock` : "ready to reveal"}`}
+          </p>
+        </div>
+      </Panel>
+
+      <Panel title="what we see left open" aside={open ? <span className="tabular-nums" aria-live="polite">{spotted} of {brief.ambiguities.length} spotted</span> : undefined}>
+        {open ? (
+          <div ref={region} tabIndex={-1} className={REGION}>
+            <RevealedMark>Tick the ones you had listed yourself.</RevealedMark>
+            <ul className="mt-4 divide-y divide-line">
+              {brief.ambiguities.map((a) => (
+                <li key={a.id} className="py-4 first:pt-0 last:pb-0">
+                  <Check checked={!!attempt.spotted[a.id]} onChange={(v) => update({ spotted: { ...attempt.spotted, [a.id]: v } })}>{a.question}</Check>
+                  <dl className="ml-7 mt-2 grid max-w-prose gap-x-4 gap-y-1 sm:grid-cols-[16ch_minmax(0,1fr)]">
+                    <dt className={LABEL}>why it matters</dt>
+                    <dd>{a.why}</dd>
+                    <dt className={cx(LABEL, "mt-2 sm:mt-0")}>strong candidate</dt>
+                    <dd>{a.strong}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <p className={cx(HINT, "mt-5 border-t border-line pt-4")}>In a real assessment: ask the questions you can, early and in one message. For the rest, write the assumption in the README. An unstated assumption looks like a misread brief.</p>
           </div>
+        ) : (
+          <Locked>
+            {plural(brief.ambiguities.length, "open question")}, each with why it matters and what a strong candidate does about it. Write at least {MIN_LINES} lines of your own first.
+          </Locked>
         )}
       </Panel>
-      {attempt.assumptionsRevealed && (
-        <Panel title="what we see left open">
-          <p className="text-muted" aria-live="polite">Tick the ones you had. {spotted} of {brief.ambiguities.length} spotted.</p>
-          <ul className="mt-4 space-y-5">
-            {brief.ambiguities.map((a) => (
-              <li key={a.id}>
-                <Check checked={!!attempt.spotted[a.id]} onChange={(v) => update({ spotted: { ...attempt.spotted, [a.id]: v } })}>{a.question}</Check>
-                <dl className="ml-7 mt-1 grid gap-x-3 gap-y-1 text-muted sm:grid-cols-[8rem_1fr]">
-                  <dt>why it matters</dt>
-                  <dd className="text-fg">{a.why}</dd>
-                  <dt>strong candidate</dt>
-                  <dd className="text-fg">{a.strong}</dd>
-                </dl>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-xs text-muted">In a real assessment: ask the questions you can, early and in one message. For the rest, write the assumption in the README. An unstated assumption looks like a misread brief.</p>
-        </Panel>
-      )}
     </div>
-  );
-}
-
-function TierPicker({ name, label, value, disabled, onChange }: { name: string; label: string; value?: Tier; disabled?: boolean; onChange: (t: Tier) => void }) {
-  return (
-    <fieldset className="flex gap-3" disabled={disabled}>
-      <legend className="sr-only">Tier for {label}</legend>
-      {TIERS.map((t) => (
-        <label key={t} className={`flex cursor-pointer items-center gap-1 ${value === t ? TIER_CLS[t] : "text-muted"}`}>
-          <input type="radio" className={`accent-[var(--accent)] ${FOCUS}`} name={name} checked={value === t} onChange={() => onChange(t)} />
-          {t}
-        </label>
-      ))}
-    </fieldset>
   );
 }
 
@@ -127,170 +121,233 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
   const ready = brief.scope.length > 0 && unsorted === 0 && cutsNoWhy === 0;
   const diff = scopeDiff(brief.scope, attempt.scope);
   const revealed = attempt.scopeRevealed && !isCustom;
+  const region = useRevealFocus<HTMLDivElement>(revealed);
   const setFeature = (id: string, patch: { feature?: string; hours?: number }) => update({ customScope: attempt.customScope.map((f) => (f.id === id ? { ...f, ...patch } : f)) });
+  const addFeature = () => update({ customScope: [...attempt.customScope, { id: crypto.randomUUID(), feature: "", hours: 1 }] });
+
+  const budget = (
+    <>
+      <span className="text-sm">
+        must {+totals.must.toFixed(2)} of {hours(totals.budget)}
+      </span>
+      <Badge tone={totals.over ? "bad" : "good"}>{totals.over ? `over by ${hours(totals.over)}` : "fits"}</Badge>
+    </>
+  );
+  const meter = (cls: string) => <Meter className={cls} value={Math.min(totals.must, totals.budget)} max={totals.budget || 1} tone={totals.over ? "bad" : "good"} label="Must hours against the budget" />;
 
   return (
-    <div className="space-y-8">
-      <Panel title="scope against the clock">
-        {brief.scopeNote && <p className="max-w-3xl">{brief.scopeNote}</p>}
-        <p className="mt-2 max-w-3xl text-muted">
-          Sort every feature into must, should or cut, with one line on why. Every cut needs a reason: that line goes in your README.
-          {brief.timeLimit > 720 && ` The budget assumes about 6 focused hours a day.`}
-        </p>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 lg:pt-3">
+        <Panel title="scope against the clock" className="pb-0! sm:pb-0!">
+          <div className="max-w-prose space-y-2">
+            {brief.scopeNote && <p>{brief.scopeNote}</p>}
+            <p className="text-muted">
+              Sort every feature into must, should or cut, with one line on why. Every cut needs a reason: that line goes in your README.
+              {brief.timeLimit > 720 && " The budget assumes about 6 focused hours a day."}
+            </p>
+          </div>
 
-        <p className="sticky bottom-0 z-[5] mt-4 flex flex-wrap gap-x-5 gap-y-1 border-y border-line bg-bg py-2 tabular-nums" aria-live="polite">
-          <span>
-            must <span className={totals.over ? "text-bad" : "text-good"}>{+totals.must.toFixed(2)} h</span> of {+totals.budget.toFixed(2)} h budget
-          </span>
-          <span className="text-muted">should {+totals.should.toFixed(2)} h</span>
-          <span className="text-muted">cut {+totals.cut.toFixed(2)} h</span>
-          {totals.unsorted > 0 && <span className="text-muted">unsorted {+totals.unsorted.toFixed(2)} h</span>}
-          {totals.over > 0 && <span className="text-bad">over by {totals.over} h: cut something</span>}
-        </p>
+          {brief.scope.length > 0 ? (
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {brief.scope.map((s, i) => {
+                const choice = attempt.scope[s.id];
+                const same = choice?.tier === s.tier;
+                const name = s.feature || `feature ${i + 1}`;
+                const needsWhy = choice?.tier === "cut" && !choice.why.trim();
+                return (
+                  <li key={s.id} className="space-y-2 py-4">
+                    <div className="grid items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_15rem]">
+                      {isCustom ? (
+                        <div className="flex items-center gap-2">
+                          <Input aria-label={`Feature ${i + 1}`} placeholder="feature the brief asks for" value={s.feature} onChange={(e) => setFeature(s.id, { feature: e.target.value })} />
+                          <label className="flex shrink-0 items-center gap-1">
+                            <Input aria-label={`Hours for ${name}`} type="number" inputMode="decimal" min={0} step={0.25} className="w-16! tabular-nums" value={s.hours} onChange={(e) => setFeature(s.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
+                            <span className="text-muted">h</span>
+                          </label>
+                        </div>
+                      ) : (
+                        <p className="min-w-0 break-words">
+                          {s.feature} <span className="whitespace-nowrap tabular-nums text-muted">~{hours(s.hours)}</span>
+                        </p>
+                      )}
+                      <Segmented name={`tier-${s.id}`} legend={`Tier for ${name}`} options={TIERS} value={choice?.tier} onChange={(tier) => setChoice(s.id, { tier })} />
+                    </div>
+                    <div className="flex gap-2">
+                      <Input aria-label={`Why, for ${name}`} aria-required={choice?.tier === "cut"} aria-invalid={needsWhy || undefined} className={cx(needsWhy && "border-warn!")} placeholder={choice?.tier === "cut" ? "why cut it (required)" : "one line: why"} value={choice?.why ?? ""} onChange={(e) => setChoice(s.id, { why: e.target.value })} />
+                      {isCustom && (
+                        <Button variant="ghost" className="shrink-0" aria-label={`Remove ${name}`} onClick={() => update({ customScope: attempt.customScope.filter((f) => f.id !== s.id) })}>
+                          <span aria-hidden="true">✕</span>
+                        </Button>
+                      )}
+                    </div>
+                    {revealed && (
+                      <p className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-3 pt-1">
+                        <span>
+                          <Badge tone={same ? "good" : "warn"}>{same ? "same" : "differs"}</Badge>
+                        </span>
+                        <span className="max-w-prose">
+                          our take: <span className="font-semibold">{s.tier}</span>
+                          <span className="mt-0.5 block border-l border-edge pl-2 text-xs text-muted">{s.why}</span>
+                        </span>
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-4 border-t border-line py-4 text-muted">No features yet. Add the first one the brief asks for.</p>
+          )}
 
-        <ul className="mt-2 divide-y divide-line">
-          {brief.scope.map((s) => {
-            const choice = attempt.scope[s.id];
-            const differs = revealed && choice?.tier && choice.tier !== s.tier;
-            return (
-              <li key={s.id} className="py-3">
-                <div className="grid gap-x-4 gap-y-2 md:grid-cols-[1fr_4.5rem_13rem]">
-                  {isCustom ? (
-                    <>
-                      <input aria-label="Feature" className={`${INPUT} min-w-0`} value={s.feature} onChange={(e) => setFeature(s.id, { feature: e.target.value })} />
-                      <label className="flex items-center gap-1">
-                        <input aria-label={`Hours for ${s.feature || "feature"}`} type="number" min={0} step={0.25} className={`${INPUT} w-14 tabular-nums`} value={s.hours} onChange={(e) => setFeature(s.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
-                        <span className="text-muted">h</span>
-                      </label>
-                    </>
-                  ) : (
-                    <>
-                      <span>{s.feature}</span>
-                      <span className="tabular-nums text-muted">~{s.hours} h</span>
-                    </>
-                  )}
-                  <TierPicker name={`tier-${s.id}`} label={s.feature} value={choice?.tier} onChange={(tier) => setChoice(s.id, { tier })} />
-                </div>
-                <div className="mt-2 flex gap-2">
-                  <input aria-label={`Why, for ${s.feature || "feature"}`} className={`${INPUT} min-w-0 flex-1`} placeholder={choice?.tier === "cut" ? "why cut it (required)" : "one line: why"} value={choice?.why ?? ""} onChange={(e) => setChoice(s.id, { why: e.target.value })} />
-                  {isCustom && <button type="button" className={BUTTON} aria-label={`Remove ${s.feature || "feature"}`} onClick={() => update({ customScope: attempt.customScope.filter((f) => f.id !== s.id) })}>×</button>}
-                </div>
-                {revealed && (
-                  <p className="mt-2 grid grid-cols-[3.5rem_1fr] gap-2">
-                    <span className={differs ? "text-warn" : "text-good"}>{differs ? "≠" : "="}</span>
-                    <span>
-                      our take: <span className={TIER_CLS[s.tier]}>{s.tier}</span>
-                      <span className="block text-muted">{s.why}</span>
-                    </span>
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+          {isCustom && (
+            <div className="border-t border-line py-4">
+              <Button onClick={addFeature}>add feature</Button>
+            </div>
+          )}
+
+          {/* Small screens: pinned to the bottom of the screen while the list is longer than it. Large ones use the side panel. */}
+          <div className="sticky bottom-0 z-[5] -mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-edge bg-bg px-4 py-2 text-xs tabular-nums sm:-mx-5 sm:px-5 lg:hidden" role="status" aria-label="Scope totals">
+            {budget}
+            {meter("hidden w-28! sm:block")}
+            <span className="hidden text-muted min-[420px]:inline">should {hours(totals.should)}</span>
+            <span className="hidden text-muted min-[480px]:inline">cut {hours(totals.cut)}</span>
+            {unsorted > 0 && <span className="ml-auto text-muted">{unsorted} to sort</span>}
+          </div>
+          <div className="hidden h-1 lg:block" />
+        </Panel>
+      </div>
+
+      <div className="min-w-0 space-y-8 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+        <Panel title="budget" className="hidden lg:block">
+          <div aria-live="polite">
+            <p className="flex flex-wrap items-center justify-between gap-2 tabular-nums">{budget}</p>
+            {meter("mt-2")}
+            <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line pt-3 tabular-nums">
+              <dt className="text-muted">should</dt>
+              <dd className="text-right">{hours(totals.should)}</dd>
+              <dt className="text-muted">cut</dt>
+              <dd className="text-right">{hours(totals.cut)}</dd>
+              <dt className="text-muted">not sorted yet</dt>
+              <dd className="text-right">{plural(unsorted, "feature")}</dd>
+            </dl>
+          </div>
+        </Panel>
 
         {isCustom ? (
-          <div className="mt-3">
-            <button type="button" className={BUTTON} onClick={() => update({ customScope: [...attempt.customScope, { id: crypto.randomUUID(), feature: "", hours: 1 }] })}>add feature</button>
-            <p className="mt-2 text-xs text-muted">List every feature the brief asks for, one per row, with your estimate. There is no reference answer for a pasted brief: the check is whether your musts fit the budget and every cut has a reason.</p>
-          </div>
+          <p className={HINT}>List every feature the brief asks for, one per row, with your estimate. There is no reference answer for a pasted brief: the check is whether your musts fit the budget and every cut has a reason.</p>
         ) : (
-          !attempt.scopeRevealed && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" className={PRIMARY} disabled={!ready} onClick={() => update({ scopeRevealed: true })}>reveal our take</button>
-              {!ready && <span className="text-xs text-muted">{unsorted ? `${unsorted} left to sort.` : `${cutsNoWhy} ${cutsNoWhy === 1 ? "cut needs" : "cuts need"} a reason.`}</span>}
-            </div>
-          )
+          <Panel title="our take">
+            {revealed ? (
+              <div ref={region} tabIndex={-1} className={REGION}>
+                <RevealedMark>Each row now shows our tier and the reason.</RevealedMark>
+                {diff.length ? (
+                  <>
+                    <p className="mt-3 max-w-prose">
+                      {diff.length} of {brief.scope.length} differ, largest effort first. A difference is not a mistake if your reason holds up. Could you defend each one to a reviewer?
+                    </p>
+                    <ul className="mt-4 space-y-3 border-t border-line pt-3 text-xs">
+                      {diff.map((d) => (
+                        <li key={d.item.id}>
+                          <span className="text-muted">
+                            you <span className="font-semibold text-fg">{d.yours}</span> · ours <span className="font-semibold text-fg">{d.ours}</span>
+                          </span>
+                          <span className="block max-w-prose break-words">
+                            {d.item.feature} <span className="whitespace-nowrap tabular-nums text-muted">~{hours(d.item.hours)}</span>
+                          </span>
+                          {attempt.scope[d.item.id]?.why.trim() && <span className="mt-0.5 block break-words border-l border-edge pl-2 text-muted">you: {attempt.scope[d.item.id].why}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="mt-3">Your split matches ours on every item.</p>
+                )}
+                {totals.over > 0 && <p className="mt-4 max-w-prose text-bad">Your musts are {hours(totals.over)} over the budget. Something has to move to should or cut before you start.</p>}
+              </div>
+            ) : (
+              <>
+                <Locked>Our tier and reason for each of the {brief.scope.length} features, and where your split differs. Sort every feature and give each cut a reason first.</Locked>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Button variant="primary" disabled={!ready} onClick={() => update({ scopeRevealed: true })}>reveal our take</Button>
+                  <p className="text-xs text-muted" aria-live="polite">
+                    {ready ? "ready to reveal" : unsorted ? `${unsorted} left to sort` : `${cutsNoWhy} ${cutsNoWhy === 1 ? "cut needs" : "cuts need"} a reason`}
+                  </p>
+                </div>
+              </>
+            )}
+          </Panel>
         )}
-      </Panel>
-
-      {revealed && (
-        <Panel title="where you differ">
-          {diff.length ? (
-            <>
-              <p className="text-muted">{diff.length} of {brief.scope.length} differ, largest effort first. A difference is not a mistake if your reason holds up. Could you defend each one to a reviewer?</p>
-              <ul className="mt-3 space-y-1">
-                {diff.map((d) => (
-                  <li key={d.item.id} className="grid grid-cols-[9rem_1fr] gap-2">
-                    <span className="tabular-nums">
-                      <span className={TIER_CLS[d.yours]}>{d.yours}</span> <span className="text-muted">vs</span> <span className={TIER_CLS[d.ours]}>{d.ours}</span>
-                    </span>
-                    <span>
-                      {d.item.feature} <span className="text-muted">~{d.item.hours} h</span>
-                      {attempt.scope[d.item.id]?.why.trim() && <span className="block text-xs text-muted">you: {attempt.scope[d.item.id].why}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>Your split matches ours on every item.</p>
-          )}
-          {totals.over > 0 && <p className="mt-3 text-bad">Your musts are {totals.over} h over the budget. Something has to move to should or cut before you start.</p>}
-        </Panel>
-      )}
+      </div>
     </div>
   );
 }
 
-function DecisionCard({ d, index, answer, onChange }: { d: Decision; index: number; answer: DecisionAnswer; onChange: (a: DecisionAnswer) => void }) {
+function DecisionCard({ d, index, total, answer, onChange }: { d: Decision; index: number; total: number; answer: DecisionAnswer; onChange: (a: DecisionAnswer) => void }) {
   const chars = answer.why.trim().length;
-  const whyId = `why-${d.id}`;
-  const followId = `follow-${d.id}`;
+  const countId = `why-${d.id}-count`;
+  const region = useRevealFocus<HTMLDivElement>(answer.revealed);
   return (
-    <Panel title={`decision ${index + 1}`}>
+    <Panel title={`decision ${index + 1} of ${total}`} aside={answer.revealed ? "committed" : undefined}>
       <fieldset>
-        <legend className="text-base">{d.question}</legend>
+        <legend className="max-w-prose font-semibold">{d.question}</legend>
         <div className="mt-3 space-y-2">
           {d.options.map((o) => (
-            <label key={o.id} className={`grid cursor-pointer grid-cols-[1.25rem_1fr] gap-2 ${answer.revealed && answer.pick !== o.id ? "text-muted" : ""}`}>
-              <input type="radio" className={`mt-1 accent-[var(--accent)] ${FOCUS}`} name={`pick-${d.id}`} checked={answer.pick === o.id} disabled={answer.revealed} onChange={() => onChange({ ...answer, pick: o.id })} />
-              <span>{o.label}</span>
-            </label>
+            <RadioRow key={o.id} name={`pick-${d.id}`} checked={answer.pick === o.id} disabled={answer.revealed} onChange={() => onChange({ ...answer, pick: o.id })}>
+              {o.label}
+            </RadioRow>
           ))}
         </div>
       </fieldset>
 
-      <label htmlFor={whyId} className="mt-4 block text-muted">why this one, for this brief and this time limit?</label>
-      <textarea id={whyId} className={`${AREA} mt-1`} rows={4} value={answer.why} onChange={(e) => onChange({ ...answer, why: e.target.value })} aria-describedby={`${whyId}-count`} />
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        {!answer.revealed && <button type="button" className={PRIMARY} disabled={!canReveal(answer.pick, answer.why)} onClick={() => onChange({ ...answer, revealed: true })}>commit and reveal trade-offs</button>}
-        <span id={`${whyId}-count`} className={`text-xs tabular-nums ${chars >= MIN_JUSTIFICATION ? "text-muted" : "text-warn"}`}>
-          {chars}/{MIN_JUSTIFICATION} characters{!answer.pick && " · pick an option"}
-        </span>
-        {answer.revealed && <span className="text-xs text-muted">Your pick is locked. You can still edit the reasoning.</span>}
+      <Field label="why this one, for this brief and this time limit?" className="mt-4">
+        <Textarea rows={4} value={answer.why} aria-describedby={countId} onChange={(e) => onChange({ ...answer, why: e.target.value })} />
+      </Field>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {!answer.revealed && <Button variant="primary" disabled={!canReveal(answer.pick, answer.why)} onClick={() => onChange({ ...answer, revealed: true })}>commit and reveal trade-offs</Button>}
+        <p id={countId} className="text-xs tabular-nums text-muted">
+          {answer.revealed ? (
+            "Your pick is locked. You can still edit the reasoning."
+          ) : (
+            <>
+              {chars}/{MIN_JUSTIFICATION} characters
+              {chars < MIN_JUSTIFICATION ? ` · ${MIN_JUSTIFICATION - chars} to go` : " · long enough"}
+              {!answer.pick && " · pick an option"}
+            </>
+          )}
+        </p>
       </div>
 
-      {answer.revealed && (
-        <div className="mt-5 space-y-5 border-t border-line pt-4">
-          <p className="text-muted">No option is simply correct. Each fits some constraints and costs something.</p>
-          {d.options.map((o) => (
-            <section key={o.id}>
-              <h3>
-                {answer.pick === o.id ? <span className="text-accent">▶ </span> : <span className="text-muted">· </span>}
-                {o.label}
-                {answer.pick === o.id && <span className="text-accent"> (your pick)</span>}
-              </h3>
-              <dl className="ml-4 mt-1 grid gap-x-3 gap-y-1 text-muted sm:grid-cols-[7rem_1fr]">
-                <dt>fits when</dt>
-                <dd className="text-fg">{o.when}</dd>
-                <dt>cost</dt>
-                <dd className="text-fg">{o.cost}</dd>
-                <dt>signals</dt>
-                <dd className="text-fg">{o.signals}</dd>
-                <dt>edge case</dt>
-                <dd className="text-fg">{o.edge}</dd>
-              </dl>
-            </section>
-          ))}
-          <div>
-            <label htmlFor={followId} className="block">
-              <span className="text-muted">follow-up an interviewer would ask: </span>
-              {d.followUp}
-            </label>
-            <textarea id={followId} className={`${AREA} mt-2`} rows={4} value={answer.followUp} onChange={(e) => onChange({ ...answer, followUp: e.target.value })} />
+      {answer.revealed ? (
+        <div ref={region} tabIndex={-1} className={cx(REGION, "mt-5 border-t border-line pt-4")}>
+          <RevealedMark>No option is simply correct. Each fits some constraints and costs something.</RevealedMark>
+          <div className="mt-4 space-y-5">
+            {d.options.map((o) => {
+              const mine = answer.pick === o.id;
+              return (
+                <section key={o.id} className={cx("border-l-2 pl-3", mine ? "border-fg" : "border-line")}>
+                  <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className={cx("min-w-0", mine && "font-semibold")}>{o.label}</span>
+                    {mine && <Badge>your pick</Badge>}
+                  </h3>
+                  <dl className="mt-2 grid max-w-prose gap-x-4 gap-y-1 sm:grid-cols-[10ch_minmax(0,1fr)]">
+                    {(["when", "cost", "signals", "edge"] as const).map((k) => (
+                      <div key={k} className="contents">
+                        <dt className={cx(LABEL, "mt-1 sm:mt-0")}>{k === "when" ? "fits when" : k === "edge" ? "edge case" : k}</dt>
+                        <dd>{o[k]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              );
+            })}
           </div>
+          <Field label="follow-up an interviewer would ask" className="mt-5 border-t border-line pt-4">
+            <span className="max-w-prose">{d.followUp}</span>
+            <Textarea rows={4} value={answer.followUp} onChange={(e) => onChange({ ...answer, followUp: e.target.value })} />
+          </Field>
         </div>
+      ) : (
+        <Locked className="mt-4">Trade-offs for all {d.options.length} options, and the follow-up an interviewer would ask.</Locked>
       )}
     </Panel>
   );
@@ -298,16 +355,55 @@ function DecisionCard({ d, index, answer, onChange }: { d: Decision; index: numb
 
 const EMPTY: DecisionAnswer = { why: "", revealed: false, followUp: "" };
 
-export function DecisionsStage({ brief, attempt, update }: StageProps) {
-  const done = brief.decisions.filter((d) => attempt.decisions[d.id]?.revealed).length;
+// "3 of 8 committed" with a meter, shared by the decisions and explain steps.
+export function Tally({ done, total, word, className }: { done: number; total: number; word: string; className?: string }) {
   return (
-    <div className="space-y-8">
-      <p className="max-w-3xl text-muted" aria-live="polite">
-        Pick an option and justify it in at least {MIN_JUSTIFICATION} characters before the trade-offs appear. Write it the way you would say it to a reviewer. {done} of {brief.decisions.length} committed.
+    <div className={cx("flex items-center gap-3", className)}>
+      <p className="shrink-0 tabular-nums text-muted" aria-live="polite">
+        {done} of {total} {word}
       </p>
-      {brief.decisions.map((d, i) => (
-        <DecisionCard key={d.id} d={d} index={i} answer={attempt.decisions[d.id] ?? EMPTY} onChange={(a) => update({ decisions: { ...attempt.decisions, [d.id]: a } })} />
-      ))}
+      <Meter className="max-w-40" value={done} max={total || 1} tone={done === total ? "good" : "muted"} label={`${word} so far`} />
     </div>
+  );
+}
+
+// A column of cards with a tally. Wide screens get a pinned outline that links to each card.
+export function Cards({ title, word, items, children }: { title: string; word: string; items: { id: string; text: string; done: boolean }[]; children: ReactNode }) {
+  const done = items.filter((i) => i.done).length;
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 space-y-8 lg:pt-3">
+        <Tally className="lg:hidden" done={done} total={items.length} word={word} />
+        {children}
+      </div>
+      <div className="hidden lg:sticky lg:top-14 lg:block lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+        <Panel title={title}>
+          <Tally done={done} total={items.length} word={word} />
+          <ol className="mt-4 space-y-2 border-t border-line pt-3 text-xs">
+            {items.map((item, i) => (
+              <li key={item.id} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-2">
+                <span className={cx("tabular-nums", item.done ? "text-good" : "text-muted")} aria-hidden="true">{item.done ? "✓" : i + 1}</span>
+                <a className={cx("underline-offset-2 hover:underline", item.done && "text-muted")} href={`#${item.id}`}>
+                  {item.text}
+                  {item.done && <span className="sr-only"> ({word})</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+export function DecisionsStage({ brief, attempt, update }: StageProps) {
+  return (
+    <Cards title="decisions" word="committed" items={brief.decisions.map((d) => ({ id: `decision-${d.id}`, text: d.question, done: !!attempt.decisions[d.id]?.revealed }))}>
+      {brief.decisions.map((d, i) => (
+        <div key={d.id} id={`decision-${d.id}`}>
+          <DecisionCard d={d} index={i} total={brief.decisions.length} answer={attempt.decisions[d.id] ?? EMPTY} onChange={(a) => update({ decisions: { ...attempt.decisions, [d.id]: a } })} />
+        </div>
+      ))}
+    </Cards>
   );
 }

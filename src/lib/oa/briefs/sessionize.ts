@@ -20,7 +20,7 @@ export const sessionize = define({
         "The most engaged visitors: the IPs with the longest sessions.",
       ],
     },
-    { heading: "Notes from the brief", items: ["An IP address does not identify a person. Say how that limits your results.", "It is not pass or fail. Describing what was hard counts."] },
+    { heading: "Notes from the brief", items: ["An IP address does not identify a person. Say how that limits your results.", "It is not pass or fail. Describing what was hard counts.", "A separate optional section asks for predictions, such as expected load and session length. It is meant for machine learning applicants."] },
   ],
   deliverables: ["Your own repository with code and results", "Readable notes, in the code or beside it"],
   criteria: ["How you handle an unfamiliar framework", "How you handle messy real data", "Understanding of the transformations you use", "Your account of the difficulties"],
@@ -46,7 +46,7 @@ export const sessionize = define({
     { id: "skew", feature: "Look at skew: a few IPs with huge hit counts", hours: 0.5, tier: "should", why: "Shows you understand how the framework executes, and it affects the results too." },
     { id: "window-compare", feature: "Compare results for two window sizes", hours: 0.5, tier: "should", why: "Backs the justification the brief invites." },
     { id: "cluster", feature: "Cluster deployment, orchestration, a dashboard", hours: 2, tier: "cut", why: "Local mode on one file is enough. Nobody asked." },
-    { id: "ml", feature: "Prediction tasks from the optional machine learning section", hours: 3, tier: "cut", why: "A separate track. Skip unless you are applying for it." },
+    { id: "ml", feature: "Prediction tasks from the optional section", hours: 3, tier: "cut", why: "A separate track. Skip unless you are applying for it." },
   ],
   decisions: [
     {

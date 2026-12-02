@@ -4,21 +4,37 @@ import type { Attempt } from "./types";
 const DB = "offerready-oa";
 const STORE = "attempts";
 
+let conn: Promise<IDBDatabase> | undefined;
+
+// One connection per page. A failed open is retried on the next call.
 function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" }).createIndex("briefId", "briefId");
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      req.result.onclose = req.result.onversionchange = () => {
+        req.result.close();
+        conn = undefined;
+      };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("storage is blocked by another tab"));
+  }).catch((e) => {
+    conn = undefined;
+    throw e;
   });
+  return conn;
 }
 
+// Resolves once the transaction has committed, not just when the request succeeded.
 async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    const tx = db.transaction(STORE, mode);
+    const req = fn(tx.objectStore(STORE));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = tx.onabort = () => reject(tx.error ?? req.error);
   });
 }
 

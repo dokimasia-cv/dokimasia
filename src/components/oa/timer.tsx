@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button, HINT, Input, LABEL, cx } from "@/components/ui";
 import { coarseLabel, currentPhase, elapsedMs, formatClock, formatOffset, idleTimer, isMultiDay, pause, phaseSpans, remainingMs, start } from "@/lib/oa/timer";
 import type { Phase, TimerState } from "@/lib/oa/types";
-import { BUTTON, INPUT } from "./ui";
 
 // Re-renders once a second while the timer runs. State lives in the attempt, so it survives a reload.
 function useNow(running: boolean) {
@@ -16,32 +16,45 @@ function useNow(running: boolean) {
   return now;
 }
 
-export function Timer({ timer, limit, onChange }: { timer: TimerState; limit: number; onChange: (t: TimerState) => void }) {
+export function Timer({ timer, limit, onChange, className }: { timer: TimerState; limit: number; onChange: (t: TimerState) => void; className?: string }) {
   const ticking = useNow(timer.running);
   const [confirmReset, setConfirmReset] = useState(false);
   // While paused the clock does not depend on the current time.
   const now = timer.running ? Math.max(ticking, timer.startedAt ?? 0) : 0;
   const left = remainingMs(timer, limit, now);
   const fresh = !timer.running && timer.elapsed === 0;
-  const cls = left < 0 ? "text-bad" : left < limit * 60_000 * 0.15 ? "text-warn" : "";
+  const over = left < 0;
+  const low = !over && left < limit * 60_000 * 0.15;
+  const state = over ? "over by" : timer.running ? (low ? "low" : "left") : fresh ? "limit" : "paused";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted">{isMultiDay(limit) ? "time left" : "countdown"}</span>
-      <span role="timer" aria-live="off" className={`min-w-[5.5rem] text-base tabular-nums ${cls}`}>{formatClock(left)}</span>
+    <div role="group" aria-label="Timer" className={cx("flex items-center gap-2", className)}>
+      <span className={cx(LABEL, "mr-auto md:mr-0", over ? "text-bad!" : low && "text-warn!")}>{state}</span>
+      <span role="timer" aria-live="off" className={cx("text-base tabular-nums", over ? "text-bad" : low && "text-warn", !timer.running && !fresh && "text-muted")}>{formatClock(Math.abs(left))}</span>
+      {/* The clock ticks every second, so screen readers get this coarse line instead. */}
       <span className="sr-only" aria-live="polite">{fresh ? "" : coarseLabel(left)}</span>
       {timer.running ? (
-        <button type="button" className={BUTTON} onClick={() => onChange(pause(timer, Date.now()))}>pause</button>
+        <Button onClick={() => onChange(pause(timer, Date.now()))}>pause</Button>
       ) : (
-        <button type="button" className={BUTTON} onClick={() => onChange(start(timer, Date.now()))}>{fresh ? "start" : "resume"}</button>
+        <Button onClick={() => onChange(start(timer, Date.now()))}>{fresh ? "start" : "resume"}</Button>
       )}
       {!fresh &&
         (confirmReset ? (
-          <button type="button" className={`${BUTTON} text-bad`} onClick={() => { onChange(idleTimer()); setConfirmReset(false); }} onBlur={() => setConfirmReset(false)}>really reset?</button>
+          <Button
+            variant="danger"
+            autoFocus
+            onClick={() => {
+              onChange(idleTimer());
+              setConfirmReset(false);
+            }}
+            onBlur={() => setConfirmReset(false)}
+            onKeyDown={(e) => e.key === "Escape" && setConfirmReset(false)}
+          >
+            reset?
+          </Button>
         ) : (
-          <button type="button" className={BUTTON} onClick={() => setConfirmReset(true)}>reset</button>
+          <Button variant="ghost" onClick={() => setConfirmReset(true)}>reset</Button>
         ))}
-      {!timer.running && !fresh && <span className="text-xs text-muted">paused</span>}
     </div>
   );
 }
@@ -57,25 +70,27 @@ export function Planner({ phases, timer, limit, onChange }: { phases: Phase[]; t
 
   return (
     <div>
-      <ol className="space-y-2">
+      <ol className="divide-y divide-line sm:divide-y-0 sm:space-y-2">
         {spans.map((s, i) => (
-          <li key={s.id} className="grid grid-cols-[1rem_1fr] gap-2 sm:grid-cols-[1rem_1fr_5rem_13rem_auto] sm:items-center">
+          <li key={s.id} aria-current={i === active ? "step" : undefined} className="grid grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 py-3 first:pt-0 sm:grid-cols-[2ch_minmax(0,1fr)_7rem_13rem_auto] sm:py-0">
             <span className={i === active ? "text-accent" : "text-muted"} aria-hidden="true">{i === active ? "▶" : "·"}</span>
-            <input aria-label={`Phase ${i + 1} name`} className={`${INPUT} min-w-0`} value={s.name} onChange={(e) => set(s.id, { name: e.target.value })} />
-            <label className="col-start-2 flex items-center gap-1 sm:col-start-auto">
-              <input aria-label={`Phase ${i + 1} share`} type="number" min={0} max={999} className={`${INPUT} w-16 tabular-nums`} value={s.share} onChange={(e) => set(s.id, { share: Math.max(0, Number(e.target.value) || 0) })} />
-              <span className="text-muted">%</span>
-            </label>
-            <span className="col-start-2 text-xs text-muted tabular-nums sm:col-start-auto">
+            <Input aria-label={`Phase ${i + 1} name`} className="col-span-3 sm:col-span-1" value={s.name} onChange={(e) => set(s.id, { name: e.target.value })} />
+            <span className="col-start-2 text-xs text-muted tabular-nums sm:order-last sm:col-start-auto">
               {formatOffset(s.startMin, limit)} → {formatOffset(s.endMin, limit)}
               {i === active && <span className="text-accent"> · now</span>}
             </span>
-            <button type="button" className={`${BUTTON} col-start-2 justify-self-start sm:col-start-auto`} aria-label={`Remove phase ${i + 1}`} disabled={phases.length <= 1} onClick={() => onChange(phases.filter((p) => p.id !== s.id))}>×</button>
+            <label className="flex items-center gap-1 sm:col-start-3 sm:row-start-1">
+              <Input aria-label={`Phase ${i + 1} share`} type="number" inputMode="numeric" min={0} max={999} className="w-16! tabular-nums" value={s.share} onChange={(e) => set(s.id, { share: Math.max(0, Number(e.target.value) || 0) })} />
+              <span className="text-muted">%</span>
+            </label>
+            <Button variant="ghost" className="sm:col-start-5 sm:row-start-1" aria-label={`Remove phase ${i + 1}: ${s.name}`} disabled={phases.length <= 1} onClick={() => onChange(phases.filter((p) => p.id !== s.id))}>
+              <span aria-hidden="true">✕</span>
+            </Button>
           </li>
         ))}
       </ol>
-      <button type="button" className={`${BUTTON} mt-3`} onClick={() => onChange([...phases, { id: crypto.randomUUID(), name: "new phase", share: 10 }])}>add phase</button>
-      <p className="mt-2 text-xs text-muted">Shares are relative: they are scaled to fill the limit. {isMultiDay(limit) ? "Offsets count from the moment you start the timer, in calendar time." : "Offsets are hours:minutes from the start."}</p>
+      <Button className="mt-4" onClick={() => onChange([...phases, { id: crypto.randomUUID(), name: "new phase", share: 10 }])}>add phase</Button>
+      <p className={cx(HINT, "mt-3")}>Shares are relative: they are scaled to fill the limit. {isMultiDay(limit) ? "Offsets count from the moment you start the timer, in calendar time." : "Offsets are hours:minutes from the start."}</p>
     </div>
   );
 }

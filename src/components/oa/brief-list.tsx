@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "@/components/panel";
-import { BRIEFS } from "@/lib/oa/briefs";
+import { rate } from "@/components/scores";
+import { Alert, BUTTON, BUTTON_PRIMARY, Badge, Button, Field, HINT, Loading, Select, cx, useToast } from "@/components/ui";
+import { STAGES } from "@/lib/oa/attempt";
+import { BRIEFS, findBrief } from "@/lib/oa/briefs";
 import { CUSTOM_ID } from "@/lib/oa/custom";
-import { listAttempts } from "@/lib/oa/store";
+import { deleteAttempt, listAttempts } from "@/lib/oa/store";
 import { LEVELS, TRACKS, type Attempt, type Level, type Track } from "@/lib/oa/types";
-import { INPUT, LINK, scoreClass } from "./ui";
+import { STORAGE_ERROR, setCurrentAttempt } from "@/lib/oa/use-attempts";
+import { AttemptList } from "./attempts";
 
 const TIMES = {
   any: { label: "any length", test: () => true },
@@ -17,107 +21,161 @@ const TIMES = {
 } as const;
 type TimeKey = keyof typeof TIMES;
 
+const titleOf = (a: Attempt) => a.custom?.title ?? findBrief(a.briefId)?.title ?? "Removed brief";
+
+// What the user has done on one brief: the best reviewed score, else how far the latest attempt got.
+function BriefStatus({ attempts }: { attempts: Attempt[] }) {
+  if (!attempts.length) return null;
+  const reviewed = attempts.filter((a) => Object.values(a.rubric).some(Boolean));
+  const best = Math.max(0, ...reviewed.map((a) => a.readiness));
+  const latest = attempts[0];
+  return (
+    <>
+      <span className="text-muted">
+        {attempts.length} {attempts.length === 1 ? "attempt" : "attempts"}
+      </span>
+      {reviewed.length ? <Badge tone={rate("readiness", best).tone}>best {best} · {rate("readiness", best).word}</Badge> : <Badge>in progress · step {Math.min(latest.stage, STAGES.length - 1) + 1} of {STAGES.length}</Badge>}
+    </>
+  );
+}
+
 export function BriefList() {
+  const toast = useToast();
   const [track, setTrack] = useState<Track | "all">("all");
   const [level, setLevel] = useState<Level | "all">("all");
   const [time, setTime] = useState<TimeKey>("any");
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[] | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    listAttempts().then(setAttempts).catch(() => {});
+    listAttempts().then(setAttempts, () => {
+      setAttempts([]);
+      setError(STORAGE_ERROR.load);
+    });
   }, []);
 
   const byBrief = useMemo(() => {
-    const map = new Map<string, { count: number; best: number }>();
-    for (const a of attempts) {
-      const cur = map.get(a.briefId) ?? { count: 0, best: 0 };
-      map.set(a.briefId, { count: cur.count + 1, best: Math.max(cur.best, a.readiness) });
-    }
+    const map = new Map<string, Attempt[]>();
+    for (const a of attempts ?? []) map.set(a.briefId, [...(map.get(a.briefId) ?? []), a]);
     return map;
   }, [attempts]);
 
   const tracks = TRACKS.filter((t) => BRIEFS.some((b) => b.track === t));
-  const levels = LEVELS.filter((l) => BRIEFS.some((b) => b.level === l));
+  const levels = LEVELS.filter((l) => l !== "any" && BRIEFS.some((b) => b.level === l));
   // "any" level briefs match every level filter.
   const shown = BRIEFS.filter((b) => (track === "all" || b.track === track) && (level === "all" || b.level === level || b.level === "any") && TIMES[time].test(b.timeLimit));
-  const custom = byBrief.get(CUSTOM_ID);
+  const filtered = track !== "all" || level !== "all" || time !== "any";
+  const clear = () => {
+    setTrack("all");
+    setLevel("all");
+    setTime("any");
+  };
+  const remove = (a: Attempt) => {
+    deleteAttempt(a.id).then(
+      () => {
+        setAttempts((prev) => (prev ?? []).filter((x) => x.id !== a.id));
+        toast("attempt deleted");
+      },
+      () => setError(STORAGE_ERROR.save),
+    );
+  };
 
   return (
-    <div className="mt-10 space-y-8">
-      <Panel title="briefs">
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2">
-            track
-            <select className={INPUT} value={track} onChange={(e) => setTrack(e.target.value as Track | "all")}>
-              <option value="all">all</option>
+    <div className="space-y-8">
+      <Panel title="briefs" aside={<span className="tabular-nums" aria-live="polite">{shown.length} of {BRIEFS.length}</span>}>
+        <div className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap">
+          <Field label="track" className="sm:w-40">
+            <Select value={track} onChange={(e) => setTrack(e.target.value as Track | "all")}>
+              <option value="all">all tracks</option>
               {tracks.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            level
-            <select className={INPUT} value={level} onChange={(e) => setLevel(e.target.value as Level | "all")}>
-              <option value="all">all</option>
+            </Select>
+          </Field>
+          <Field label="level" className="sm:w-40">
+            <Select value={level} onChange={(e) => setLevel(e.target.value as Level | "all")}>
+              <option value="all">all levels</option>
               {levels.map((l) => (
                 <option key={l} value={l}>{l}</option>
               ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            time limit
-            <select className={INPUT} value={time} onChange={(e) => setTime(e.target.value as TimeKey)}>
+            </Select>
+          </Field>
+          <Field label="time limit" className="sm:w-40">
+            <Select value={time} onChange={(e) => setTime(e.target.value as TimeKey)}>
               {(Object.keys(TIMES) as TimeKey[]).map((k) => (
                 <option key={k} value={k}>{TIMES[k].label}</option>
               ))}
-            </select>
-          </label>
-          <span className="text-muted" aria-live="polite">{shown.length} of {BRIEFS.length}</span>
+            </Select>
+          </Field>
+          {filtered && <Button variant="ghost" className="justify-self-start" onClick={clear}>clear filters</Button>}
         </div>
 
-        <ul className="mt-4 divide-y divide-line border-t border-line">
-          {shown.map((b) => {
-            const stat = byBrief.get(b.id);
-            return (
-              <li key={b.id} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[1fr_auto]">
-                <div>
-                  <Link className={LINK} href={`/oa/${b.id}/`}>{b.title}</Link>
-                  <p className="mt-1 text-muted">{b.summary}</p>
+        <ul className="mt-5 divide-y divide-line border-t border-line">
+          {shown.map((b) => (
+            <li key={b.id} className="relative -mx-4 px-4 py-4 transition-colors duration-100 hover:bg-surface sm:-mx-5 sm:px-5">
+              <div className="grid gap-x-8 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="min-w-0">
+                  <h3>
+                    <Link className="font-semibold underline decoration-edge decoration-1 underline-offset-4 after:absolute after:inset-0 hover:decoration-fg" href={`/oa/${b.id}/`}>
+                      {b.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-1 max-w-prose text-muted">{b.summary}</p>
                 </div>
-                <div className="text-xs text-muted sm:text-right">
-                  <p>{b.track} · {b.level} · {b.timeLabel}</p>
-                  <p>{b.decisions.length} decisions · {b.ambiguities.length} open questions</p>
-                  {stat && (
-                    <p>
-                      {stat.count} {stat.count === 1 ? "attempt" : "attempts"} · best <span className={scoreClass(stat.best)}>{stat.best}</span>/100
-                    </p>
-                  )}
+                <div className="flex flex-wrap content-start items-center gap-1.5 text-xs md:max-w-64 md:justify-end">
+                  <Badge>{b.track}</Badge>
+                  <Badge>{b.level === "any" ? "any level" : b.level}</Badge>
+                  <Badge className="max-w-full whitespace-normal!">{b.timeLabel}</Badge>
+                  <span className="basis-full text-muted md:text-right">
+                    {b.decisions.length} decisions · {b.ambiguities.length} open questions
+                  </span>
+                  <span className="flex basis-full flex-wrap items-center gap-1.5 md:justify-end">
+                    <BriefStatus attempts={byBrief.get(b.id) ?? []} />
+                  </span>
                 </div>
-              </li>
-            );
-          })}
-          {!shown.length && <li className="py-3 text-muted">No brief matches these filters.</li>}
+              </div>
+            </li>
+          ))}
+          {!shown.length && (
+            <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 text-muted">
+              No brief matches these filters.
+              <Button onClick={clear}>clear filters</Button>
+            </li>
+          )}
         </ul>
       </Panel>
 
-      <Panel title="your own brief">
-        <p>
-          Got a take-home that is not listed? <Link className={LINK} href={`/oa/${CUSTOM_ID}/`}>Paste the assignment text</Link> and run the same steps on it: your assumptions, a scope table you fill in, and decisions picked from the topics the text mentions.
-        </p>
-        {custom && <p className="mt-2 text-xs text-muted">{custom.count} saved {custom.count === 1 ? "attempt" : "attempts"}.</p>}
-        <p className="mt-2 text-xs text-muted">Pasted text and everything you write stay in this browser.</p>
-      </Panel>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Panel title="your own brief" className="self-start">
+          <p className="max-w-prose">Got a take-home that is not listed? Paste the assignment text and run the same steps on it: your assumptions, a scope table you fill in, and decisions picked from the topics the text mentions.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link className={BUTTON_PRIMARY} href={`/oa/${CUSTOM_ID}/`}>paste a brief</Link>
+            <span className="flex flex-wrap items-center gap-1.5 text-xs">
+              <BriefStatus attempts={byBrief.get(CUSTOM_ID) ?? []} />
+            </span>
+          </div>
+          <p className={cx(HINT, "mt-3")}>Pasted text and everything you write stay in this browser.</p>
+        </Panel>
 
-      <Panel title="how it works">
-        <ol className="list-inside list-decimal space-y-1 text-muted">
-          <li>Read the brief and write down what it leaves open, before seeing our list.</li>
-          <li>Sort every feature into must, should or cut against the time limit.</li>
-          <li>For each design decision, pick an option and justify it. Then see the trade-offs of all options and answer the follow-up.</li>
-          <li>Build on your own, away from this page, with the timer or day plan.</li>
-          <li>Review your submission against a weighted checklist and the common traps.</li>
-          <li>Answer the questions you would get when asked to explain your code.</li>
-        </ol>
-      </Panel>
+        <Panel title="past attempts" aside={attempts?.length ? <span className="tabular-nums">{attempts.length}</span> : undefined} className="self-start">
+          <Alert className="mb-3">{error}</Alert>
+          {attempts === null ? (
+            <Loading>loading saved attempts</Loading>
+          ) : (
+            <AttemptList
+              items={attempts}
+              title={titleOf}
+              empty={error ? "Nothing to show." : "No attempts yet. Pick a brief above, or paste your own, and your attempts are listed here."}
+              open={(a, label) => (
+                <Link className={BUTTON} aria-label={label} href={`/oa/${a.briefId}/`} onClick={() => setCurrentAttempt(a.briefId, a.id)}>
+                  open
+                </Link>
+              )}
+              onDelete={remove}
+            />
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }
