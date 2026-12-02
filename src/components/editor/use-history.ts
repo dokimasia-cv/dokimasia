@@ -1,52 +1,77 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import type { Resume } from "@/lib/resume/types";
 
 const LIMIT = 100;
-// Keystrokes closer together than this share one undo step.
+// Keystrokes in one field closer together than this share one undo step, up to BURST_MAX in a row.
 const BURST = 800;
+const BURST_MAX = 5000;
 
-type History = { past: Resume[]; future: Resume[]; current: Resume };
+/** `step` makes the edit its own undo step (add, remove, reorder, fix). Without it the edit counts as typing. */
+export type Update = (fn: (r: Resume) => Resume, step?: boolean) => void;
 
-// Undo and redo for the editor, kept in component state. A resume that arrives from outside
-// (another saved resume, a regrade from JSON) starts a fresh history.
+type History = {
+  past: Resume[];
+  future: Resume[];
+  current: Resume;
+  /** The last value of the prop this hook has looked at. */
+  seen: Resume;
+  /** Edits handed to the owner that have not come back as the prop yet. */
+  sent: Resume[];
+};
+
+const fresh = (resume: Resume): History => ({ past: [], future: [], current: resume, seen: resume, sent: [] });
+
+// Undo and redo for the editor. The editor draws from `current` at once and hands each edit to the owner
+// in a transition, so the owner's slower work (grading, saving) never holds up a keystroke.
+// A resume that arrives from outside (another saved resume, an upload) starts a fresh history.
 export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
-  const [hist, setHist] = useState<History>({ past: [], future: [], current: resume });
-  if (resume !== hist.current) setHist({ past: [], future: [], current: resume });
+  const [hist, setHist] = useState<History>(() => fresh(resume));
+  if (resume !== hist.seen) {
+    const echo = hist.sent.indexOf(resume);
+    setHist(echo >= 0 ? { ...hist, seen: resume, sent: hist.sent.slice(echo + 1) } : fresh(resume));
+  }
 
-  const latest = useRef(resume);
+  const latest = useRef(hist.current);
   const emit = useRef(onChange);
-  const stamp = useRef(0);
+  const burst = useRef<{ at: number; from: number; el: Element | null }>({ at: 0, from: 0, el: null });
   useEffect(() => {
-    latest.current = resume;
+    latest.current = hist.current;
     emit.current = onChange;
-  }, [resume, onChange]);
+  }, [hist, onChange]);
 
-  // `merge` folds the edit into the previous undo step when it follows closely (typing).
-  const commit = useCallback((next: Resume, merge: boolean) => {
-    const prev = latest.current;
-    if (next === prev) return;
-    const now = Date.now();
-    const fold = merge && now - stamp.current < BURST;
-    stamp.current = merge ? now : 0;
+  const send = useCallback((next: Resume) => {
     latest.current = next;
-    setHist((h) => ({ past: fold && h.past.length ? h.past : [...h.past, prev].slice(-LIMIT), future: [], current: next }));
-    emit.current(next);
+    startTransition(() => emit.current(next));
   }, []);
 
-  const update = useCallback((fn: (r: Resume) => Resume, merge = true) => commit(fn(latest.current), merge), [commit]);
-  const replace = useCallback((next: Resume) => commit(next, false), [commit]);
+  const update = useCallback<Update>((fn, step = false) => {
+    const prev = latest.current;
+    const next = fn(prev);
+    if (next === prev) return;
+    const now = Date.now();
+    const b = burst.current;
+    const el = document.activeElement;
+    const fold = !step && el === b.el && now - b.at < BURST && now - b.from < BURST_MAX;
+    burst.current = step ? { at: 0, from: 0, el: null } : { at: now, from: fold ? b.from : now, el };
+    setHist((h) => ({ ...h, past: fold && h.past.length ? h.past : [...h.past, prev].slice(-LIMIT), future: [], current: next, sent: [...h.sent, next] }));
+    send(next);
+  }, [send]);
 
-  const step = (back: boolean) => {
+  const replace = useCallback((next: Resume) => update(() => next, true), [update]);
+
+  const move = (back: boolean): boolean => {
     const from = back ? hist.past : hist.future;
-    if (!from.length) return;
+    if (!from.length) return false;
     const next = back ? from[from.length - 1] : from[0];
-    stamp.current = 0;
-    latest.current = next;
-    setHist(back ? { past: from.slice(0, -1), future: [hist.current, ...hist.future], current: next } : { past: [...hist.past, hist.current], future: from.slice(1), current: next });
-    emit.current(next);
+    burst.current = { at: 0, from: 0, el: null };
+    setHist(back
+      ? { ...hist, past: from.slice(0, -1), future: [hist.current, ...hist.future], current: next, sent: [...hist.sent, next] }
+      : { ...hist, past: [...hist.past, hist.current], future: from.slice(1), current: next, sent: [...hist.sent, next] });
+    send(next);
+    return true;
   };
 
-  return { update, replace, undo: () => step(true), redo: () => step(false), canUndo: hist.past.length > 0, canRedo: hist.future.length > 0 };
+  return { current: hist.current, update, replace, undo: () => move(true), redo: () => move(false), undoSteps: hist.past.length, redoSteps: hist.future.length };
 }

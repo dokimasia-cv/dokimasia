@@ -1,13 +1,15 @@
 "use client";
 
 import { memo, useCallback } from "react";
+import { Panel } from "@/components/panel";
+import { Button, HINT, LABEL } from "@/components/ui";
 import { checkEmail, checkPhone, checkUrl } from "@/lib/edit/validate";
-import type { Award, Basics, Certificate, Education, Interest, Language, Profile, Project, Publication, Resume, SectionKey, Skill, Volunteer, Work } from "@/lib/resume/types";
+import { SECTIONS, type Award, type Basics, type Certificate, type Education, type Interest, type Language, type Profile, type Project, type Publication, type Resume, type SectionKey, type Skill, type Volunteer, type Work } from "@/lib/resume/types";
 import { sectionOrder } from "@/lib/resume/validate";
 import { Bullets } from "./bullets";
-import { Area, DateField, Entries, Field, List, Notes, SMALL, type BodyProps, type SetList } from "./fields";
-
-export type Update = (fn: (r: Resume) => Resume) => void;
+import { Area, DateField, Entries, IconButton, List, Notes, Text, type BodyProps, type SetList } from "./fields";
+import { focusSoon } from "./jump";
+import type { Update } from "./use-history";
 
 // Strips blank lines and items the list helpers keep while typing.
 export function tidy(r: Resume): Resume {
@@ -29,53 +31,56 @@ export function tidy(r: Resume): Resume {
   };
 }
 
-type ListKey = "work" | "projects" | "skills" | "education" | "volunteer" | "awards" | "certificates" | "publications" | "languages" | "interests";
-
-function useList<K extends ListKey>(update: Update, key: K): SetList<NonNullable<Resume[K]>[number]> {
+function useList<K extends SectionKey>(update: Update, key: K): SetList<NonNullable<Resume[K]>[number]> {
   return useCallback(
-    (fn) => update((r) => {
+    (fn, step) => update((r) => {
       const next = fn((r[key] ?? []) as never[]);
       return { ...r, [key]: next.length ? next : undefined };
-    }),
+    }, step),
     [update, key],
   );
 }
 
 const LABELS: Record<SectionKey, string> = { work: "experience", projects: "projects", skills: "skills", education: "education", volunteer: "volunteering", awards: "awards", certificates: "certifications", publications: "publications", languages: "languages", interests: "interests" };
+// Always in the form. The rest appear once they have an entry, and are offered under "more sections" until then.
+const CORE: readonly SectionKey[] = ["work", "projects", "skills", "education"];
+
+const span = (start?: string, end?: string, open = false) => (start || end ? `${start ?? "?"} to ${end ?? (open ? "present" : "?")}` : "");
+const count = (n: number | undefined, one: string, many = `${one}s`) => (n ? `${n} ${n === 1 ? one : many}` : "");
+const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
 
 const roleLabel = (w: Work) => [w.position, w.name].filter(Boolean).join(" @ ");
+const roleSub = (w: Work) => join(span(w.startDate, w.endDate, true), count(w.highlights?.length, "bullet"), count(w.engagements?.length, "client"));
 
-function WorkFields({ item: w, path, put, client }: BodyProps<Work> & { client?: boolean }) {
+function WorkFields({ item: w, path, put, what, client }: BodyProps<Work> & { client?: boolean }) {
   return (
     <>
-      <Field label={client ? "role (optional)" : "position"} value={w.position} path={`${path}.position`} onChange={(position) => put((x) => ({ ...x, position }))} />
-      <Field label={client ? "client" : "company"} value={w.name} onChange={(name) => put((x) => ({ ...x, name }))} />
+      <Text label={client ? "role (optional)" : "position"} value={w.position} path={`${path}.position`} onChange={(position) => put((x) => ({ ...x, position }))} />
+      <Text label={client ? "client" : "company"} value={w.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} />
       <DateField label="start" value={w.startDate} path={`${path}.startDate`} onChange={(startDate) => put((x) => ({ ...x, startDate }))} />
-      <DateField label="end (blank or present = current)" value={w.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
-      {!client && <Field label="location" value={w.location} onChange={(location) => put((x) => ({ ...x, location }))} />}
-      <Field label="url" value={w.url} path={`${path}.url`} check={checkUrl} wide={client} onChange={(url) => put((x) => ({ ...x, url }))} />
-      <Area label="summary" value={w.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
-      <Bullets label="bullets" path={`${path}.highlights`} value={w.highlights} current={!w.endDate} onChange={(highlights) => put((x) => ({ ...x, highlights }))} />
+      <DateField label="end (blank if current)" open value={w.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
+      {!client && <Text label="location" value={w.location} path={`${path}.location`} onChange={(location) => put((x) => ({ ...x, location }))} />}
+      <Text label="link" type="url" value={w.url} path={`${path}.url`} check={checkUrl} wide={client} onChange={(url) => put((x) => ({ ...x, url }))} />
+      <Area label="summary (optional)" value={w.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
+      <Bullets label="bullets" what={what} path={`${path}.highlights`} value={w.highlights} current={!w.endDate} onChange={(highlights, step) => put((x) => ({ ...x, highlights }), step)} />
     </>
   );
 }
 
 const EngagementBody = (p: BodyProps<Work>) => <WorkFields {...p} client />;
 
-function WorkBody({ item: w, path, put }: BodyProps<Work>) {
-  const setEngagements = useCallback<SetList<Work>>((fn) => put((x) => {
+function WorkBody({ item: w, path, put, what }: BodyProps<Work>) {
+  const setEngagements = useCallback<SetList<Work>>((fn, step) => put((x) => {
     const next = fn(x.engagements ?? []);
     return { ...x, engagements: next.length ? next : undefined };
-  }), [put]);
+  }, step), [put]);
   return (
     <>
-      <WorkFields item={w} path={path} put={put} />
-      <div className="space-y-2 sm:col-span-2">
-        <Entries<Work> title="client engagements" noun="client engagement" heading="h4" path={`${path}.engagements`} items={w.engagements} setList={setEngagements} label={roleLabel} Body={EngagementBody} />
-        {!!w.engagements?.length && (
-          <Field label="heading above them (optional)" value={w.engagementsTitle} onChange={(engagementsTitle) => put((x) => ({ ...x, engagementsTitle }))} />
-        )}
-      </div>
+      <WorkFields item={w} path={path} put={put} what={what} />
+      <Entries<Work> title="client engagements, for agency or contract work" noun="client" nested path={`${path}.engagements`} items={w.engagements} setList={setEngagements} label={roleLabel} sub={roleSub} Body={EngagementBody} />
+      {!!w.engagements?.length && (
+        <Text wide label="heading above the clients (optional)" value={w.engagementsTitle} path={`${path}.engagementsTitle`} onChange={(engagementsTitle) => put((x) => ({ ...x, engagementsTitle }))} />
+      )}
     </>
   );
 }
@@ -83,22 +88,22 @@ function WorkBody({ item: w, path, put }: BodyProps<Work>) {
 function ProfileBody({ item: p, path, put }: BodyProps<Profile>) {
   return (
     <>
-      <Field label="network" value={p.network} onChange={(network) => put((x) => ({ ...x, network }))} />
-      <Field label="url" value={p.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url, username: url?.split("/").filter(Boolean).pop() }))} />
+      <Text label="network" value={p.network} path={`${path}.network`} placeholder="GitHub" onChange={(network) => put((x) => ({ ...x, network }))} />
+      <Text label="link" type="url" value={p.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url, username: url?.split("/").filter(Boolean).pop() }))} />
     </>
   );
 }
 
-function ProjectBody({ item: p, path, put }: BodyProps<Project>) {
+function ProjectBody({ item: p, path, put, what }: BodyProps<Project>) {
   return (
     <>
-      <Field label="name" value={p.name} onChange={(name) => put((x) => ({ ...x, name }))} />
-      <Field label="url" value={p.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url }))} />
+      <Text label="name" value={p.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} />
+      <Text label="link" type="url" value={p.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url }))} />
       <DateField label="start (optional)" value={p.startDate} path={`${path}.startDate`} onChange={(startDate) => put((x) => ({ ...x, startDate }))} />
       <DateField label="end (optional)" value={p.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
       <List label="tech" value={p.keywords} path={`${path}.keywords`} onChange={(keywords) => put((x) => ({ ...x, keywords }))} />
       <Area label="description" value={p.description} path={`${path}.description`} onChange={(description) => put((x) => ({ ...x, description }))} rows={2} />
-      <Bullets label="bullets" path={`${path}.highlights`} value={p.highlights} current onChange={(highlights) => put((x) => ({ ...x, highlights }))} />
+      <Bullets label="bullets" what={what} path={`${path}.highlights`} value={p.highlights} current onChange={(highlights, step) => put((x) => ({ ...x, highlights }), step)} />
     </>
   );
 }
@@ -106,7 +111,7 @@ function ProjectBody({ item: p, path, put }: BodyProps<Project>) {
 function SkillBody({ item: s, path, put }: BodyProps<Skill>) {
   return (
     <>
-      <Field label="group" value={s.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} wide />
+      <Text label="group" value={s.name} path={`${path}.name`} placeholder="Languages" onChange={(name) => put((x) => ({ ...x, name }))} wide />
       <List label="skills" value={s.keywords} path={`${path}.keywords`} onChange={(keywords) => put((x) => ({ ...x, keywords }))} />
     </>
   );
@@ -115,26 +120,26 @@ function SkillBody({ item: s, path, put }: BodyProps<Skill>) {
 function EducationBody({ item: e, path, put }: BodyProps<Education>) {
   return (
     <>
-      <Field label="institution" value={e.institution} onChange={(institution) => put((x) => ({ ...x, institution }))} wide />
-      <Field label="degree" value={e.studyType} onChange={(studyType) => put((x) => ({ ...x, studyType }))} />
-      <Field label="area" value={e.area} onChange={(area) => put((x) => ({ ...x, area }))} />
+      <Text label="institution" value={e.institution} path={`${path}.institution`} onChange={(institution) => put((x) => ({ ...x, institution }))} wide />
+      <Text label="degree" value={e.studyType} path={`${path}.studyType`} placeholder="BS" onChange={(studyType) => put((x) => ({ ...x, studyType }))} />
+      <Text label="area" value={e.area} path={`${path}.area`} onChange={(area) => put((x) => ({ ...x, area }))} />
       <DateField label="start" value={e.startDate} path={`${path}.startDate`} onChange={(startDate) => put((x) => ({ ...x, startDate }))} />
       <DateField label="end" value={e.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
-      <Field label="gpa or grade" value={e.score} path={`${path}.score`} onChange={(score) => put((x) => ({ ...x, score }))} />
+      <Text label="gpa or grade (optional)" value={e.score} path={`${path}.score`} onChange={(score) => put((x) => ({ ...x, score }))} />
     </>
   );
 }
 
-function VolunteerBody({ item: v, path, put }: BodyProps<Volunteer>) {
+function VolunteerBody({ item: v, path, put, what }: BodyProps<Volunteer>) {
   return (
     <>
-      <Field label="role" value={v.position} onChange={(position) => put((x) => ({ ...x, position }))} />
-      <Field label="organisation" value={v.organization} onChange={(organization) => put((x) => ({ ...x, organization }))} />
+      <Text label="role" value={v.position} path={`${path}.position`} onChange={(position) => put((x) => ({ ...x, position }))} />
+      <Text label="organisation" value={v.organization} path={`${path}.organization`} onChange={(organization) => put((x) => ({ ...x, organization }))} />
       <DateField label="start" value={v.startDate} path={`${path}.startDate`} onChange={(startDate) => put((x) => ({ ...x, startDate }))} />
-      <DateField label="end (blank or present = current)" value={v.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
-      <Field label="url" value={v.url} path={`${path}.url`} check={checkUrl} wide onChange={(url) => put((x) => ({ ...x, url }))} />
-      <Area label="summary" value={v.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
-      <Bullets label="bullets" path={`${path}.highlights`} value={v.highlights} current={!v.endDate} onChange={(highlights) => put((x) => ({ ...x, highlights }))} />
+      <DateField label="end (blank if current)" open value={v.endDate} path={`${path}.endDate`} onChange={(endDate) => put((x) => ({ ...x, endDate }))} />
+      <Text label="link" type="url" value={v.url} path={`${path}.url`} check={checkUrl} wide onChange={(url) => put((x) => ({ ...x, url }))} />
+      <Area label="summary (optional)" value={v.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
+      <Bullets label="bullets" what={what} path={`${path}.highlights`} value={v.highlights} current={!v.endDate} onChange={(highlights, step) => put((x) => ({ ...x, highlights }), step)} />
     </>
   );
 }
@@ -142,10 +147,10 @@ function VolunteerBody({ item: v, path, put }: BodyProps<Volunteer>) {
 function AwardBody({ item: a, path, put }: BodyProps<Award>) {
   return (
     <>
-      <Field label="title" value={a.title} onChange={(title) => put((x) => ({ ...x, title }))} />
-      <Field label="awarded by" value={a.awarder} onChange={(awarder) => put((x) => ({ ...x, awarder }))} />
+      <Text label="title" value={a.title} path={`${path}.title`} onChange={(title) => put((x) => ({ ...x, title }))} />
+      <Text label="awarded by" value={a.awarder} path={`${path}.awarder`} onChange={(awarder) => put((x) => ({ ...x, awarder }))} />
       <DateField label="date" value={a.date} path={`${path}.date`} onChange={(date) => put((x) => ({ ...x, date }))} />
-      <Area label="summary" value={a.summary} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
+      <Area label="summary (optional)" value={a.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
     </>
   );
 }
@@ -153,10 +158,10 @@ function AwardBody({ item: a, path, put }: BodyProps<Award>) {
 function CertificateBody({ item: c, path, put }: BodyProps<Certificate>) {
   return (
     <>
-      <Field label="name" value={c.name} onChange={(name) => put((x) => ({ ...x, name }))} />
-      <Field label="issuer" value={c.issuer} onChange={(issuer) => put((x) => ({ ...x, issuer }))} />
+      <Text label="name" value={c.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} />
+      <Text label="issuer" value={c.issuer} path={`${path}.issuer`} onChange={(issuer) => put((x) => ({ ...x, issuer }))} />
       <DateField label="date" value={c.date} path={`${path}.date`} onChange={(date) => put((x) => ({ ...x, date }))} />
-      <Field label="url" value={c.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url }))} />
+      <Text label="link" type="url" value={c.url} path={`${path}.url`} check={checkUrl} onChange={(url) => put((x) => ({ ...x, url }))} />
     </>
   );
 }
@@ -164,119 +169,155 @@ function CertificateBody({ item: c, path, put }: BodyProps<Certificate>) {
 function PublicationBody({ item: p, path, put }: BodyProps<Publication>) {
   return (
     <>
-      <Field label="title" value={p.name} onChange={(name) => put((x) => ({ ...x, name }))} wide />
-      <Field label="publisher or venue" value={p.publisher} onChange={(publisher) => put((x) => ({ ...x, publisher }))} />
+      <Text label="title" value={p.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} wide />
+      <Text label="publisher or venue" value={p.publisher} path={`${path}.publisher`} onChange={(publisher) => put((x) => ({ ...x, publisher }))} />
       <DateField label="date" value={p.releaseDate} path={`${path}.releaseDate`} onChange={(releaseDate) => put((x) => ({ ...x, releaseDate }))} />
-      <Field label="url" value={p.url} path={`${path}.url`} check={checkUrl} wide onChange={(url) => put((x) => ({ ...x, url }))} />
-      <Area label="summary" value={p.summary} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
+      <Text label="link" type="url" value={p.url} path={`${path}.url`} check={checkUrl} wide onChange={(url) => put((x) => ({ ...x, url }))} />
+      <Area label="summary (optional)" value={p.summary} path={`${path}.summary`} onChange={(summary) => put((x) => ({ ...x, summary }))} rows={2} />
     </>
   );
 }
 
-function LanguageBody({ item: l, put }: BodyProps<Language>) {
+function LanguageBody({ item: l, path, put }: BodyProps<Language>) {
   return (
     <>
-      <Field label="language" value={l.language} onChange={(language) => put((x) => ({ ...x, language }))} />
-      <Field label="fluency" value={l.fluency} onChange={(fluency) => put((x) => ({ ...x, fluency }))} />
+      <Text label="language" value={l.language} path={`${path}.language`} onChange={(language) => put((x) => ({ ...x, language }))} />
+      <Text label="fluency" value={l.fluency} path={`${path}.fluency`} placeholder="Native, fluent, B2" onChange={(fluency) => put((x) => ({ ...x, fluency }))} />
     </>
   );
 }
 
-function InterestBody({ item: n, put }: BodyProps<Interest>) {
+function InterestBody({ item: n, path, put }: BodyProps<Interest>) {
   return (
     <>
-      <Field label="interest" value={n.name} onChange={(name) => put((x) => ({ ...x, name }))} wide />
-      <List label="details" value={n.keywords} onChange={(keywords) => put((x) => ({ ...x, keywords }))} />
+      <Text label="interest" value={n.name} path={`${path}.name`} onChange={(name) => put((x) => ({ ...x, name }))} wide />
+      <List label="details" value={n.keywords} path={`${path}.keywords`} onChange={(keywords) => put((x) => ({ ...x, keywords }))} />
     </>
   );
 }
+
+const profileLabel = (p: Profile) => p.network ?? p.url ?? "";
+const profileSub = (p: Profile) => (p.network ? p.url ?? "" : "");
 
 const BasicsFields = memo(function BasicsFields({ basics: b, emphasis, update }: { basics: Basics; emphasis?: string[]; update: Update }) {
   const setB = (patch: Partial<Basics>) => update((r) => ({ ...r, basics: { ...r.basics, ...patch } }));
-  const setProfiles = useCallback<SetList<Profile>>((fn) => update((r) => {
+  const setProfiles = useCallback<SetList<Profile>>((fn, step) => update((r) => {
     const next = fn(r.basics.profiles ?? []);
     return { ...r, basics: { ...r.basics, profiles: next.length ? next : undefined } };
-  }), [update]);
+  }, step), [update]);
   return (
     <>
-      <section className="grid gap-2 sm:grid-cols-2" aria-label="contact and headline">
-        <Field label="name" value={b.name} onChange={(name) => setB({ name })} />
-        <Field label="headline" value={b.label} onChange={(label) => setB({ label })} />
-        <Field label="email" type="email" value={b.email} path="basics.email" check={checkEmail} onChange={(email) => setB({ email })} />
-        <Field label="phone" type="tel" value={b.phone} path="basics.phone" check={checkPhone} onChange={(phone) => setB({ phone })} />
-        <Field label="website" value={b.url} path="basics.url" check={checkUrl} onChange={(url) => setB({ url })} />
-        <Field label="location (city, region or country)" value={b.location?.address ?? b.location?.city} path="basics.location" onChange={(address) => setB({ location: address ? { ...b.location, address } : undefined })} />
-        <Area label="summary" value={b.summary} path="basics.summary" onChange={(summary) => setB({ summary })} />
-        <List
-          label="bold keywords, bolded everywhere they appear"
-          value={emphasis}
-          onChange={(next) => update((r) => ({ ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, emphasis: next } } }))}
-        />
-      </section>
-      <Entries<Profile> title="profiles" noun="profile" path="basics.profiles" items={b.profiles} setList={setProfiles} label={profileLabel} Body={ProfileBody} />
+      <Panel title="contact">
+        <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2" data-path="basics">
+          <Text label="name" autoComplete="name" value={b.name} path="basics.name" onChange={(name) => setB({ name })} />
+          <Text label="headline" value={b.label} path="basics.label" placeholder="Backend Engineer" onChange={(label) => setB({ label })} />
+          <Text label="email" type="email" autoComplete="email" value={b.email} path="basics.email" check={checkEmail} onChange={(email) => setB({ email })} />
+          <Text label="phone" type="tel" autoComplete="tel" value={b.phone} path="basics.phone" check={checkPhone} onChange={(phone) => setB({ phone })} />
+          <Text label="website" type="url" autoComplete="url" value={b.url} path="basics.url" check={checkUrl} onChange={(url) => setB({ url })} />
+          <Text label="location" value={b.location?.address ?? b.location?.city} path="basics.location" placeholder="City, region or country" onChange={(address) => setB({ location: address ? { ...b.location, address } : undefined })} />
+          <Area label="summary (optional)" value={b.summary} path="basics.summary" onChange={(summary) => setB({ summary })} />
+          <List
+            label="bold keywords, bolded wherever they appear"
+            value={emphasis}
+            path="meta.offerready.emphasis"
+            onChange={(next) => update((r) => ({ ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, emphasis: next } } }))}
+          />
+        </div>
+      </Panel>
+      <Entries<Profile> title="profiles" noun="profile" path="basics.profiles" items={b.profiles} setList={setProfiles} label={profileLabel} sub={profileSub} Body={ProfileBody} />
     </>
   );
 });
-
-const profileLabel = (p: Profile) => p.url ?? p.network ?? "";
 
 // The order sections print in. The form itself keeps a fixed order so fields do not jump around.
 const SectionOrder = memo(function SectionOrder({ used, update }: { /** Sections that have entries, in print order, space separated. */ used: string; update: Update }) {
   const shown = used.split(" ").filter(Boolean) as SectionKey[];
   if (shown.length < 2) return null;
-  const move = (key: SectionKey, d: number) => update((r) => {
-    const all = sectionOrder(r);
-    const present = all.filter((k) => r[k]?.length);
-    const swap = present[present.indexOf(key) + d];
-    if (!swap) return r;
-    const next = [...all];
-    const [i, j] = [next.indexOf(key), next.indexOf(swap)];
-    [next[i], next[j]] = [next[j], next[i]];
-    return { ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, sectionOrder: next } } };
-  });
+  const move = (key: SectionKey, d: number) => {
+    update((r) => {
+      const all = sectionOrder(r);
+      const present = all.filter((k) => r[k]?.length);
+      const swap = present[present.indexOf(key) + d];
+      if (!swap) return r;
+      const next = [...all];
+      const [i, j] = [next.indexOf(key), next.indexOf(swap)];
+      [next[i], next[j]] = [next[j], next[i]];
+      return { ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, sectionOrder: next } } };
+    }, true);
+    focusSoon([`[data-order="${key}"] [data-act="${d < 0 ? "up" : "down"}"]`]);
+  };
   return (
-    <section>
-      <h3 className="font-bold">section order</h3>
-      <p className="text-xs text-muted">The order sections appear in the exported file.</p>
-      <ol className="mt-1 flex flex-wrap gap-2">
-        {shown.map((key, i) => (
-          <li key={key} className="flex items-center gap-1 border border-line px-2 py-1">
-            <span>{i + 1}. {LABELS[key]}</span>
-            <button type="button" className={SMALL} disabled={i === 0} onClick={() => move(key, -1)} aria-label={`move ${LABELS[key]} earlier`}>←</button>
-            <button type="button" className={SMALL} disabled={i === shown.length - 1} onClick={() => move(key, 1)} aria-label={`move ${LABELS[key]} later`}>→</button>
-          </li>
-        ))}
-      </ol>
-      <Notes path="meta.offerready.sectionOrder" />
-    </section>
+    <Panel title="section order">
+      <div data-path="meta.offerready.sectionOrder" className="space-y-2">
+        <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
+        <Notes path="meta.offerready.sectionOrder" />
+        <ol className="flex flex-wrap gap-2">
+          {shown.map((key, i) => (
+            <li key={key} data-order={key} className="flex items-center border border-line pl-2">
+              <span className="mr-1"><span className="tabular-nums text-muted">{i + 1}</span> {LABELS[key]}</span>
+              <IconButton act="up" label={`move ${LABELS[key]} earlier`} off={i === 0} onClick={() => move(key, -1)}>←</IconButton>
+              <IconButton act="down" label={`move ${LABELS[key]} later`} off={i === shown.length - 1} onClick={() => move(key, 1)}>→</IconButton>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Panel>
   );
 });
 
-export function ResumeForm({ resume, update }: { resume: Resume; update: Update }) {
+// Sections with no entries yet, offered as one row of buttons so six empty panels do not pad the form.
+const MoreSections = memo(function MoreSections({ unused, update }: { /** Space separated. */ unused: string; update: Update }) {
+  const keys = unused.split(" ").filter(Boolean) as SectionKey[];
+  if (!keys.length) return null;
   return (
-    <div className="space-y-6">
+    <Panel title="more sections">
+      <p className={LABEL}>Add one only if it earns the space.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {keys.map((key) => (
+          <Button
+            key={key}
+            data-add={key}
+            onClick={() => {
+              update((r) => ({ ...r, [key]: [{}] }), true);
+              focusSoon([`[data-path="${key}[0]"] [role="group"] :is(input, textarea)`]);
+            }}
+          >
+            + {LABELS[key]}
+          </Button>
+        ))}
+      </div>
+    </Panel>
+  );
+});
+
+const SECTION_PROPS = {
+  work: { noun: "role", label: roleLabel, sub: roleSub, Body: WorkBody },
+  projects: { noun: "project", label: (p: Project) => p.name ?? "", sub: (p: Project) => join(p.keywords?.slice(0, 4).join(", "), count(p.highlights?.length, "bullet")), Body: ProjectBody },
+  skills: { noun: "skill group", label: (s: Skill) => s.name ?? s.keywords?.slice(0, 3).join(", ") ?? "", sub: (s: Skill) => (s.name ? s.keywords?.join(", ") ?? "" : ""), Body: SkillBody },
+  education: { noun: "education entry", label: (e: Education) => e.institution ?? "", sub: (e: Education) => join([e.studyType, e.area].filter(Boolean).join(" "), span(e.startDate, e.endDate)), Body: EducationBody },
+  volunteer: { noun: "volunteer role", label: (v: Volunteer) => [v.position, v.organization].filter(Boolean).join(" @ "), sub: (v: Volunteer) => join(span(v.startDate, v.endDate, true), count(v.highlights?.length, "bullet")), Body: VolunteerBody },
+  awards: { noun: "award", label: (a: Award) => a.title ?? "", sub: (a: Award) => join(a.awarder, a.date), Body: AwardBody },
+  certificates: { noun: "certification", label: (c: Certificate) => c.name ?? "", sub: (c: Certificate) => join(c.issuer, c.date), Body: CertificateBody },
+  publications: { noun: "publication", label: (p: Publication) => p.name ?? "", sub: (p: Publication) => join(p.publisher, p.releaseDate), Body: PublicationBody },
+  languages: { noun: "language", label: (l: Language) => l.language ?? "", sub: (l: Language) => l.fluency ?? "", Body: LanguageBody },
+  interests: { noun: "interest", label: (n: Interest) => n.name ?? "", sub: (n: Interest) => n.keywords?.join(", ") ?? "", Body: InterestBody },
+} as const;
+
+function Section<K extends SectionKey>({ id, resume, update }: { id: K; resume: Resume; update: Update }) {
+  type Item = NonNullable<Resume[K]>[number];
+  const p = SECTION_PROPS[id] as unknown as { noun: string; label: (x: Item) => string; sub: (x: Item) => string; Body: React.ComponentType<BodyProps<Item>> };
+  return <Entries<Item> title={LABELS[id]} noun={p.noun} path={id} items={resume[id] as Item[] | undefined} setList={useList(update, id)} label={p.label} sub={p.sub} Body={p.Body} />;
+}
+
+export function ResumeForm({ resume, update }: { resume: Resume; update: Update }) {
+  const has = (k: SectionKey) => !!resume[k]?.length;
+  const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));
+  return (
+    <div className="min-w-0 space-y-8">
       <BasicsFields basics={resume.basics} emphasis={resume.meta?.offerready?.emphasis} update={update} />
-      <SectionOrder used={sectionOrder(resume).filter((k) => resume[k]?.length).join(" ")} update={update} />
-      <Entries<Work> title="experience" noun="role" path="work" items={resume.work} setList={useList(update, "work")} label={roleLabel} Body={WorkBody} />
-      <Entries<Project> title="projects" noun="project" path="projects" items={resume.projects} setList={useList(update, "projects")} label={projectLabel} Body={ProjectBody} />
-      <Entries<Skill> title="skills" noun="skill group" path="skills" items={resume.skills} setList={useList(update, "skills")} label={skillLabel} Body={SkillBody} />
-      <Entries<Education> title="education" noun="education entry" path="education" items={resume.education} setList={useList(update, "education")} label={educationLabel} Body={EducationBody} />
-      <Entries<Volunteer> title="volunteering" noun="volunteer role" path="volunteer" items={resume.volunteer} setList={useList(update, "volunteer")} label={volunteerLabel} Body={VolunteerBody} />
-      <Entries<Award> title="awards" noun="award" path="awards" items={resume.awards} setList={useList(update, "awards")} label={awardLabel} Body={AwardBody} />
-      <Entries<Certificate> title="certifications" noun="certification" path="certificates" items={resume.certificates} setList={useList(update, "certificates")} label={certificateLabel} Body={CertificateBody} />
-      <Entries<Publication> title="publications" noun="publication" path="publications" items={resume.publications} setList={useList(update, "publications")} label={publicationLabel} Body={PublicationBody} />
-      <Entries<Language> title="languages" noun="language" path="languages" items={resume.languages} setList={useList(update, "languages")} label={languageLabel} Body={LanguageBody} />
-      <Entries<Interest> title="interests" noun="interest" path="interests" items={resume.interests} setList={useList(update, "interests")} label={interestLabel} Body={InterestBody} />
+      {[...CORE, ...shown.filter((k) => !CORE.includes(k))].map((k) => <Section key={k} id={k} resume={resume} update={update} />)}
+      <MoreSections unused={SECTIONS.filter((k) => !shown.includes(k)).join(" ")} update={update} />
+      <SectionOrder used={sectionOrder(resume).filter(has).join(" ")} update={update} />
     </div>
   );
 }
-
-const projectLabel = (p: Project) => p.name ?? "";
-const skillLabel = (s: Skill) => s.name ?? s.keywords?.slice(0, 3).join(", ") ?? "";
-const educationLabel = (e: Education) => e.institution ?? "";
-const volunteerLabel = (v: Volunteer) => [v.position, v.organization].filter(Boolean).join(" @ ");
-const awardLabel = (a: Award) => a.title ?? "";
-const certificateLabel = (c: Certificate) => c.name ?? "";
-const publicationLabel = (p: Publication) => p.name ?? "";
-const languageLabel = (l: Language) => [l.language, l.fluency].filter(Boolean).join(", ");
-const interestLabel = (n: Interest) => n.name ?? "";

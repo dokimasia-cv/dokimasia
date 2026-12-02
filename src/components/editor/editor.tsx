@@ -1,7 +1,9 @@
 "use client";
 
 import { pdf } from "@react-pdf/renderer";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Panel } from "@/components/panel";
+import { Alert, Badge, Button, HINT, LABEL, cx, useToast } from "@/components/ui";
 import { applyFixes } from "@/lib/edit/fixes";
 import { grade, type GradeResult } from "@/lib/grade";
 import { REGIONS, isRegion, maxPages } from "@/lib/grade/region";
@@ -13,10 +15,10 @@ import type { DocType, Region, Resume } from "@/lib/resume/types";
 import { countUnder, HelpContext, indexFindings, type EditorHelp } from "./context";
 import { FixPanel } from "./fix-panel";
 import { ResumeForm, tidy } from "./form";
+import { clearJump, focusPath, focusSoon, onJump, pendingJump } from "./jump";
 import { PasteImport } from "./paste-import";
+import { Preview } from "./preview";
 import { useHistory } from "./use-history";
-
-const BUTTON = "border border-line px-3 py-1 hover:border-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40";
 
 type Props = {
   resume: Resume;
@@ -38,111 +40,185 @@ function words(r: Resume): number {
   return wordCount(parts.filter(Boolean).join(" "));
 }
 
+const VIEWS = ["form", "preview"] as const;
+type TextField = HTMLInputElement | HTMLTextAreaElement;
+
 // Loaded only on the edit tab, so react-pdf stays out of the grader bundle.
-export default function Editor({ resume, onChange, result, region: regionProp, docType: docTypeProp }: Props) {
-  const [url, setUrl] = useState<string | null>(null);
+export default function Editor({ resume: saved, onChange, result, region: regionProp, docType: docTypeProp }: Props) {
+  const toast = useToast();
+  const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState(0);
+  const [view, setView] = useState<(typeof VIEWS)[number]>("form");
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
-  const { update, replace, undo, redo, canUndo, canRedo } = useHistory(resume, onChange);
+  const [said, setSaid] = useState("");
+  // `resume` is the editor's own copy, a keystroke ahead of the one the shell has saved and graded.
+  const { current: resume, update, replace, undo, redo, undoSteps, redoSteps } = useHistory(saved, onChange);
 
   const meta = resume.meta?.offerready;
   const region = regionProp ?? (isRegion(meta?.region) ? meta.region : "us");
   const docType: DocType = docTypeProp ?? (meta?.docType === "cv" ? "cv" : "resume");
 
-  // Typing stays ahead of grading: the grade runs on a deferred copy.
+  // Typing stays ahead of everything derived from the text: grading, the word count and the PDF.
   const deferred = useDeferredValue(resume);
   const own = useMemo(() => (result === undefined ? grade(deferred, { region, docType, stage: deferred.meta?.offerready?.stage }) : null), [result, deferred, region, docType]);
   const graded = result ?? own;
+  const printed = useMemo(() => tidy(deferred), [deferred]);
+  const count = useMemo(() => words(deferred), [deferred]);
 
-  const fix = useCallback((id: string, paths?: string[]) => update((r) => applyFixes(r, [id], paths).resume, false), [update]);
+  const fix = useCallback((id: string, paths?: string[]) => {
+    let n = 0;
+    update((r) => {
+      const out = applyFixes(r, [id], paths);
+      n = out.changes.length;
+      return out.resume;
+    }, true);
+    toast(n ? `fixed ${n} ${n === 1 ? "place" : "places"}. undo brings it back` : "nothing to fix");
+  }, [update, toast]);
   const help = useMemo<EditorHelp>(() => {
     const map = indexFindings(graded);
     return { at: (path) => map.get(path) ?? [], under: (path) => countUnder(map, path), fix };
   }, [graded, fix]);
 
+  // "edit" on a finding: entries on the way open themselves first, then the field takes focus.
   useEffect(() => {
-    let live = true;
-    let made: string | null = null;
-    const t = setTimeout(async () => {
-      try {
-        const blob = await pdf(<ClassicPdf resume={tidy(resume)} />).toBlob();
-        // Page objects are written uncompressed, so they can be counted in the file itself.
-        const count = (await blob.text()).match(/\/Type\s*\/Page\b(?!s)/g)?.length ?? 0;
-        if (!live) return;
-        made = URL.createObjectURL(blob);
-        setUrl(made);
-        setPages(count);
-        setError("");
-      } catch (e) {
-        if (live) setError(e instanceof Error ? e.message : String(e));
-      }
-    }, 500);
-    return () => {
-      live = false;
-      clearTimeout(t);
-      if (made) URL.revokeObjectURL(made);
+    const go = () => {
+      const path = pendingJump();
+      if (!path) return;
+      setView("form");
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (root.current && focusPath(root.current, path)) clearJump();
+      }));
     };
-  }, [resume]);
+    go();
+    return onJump(go);
+  }, []);
 
-  const name = slug(resume.basics.name);
-  const empty = !resume.work?.length && !resume.education?.length && !resume.projects?.length && !resume.skills?.length;
-  const target = maxPages(REGIONS[region], graded?.stage ?? "early", docType);
-  const count = words(deferred);
+  // Undo and redo replace the text under the caret, which would send the caret to the end of the field.
+  const caret = useRef<{ el: TextField; before: string } | null>(null);
+  useLayoutEffect(() => {
+    const c = caret.current;
+    if (!c) return;
+    caret.current = null;
+    const { el, before } = c;
+    if (!el.isConnected) {
+      // The field itself was undone away. Land on the nearest thing that is still there.
+      if (root.current && el.dataset.path) focusPath(root.current, el.dataset.path, false);
+      return;
+    }
+    const after = el.value;
+    if (after === before || el.type === "email") return;
+    let tail = 0;
+    while (tail < after.length && tail < before.length && after[after.length - 1 - tail] === before[before.length - 1 - tail]) tail++;
+    el.setSelectionRange(after.length - tail, after.length - tail);
+  });
+
+  function step(back: boolean) {
+    const el = document.activeElement;
+    if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && root.current?.contains(el)) caret.current = { el, before: el.value };
+    const left = (back ? undoSteps : redoSteps) - 1;
+    if (!(back ? undo() : redo())) {
+      caret.current = null;
+      setSaid(back ? "Nothing to undo." : "Nothing to redo.");
+      return;
+    }
+    setSaid(`${back ? "Undone" : "Redone"}. ${left} more to ${back ? "undo" : "redo"}.`);
+  }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    // Fields that keep their own text (the paste box) keep the browser's undo.
+    // Fields that keep their own text (the paste box, a half-typed date) keep the browser's undo.
     if (!(e.metaKey || e.ctrlKey) || e.altKey || (e.target as HTMLElement).closest("[data-native-undo]")) return;
     const key = e.key.toLowerCase();
-    if (key === "z" || key === "y") {
-      e.preventDefault();
-      if (key === "y" || e.shiftKey) redo();
-      else undo();
+    if (key !== "z" && key !== "y") return;
+    // The form's text lives in the history, so the browser's own undo would fight it. Always take the key.
+    e.preventDefault();
+    step(!(key === "y" || e.shiftKey));
+  }
+
+  const name = slug(resume.basics.name);
+  const save = (data: Blob, ext: string) => {
+    download(data, `${name}_resume.${ext}`);
+    toast(`saved ${name}_resume.${ext}`);
+  };
+  async function exportPdf() {
+    setExporting(true);
+    setError("");
+    try {
+      save(await pdf(<ClassicPdf resume={tidy(resume)} />).toBlob(), "pdf");
+    } catch (e) {
+      setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setExporting(false);
     }
   }
 
+  const empty = !resume.work?.length && !resume.education?.length && !resume.projects?.length && !resume.skills?.length;
+  const target = maxPages(REGIONS[region], graded?.stage ?? "early", docType);
+  const over = pages > target;
+
   return (
     <HelpContext.Provider value={help}>
-      <div className="grid gap-6 lg:grid-cols-2" onKeyDown={onKeyDown}>
-        <div>
-          <div className="mb-4 space-y-2">
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={BUTTON} disabled={!canUndo} onClick={undo} title="Ctrl or Cmd + Z">undo</button>
-              <button type="button" className={BUTTON} disabled={!canRedo} onClick={redo} title="Shift + Ctrl or Cmd + Z">redo</button>
-              <button
-                type="button"
-                className={BUTTON}
-                onClick={async () => download(await pdf(<ClassicPdf resume={tidy(resume)} />).toBlob(), `${name}_resume.pdf`)}
-              >
-                export pdf
-              </button>
-              <button type="button" className={BUTTON} onClick={() => download(new Blob([toMarkdown(tidy(resume))], { type: "text/markdown" }), `${name}_resume.md`)}>
-                export markdown
-              </button>
-              <button type="button" className={BUTTON} onClick={() => download(new Blob([JSON.stringify(tidy(resume), null, 2)], { type: "application/json" }), `${name}_resume.json`)}>
-                export json
-              </button>
-            </div>
-            <FixPanel resume={resume} onApply={replace} />
-            <p className="text-xs text-muted" role="status">
-              {count} words
-              {pages > 0 && (
-                <>
-                  {" · "}
-                  {pages} {pages === 1 ? "page" : "pages"} in this template, {pages > target ? `over the ${target} page target` : `within the ${target} page target`} for {REGIONS[region].label}
-                </>
-              )}
-            </p>
-            {empty && <PasteImport onImport={replace} />}
+      <div ref={root} className="min-w-0" onKeyDown={onKeyDown}>
+        <div role="toolbar" aria-label="Editor" className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line pb-4">
+          <div className="flex gap-2">
+            <Button aria-disabled={!undoSteps || undefined} aria-keyshortcuts="Control+Z Meta+Z" title="Ctrl or Cmd + Z" onClick={() => step(true)}>undo</Button>
+            <Button aria-disabled={!redoSteps || undefined} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title="Shift + Ctrl or Cmd + Z" onClick={() => step(false)}>redo</Button>
           </div>
-          <ResumeForm resume={resume} update={update} />
+          <FixPanel
+            resume={resume}
+            onApply={(next, n) => {
+              replace(next);
+              toast(`applied ${n} ${n === 1 ? "fix" : "fixes"}. undo brings them back`);
+            }}
+          />
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            <span className="tabular-nums">{count} {count === 1 ? "word" : "words"}</span>
+            {pages > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{pages} {pages === 1 ? "page" : "pages"}</span>
+                <Badge tone={over ? "warn" : "muted"}>{over ? `over the ${target} page target` : `within the ${target} page target`}</Badge>
+              </>
+            )}
+          </p>
+          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <span className={LABEL}>export</span>
+            <Button busy={exporting} onClick={exportPdf}>pdf</Button>
+            <Button onClick={() => save(new Blob([toMarkdown(tidy(resume))], { type: "text/markdown" }), "md")}>markdown</Button>
+            <Button onClick={() => save(new Blob([JSON.stringify(tidy(resume), null, 2)], { type: "application/json" }), "json")}>json</Button>
+          </div>
         </div>
-        <div className="lg:sticky lg:top-4 lg:self-start">
-          {error && <p role="alert" className="text-bad">{error}</p>}
-          {url ? (
-            <iframe title="PDF preview" src={`${url}#toolbar=0&navpanes=0&view=FitH`} className="h-[80vh] w-full border border-line bg-white" />
-          ) : (
-            <p className="text-muted">rendering preview…</p>
-          )}
+        <p role="status" className="sr-only">{said}</p>
+        <Alert className="mt-3">{error}</Alert>
+
+        <div role="group" aria-label="Show" className="mt-4 flex text-xs lg:hidden">
+          {VIEWS.map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} className={cx("min-h-10 flex-1 cursor-pointer border px-3", view === v ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")} onClick={() => setView(v)}>
+              {v}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid min-w-0 gap-8 lg:mt-8 lg:grid-cols-2">
+          <div className={cx("min-w-0 space-y-8 lg:block", view !== "form" && "hidden")}>
+            {empty && (
+              <Panel title="start">
+                <p className={HINT}>Fill in the form below, or paste the text of a resume you already have and fix up what the parser read.</p>
+                <div className="mt-2">
+                  <PasteImport
+                    open
+                    onImport={(next) => {
+                      replace(next);
+                      focusSoon(['[data-path="basics.name"]']);
+                      toast("read the pasted text. check each section");
+                    }}
+                  />
+                </div>
+              </Panel>
+            )}
+            <ResumeForm resume={resume} update={update} />
+          </div>
+          <Preview resume={printed} onPages={setPages} className={cx("lg:sticky lg:top-16 lg:block lg:self-start", view !== "preview" && "hidden")} />
         </div>
       </div>
     </HelpContext.Provider>

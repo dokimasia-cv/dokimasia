@@ -1,29 +1,70 @@
 "use client";
 
-import { memo, useCallback, useId, useState, type ComponentType } from "react";
+import { memo, useCallback, useEffect, useId, useState, type ComponentType, type ReactNode } from "react";
+import { Panel } from "@/components/panel";
+import { Badge, Button, Input, LABEL, Textarea, cx, useToast } from "@/components/ui";
 import { readDate } from "@/lib/edit/dates";
 import { getFix } from "@/lib/edit/fixes";
 import { checkDate } from "@/lib/edit/validate";
 import { useHelp } from "./context";
+import { focusSoon, jumpsInto, onJump } from "./jump";
 
-export const INPUT = "mt-1 w-full border border-edge bg-field px-2 py-1.5 outline-none focus:border-accent focus-visible:ring-1 focus-visible:ring-accent";
-export const SMALL = "border border-line px-2 text-xs hover:border-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30";
+// Square icon button: quiet until hovered, 40px on touch screens. aria-disabled keeps focus where `disabled` drops it.
+export const ICON = "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center border border-transparent text-xs text-muted transition-colors duration-100 hover:border-edge hover:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-transparent aria-disabled:hover:text-muted sm:min-h-6 sm:min-w-6";
+const TONE = { good: "text-good", bad: "text-bad", warn: "text-warn", muted: "text-muted" };
+const WIDE = "sm:col-span-2";
+// Grader findings that repeat what a field check (email, phone, link) already says.
+const SAME = new Set(["email-syntax", "phone-format", "url-http", "url-malformed"]);
 
-// Grader findings for one path, each with its fix when one exists. Ids in `skip` are already shown another way.
-export function Notes({ path, skip }: { path: string; skip?: ReadonlySet<string> }) {
-  const help = useHelp();
-  const findings = help.at(path).filter((f) => !skip?.has(f.id));
-  if (!findings.length) return null;
+export function IconButton({ label, off, onClick, children, act }: { label: string; off?: boolean; onClick: () => void; children: ReactNode; act?: string }) {
   return (
-    <ul className="mt-1 space-y-0.5 text-xs">
-      {findings.map((f, i) => (
-        <li key={`${f.id}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-warn"><span aria-hidden="true">! </span><span className="sr-only">issue: </span>{f.message}</span>
-          {f.fix && getFix(f.fix) && (
-            <button type="button" className={SMALL} onClick={() => help.fix(f.fix!, f.paths)}>fix: {getFix(f.fix)!.title}</button>
-          )}
-        </li>
-      ))}
+    <button type="button" className={ICON} aria-label={label} title={label} aria-disabled={off || undefined} data-act={act} onClick={() => !off && onClick()}>
+      <span aria-hidden="true">{children}</span>
+    </button>
+  );
+}
+
+// A problem with what was typed, found by the field itself. Same line shape as a finding, with "!" for the mark.
+function Problem({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-2 text-xs text-warn">
+      <span aria-hidden="true" className="text-right">!</span>
+      <span>{children}</span>
+    </p>
+  );
+}
+
+// Grader findings for one path in the grade tab's language: the points, the message, and the fix when one exists.
+// Ids in `skip` are already shown another way. `focus` is where the keyboard goes once a fix removes the button.
+export function Notes({ path, skip, focus = path, className }: { path: string; skip?: ReadonlySet<string>; focus?: string; className?: string }) {
+  const help = useHelp();
+  const notes = help.at(path).filter((n) => !skip?.has(n.f.id));
+  if (!notes.length) return null;
+  return (
+    <ul className={cx("space-y-1 text-xs", className)} aria-label="findings">
+      {notes.map(({ f, mark, tone, label }, i) => {
+        const fix = f.fix ? getFix(f.fix) : undefined;
+        return (
+          <li key={`${f.id}-${i}`} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-2">
+            <span className={cx("text-right tabular-nums", TONE[tone])}><span aria-hidden="true">{mark}</span><span className="sr-only">{label}:</span></span>
+            <span className="min-w-0">
+              <span className="block text-muted">{f.message}</span>
+              {fix && (
+                <Button
+                  variant="small"
+                  className="mt-1 whitespace-normal! text-left"
+                  onClick={() => {
+                    help.fix(fix.id, f.paths);
+                    focusSoon([`[data-path="${focus}"]`]);
+                  }}
+                >
+                  fix: {fix.title.replace(/^fix /, "")}
+                </Button>
+              )}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -33,122 +74,177 @@ type FieldProps = {
   value?: string;
   onChange: (v: string | undefined) => void;
   wide?: boolean;
-  /** Where this value lives in the resume, to show findings beside it. */
-  path?: string;
+  /** Where this value lives in the resume: findings show beside it and "edit" on the grade tab lands on it. */
+  path: string;
   /** Returns the problem with the value, or undefined. Shown inline; never blocks typing. */
   check?: (v: string) => string | undefined;
   type?: string;
+  autoComplete?: string;
+  placeholder?: string;
 };
 
-export function Field({ label, value, onChange, wide, path, check, type }: FieldProps) {
+export function Text({ label, value, onChange, wide, path, check, type, autoComplete = "off", placeholder }: FieldProps) {
   const id = useId();
-  const problem = value && check ? check(value) : undefined;
+  const help = useHelp();
+  // The grader says the same thing a moment later, with a fix button. Then its line stands in for this one.
+  const problem = value && check && !help.at(path).some((n) => SAME.has(n.f.id)) ? check(value) : undefined;
   return (
-    <label className={`block ${wide ? "sm:col-span-2" : ""}`}>
-      <span className="text-muted">{label}</span>
-      <input className={INPUT} type={type} value={value ?? ""} aria-invalid={problem ? true : undefined} aria-describedby={problem ? id : undefined} onChange={(e) => onChange(e.target.value || undefined)} />
-      {problem && <span id={id} className="mt-0.5 block text-xs text-warn"><span aria-hidden="true">! </span>{problem}</span>}
-      {path && <Notes path={path} />}
-    </label>
+    <div className={cx("flex min-w-0 flex-col gap-1", wide && WIDE)}>
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <Input id={id} data-path={path} type={type} inputMode={type === "url" ? "url" : undefined} autoComplete={autoComplete} placeholder={placeholder} value={value ?? ""} aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-p` : undefined} onChange={(e) => onChange(e.target.value || undefined)} />
+      {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
+      <Notes path={path} />
+    </div>
   );
 }
 
 // Accepts "Mar 2024", "03/2024", "2024" or "present" and stores YYYY-MM when the field loses focus.
-export function DateField({ label, value, onChange, path }: { label: string; value?: string; onChange: (v: string | undefined) => void; path?: string }) {
+export function DateField({ label, value, onChange, path, open }: { label: string; value?: string; onChange: (v: string | undefined) => void; path: string; /** An empty value means "still going", so say so. */ open?: boolean }) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value ?? "";
   const problem = shown ? checkDate(shown) : undefined;
+  const commit = () => {
+    if (draft === null) return;
+    const read = readDate(draft);
+    // An unreadable date is kept as typed so nothing is lost; the note stays until it is fixed.
+    onChange(read.ok ? read.value : draft || undefined);
+    setDraft(null);
+  };
   return (
-    <label className="block">
-      <span className="text-muted">{label}</span>
-      <input
-        className={INPUT}
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <Input
+        id={id}
+        data-path={path}
+        // While a date is half typed it is not in the history yet, so the browser's own undo applies.
+        data-native-undo={draft === null ? undefined : ""}
+        autoComplete="off"
         value={shown}
-        placeholder="2024-03"
+        placeholder={open ? "present" : "2024-03"}
         aria-invalid={problem ? true : undefined}
-        aria-describedby={problem ? id : undefined}
+        aria-describedby={problem ? `${id}-p` : undefined}
         onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => {
-          if (draft === null) return;
-          const read = readDate(draft);
-          // An unreadable date is kept as typed so nothing is lost; the note stays until it is fixed.
-          onChange(read.ok ? read.value : draft || undefined);
-          setDraft(null);
-        }}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && commit()}
       />
-      {problem && <span id={id} className="mt-0.5 block text-xs text-warn"><span aria-hidden="true">! </span>{problem}</span>}
-      {path && <Notes path={path} />}
-    </label>
+      {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
+      <Notes path={path} />
+    </div>
   );
 }
 
-export function Area({ label, value, onChange, rows = 3, path }: { label: string; value?: string; onChange: (v: string | undefined) => void; rows?: number; path?: string }) {
+export function Area({ label, value, onChange, rows = 3, path }: { label: string; value?: string; onChange: (v: string | undefined) => void; rows?: number; path: string }) {
+  const id = useId();
   return (
-    <label className="block sm:col-span-2">
-      <span className="text-muted">{label}</span>
-      <textarea className={INPUT} rows={rows} value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
-      {path && <Notes path={path} />}
-    </label>
+    <div className={cx("flex min-w-0 flex-col gap-1", WIDE)}>
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <Textarea id={id} data-path={path} rows={rows} style={{ fieldSizing: "content" } as React.CSSProperties} className="max-h-60 resize-none" value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
+      <Notes path={path} />
+    </div>
   );
 }
 
 // Comma separated.
-export function List({ label, value, onChange, path }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void; path?: string }) {
+export function List({ label, value, onChange, path }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void; path: string }) {
+  const id = useId();
   return (
-    <label className="block sm:col-span-2">
-      <span className="text-muted">{label} (comma separated)</span>
-      <input
-        className={INPUT}
+    <div className={cx("flex min-w-0 flex-col gap-1", WIDE)}>
+      <label htmlFor={id} className={LABEL}>{label} <span aria-hidden="true">·</span> comma separated</label>
+      <Input
+        id={id}
+        data-path={path}
+        autoComplete="off"
         value={(value ?? []).join(", ")}
         onChange={(e) => {
           const items = e.target.value.split(",").map((s) => s.trimStart());
           onChange(items.some((s) => s.trim()) ? items : undefined);
         }}
       />
-      {path && <Notes path={path} />}
-    </label>
+      <Notes path={path} />
+    </div>
   );
 }
 
-export type SetList<T> = (fn: (list: T[]) => T[]) => void;
-export type BodyProps<T> = { item: T; path: string; put: (fn: (item: T) => T) => void };
+/** `step` makes the change its own undo step. */
+export type SetList<T> = (fn: (list: T[]) => T[], step?: boolean) => void;
+export type BodyProps<T> = { item: T; path: string; put: (fn: (item: T) => T, step?: boolean) => void; /** "role 2, Engineer @ Acme": names the entry in labels. */ what: string };
 
-type RowProps<T> = { item: T; index: number; count: number; path: string; noun: string; setList: SetList<T>; label: (item: T) => string; Body: ComponentType<BodyProps<T>> };
+const NONE: never[] = [];
+let nextKey = 0;
 
-function RowInner<T>({ item, index, count, path, noun, setList, label, Body }: RowProps<T>) {
-  const help = useHelp();
-  const name = label(item);
-  // Open state lives here so typing a title does not collapse the entry.
-  const [open, setOpen] = useState(() => !name);
-  const put = useCallback((fn: (item: T) => T) => setList((list) => list.map((x, j) => (j === index ? fn(x) : x))), [index, setList]);
-  const move = (d: number) => setList((list) => {
-    const next = [...list];
-    [next[index], next[index + d]] = [next[index + d], next[index]];
-    return next;
+// React keys for a list whose items carry no id. An item keeps its key when it moves (same object) and when
+// it is edited in place (new object, same index), so an open entry stays open through reorder, undo and fixes.
+function useKeys<T>(list: T[]): string[] {
+  const [prev, setPrev] = useState(() => ({ list, keys: list.map(() => `k${nextKey++}`) }));
+  if (prev.list === list) return prev.keys;
+  const known = new Map(prev.list.map((x, i) => [x, prev.keys[i]]));
+  const used = new Set<string>();
+  const keys = list.map((x) => {
+    const k = known.get(x);
+    if (!k || used.has(k)) return "";
+    used.add(k);
+    return k;
   });
+  list.forEach((_, i) => {
+    if (keys[i]) return;
+    const k = prev.keys[i];
+    keys[i] = k && !used.has(k) ? k : `k${nextKey++}`;
+    used.add(keys[i]);
+  });
+  setPrev({ list, keys });
+  return keys;
+}
+
+type RowProps<T> = { item: T; index: number; count: number; path: string; noun: string; setList: SetList<T>; label: (item: T) => string; sub?: (item: T) => string; Body: ComponentType<BodyProps<T>>; onRemove: (index: number, name: string) => void };
+
+function RowInner<T>({ item, index, count, path, noun, setList, label, sub, Body, onRemove }: RowProps<T>) {
+  const help = useHelp();
+  const id = useId();
+  const name = label(item);
+  const detail = sub?.(item);
+  // Open state lives here so typing a title does not collapse the entry.
+  const [open, setOpen] = useState(() => !name || jumpsInto(path));
+  useEffect(() => onJump(() => jumpsInto(path) && setOpen(true)), [path]);
+  const put = useCallback((fn: (item: T) => T, step?: boolean) => setList((list) => list.map((x, j) => (j === index ? fn(x) : x)), step), [index, setList]);
+  const move = (d: number) => {
+    setList((list) => {
+      const next = [...list];
+      [next[index], next[index + d]] = [next[index + d], next[index]];
+      return next;
+    }, true);
+    focusSoon([`[data-path="${path.replace(/\[\d+\]$/, `[${index + d}]`)}"] > div > [data-act="${d < 0 ? "up" : "down"}"]`]);
+  };
   const notes = help.under(path);
   const what = `${noun} ${index + 1}${name ? `, ${name}` : ""}`;
   return (
-    <details className="border border-line p-2" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className="flex cursor-pointer items-center justify-between gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-        <span className="truncate">
-          {name || "(new)"}
-          {notes > 0 && <span className="ml-2 text-xs text-warn">{notes} {notes === 1 ? "note" : "notes"}</span>}
-        </span>
-        <span className="flex shrink-0 gap-1" onClick={(e) => e.preventDefault()}>
-          <button type="button" className={SMALL} disabled={index === 0} onClick={() => move(-1)} aria-label={`move ${what} up`}>↑</button>
-          <button type="button" className={SMALL} disabled={index === count - 1} onClick={() => move(1)} aria-label={`move ${what} down`}>↓</button>
-          <button type="button" className={SMALL} onClick={() => setList((list) => list.filter((_, j) => j !== index))} aria-label={`remove ${what}`}>✕</button>
-        </span>
-      </summary>
+    <li className="min-w-0 border border-line" data-path={path}>
+      <div className={cx("flex items-center gap-1 pr-1", open && "bg-surface")}>
+        <button type="button" data-focus aria-expanded={open} aria-controls={id} className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => setOpen(!open)}>
+          <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">{open ? "-" : "+"}</span>
+          <span className="min-w-0 flex-1">
+            <span className={cx("block truncate", !name && "text-muted")}>{name || `new ${noun}`}</span>
+            {detail && <span className="block truncate text-xs text-muted">{detail}</span>}
+          </span>
+          {notes > 0 && <Badge tone="warn" className="shrink-0">{notes} {notes === 1 ? "note" : "notes"}</Badge>}
+        </button>
+        {count > 1 && (
+          <>
+            <IconButton act="up" label={`move ${what} up`} off={index === 0} onClick={() => move(-1)}>↑</IconButton>
+            <IconButton act="down" label={`move ${what} down`} off={index === count - 1} onClick={() => move(1)}>↓</IconButton>
+          </>
+        )}
+      </div>
       {open && (
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div className="sm:col-span-2 empty:hidden"><Notes path={path} /></div>
-          <Body item={item} path={path} put={put} />
+        <div id={id} role="group" aria-label={what} className="animate-enter grid gap-x-3 gap-y-3 border-t border-line p-3 sm:grid-cols-2">
+          <Notes path={path} className={WIDE} />
+          <Body item={item} path={path} put={put} what={what} />
+          <div className={cx("flex justify-end", WIDE)}>
+            <Button variant="ghost" className="text-xs! hover:border-bad hover:text-bad" onClick={() => onRemove(index, name)}>remove {noun}</Button>
+          </div>
         </div>
       )}
-    </details>
+    </li>
   );
 }
 
@@ -163,23 +259,52 @@ type EntriesProps<T> = {
   items?: T[];
   setList: SetList<T>;
   label: (item: T) => string;
+  /** Second line of a collapsed entry: dates, counts. */
+  sub?: (item: T) => string;
   Body: ComponentType<BodyProps<T>>;
-  heading?: "h3" | "h4";
+  /** Sits inside an entry instead of in its own panel. */
+  nested?: boolean;
 };
 
-function EntriesInner<T>({ title, noun, path, items, setList, label, Body, heading: Heading = "h3" }: EntriesProps<T>) {
-  const list = items ?? [];
-  return (
-    <section className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Heading className="font-bold">{title}</Heading>
-        <button type="button" className={SMALL} onClick={() => setList((l) => [...l, {} as T])} aria-label={`add ${noun}`}>+ add</button>
-      </div>
+function EntriesInner<T>({ title, noun, path, items, setList, label, sub, Body, nested }: EntriesProps<T>) {
+  const toast = useToast();
+  const list = items ?? (NONE as T[]);
+  const keys = useKeys(list);
+  const add = () => {
+    setList((l) => [...l, {} as T], true);
+    focusSoon([`[data-path="${path}[${list.length}]"] [role="group"] :is(input, textarea)`]);
+  };
+  const remove = useCallback((index: number, name: string) => {
+    setList((l) => l.filter((_, j) => j !== index), true);
+    // The entry that takes its place, the one before it, then the add button.
+    focusSoon([`[data-path="${path}[${index}]"] [data-focus]`, `[data-path="${path}[${index - 1}]"] [data-focus]`, `[data-add="${path}"]`]);
+    toast(`removed ${name || noun}. undo brings it back`);
+  }, [setList, path, noun, toast]);
+  const body = (
+    <div data-path={path} className="min-w-0 space-y-2">
       <Notes path={path} />
-      {list.map((item, i) => (
-        <Row key={i} item={item} index={i} count={list.length} path={`${path}[${i}]`} noun={noun} setList={setList} label={label} Body={Body} />
-      ))}
-    </section>
+      {list.length > 0 ? (
+        <ol className="space-y-2">
+          {list.map((item, i) => (
+            <Row key={keys[i]} item={item} index={i} count={list.length} path={`${path}[${i}]`} noun={noun} setList={setList} label={label} sub={sub} Body={Body} onRemove={remove} />
+          ))}
+        </ol>
+      ) : null}
+      <Button variant="small" data-add={path} data-focus className="sm:min-h-7!" onClick={add}>+ add {noun}</Button>
+    </div>
+  );
+  if (nested) {
+    return (
+      <div className={cx("min-w-0 space-y-2 border-t border-line pt-3", WIDE)}>
+        <h3 className={LABEL}>{title}</h3>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <Panel title={title} aside={list.length > 0 ? <span className="tabular-nums">{list.length}</span> : undefined}>
+      {body}
+    </Panel>
   );
 }
 

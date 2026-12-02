@@ -1,67 +1,82 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button, LABEL, Textarea, cx } from "@/components/ui";
 import { bulletHints, WORDS_GOOD, WORDS_MAX, WORDS_MIN } from "@/lib/edit/hints";
 import { swapOpener, VERB_GROUPS } from "@/lib/edit/verbs";
-import { INPUT, Notes, SMALL } from "./fields";
+import { IconButton, Notes } from "./fields";
 
 // Shown from the live hints below each row, so the grader's copy of the same finding is not repeated.
 const LOCAL = new Set(["bullet-length", "weak-opener", "gerund-opener", "passive", "first-person", "filler"]);
 const MARKER = /^\s*(?:[•●▪◦‣∙·*–-]|\d+[.)])\s+/;
 
+type Focus = { index: number; caret?: number; act?: string };
 type Props = {
   label: string;
+  /** Names the entry the bullets belong to, so every row has its own accessible name. */
+  what: string;
   /** Path of the list: "work[0].highlights". */
   path: string;
   value?: string[];
   /** True when the role is current, which allows present tense and -ing openers. */
   current?: boolean;
-  onChange: (next: string[] | undefined) => void;
+  /** `step` makes the change its own undo step. */
+  onChange: (next: string[] | undefined, step?: boolean) => void;
 };
 
 // One row per bullet. Enter adds a bullet, Backspace on an empty one removes it, Alt+Up/Down reorders,
 // and pasting several lines makes several bullets. The data stays a plain string array.
-export function Bullets({ label, path, value, current, onChange }: Props) {
+export function Bullets({ label, what, path, value, current, onChange }: Props) {
   const list = value ?? [];
-  const rows = useRef<(HTMLTextAreaElement | null)[]>([]);
-  const focus = useRef<{ index: number; caret?: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const focus = useRef<Focus | null>(null);
+  // The row whose coaching shows: the one last focused. It changes on key focus at once but on a click only when
+  // the button comes up, so the lines do not move between pressing and letting go.
+  const [hot, setHot] = useState<number | null>(null);
+  const pressed = useRef(false);
+  const heat = (target: EventTarget) => {
+    const li = (target as HTMLElement).closest("li[data-row]");
+    if (li && root.current?.contains(li)) setHot(Number(li.getAttribute("data-row")));
+  };
 
   useEffect(() => {
     const want = focus.current;
     if (!want) return;
     focus.current = null;
-    const el = rows.current[want.index];
-    el?.focus();
-    if (el && want.caret !== undefined) el.setSelectionRange(want.caret, want.caret);
+    const row = root.current?.querySelectorAll<HTMLElement>(":scope > ol > li")[want.index];
+    const el = want.act ? row?.querySelector<HTMLElement>(`[data-act="${want.act}"]`) : row?.querySelector("textarea");
+    // Nothing left to land on: the add button is always there.
+    (el ?? root.current?.querySelector<HTMLElement>(":scope > [data-focus]"))?.focus();
+    if (el instanceof HTMLTextAreaElement && want.caret !== undefined) el.setSelectionRange(want.caret, want.caret);
   });
 
-  const commit = (next: string[], at?: { index: number; caret?: number }) => {
-    if (at) focus.current = at;
-    onChange(next.length ? next : undefined);
+  const commit = (next: string[], at?: Focus, step = true) => {
+    focus.current = at ?? null;
+    onChange(next.length ? next : undefined, step);
   };
-  const set = (i: number, text: string) => commit(list.map((x, j) => (j === i ? text : x)));
-  const insert = (i: number, items: string[], at?: { index: number; caret?: number }) => commit([...list.slice(0, i), ...items, ...list.slice(i)], at);
-  const remove = (i: number) => commit(list.filter((_, j) => j !== i), list.length > 1 ? { index: Math.max(0, i - 1) } : undefined);
-  const move = (i: number, d: number) => {
+  const remove = (i: number, at: Focus) => commit(list.filter((_, j) => j !== i), at);
+  const move = (i: number, d: number, at: Omit<Focus, "index">) => {
     if (i + d < 0 || i + d >= list.length) return;
     const next = [...list];
     [next[i], next[i + d]] = [next[i + d], next[i]];
-    commit(next, { index: i + d });
+    commit(next, { index: i + d, ...at });
   };
 
   function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>, i: number) {
     const el = e.currentTarget;
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    // keyCode 229 covers browsers that report the composing Enter without isComposing.
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
       e.preventDefault();
       // Split at the caret: the text after it starts the new bullet.
       const [head, tail] = [list[i].slice(0, el.selectionStart), list[i].slice(el.selectionEnd)];
-      commit([...list.slice(0, i), head, tail.trimStart(), ...list.slice(i + 1)], { index: i + 1, caret: 0 });
+      commit([...list.slice(0, i), head.trimEnd(), tail.trimStart(), ...list.slice(i + 1)], { index: i + 1, caret: 0 });
     } else if (e.key === "Backspace" && !list[i]) {
       e.preventDefault();
-      remove(i);
+      // Focus goes to the end of the bullet above, or to the one that moves up into first place.
+      remove(i, i > 0 ? { index: i - 1, caret: list[i - 1].length } : { index: 0, caret: 0 });
     } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault();
-      move(i, e.key === "ArrowUp" ? -1 : 1);
+      move(i, e.key === "ArrowUp" ? -1 : 1, { caret: el.selectionStart });
     }
   }
 
@@ -72,73 +87,114 @@ export function Bullets({ label, path, value, current, onChange }: Props) {
     const el = e.currentTarget;
     const [head, tail] = [list[i].slice(0, el.selectionStart), list[i].slice(el.selectionEnd)];
     const pasted = [head + lines[0], ...lines.slice(1)];
+    const caret = pasted[pasted.length - 1].length;
     pasted[pasted.length - 1] += tail;
-    commit([...list.slice(0, i), ...pasted, ...list.slice(i + 1)], { index: i + pasted.length - 1 });
+    commit([...list.slice(0, i), ...pasted, ...list.slice(i + 1)], { index: i + pasted.length - 1, caret });
   }
 
   return (
-    <div className="sm:col-span-2" role="group" aria-label={label}>
-      <div className="flex items-center justify-between">
-        <span className="text-muted">{label}</span>
-        <button type="button" className={SMALL} onClick={() => insert(list.length, [""], { index: list.length })}>+ add bullet</button>
+    <div
+      ref={root}
+      className="min-w-0 space-y-2 sm:col-span-2"
+      role="group"
+      aria-label={`${label}, ${what}`}
+      data-path={path}
+      onPointerDown={() => { pressed.current = true; }}
+      onPointerUp={() => { pressed.current = false; }}
+      onClick={(e) => heat(e.target)}
+      onFocus={(e) => !pressed.current && heat(e.target)}
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={LABEL}>{label}</span>
+        {list.length > 0 && <span className="hidden text-xs text-muted sm:inline">enter adds a bullet · alt + ↑ ↓ moves it</span>}
       </div>
       <Notes path={path} />
-      <ol className="mt-1 space-y-2">
-        {list.map((text, i) => {
-          const h = bulletHints(text, { current });
-          const n = i + 1;
-          return (
-            <li key={i}>
-              <div className="flex items-start gap-1">
-                <textarea
-                  ref={(el) => { rows.current[i] = el; }}
-                  aria-label={`${label} ${n}`}
-                  className={`${INPUT} mt-0 resize-none`}
-                  style={{ fieldSizing: "content" } as React.CSSProperties}
-                  rows={Math.max(1, Math.ceil(text.length / 70))}
-                  value={text}
-                  onChange={(e) => set(i, e.target.value.replace(/\n/g, " "))}
-                  onKeyDown={(e) => onKeyDown(e, i)}
-                  onPaste={(e) => onPaste(e, i)}
-                />
-                <button type="button" className={`${SMALL} py-1.5`} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`move bullet ${n} up`}>↑</button>
-                <button type="button" className={`${SMALL} py-1.5`} disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label={`move bullet ${n} down`}>↓</button>
-                <button type="button" className={`${SMALL} py-1.5`} onClick={() => remove(i)} aria-label={`remove bullet ${n}`}>✕</button>
-              </div>
-              {text.trim() && (
-                <div className="mt-0.5 text-xs text-muted">
-                  <span className="tabular-nums">{h.words} {h.words === 1 ? "word" : "words"}</span>
-                  {h.words > WORDS_GOOD && h.words <= WORDS_MAX && <span> (over {WORDS_GOOD} runs past two lines)</span>}
-                  <span> · number: {h.metric ? "yes" : "no"}</span>
-                  <span> · starts with: {h.verb || "?"}{h.strong ? " (action verb)" : ""}</span>
-                  {h.problems.map((p) => (
-                    <span key={p} className="block text-warn"><span aria-hidden="true">! </span><span className="sr-only">issue: </span>{p}</span>
-                  ))}
-                  {h.weak && (
-                    <details className="mt-0.5">
-                      <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">swap the opener for a verb</summary>
-                      <div className="mt-1 space-y-1">
-                        {VERB_GROUPS.map((g) => (
-                          <div key={g.intent} className="flex flex-wrap items-center gap-1">
-                            <span className="w-24 shrink-0">{g.intent}</span>
-                            {g.verbs.map((v) => (
-                              <button key={v} type="button" className={SMALL} onClick={() => commit(list.map((x, j) => (j === i ? swapOpener(x, v) : x)), { index: i })}>{v.toLowerCase()}</button>
+      {list.length > 0 && (
+        <ol className="space-y-3">
+          {list.map((text, i) => {
+            const h = bulletHints(text, { current });
+            const n = i + 1;
+            const name = `bullet ${n} of ${list.length}, ${what}`;
+            const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
+            return (
+              <li key={i} data-row={i} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-2">
+                <span aria-hidden="true" className="pt-2 text-right text-xs tabular-nums text-muted">{n}</span>
+                <div className="min-w-0">
+                  <Textarea
+                    aria-label={name}
+                    data-path={`${path}[${i}]`}
+                    className="block resize-none"
+                    style={{ fieldSizing: "content" } as React.CSSProperties}
+                    rows={Math.max(1, Math.ceil(text.length / 60))}
+                    value={text}
+                    onChange={(e) => commit(list.map((x, j) => (j === i ? e.target.value.replace(/\n/g, " ") : x)), undefined, false)}
+                    onKeyDown={(e) => onKeyDown(e, i)}
+                    onPaste={(e) => onPaste(e, i)}
+                  />
+                  <div className="flex flex-wrap items-start justify-end gap-x-2">
+                    <p className="min-w-0 flex-1 basis-full pt-1 text-xs text-muted sm:basis-0">
+                      {text.trim() ? (
+                        <>
+                          <span className="whitespace-nowrap tabular-nums">{h.words} {h.words === 1 ? "word" : "words"}</span>
+                          {h.metric ? <Hint good>number</Hint> : h.words >= WORDS_MIN && <Hint>no number</Hint>}
+                          {h.metric && h.method && <Hint good>says how</Hint>}
+                          {h.strong && <Hint good>action verb</Hint>}
+                          {h.problems.map((p) => <Hint key={p} bad>{p}</Hint>)}
+                          {long && <Hint bad>runs past two lines</Hint>}
+                        </>
+                      ) : (
+                        <span>empty · backspace removes it</span>
+                      )}
+                    </p>
+                    <div className="flex shrink-0">
+                      <IconButton act="up" label={`move ${name} up`} off={i === 0} onClick={() => move(i, -1, { act: "up" })}>↑</IconButton>
+                      <IconButton act="down" label={`move ${name} down`} off={i === list.length - 1} onClick={() => move(i, 1, { act: "down" })}>↓</IconButton>
+                      <IconButton act="remove" label={`remove ${name}`} onClick={() => remove(i, { index: Math.min(i, list.length - 2), act: "remove" })}>✕</IconButton>
+                    </div>
+                  </div>
+                  {/* Coaching shows for the row in use only, so a page of bullets stays quiet. */}
+                  {hot === i && text.trim() && (h.weak || (!h.metric && h.words >= WORDS_MIN) || (h.metric && !h.method)) && (
+                    <div className="mt-1 space-y-1 border-l border-edge pl-2 text-xs text-muted">
+                      {!h.metric && h.words >= WORDS_MIN && <p>Try: accomplished X, measured by Y, by doing Z.</p>}
+                      {h.metric && !h.method && <p>It has a number. Say how: by doing what, or using what.</p>}
+                      {h.weak && (
+                        <details>
+                          <summary className="disclosure flex min-h-10 items-center sm:min-h-6">swap &quot;{h.weak.trim().toLowerCase()}&quot; for a verb</summary>
+                          <div className="mt-1 space-y-1">
+                            {VERB_GROUPS.map((g) => (
+                              <div key={g.intent} className="flex flex-wrap items-center gap-1">
+                                <span className="w-[13ch] shrink-0">{g.intent}</span>
+                                {g.verbs.map((v) => (
+                                  <Button key={v} variant="small" onClick={() => commit(list.map((x, j) => (j === i ? swapOpener(x, v) : x)), { index: i, caret: v.length })}>{v.toLowerCase()}</Button>
+                                ))}
+                              </div>
                             ))}
+                            <p>Only the opener changes. Reword the rest so it reads right.</p>
                           </div>
-                        ))}
-                        <p>Only the opener changes. Reword the rest so it reads right.</p>
-                      </div>
-                    </details>
+                        </details>
+                      )}
+                    </div>
                   )}
-                  {!h.metric && h.words >= WORDS_MIN && <span className="block">no number yet. try: accomplished X, measured by Y, by doing Z.</span>}
-                  {h.metric && !h.method && <span className="block">has a number. say how: by doing what, or using what.</span>}
+                  <Notes path={`${path}[${i}]`} skip={LOCAL} className="mt-1" />
                 </div>
-              )}
-              <Notes path={`${path}[${i}]`} skip={LOCAL} />
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <Button variant="small" data-focus className="sm:min-h-7!" onClick={() => commit([...list, ""], { index: list.length })}>+ add bullet</Button>
     </div>
+  );
+}
+
+// One token on the hint line. The mark carries the meaning; colour only backs it up.
+function Hint({ good, bad, children }: { good?: boolean; bad?: boolean; children: React.ReactNode }) {
+  return (
+    <span className={cx(bad && "text-warn")}>
+      <span aria-hidden="true" className="text-muted"> · </span>
+      <span aria-hidden="true">{good ? "+ " : bad ? "! " : ""}</span>
+      <span className="sr-only">{good ? "has: " : bad ? "issue: " : ""}</span>
+      {children}
+    </span>
   );
 }
