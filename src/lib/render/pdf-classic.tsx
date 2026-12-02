@@ -1,4 +1,5 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { webHref } from "../portfolio/url";
 import type { Resume, SectionKey } from "../resume/types";
 import { sectionOrder } from "../resume/validate";
 import { emphasisTerms, emphasize } from "./emphasis";
@@ -22,8 +23,12 @@ const s = StyleSheet.create({
   small: { fontSize: 8, color: "#555555" },
 });
 
-function href(url: string): string {
-  return url.startsWith("http") ? url : `https://${url}`;
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+$/;
+
+// Resume text is untrusted: a link in the exported PDF is http(s) or nothing.
+function Url({ url }: { url: string }) {
+  const to = webHref(url);
+  return to ? <Link style={s.link} src={to}>{bare(url)}</Link> : <Text style={s.muted}>{bare(url)}</Text>;
 }
 
 function bare(url: string): string {
@@ -55,7 +60,7 @@ function Row({ title, detail, date, url }: { title?: string; detail?: string; da
       <Text>
         {title && <Text style={s.bold}>{title}</Text>}
         {detail && `${title ? ", " : ""}${detail}`}
-        {url && <Text>{"  "}<Link style={s.link} src={href(url)}>{bare(url)}</Link></Text>}
+        {url && <Text>{"  "}<Url url={url} /></Text>}
       </Text>
       {date && <Text style={s.muted}>{date}</Text>}
     </View>
@@ -77,7 +82,7 @@ function Section({ name, resume, terms }: { name: SectionKey; resume: Resume; te
               </View>
               {w.summary && <Text>{rich(w.summary, terms)}</Text>}
               <Bullets items={w.highlights} terms={terms} />
-              {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
+              {w.url && <Url url={w.url} />}
               {!!w.engagements?.length && (
                 <View style={{ marginLeft: 12, marginTop: 3 }}>
                   {w.engagementsTitle && <Text style={s.bold}>{w.engagementsTitle}</Text>}
@@ -89,7 +94,7 @@ function Section({ name, resume, terms }: { name: SectionKey; resume: Resume; te
                       </View>
                       {e.summary && <Text>{rich(e.summary, terms)}</Text>}
                       <Bullets items={e.highlights} terms={terms} />
-                      {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
+                      {e.url && <Url url={e.url} />}
                     </View>
                   ))}
                 </View>
@@ -107,7 +112,7 @@ function Section({ name, resume, terms }: { name: SectionKey; resume: Resume; te
             <View key={i} style={s.entry} wrap={false}>
               <View style={s.row}>
                 <Text style={s.title}>{p.name}</Text>
-                {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
+                {p.url && <Url url={p.url} />}
               </View>
               {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
               {p.description && <Text>{rich(p.description, terms)}</Text>}
@@ -159,7 +164,7 @@ function Section({ name, resume, terms }: { name: SectionKey; resume: Resume; te
               </View>
               {v.summary && <Text>{rich(v.summary, terms)}</Text>}
               <Bullets items={v.highlights} terms={terms} />
-              {v.url && <Link style={s.link} src={href(v.url)}>{bare(v.url)}</Link>}
+              {v.url && <Url url={v.url} />}
             </View>
           ))}
         </>
@@ -225,9 +230,9 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
   const links = [b.url, ...(b.profiles ?? []).map((p) => p.url)].filter((u): u is string => !!u);
   // Plain " | " separators so parsers split contact details cleanly.
   const contacts: { text: string; href?: string }[] = [
-    ...(b.email ? [{ text: b.email, href: `mailto:${b.email}` }] : []),
+    ...(b.email ? [{ text: b.email, href: EMAIL.test(b.email) ? `mailto:${b.email}` : undefined }] : []),
     ...(b.phone ? [{ text: b.phone }] : []),
-    ...links.map((u) => ({ text: bare(u), href: href(u) })),
+    ...links.map((u) => ({ text: bare(u), href: webHref(u) })),
     ...(b.location?.address || b.location?.city ? [{ text: (b.location.address ?? b.location.city)! }] : []),
   ];
   return (

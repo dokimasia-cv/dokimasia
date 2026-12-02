@@ -5,6 +5,7 @@ const ARRAYS = ["work", "education", "skills", "projects", "volunteer", "awards"
 export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
 
 export function parseResumeJson(text: string): ParseResult {
+  if (text.length > 2_000_000) return { ok: false, error: "Too large to be a resume." };
   let data: unknown;
   try {
     data = JSON.parse(text);

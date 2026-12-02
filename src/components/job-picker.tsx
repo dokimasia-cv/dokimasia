@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { extractRequirements } from "@/lib/jobs/extract";
 import type { JobListing } from "@/lib/jobs/types";
+import { safeHref } from "@/lib/portfolio/url";
 import type { Resume } from "@/lib/resume/types";
 import { Badge, Button, Empty, Field, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
 
@@ -16,7 +17,7 @@ const MODES = [
 
 let cached: Promise<JobListing[]> | null = null;
 function loadListings(): Promise<JobListing[]> {
-  cached ??= fetch(`${BASE_PATH}/data/listings.json`).then((r) => (r.ok ? r.json() : []));
+  cached ??= fetch(`${BASE_PATH}/data/listings.json`).then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : []));
   return cached;
 }
 
@@ -49,10 +50,10 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
           <p className="text-base font-semibold">{value.title}</p>
           <p className="text-muted">
             {value.company ?? "pasted description"}
-            {value.url && (
+            {safeHref(value.url) && (
               <>
                 {" · "}
-                <a className={LINK} href={value.url} target="_blank" rel="noreferrer">listing ↗</a>
+                <a className={LINK} href={safeHref(value.url)} target="_blank" rel="noopener noreferrer">listing ↗</a>
               </>
             )}
           </p>

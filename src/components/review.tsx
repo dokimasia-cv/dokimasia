@@ -5,12 +5,12 @@ import type { GradeResult } from "@/lib/grade";
 import { PROXY } from "@/lib/portfolio/fetch";
 import type { Resume } from "@/lib/resume/types";
 import { applyRewrite } from "@/lib/review/apply";
+import { findingsForReview, parseReview, trimForReview } from "@/lib/review/parse";
 import type { ReviewResult } from "@/lib/review/types";
 import { Panel } from "./panel";
 import { Alert, Button, Empty, HINT } from "./ui";
 
 const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? "";
-const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
 type Turnstile = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -54,6 +54,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
         if (!live || !box.current || widget.current) return;
         widget.current = t.render(box.current, {
           sitekey: SITEKEY,
+          action: "review",
           theme: "auto",
           callback: (tok: string) => setToken(tok),
           "expired-callback": () => setToken(""),
@@ -79,15 +80,20 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
     setBusy(true);
     setError("");
     try {
-      const findings = SCORES.flatMap((score) => (result[score]?.findings ?? []).filter((f) => f.delta !== 0).map((f) => ({ score, message: f.message, evidence: f.evidence })));
+      // Evidence that quotes contact details is left out.
+      const findings = findingsForReview(result, resume);
       const res = await fetch(`${PROXY}/review`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, resume, findings }),
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(90_000),
+        // Contact details are stripped here, before anything leaves the browser.
+        body: JSON.stringify({ token, resume: trimForReview(resume), findings }),
       });
-      const body = await res.json();
-      if (!res.ok || body.error) throw new Error(body.error ?? `review failed (${res.status})`);
-      setReview(body);
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body || body.error) throw new Error(typeof body?.error === "string" ? body.error.slice(0, 200) : `review failed (${res.status})`);
+      setReview(parseReview(body));
       setApplied(new Set());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

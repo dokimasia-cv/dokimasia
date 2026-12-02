@@ -9,7 +9,8 @@ OfferReady runs in your browser. Your resume is read, graded, edited and exporte
 ## What stays on your device
 
 - **Resumes you upload or edit.** Saved in your browser's IndexedDB so they survive a reload. Clear them with the delete button or by clearing site data for this page.
-- **Which resume you had open.** One `localStorage` entry, `offerready:current`.
+- **Which resume you had open and your theme choice.** Two `localStorage` entries, `offerready:current` and `offerready:theme`.
+- **OA practice attempts.** What you write in a practice session, your timer and your checklist. Saved in IndexedDB like resumes; delete an attempt from the practice page.
 - **Settings** like region, document type, career stage and target job. Stored inside each saved resume.
 - **A copy of the site's own files.** A service worker keeps the app code and dictionaries in your browser's cache so the page loads fast and works offline. It holds nothing about you and never stores replies from GitHub or a Worker.
 
@@ -35,7 +36,7 @@ Job listings link to the employer's own posting. Once you leave OfferReady, that
 Only runs when you press **check** on the portfolio tab.
 
 - **Portfolio site.** The address you type is sent to our Cloudflare Worker. It loads that one public page and returns facts about it (title, headings, link list, size). The result is cached by Cloudflare for an hour, keyed by the site address. The Worker limits checks per IP address; Cloudflare processes your IP for that and does not store it for us. No resume text is sent. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
-- **GitHub.** Your browser calls the public GitHub API directly with the username you type. GitHub sees that request like any other. Nothing passes through us.
+- **GitHub.** Your browser calls the public GitHub API directly with the username you type. GitHub sees that request like any other. Nothing passes through us. The submission check in OA practice works the same way with the repository address you paste.
 
 ## AI review
 

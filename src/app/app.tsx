@@ -3,24 +3,26 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { JobPicker } from "@/components/job-picker";
 import { PasteImport } from "@/components/editor/paste-import";
 import { Panel } from "@/components/panel";
-import { Portfolio } from "@/components/portfolio";
-import { Review } from "@/components/review";
 import { Alert, Button, Field, FileButton, Input, LINK, Loading, MENU_ITEM, Menu, Select, Skeleton, TabPanel, Tabs, cx, useToast, type TabItem } from "@/components/ui";
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
 import { STAGES } from "@/lib/grade/stage";
-import { pdfToResume } from "@/lib/parse/to-resume";
 import type { DocType, Resume, Stage } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
 import { SAMPLE_NAME, SAMPLE_RESUME } from "@/lib/sample";
+import { MAX_JSON_BYTES } from "@/lib/store/guard";
 import { useLibrary } from "@/lib/store/use-library";
 import { GradeView } from "./grade-view";
 
-const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading: () => <Loading>loading editor</Loading> });
+// Each tab's code loads the first time the tab is opened.
+const loading = () => <Loading>loading</Loading>;
+const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading });
+const JobPicker = dynamic(() => import("@/components/job-picker").then((m) => m.JobPicker), { ssr: false, loading });
+const Portfolio = dynamic(() => import("@/components/portfolio").then((m) => m.Portfolio), { ssr: false, loading });
+const Review = dynamic(() => import("@/components/review").then((m) => m.Review), { ssr: false, loading });
 
 const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 const ACCEPT = ".pdf,.json,application/pdf,application/json";
@@ -101,6 +103,10 @@ export function App() {
       let next: Resume;
       let layout: LayoutFacts | undefined;
       if (file.name.toLowerCase().endsWith(".json")) {
+        if (file.size > MAX_JSON_BYTES) {
+          setError("That JSON file is too large to be a resume.");
+          return;
+        }
         const parsed = parseResumeJson(await file.text());
         if (!parsed.ok) {
           setError(parsed.error);
@@ -108,7 +114,11 @@ export function App() {
         }
         next = parsed.resume;
       } else {
-        const { extractPdf } = await import("@/lib/pdf/extract");
+        const [{ extractPdf, MAX_PDF_BYTES }, { pdfToResume }] = await Promise.all([import("@/lib/pdf/extract"), import("@/lib/parse/to-resume")]);
+        if (file.size > MAX_PDF_BYTES) {
+          setError(`That PDF is over ${MAX_PDF_BYTES / 1_000_000} MB.`);
+          return;
+        }
         const doc = await extractPdf(await file.arrayBuffer());
         next = pdfToResume(doc);
         layout = layoutFacts(doc);
