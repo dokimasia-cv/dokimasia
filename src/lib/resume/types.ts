@@ -10,6 +10,7 @@ export type Region =
   | "nl"
   | "nordics"
   | "fr"
+  | "lt"
   | "baltics"
   | "pl"
   | "in"
@@ -75,7 +76,14 @@ export type Resume = {
   languages?: { language?: string; fluency?: string }[];
   interests?: { name?: string; keywords?: string[] }[];
   meta?: {
-    offerready?: { docType?: DocType; region?: Region; stage?: Stage; hasPhoto?: boolean };
+    offerready?: {
+      docType?: DocType;
+      region?: Region;
+      stage?: Stage;
+      hasPhoto?: boolean;
+      /** Target job for the match score: a snapshot listing or a pasted description. */
+      job?: { id?: string; title: string; company?: string; url?: string; req: import("../jobs/types").JobRequirements };
+    };
     [key: string]: unknown;
   };
 };

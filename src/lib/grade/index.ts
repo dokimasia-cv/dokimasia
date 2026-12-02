@@ -1,4 +1,5 @@
 import type { Resume } from "../resume/types";
+import { matchScore } from "../jobs/match";
 import { buildContext } from "./context";
 import { RULES } from "./rules";
 import { BASE, type Finding, type GradeOptions, type GradeResult, type Score, type ScoreKey } from "./types";
@@ -22,10 +23,11 @@ export function grade(resume: Resume, opts: GradeOptions): GradeResult {
     personality: total("personality", by.personality),
     hirability: total("hirability", by.hirability),
     larp: total("larp", by.larp),
+    match: opts.job ? matchScore(ctx, opts.job) : undefined,
     flags: by.flag.map((f) => ({ ...f, delta: 0 })),
   };
 }
 
-export type { Finding, GradeOptions, GradeResult, LayoutFacts, Score, ScoreKey, SpellCheck } from "./types";
+export type { Finding, GradeOptions, GradeResult, JobTarget, LayoutFacts, Score, ScoreKey, SpellCheck } from "./types";
 export { layoutFacts } from "./layout";
 export { RULES } from "./rules";

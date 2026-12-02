@@ -16,6 +16,8 @@ export type LayoutFacts = {
 // Returns true when a word is spelled correctly. Loaded lazily in the browser.
 export type SpellCheck = (word: string) => boolean;
 
+export type JobTarget = { title: string; req: import("../jobs/types").JobRequirements };
+
 export type GradeOptions = {
   region: Region;
   docType: DocType;
@@ -23,6 +25,7 @@ export type GradeOptions = {
   layout?: LayoutFacts;
   now?: number;
   spell?: SpellCheck;
+  job?: JobTarget;
 };
 
 export type ScoreKey = "ats" | "professionalism" | "personality" | "hirability" | "larp";
@@ -34,6 +37,7 @@ export type GradeResult = {
   personality: Score;
   hirability: Score;
   larp: Score;
+  match?: Score;
   flags: Finding[];
 };
 

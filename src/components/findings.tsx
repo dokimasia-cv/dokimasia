@@ -1,6 +1,6 @@
 import type { Finding, GradeResult } from "@/lib/grade";
 
-const GROUPS = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
+const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", "larp"] as const;
 
 function sign(group: string, f: Finding): { mark: string; cls: string } {
   if (f.delta === 0) return { mark: "·", cls: "text-muted" };

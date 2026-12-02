@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { JobPicker } from "@/components/job-picker";
 import { Panel } from "@/components/panel";
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
@@ -47,9 +48,10 @@ export function App() {
     };
   }, [resume, variant]);
 
+  const job = meta.job;
   const result = useMemo(
-    () => (resume ? grade(resume, { region, docType, stage, layout: record?.layout, spell }) : null),
-    [resume, region, docType, stage, record?.layout, spell],
+    () => (resume ? grade(resume, { region, docType, stage, layout: record?.layout, spell, job }) : null),
+    [resume, region, docType, stage, record?.layout, spell, job],
   );
 
   const setResume = (next: Resume) => lib.update({ resume: next });
@@ -153,6 +155,12 @@ export function App() {
           </div>
         )}
       </Panel>
+
+      {resume && (
+        <Panel title="target job">
+          <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
+        </Panel>
+      )}
 
       {resume && result && (
         <>

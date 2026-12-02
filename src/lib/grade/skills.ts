@@ -208,6 +208,8 @@ export const SKILLS: SkillDef[] = RAW.trim()
     };
   });
 
+const AMBIGUOUS = new Set(["spring", "express", "swift", "rust", "excel", "helm", "remix", "solid", "astro", "next", "node", "react", "vue", "cursor", "claude", "workers", "mongo", "elastic", "fly", "crypto", "unity", "communication", "leadership", "creativity", "organization"]);
+
 // Infra and tooling people list but rarely describe in bullets.
 export const TOOLING_DOMAINS = new Set(["devops", "ai-tools", "testing"]);
 // Domains everyone touches; they do not make a skill list scattered.
@@ -231,5 +233,10 @@ export function mentions(text: string, term: string): boolean {
   // "HTML / CSS" or "JVM bytecode (ASM)": any piece counts.
   const pieces = term.split(/\s*\/\s*|\s*\(|\)/).map((p) => p.trim()).filter((p) => p.length > 1);
   const words = def ? [def.name, ...def.aliases] : pieces;
-  return words.some((w) => new RegExp(`(?<![\\w])${escape(w)}(?![\\w])`, "i").test(text));
+  return words.some((w) => {
+    // Short or everyday words ("Go", "C", "Spring", "Excel") must match case.
+    const strict = w.length <= 3 || AMBIGUOUS.has(w.toLowerCase());
+    const forms = strict ? [...new Set([w, w.toUpperCase()])] : [w];
+    return forms.some((f) => new RegExp(`(?<![\\w+#])${escape(f)}(?![\\w+#])`, strict ? "" : "i").test(text));
+  });
 }
