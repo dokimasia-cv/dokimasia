@@ -45,3 +45,4 @@ next-env.d.ts
 /fixtures/private/
 /public/pdf.worker.min.mjs
 /public/standard_fonts/
+/public/dict/

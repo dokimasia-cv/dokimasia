@@ -21,8 +21,16 @@ export function layoutFacts(doc: PdfDoc): LayoutFacts {
     const ratio = img.w / img.h;
     return img.page === 1 && img.y < doc.pageHeight / 3 && ratio > 0.6 && ratio < 1.4 && img.w > 40;
   });
+  // Hidden-keyword tricks: text under 2pt, or placed outside the page box.
+  const tinyText = doc.items.filter(
+    (i) => i.str.trim() && (i.size < 2 || i.x < -5 || i.x > doc.pageWidth || i.y < -5 || i.y > doc.pageHeight + 5),
+  ).length;
+  // Skill bars: several thin, wide images.
+  const bars = doc.images.filter((img) => img.h < 12 && img.w > 30 && img.w / img.h > 4).length;
   return {
     pages: doc.pages,
+    tinyText,
+    skillGraphics: bars >= 3,
     columns: rightProse >= 4,
     contactInMargin,
     imageOnly: chars < 20 * doc.pages,

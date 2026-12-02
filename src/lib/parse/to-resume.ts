@@ -161,6 +161,8 @@ function educationFrom(lines: Line[]): Education[] {
       edu.startDate = d.range.start;
       if (d.range.end) edu.endDate = d.range.end;
     }
+    const gpa = [head.text, ...body.map((l) => l.text)].join(" ").match(/\bGPA[:\s]*(\d\.\d{1,2})/i);
+    if (gpa) edu.score = gpa[1];
     return edu;
   });
 }

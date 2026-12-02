@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "bun scripts/copy-pdf-worker.ts",
+    "predev": "bun scripts/copy-assets.ts",
     "dev": "next dev",
-    "prebuild": "bun scripts/copy-pdf-worker.ts",
+    "prebuild": "bun scripts/copy-assets.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "next": "16.4.6",
+    "nspell": "^2.1.5",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -21,8 +22,11 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bun": "^1.4.5",
     "@types/node": "^20",
+    "@types/nspell": "^2.1.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",

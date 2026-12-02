@@ -1,4 +1,4 @@
-import type { DocType, Region } from "../resume/types";
+import type { DocType, Region, Stage } from "../resume/types";
 
 export type Finding = { id: string; delta: number; message: string; evidence?: string };
 export type Score = { score: number; findings: Finding[] };
@@ -9,11 +9,26 @@ export type LayoutFacts = {
   contactInMargin: boolean;
   imageOnly: boolean;
   hasPhoto: boolean;
+  tinyText?: number;
+  skillGraphics?: boolean;
 };
 
-export type GradeOptions = { region: Region; docType: DocType; layout?: LayoutFacts; now?: number };
+// Returns true when a word is spelled correctly. Loaded lazily in the browser.
+export type SpellCheck = (word: string) => boolean;
+
+export type GradeOptions = {
+  region: Region;
+  docType: DocType;
+  stage?: Stage;
+  layout?: LayoutFacts;
+  now?: number;
+  spell?: SpellCheck;
+};
+
+export type ScoreKey = "ats" | "professionalism" | "personality" | "hirability" | "larp";
 
 export type GradeResult = {
+  stage: Stage;
   ats?: Score;
   professionalism: Score;
   personality: Score;
@@ -22,15 +37,4 @@ export type GradeResult = {
   flags: Finding[];
 };
 
-// Collects findings and turns them into a clamped score.
-export class Tally {
-  findings: Finding[] = [];
-  constructor(private base: number) {}
-  add(id: string, delta: number, message: string, evidence?: string) {
-    this.findings.push({ id, delta: Math.round(delta * 10) / 10, message, evidence });
-  }
-  result(): Score {
-    const total = this.findings.reduce((sum, f) => sum + f.delta, this.base);
-    return { score: Math.max(0, Math.min(100, Math.round(total))), findings: this.findings };
-  }
-}
+export const BASE: Record<ScoreKey, number> = { ats: 100, professionalism: 60, personality: 40, hirability: 40, larp: 0 };

@@ -1,19 +1,42 @@
-import type { DocType, Region } from "../resume/types";
+import type { DocType, Region, Stage } from "../resume/types";
 
-type PhotoRule = "expected" | "avoid" | "neutral";
+export type PhotoRule = "expected" | "avoid" | "neutral";
 
-type RegionRules = {
+export type RegionRules = {
   label: string;
+  term: "resume" | "CV";
   photo: Record<DocType, PhotoRule>;
-  // Date of birth, marital status, nationality: a liability where hiring law forbids asking.
+  // Birth date, marital status, nationality: a liability where it invites bias claims.
   personalDataHurts: boolean;
-  maxPages: Record<DocType, number>;
+  pages: { early: number; experienced: number; cv: number };
+  dates: "mdy" | "dmy";
+  spelling: "us" | "gb";
 };
 
+// From Research/Grading Evidence.md (region norms table). Japan and India
+// local formats (rirekisho, biodata) are out of scope: graded as international tech resumes.
 export const REGIONS: Record<Region, RegionRules> = {
-  us: { label: "US / Canada", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, maxPages: { resume: 2, cv: 4 } },
-  uk: { label: "UK / Ireland", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, maxPages: { resume: 2, cv: 3 } },
-  dach: { label: "Germany / Austria / Switzerland", photo: { resume: "neutral", cv: "expected" }, personalDataHurts: false, maxPages: { resume: 2, cv: 3 } },
-  eu: { label: "Rest of Europe", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, maxPages: { resume: 2, cv: 3 } },
-  apac: { label: "Asia-Pacific", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, maxPages: { resume: 2, cv: 3 } },
+  us: { label: "United States", term: "resume", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 1, experienced: 2, cv: 4 }, dates: "mdy", spelling: "us" },
+  ca: { label: "Canada", term: "resume", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 2, experienced: 2, cv: 4 }, dates: "dmy", spelling: "us" },
+  uk: { label: "United Kingdom", term: "CV", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  ie: { label: "Ireland", term: "CV", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  dach: { label: "Germany / Austria / Switzerland", term: "CV", photo: { resume: "neutral", cv: "expected" }, personalDataHurts: false, pages: { early: 2, experienced: 3, cv: 3 }, dates: "dmy", spelling: "gb" },
+  nl: { label: "Netherlands", term: "CV", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  nordics: { label: "Nordics", term: "CV", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  fr: { label: "France", term: "CV", photo: { resume: "neutral", cv: "expected" }, personalDataHurts: false, pages: { early: 1, experienced: 2, cv: 2 }, dates: "dmy", spelling: "gb" },
+  baltics: { label: "Baltics", term: "CV", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  pl: { label: "Poland", term: "CV", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
+  in: { label: "India", term: "resume", photo: { resume: "neutral", cv: "neutral" }, personalDataHurts: false, pages: { early: 2, experienced: 3, cv: 3 }, dates: "dmy", spelling: "gb" },
+  jp: { label: "Japan", term: "resume", photo: { resume: "neutral", cv: "expected" }, personalDataHurts: false, pages: { early: 2, experienced: 2, cv: 3 }, dates: "mdy", spelling: "us" },
+  au: { label: "Australia", term: "resume", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 2, experienced: 3, cv: 3 }, dates: "dmy", spelling: "gb" },
+  sg: { label: "Singapore", term: "resume", photo: { resume: "avoid", cv: "avoid" }, personalDataHurts: true, pages: { early: 2, experienced: 2, cv: 3 }, dates: "dmy", spelling: "gb" },
 };
+
+export function maxPages(rules: RegionRules, stage: Stage, docType: DocType): number {
+  if (docType === "cv") return rules.pages.cv;
+  return stage === "experienced" ? rules.pages.experienced : rules.pages.early;
+}
+
+export function isRegion(value: unknown): value is Region {
+  return typeof value === "string" && value in REGIONS;
+}

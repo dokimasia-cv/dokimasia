@@ -1,7 +1,23 @@
 // JSON Resume (https://jsonresume.org/schema) subset plus OfferReady metadata.
 
 export type DocType = "resume" | "cv";
-export type Region = "us" | "uk" | "dach" | "eu" | "apac";
+export type Region =
+  | "us"
+  | "ca"
+  | "uk"
+  | "ie"
+  | "dach"
+  | "nl"
+  | "nordics"
+  | "fr"
+  | "baltics"
+  | "pl"
+  | "in"
+  | "jp"
+  | "au"
+  | "sg";
+
+export type Stage = "student" | "new-grad" | "early" | "changer" | "founder" | "experienced";
 
 export type Profile = { network?: string; username?: string; url?: string };
 
@@ -33,6 +49,7 @@ export type Education = {
   studyType?: string;
   startDate?: string;
   endDate?: string;
+  score?: string;
 };
 
 export type Skill = { name?: string; level?: string; keywords?: string[] };
@@ -58,7 +75,7 @@ export type Resume = {
   languages?: { language?: string; fluency?: string }[];
   interests?: { name?: string; keywords?: string[] }[];
   meta?: {
-    offerready?: { docType?: DocType; region?: Region; hasPhoto?: boolean };
+    offerready?: { docType?: DocType; region?: Region; stage?: Stage; hasPhoto?: boolean };
     [key: string]: unknown;
   };
 };
