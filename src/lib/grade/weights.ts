@@ -45,6 +45,8 @@ export const W = {
   "summary-buzz": -4,
   objective: -8,
   label: 5,
+  "label-missing": -5,
+  "summary-resume": -3,
   project: 5,
   links: 5,
   interests: 5,

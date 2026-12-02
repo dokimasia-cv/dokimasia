@@ -106,4 +106,12 @@ describe("edge cases", () => {
   test("JSON input has no ATS score", () => {
     expect(grade(base(), US).ats).toBeUndefined();
   });
+
+  test("summary counts against a resume but for a CV", () => {
+    const r = base({ basics: { name: "J", label: "Backend Engineer", summary: "Builds payment APIs in Go for 40 merchants at Stripe." } });
+    const ids = (o: GradeOptions) => grade(r, o).personality.findings.map((f) => f.id);
+    expect(ids(US)).toContain("summary-resume");
+    expect(ids({ ...US, docType: "cv" })).toContain("summary");
+    expect(grade(base({ basics: { name: "J" } }), US).personality.findings.map((f) => f.id)).toContain("label-missing");
+  });
 });

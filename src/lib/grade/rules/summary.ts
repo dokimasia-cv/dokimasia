@@ -13,8 +13,12 @@ function concreteTokens(text: string): string[] {
 }
 
 export const summaryRules = [
-  rule({ id: "summary", score: "personality", title: "Specific summary", why: "Two lines on what you build and for whom tell a reader who you are faster than anything else." }, (c) => {
+  rule({ id: "summary", score: "personality", title: "Summary fits the document", why: "A one-page resume says who you are in the headline; a summary paragraph belongs on a CV, or on a resume for a career change." }, (c) => {
     const summary = c.resume.basics.summary?.trim();
+    // Resumes lead with a headline; only career changers need the paragraph.
+    if (c.opts.docType === "resume" && c.stage !== "changer") {
+      return summary ? [finding("summary-resume", W["summary-resume"], "Resumes usually skip the summary. Let the headline say it and spend the space on work.", summary.slice(0, 80))] : [];
+    }
     if (!summary) return [finding("summary-missing", W["summary-missing"], "No summary. Two lines on what you build and for whom go a long way.")];
     const out = [finding("summary", W.summary, "Has a summary.")];
     const buzz = countMatches(summary, BUZZWORDS);
@@ -27,6 +31,7 @@ export const summaryRules = [
   rule({ id: "identity", score: "personality", title: "Headline, projects, links", why: "Named, clickable work makes you memorable." }, (c) => {
     const out = [];
     if (c.resume.basics.label) out.push(finding("label", W.label, "Headline says what you do.", c.resume.basics.label));
+    else if (c.opts.docType === "resume") out.push(finding("label-missing", W["label-missing"], "No headline. One line under your name saying what you do."));
     const projects = (c.resume.projects ?? []).filter((p) => p.name);
     if (projects.length) out.push(finding("projects", Math.min(projects.length, 3) * W.project, "Named projects.", projects.map((p) => p.name).join(", ")));
     const linked = [...(c.resume.projects ?? []), ...allWork(c.resume)].filter((e) => e.url);
