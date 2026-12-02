@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 });
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dokimasia.github.io";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dokimasia.cc";
 const TITLE = "Dokimasia: grade, edit and export your resume in the browser";
 const DESCRIPTION =
   "Free, open-source resume grader and editor. Scores a PDF or JSON Resume against a public rule list, with job match, a portfolio check and OA practice. Your resume stays in your browser.";

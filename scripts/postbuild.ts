@@ -7,7 +7,7 @@
 // A <meta> policy cannot set frame-ancestors, report-uri or sandbox; a host
 // that can send headers should send the same policy plus those (SECURITY.md).
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const OUT = process.argv[2] ?? "out";
@@ -55,12 +55,14 @@ export function policy(html: string, env: { proxy?: string; sitekey?: string }):
 if (import.meta.main) {
   // Run with NODE_ENV=production so Bun reads the same .env files as `next build`.
   const env = { proxy: process.env.NEXT_PUBLIC_PROXY_URL, sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY };
+  // Pages serves files by extension; the generated share image has none.
+  if (existsSync(join(OUT, "opengraph-image"))) renameSync(join(OUT, "opengraph-image"), join(OUT, "opengraph-image.png"));
   const files = walk(OUT).map((f) => relative(OUT, f)).filter((f) => f !== "sw.js").sort();
 
   const shell = new Set<string>();
   for (const f of files.filter((f) => f.endsWith(".html"))) {
     const path = join(OUT, f);
-    const html = readFileSync(path, "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/g, "");
+    const html = readFileSync(path, "utf8").replaceAll("/opengraph-image?", "/opengraph-image.png?").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/g, "");
     const meta = `<meta http-equiv="Content-Security-Policy" content="${policy(html, env)}"/>`;
     // Right after the charset so the policy is in force before any script tag.
     const at = html.indexOf("<meta charSet=\"utf-8\"/>");

@@ -33,24 +33,22 @@ export default function Sources() {
       {groups.map(([g, label, list]) => (
         <section key={g} id={g} className="mt-10 scroll-mt-6">
           <h2 className="border-t border-line pt-4 text-base font-semibold">{label}</h2>
-          <ol className="mt-4 space-y-6">
+          <ol className="mt-4 divide-y divide-line">
             {list.map((s) => (
-              <li key={s.id} id={s.id} className="scroll-mt-6 target:bg-surface">
-                <p className="text-xs text-muted">
-                  {cite(s)} · {s.venue}
-                </p>
-                <a href={`https://doi.org/${s.doi}`} target="_blank" rel="noreferrer" className="mt-0.5 block font-medium underline-offset-2 hover:underline">
+              <li key={s.id} id={s.id} className="scroll-mt-6 py-5 first:pt-0 target:bg-surface">
+                <a href={`https://doi.org/${s.doi}`} target="_blank" rel="noreferrer" className="font-medium leading-snug underline-offset-2 hover:underline">
                   {s.title}
                 </a>
-                <p className="mt-1.5 text-sm leading-relaxed">{s.finding}</p>
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted">
-                  <dt>Studied</dt>
-                  <dd>{s.population}</dd>
-                  <dt>Grader</dt>
-                  <dd>{s.direction}</dd>
-                  <dt>Rules</dt>
-                  <dd>{s.rules.map((r) => titleOf.get(r) ?? r).join(", ")}</dd>
-                </dl>
+                <p className="mt-1 text-xs text-muted">
+                  {cite(s)} · <i>{s.venue}</i>
+                </p>
+                <p className="mt-2 text-sm leading-relaxed">{s.finding}</p>
+                <p className="mt-2 text-xs text-muted">Studied: {s.population}</p>
+                <ul className="mt-2 flex flex-wrap gap-1.5 text-xs" aria-label="Rules it backs">
+                  {s.rules.map((r) => (
+                    <li key={r} className="border border-line px-1.5 py-0.5">{titleOf.get(r) ?? r}</li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ol>

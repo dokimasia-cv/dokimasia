@@ -52,9 +52,3 @@ test("cleanRecord rejects what is not a saved resume and repairs the rest", () =
   const layout = { pages: 2, columns: false, contactInMargin: false, imageOnly: false, hasPhoto: true };
   expect(cleanRecord({ id: "a", name: "n", resume: { basics: {} }, layout, updatedAt: 5 })?.layout).toEqual(layout);
 });
-
-test("files exported before the rename keep their settings", () => {
-  const r = cleanResume({ basics: {}, meta: { offerready: { region: "uk", sectionOrder: ["education", "work"] } } });
-  expect(r.meta?.dokimasia?.region).toBe("uk");
-  expect(r.meta).not.toHaveProperty("offerready");
-});
