@@ -61,7 +61,7 @@ export function FixPanel({ resume, onApply }: { resume: Resume; onApply: (next: 
       <dialog
         ref={dialog}
         aria-labelledby="fix-title"
-        className="m-auto max-h-[min(44rem,calc(100dvh-2rem))] w-[min(46rem,calc(100vw-2rem))] flex-col border border-fg bg-bg p-0 text-sm text-fg shadow-[6px_6px_0_0_var(--line)] backdrop:bg-black/50 open:flex"
+        className="m-auto outline-none max-h-[min(44rem,calc(100dvh-2rem))] w-[min(46rem,calc(100vw-2rem))] flex-col border border-fg bg-bg p-0 text-sm text-fg shadow-[6px_6px_0_0_var(--line)] backdrop:bg-black/50 open:flex"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
@@ -69,12 +69,12 @@ export function FixPanel({ resume, onApply }: { resume: Resume; onApply: (next: 
           <>
             <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
               <div>
-                <h2 id="fix-title" className="font-semibold"><span aria-hidden="true" className="text-muted">┌ </span>fix safe issues</h2>
+                <h2 id="fix-title" className="font-semibold">fix safe issues</h2>
                 <p className={cx(HINT, "mt-1")}>These change form only: dates, capitalisation, punctuation, order and links. No wording is added. Undo brings everything back.</p>
               </div>
               <Button variant="ghost" aria-label="close" onClick={() => dialog.current?.close()}><span aria-hidden="true">✕</span></Button>
             </div>
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
+            <div className="min-h-0 flex-auto space-y-4 overflow-y-auto px-4 py-3">
               {groups.map(({ fix, changes }) => {
                 const on = !off.has(fix.id);
                 return (
