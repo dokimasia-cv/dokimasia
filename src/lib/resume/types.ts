@@ -1,4 +1,4 @@
-// JSON Resume (https://jsonresume.org/schema) subset plus OfferReady metadata.
+// JSON Resume (https://jsonresume.org/schema) subset plus Dokimasia metadata.
 
 export type DocType = "resume" | "cv";
 export type Region =
@@ -103,7 +103,7 @@ export type Resume = {
   languages?: Language[];
   interests?: Interest[];
   meta?: {
-    offerready?: {
+    dokimasia?: {
       docType?: DocType;
       region?: Region;
       stage?: Stage;

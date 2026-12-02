@@ -219,8 +219,8 @@ const BasicsFields = memo(function BasicsFields({ basics: b, emphasis, update }:
           <List
             label="bold keywords, bolded wherever they appear"
             value={emphasis}
-            path="meta.offerready.emphasis"
-            onChange={(next) => update((r) => ({ ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, emphasis: next } } }))}
+            path="meta.dokimasia.emphasis"
+            onChange={(next) => update((r) => ({ ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, emphasis: next } } }))}
           />
         </div>
       </Panel>
@@ -242,15 +242,15 @@ const SectionOrder = memo(function SectionOrder({ used, update }: { /** Sections
       const next = [...all];
       const [i, j] = [next.indexOf(key), next.indexOf(swap)];
       [next[i], next[j]] = [next[j], next[i]];
-      return { ...r, meta: { ...r.meta, offerready: { ...r.meta?.offerready, sectionOrder: next } } };
+      return { ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, sectionOrder: next } } };
     }, true);
     focusSoon([`[data-order="${key}"] [data-act="${d < 0 ? "up" : "down"}"]`]);
   };
   return (
     <Panel title="section order">
-      <div data-path="meta.offerready.sectionOrder" className="space-y-2">
+      <div data-path="meta.dokimasia.sectionOrder" className="space-y-2">
         <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
-        <Notes path="meta.offerready.sectionOrder" />
+        <Notes path="meta.dokimasia.sectionOrder" />
         <ol className="flex flex-wrap gap-2">
           {shown.map((key, i) => (
             <li key={key} data-order={key} className="flex items-center border border-line pl-2">
@@ -314,7 +314,7 @@ export function ResumeForm({ resume, update }: { resume: Resume; update: Update 
   const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));
   return (
     <div className="min-w-0 space-y-8">
-      <BasicsFields basics={resume.basics} emphasis={resume.meta?.offerready?.emphasis} update={update} />
+      <BasicsFields basics={resume.basics} emphasis={resume.meta?.dokimasia?.emphasis} update={update} />
       {[...CORE, ...shown.filter((k) => !CORE.includes(k))].map((k) => <Section key={k} id={k} resume={resume} update={update} />)}
       <MoreSections unused={SECTIONS.filter((k) => !shown.includes(k)).join(" ")} update={update} />
       <SectionOrder used={sectionOrder(resume).filter(has).join(" ")} update={update} />

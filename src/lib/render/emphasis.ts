@@ -3,9 +3,9 @@ import type { Resume } from "../resume/types";
 export type Segment = { text: string; bold: boolean };
 
 // Keywords bolded wherever they appear in prose. Stored as an extension
-// (`meta.offerready.emphasis`) so the strings stay plain JSON Resume.
+// (`meta.dokimasia.emphasis`) so the strings stay plain JSON Resume.
 export function emphasisTerms(resume: Resume): string[] {
-  return resume.meta?.offerready?.emphasis ?? [];
+  return resume.meta?.dokimasia?.emphasis ?? [];
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -41,5 +41,5 @@ export function liftEmphasis(resume: Resume): Resume {
   };
   const out = strip(resume) as Resume;
   if (!found.size) return out;
-  return { ...out, meta: { ...out.meta, offerready: { ...out.meta?.offerready, emphasis: [...found] } } };
+  return { ...out, meta: { ...out.meta, dokimasia: { ...out.meta?.dokimasia, emphasis: [...found] } } };
 }

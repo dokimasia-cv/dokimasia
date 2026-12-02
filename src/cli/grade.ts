@@ -1,4 +1,4 @@
-// Command-line grader, bundled into the offerready/skills plugin.
+// Command-line grader, bundled into the dokimasia-cv/skills plugin.
 // Usage: node grade.mjs resume.json [--region us] [--type resume|cv] [--stage early] [--json] [--fix out.json]
 import { readFileSync, writeFileSync } from "node:fs";
 import { previewFixes } from "../lib/edit/fixes";
@@ -25,7 +25,7 @@ if (!parsed.ok) {
   console.error(`not a JSON Resume: ${parsed.error}`);
   process.exit(1);
 }
-const meta = parsed.resume.meta?.offerready ?? {};
+const meta = parsed.resume.meta?.dokimasia ?? {};
 const regionArg = arg("region") ?? meta.region;
 const region = isRegion(regionArg) ? regionArg : "us";
 const docType: DocType = (arg("type") ?? meta.docType) === "cv" ? "cv" : "resume";
@@ -49,7 +49,7 @@ const result = grade(resume, { region, docType, stage });
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify({ region, docType, ...result, ...(fixTo ? { fixed } : {}) }, null, 2));
 } else {
-  const out = [`OfferReady grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`, ""];
+  const out = [`Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`, ""];
   out.push(SCORES.map((s) => `${s} ${result[s].score}`).join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)");
   for (const s of SCORES) {
     const fs = [...result[s].findings].filter((f) => f.delta !== 0).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));

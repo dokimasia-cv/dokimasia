@@ -7,7 +7,7 @@ import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
 import { cleanResume } from "./guard";
 import { registerOffline } from "./offline";
 
-const CURRENT = "offerready:current";
+const CURRENT = "dokimasia:current";
 
 function readCurrent(): string | null {
   try {

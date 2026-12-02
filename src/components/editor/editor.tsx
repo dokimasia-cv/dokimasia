@@ -55,13 +55,13 @@ export default function Editor({ resume: saved, onChange, result, region: region
   // `resume` is the editor's own copy, a keystroke ahead of the one the shell has saved and graded.
   const { current: resume, update, replace, undo, redo, undoSteps, redoSteps } = useHistory(saved, onChange);
 
-  const meta = resume.meta?.offerready;
+  const meta = resume.meta?.dokimasia;
   const region = regionProp ?? (isRegion(meta?.region) ? meta.region : "us");
   const docType: DocType = docTypeProp ?? (meta?.docType === "cv" ? "cv" : "resume");
 
   // Typing stays ahead of everything derived from the text: grading, the word count and the PDF.
   const deferred = useDeferredValue(resume);
-  const own = useMemo(() => (result === undefined ? grade(deferred, { region, docType, stage: deferred.meta?.offerready?.stage }) : null), [result, deferred, region, docType]);
+  const own = useMemo(() => (result === undefined ? grade(deferred, { region, docType, stage: deferred.meta?.dokimasia?.stage }) : null), [result, deferred, region, docType]);
   const graded = result ?? own;
   const printed = useMemo(() => tidy(deferred), [deferred]);
   const count = useMemo(() => words(deferred), [deferred]);

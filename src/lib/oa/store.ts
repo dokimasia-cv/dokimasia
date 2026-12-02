@@ -1,7 +1,7 @@
 import type { Attempt } from "./types";
 
 // Separate database from the resume library, so neither needs the other's version.
-const DB = "offerready-oa";
+const DB = "dokimasia-oa";
 const STORE = "attempts";
 
 let conn: Promise<IDBDatabase> | undefined;

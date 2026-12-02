@@ -7,7 +7,7 @@ const SRC = "Research: Grading Evidence (region norms)";
 
 export const regionalRules = [
   rule({ id: "photo-rule", score: "professionalism", title: "Photo matches region", why: "Photos are expected in German and French CVs and a liability in US, UK, Australian and Singapore applications.", source: SRC }, (c) => {
-    const hasPhoto = c.layout?.hasPhoto ?? c.resume.meta?.offerready?.hasPhoto ?? !!c.resume.basics.image;
+    const hasPhoto = c.layout?.hasPhoto ?? c.resume.meta?.dokimasia?.hasPhoto ?? !!c.resume.basics.image;
     const rule = c.region.photo[c.opts.docType];
     if (rule === "avoid" && hasPhoto) return [finding("photo-avoid", W["photo-avoid"], `${c.region.label}: a photo invites bias concerns and many recruiters discard these.`)];
     if (rule === "expected" && !hasPhoto) return [finding("photo-expected", W["photo-expected"], `${c.region.label} ${c.opts.docType === "cv" ? "CV" : "resume"}: a professional photo is expected.`)];

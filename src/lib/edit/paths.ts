@@ -6,7 +6,7 @@ export function describePath(path: string): string {
   const parts: string[] = [];
   for (const m of path.matchAll(/([A-Za-z]+)(?:\[(\d+)\])?/g)) {
     const [, key, index] = m;
-    if (key === "meta" || key === "offerready") continue;
+    if (key === "meta" || key === "dokimasia") continue;
     const name = SECTION[key] ?? FIELD[key] ?? key;
     parts.push(index === undefined ? name : `${name} ${Number(index) + 1}`);
   }

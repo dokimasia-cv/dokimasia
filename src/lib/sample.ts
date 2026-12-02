@@ -69,5 +69,5 @@ export const SAMPLE_RESUME: Resume = {
       highlights: ["Parses 1M-line ledgers in under 2 seconds", "Used by 3 small bookkeeping teams"],
     },
   ],
-  meta: { offerready: { region: "us", docType: "resume" } },
+  meta: { dokimasia: { region: "us", docType: "resume" } },
 };

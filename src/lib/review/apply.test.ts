@@ -20,7 +20,7 @@ test("trimForReview sends no contact details or settings", async () => {
     trimForReview({
       basics: { name: "Ada Lovelace", email: "ada@ada.dev", phone: "+1 555 0100", url: "https://ada.dev", label: "Engineer", location: { city: "London" }, profiles: [{ url: "https://github.com/ada" }] },
       work: [{ name: "Co", location: "Paris", highlights: ["Built it."] }],
-      meta: { offerready: { githubOrgs: ["secret-org"] } },
+      meta: { dokimasia: { githubOrgs: ["secret-org"] } },
     }),
   );
   for (const leak of ["Ada", "ada.dev", "555", "London", "github.com", "secret-org", "Paris"]) expect(sent).not.toContain(leak);

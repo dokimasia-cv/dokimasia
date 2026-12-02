@@ -1,6 +1,6 @@
 # Scan-only Worker (portfolio check, no AI). Copy to wrangler.scan.toml and
 # deploy with: wrangler deploy -c wrangler.scan.toml
-name = "offerready-scan"
+name = "dokimasia-scan"
 main = "scan.js"
 compatibility_date = "2026-11-01"
 workers_dev = true

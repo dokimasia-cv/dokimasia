@@ -71,7 +71,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   if (!configured) {
     return (
       <Panel title="ai review">
-        <Empty className="max-w-prose">AI review is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
+        <Empty className="max-w-prose">AI review is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
       </Panel>
     );
   }

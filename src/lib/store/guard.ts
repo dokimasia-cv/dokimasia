@@ -44,7 +44,7 @@ const RESUME: Spec = {
   languages: [{ language: S, fluency: S }],
   interests: [{ name: S, keywords: [S] }],
   meta: {
-    offerready: {
+    dokimasia: {
       docType: S, region: S, stage: S, hasPhoto: "b", emphasis: [S], githubOrgs: [S],
       job: { id: S, title: S, company: S, url: S, req: { required: [S], preferred: [S], years: "n", seniority: S, degree: S } },
     },
@@ -70,11 +70,19 @@ function fit(v: unknown, spec: Spec): unknown {
   return out;
 }
 
+// Files exported before the rename keep their settings under meta.offerready.
+function renameLegacyMeta(raw: unknown): unknown {
+  const meta = (raw as { meta?: Record<string, unknown> } | null)?.meta;
+  if (!meta || typeof meta !== "object" || !("offerready" in meta)) return raw;
+  const { offerready, ...rest } = meta;
+  return { ...(raw as object), meta: { dokimasia: offerready, ...rest } };
+}
+
 // A resume from a file, the JSON box or storage, made safe to grade and render.
 export function cleanResume(raw: unknown): Resume {
-  const r = (fit(clamp(raw), RESUME) ?? {}) as Resume;
+  const r = (fit(renameLegacyMeta(clamp(raw)), RESUME) ?? {}) as Resume;
   r.basics ??= {};
-  const or = r.meta?.offerready;
+  const or = r.meta?.dokimasia;
   if (or?.job) {
     const { job } = or;
     const url = safeHref(job.url);

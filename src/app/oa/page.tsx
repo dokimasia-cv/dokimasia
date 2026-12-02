@@ -3,7 +3,7 @@ import { BriefList } from "@/components/oa/brief-list";
 import { Panel } from "@/components/panel";
 
 export const metadata: Metadata = {
-  title: "Take-home practice · OfferReady",
+  title: "Take-home practice · Dokimasia",
   description: "Practice for take-home assessments: commit to decisions, justify them, then see the trade-offs. Nothing leaves your browser.",
 };
 

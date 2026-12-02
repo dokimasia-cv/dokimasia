@@ -2,11 +2,11 @@
 
 ## Reporting a problem
 
-Please do not open a public issue for a vulnerability. Use GitHub's private reporting: the **Report a vulnerability** button under the repository's Security tab (https://github.com/offerready/offerready/security/advisories/new). Say what you found, how to reproduce it and what it lets an attacker do. You should hear back within a week.
+Please do not open a public issue for a vulnerability. Use GitHub's private reporting: the **Report a vulnerability** button under the repository's Security tab (https://github.com/dokimasia-cv/dokimasia/security/advisories/new). Say what you found, how to reproduce it and what it lets an attacker do. You should hear back within a week.
 
 ## Where your data is
 
-OfferReady is a static site. Resumes are parsed, graded, edited and exported in your browser and saved in that browser's IndexedDB. There is no account and no server of ours that receives them. Two optional features talk to a Cloudflare Worker that whoever hosts the site must set up themselves (`worker/README.md`); the public copy is built without one, so both are off there:
+Dokimasia is a static site. Resumes are parsed, graded, edited and exported in your browser and saved in that browser's IndexedDB. There is no account and no server of ours that receives them. Two optional features talk to a Cloudflare Worker that whoever hosts the site must set up themselves (`worker/README.md`); the public copy is built without one, so both are off there:
 
 - the portfolio site check sends the address you type, nothing else;
 - the AI review sends resume text with name, email, phone, location, website and profiles removed, and only when you press the button.

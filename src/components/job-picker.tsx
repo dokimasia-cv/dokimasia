@@ -7,7 +7,7 @@ import { safeHref } from "@/lib/portfolio/url";
 import type { Resume } from "@/lib/resume/types";
 import { Badge, Button, Empty, Field, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
 
-type Target = NonNullable<NonNullable<Resume["meta"]>["offerready"]>["job"];
+type Target = NonNullable<NonNullable<Resume["meta"]>["dokimasia"]>["job"];
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const MODES = [

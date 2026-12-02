@@ -388,6 +388,6 @@ export function linesToResume(lines: Line[]): Resume {
   }
   // The order sections came in, so the renderers and the section-order check can use it.
   const order = [...new Set(sections.filter((s) => s.lines.length).map((s) => ORDERED[s.name]).filter((k): k is SectionKey => !!k))];
-  if (order.length > 1) resume.meta = { offerready: { sectionOrder: order } };
+  if (order.length > 1) resume.meta = { dokimasia: { sectionOrder: order } };
   return liftEmphasis(resume);
 }

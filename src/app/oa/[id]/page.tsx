@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${findBrief(id)?.title ?? "Your own brief"} · take-home practice · OfferReady` };
+  return { title: `${findBrief(id)?.title ?? "Your own brief"} · take-home practice · Dokimasia` };
 }
 
 export default async function OaSessionPage({ params }: Props) {

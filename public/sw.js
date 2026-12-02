@@ -11,8 +11,8 @@ const SHELL = [];
 const ASSETS = [];
 
 const BASE = new URL(self.registration.scope).pathname;
-const STATIC = "offerready-static";
-const PAGES = `offerready-${VERSION}`;
+const STATIC = "dokimasia-static";
+const PAGES = `dokimasia-${VERSION}`;
 const hashed = (path) => path.startsWith(`${BASE}_next/static/`);
 
 self.addEventListener("install", (event) => {
@@ -30,7 +30,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) if (name.startsWith("offerready-") && name !== STATIC && name !== PAGES) await caches.delete(name);
+      for (const name of await caches.keys()) if (name.startsWith("dokimasia-") && name !== STATIC && name !== PAGES) await caches.delete(name);
       const keep = new Set(ASSETS.map((p) => BASE + p));
       const cache = await caches.open(STATIC);
       for (const req of await cache.keys()) if (!keep.has(new URL(req.url).pathname)) await cache.delete(req);

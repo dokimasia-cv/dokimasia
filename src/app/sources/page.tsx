@@ -4,7 +4,7 @@ import { cite, STUDIES, type Study } from "@/data/studies";
 import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 
-export const metadata = { title: "Sources · OfferReady", description: "The peer-reviewed studies behind OfferReady's grading weights." };
+export const metadata = { title: "Sources · Dokimasia", description: "The peer-reviewed studies behind Dokimasia's grading weights." };
 
 const groupOf = new Map(RULES.map((r) => [r.meta.id, r.meta.group]));
 const titleOf = new Map(RULES.map((r) => [r.meta.id, r.meta.title]));

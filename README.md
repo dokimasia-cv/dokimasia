@@ -1,10 +1,12 @@
-# OfferReady
+# Dokimasia
 
 Grade your resume in the browser. Nothing leaves your machine.
 
-**[offerready.github.io/offerready](https://offerready.github.io/offerready/)**
+The name comes from Athens, where every candidate for public office faced a *dokimasia*, a public check that he was fit for the post, before he could take it up.
 
-Drop in a PDF or a [JSON Resume](https://jsonresume.org/schema) file and you get five scores back: ATS, professionalism, personality, hirability and LARP (how inflated it reads). Each finding names the rule that fired and why. When a peer-reviewed study backs a rule's weight, the rule links to it on the [sources page](https://offerready.github.io/offerready/sources/).
+**[dokimasia-cv.github.io/dokimasia](https://dokimasia-cv.github.io/dokimasia/)**
+
+Drop in a PDF or a [JSON Resume](https://jsonresume.org/schema) file and you get five scores back: ATS, professionalism, personality, hirability and LARP (how inflated it reads). Each finding names the rule that fired and why. When a peer-reviewed study backs a rule's weight, the rule links to it on the [sources page](https://dokimasia-cv.github.io/dokimasia/sources/).
 
 No account. Your resume is saved in IndexedDB on your own device and stays there.
 
@@ -33,7 +35,7 @@ This is Next 16, and some of its APIs differ from older versions. Read [AGENTS.m
 
 ## Claude Code plugin
 
-[offerready/skills](https://github.com/offerready/skills) runs the same grader inside Claude Code to review, tailor and rewrite a resume.
+[dokimasia-cv/skills](https://github.com/dokimasia-cv/skills) runs the same grader inside Claude Code to review, tailor and rewrite a resume.
 
 ## Activity
 

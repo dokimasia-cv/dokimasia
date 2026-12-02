@@ -67,7 +67,7 @@ export function App() {
 
   const record = lib.current;
   const resume = record?.resume;
-  const meta = resume?.meta?.offerready ?? {};
+  const meta = resume?.meta?.dokimasia ?? {};
   const region = isRegion(meta.region) ? meta.region : "us";
   const docType: DocType = meta.docType === "cv" ? "cv" : "resume";
   const stage = meta.stage && STAGE_KEYS.includes(meta.stage) ? meta.stage : undefined;
@@ -93,7 +93,7 @@ export function App() {
 
   const setResume = (next: Resume) => lib.update({ resume: next });
   const setMeta = (patch: Record<string, unknown>) =>
-    resume && setResume({ ...resume, meta: { ...resume.meta, offerready: { ...meta, ...patch } } });
+    resume && setResume({ ...resume, meta: { ...resume.meta, dokimasia: { ...meta, ...patch } } });
 
   async function onFile(file: File | undefined) {
     if (!file) return;
@@ -160,7 +160,7 @@ export function App() {
         <div>
           <h1 className="max-w-[24ch] text-xl font-semibold tracking-tight sm:text-2xl">Grade, fix and export your resume.</h1>
           <p className="mt-4 max-w-prose leading-relaxed text-muted">
-            Drop in a PDF or a JSON Resume file. OfferReady scores it, tells you why, and lets you edit and export it. It all runs in this browser tab. Your resume is not uploaded.
+            Drop in a PDF or a JSON Resume file. Dokimasia scores it, tells you why, and lets you edit and export it. It all runs in this browser tab. Your resume is not uploaded.
           </p>
         </div>
 

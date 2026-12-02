@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteAttempt, listAttempts, putAttempt } from "./store";
 import type { Attempt } from "./types";
 
-const key = (briefId: string) => `offerready-oa:current:${briefId}`;
+const key = (briefId: string) => `dokimasia-oa:current:${briefId}`;
 
 function readCurrent(briefId: string): string | null {
   try {

@@ -31,7 +31,7 @@ test("pasted text becomes a resume", () => {
   ]);
   expect(r.education?.[0]).toMatchObject({ institution: "State University", startDate: "2014", endDate: "2018" });
   expect(r.skills).toEqual([{ name: "Languages", keywords: ["Go", "Python", "TypeScript"] }]);
-  expect(r.meta?.offerready?.sectionOrder).toEqual(["work", "education", "skills"]);
+  expect(r.meta?.dokimasia?.sectionOrder).toEqual(["work", "education", "skills"]);
 });
 
 test("text with nothing recognisable gives an empty resume, not an error", () => {

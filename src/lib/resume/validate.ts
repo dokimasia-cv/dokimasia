@@ -29,6 +29,6 @@ export function parseResumeJson(text: string): ParseResult {
 
 // Stored order first, then every other section in the default order.
 export function sectionOrder(resume: Resume): SectionKey[] {
-  const stored = (resume.meta?.offerready?.sectionOrder ?? []).filter((k) => SECTIONS.includes(k));
+  const stored = (resume.meta?.dokimasia?.sectionOrder ?? []).filter((k) => SECTIONS.includes(k));
   return [...new Set([...stored, ...SECTIONS])];
 }

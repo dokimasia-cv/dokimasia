@@ -1,15 +1,15 @@
-export const metadata = { title: "Privacy · OfferReady", description: "What OfferReady does with your data." };
+export const metadata = { title: "Privacy · Dokimasia", description: "What Dokimasia does with your data." };
 
 # Privacy
 
 Last updated: December 2, 2026
 
-OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages. The portfolio site check and the AI review need a small Cloudflare Worker. A copy of the site built without one, as the public copy is, has both switched off and sends nothing to a Worker; the sections below describe a copy that has one.
+Dokimasia runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages. The portfolio site check and the AI review need a small Cloudflare Worker. A copy of the site built without one, as the public copy is, has both switched off and sends nothing to a Worker; the sections below describe a copy that has one.
 
 ## What stays on your device
 
 - **Resumes you upload or edit.** Saved in your browser's IndexedDB so they survive a reload. Clear them with the delete button or by clearing site data for this page.
-- **Which resume you had open and your theme choice.** Two `localStorage` entries, `offerready:current` and `offerready:theme`.
+- **Which resume you had open and your theme choice.** Two `localStorage` entries, `dokimasia:current` and `dokimasia:theme`.
 - **OA practice attempts.** What you write in a practice session, your timer and your checklist. Saved in IndexedDB like resumes; delete an attempt from the practice page.
 - **Settings** like region, document type, career stage and target job. Stored inside each saved resume.
 - **A copy of the site's own files.** A service worker keeps the app code and dictionaries in your browser's cache so the page loads fast and works offline. It holds nothing about you and never stores replies from GitHub or a Worker.
@@ -29,7 +29,7 @@ GitHub hosts the site. Like any web host, GitHub sees your IP address and browse
 
 ## Links you click
 
-Job listings link to the employer's own posting. Once you leave OfferReady, that site's privacy policy applies.
+Job listings link to the employer's own posting. Once you leave Dokimasia, that site's privacy policy applies.
 
 ## Portfolio check
 
@@ -49,4 +49,4 @@ Only runs when you press **send for review** on the review tab, after a Cloudfla
 
 ## Contact
 
-Questions or concerns: open an issue on [GitHub](https://github.com/offerready/offerready/issues).
+Questions or concerns: open an issue on [GitHub](https://github.com/dokimasia-cv/dokimasia/issues).

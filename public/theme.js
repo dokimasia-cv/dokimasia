@@ -1,7 +1,7 @@
 // Sets the theme before first paint. Loaded as a blocking external script so
 // the page needs no inline script (CSP: script-src 'self' covers it).
 (function () {
-  var KEY = "offerready:theme";
+  var KEY = "dokimasia:theme";
   var root = document.documentElement;
   var query = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -29,10 +29,10 @@
       if (pref === "system") m.setAttribute("media", m.getAttribute("data-media"));
       else m.setAttribute("media", m.getAttribute("data-media").indexOf(pref) > -1 ? "all" : "not all");
     }
-    window.dispatchEvent(new Event("offerready:theme"));
+    window.dispatchEvent(new Event("dokimasia:theme"));
   }
 
-  window.offerreadyTheme = {
+  window.dokimasiaTheme = {
     get: read,
     set: function (pref) {
       try {

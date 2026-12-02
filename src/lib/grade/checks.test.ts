@@ -167,10 +167,10 @@ describe("skills", () => {
 
 describe("structure and consistency", () => {
   test("education above experience counts once there is real work history", () => {
-    const meta = { offerready: { sectionOrder: ["education", "work"] as ("education" | "work")[] } };
+    const meta = { dokimasia: { sectionOrder: ["education", "work"] as ("education" | "work")[] } };
     const work = [job([], { startDate: "2023-01" }), job([], { name: "Globex", startDate: "2020-01", endDate: "2022-12" })];
     expect(find(resume({ work, meta }), "section-order")?.fix).toBe("experience-first");
-    expect(find(resume({ work, meta: { offerready: { sectionOrder: ["work", "education"] } } }), "section-order")).toBeUndefined();
+    expect(find(resume({ work, meta: { dokimasia: { sectionOrder: ["work", "education"] } } }), "section-order")).toBeUndefined();
     expect(find(resume({ work, meta, education: [{ institution: "State University", startDate: "2024", endDate: "2028" }] }), "section-order")).toBeUndefined();
   });
   test("word count stands in for pages when there is no PDF", () => {
@@ -262,7 +262,7 @@ describe("balance", () => {
         ],
         education: [{ institution: "State University", studyType: "BSc", area: "Computer Science", startDate: "2014", endDate: "2018" }],
         skills: [{ name: "Languages", keywords: ["Go", "Python", "SQL"] }, { name: "Tools", keywords: ["Redis", "PostgreSQL", "Docker"] }],
-        meta: { offerready: { sectionOrder: ["work", "skills", "education"] } },
+        meta: { dokimasia: { sectionOrder: ["work", "skills", "education"] } },
       },
       US,
     );

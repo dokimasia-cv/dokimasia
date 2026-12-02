@@ -23,7 +23,7 @@ test("sections print in the stored order, then the rest in the default order", (
     publications: [{ name: "Caching at Scale", publisher: "Example Conf", releaseDate: "2024-09", url: "https://example.dev/talk" }],
     languages: [{ language: "English", fluency: "Native" }, { language: "Spanish" }],
     interests: [{ name: "Chess", keywords: ["rapid"] }],
-    meta: { offerready: { sectionOrder: ["education", "work"] } },
+    meta: { dokimasia: { sectionOrder: ["education", "work"] } },
   });
   expect(md.match(/^## .+$/gm)).toEqual(["## Education", "## Experience", "## Volunteering", "## Awards", "## Certifications", "## Publications", "## Languages", "## Interests"]);
   expect(md).toContain("- **State University**, BSc, GPA 3.9\n");

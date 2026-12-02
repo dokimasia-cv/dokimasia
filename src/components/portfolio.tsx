@@ -33,7 +33,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
   const defaultGh = githubLogin(resume.basics.profiles?.find((p) => /github/i.test(p.network ?? p.url ?? ""))?.url ?? resume.basics.profiles?.find((p) => /github/i.test(p.network ?? ""))?.username);
   const [siteUrl, setSiteUrl] = useState(resume.basics.url ?? "");
   const [login, setLogin] = useState(defaultGh);
-  const savedOrgs = resume.meta?.offerready?.githubOrgs ?? [];
+  const savedOrgs = resume.meta?.dokimasia?.githubOrgs ?? [];
   const [orgs, setOrgs] = useState(savedOrgs.join(", "));
   const [site, setSite] = useState<State<SiteFacts>>({ status: "idle" });
   const [gh, setGh] = useState<State<GithubFacts>>({ status: "idle" });
@@ -51,7 +51,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
     setGh({ status: "busy" });
     try {
       const list = orgs.split(/[\s,]+/).filter(Boolean);
-      if (list.join() !== savedOrgs.join()) onChange({ ...resume, meta: { ...resume.meta, offerready: { ...resume.meta?.offerready, githubOrgs: list.length ? list : undefined } } });
+      if (list.join() !== savedOrgs.join()) onChange({ ...resume, meta: { ...resume.meta, dokimasia: { ...resume.meta?.dokimasia, githubOrgs: list.length ? list : undefined } } });
       setGh({ status: "done", facts: await fetchGithub(githubLogin(login), list) });
     } catch (e) {
       setGh({ status: "error", error: e instanceof Error ? e.message : String(e) });
@@ -62,7 +62,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
     <div className="space-y-8">
       <Panel title="portfolio site">
         {!PROXY ? (
-          <Empty className="max-w-prose">The site check is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
+          <Empty className="max-w-prose">The site check is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
         ) : (
           <>
             <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); checkSite(); }}>

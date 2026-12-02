@@ -19,7 +19,7 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:gap-x-6">
         <Link href="/" className="-ml-2 inline-flex min-h-12 items-center px-2 font-semibold tracking-tight">
           <span aria-hidden="true" className="mr-[1ch] font-normal text-muted">┌</span>
-          offerready
+          dokimasia
         </Link>
         <nav aria-label="Primary" className="order-last -ml-2 -mt-1 flex w-full sm:order-none sm:ml-0 sm:mt-0 sm:w-auto">
           {NAV.map((n) => (
@@ -35,7 +35,7 @@ export function Header() {
         </nav>
         <div className="-mr-2 ml-auto flex items-center">
           <ThemeToggle className={`${ITEM} cursor-pointer gap-[1ch]`} />
-          <a className={ITEM} href="https://github.com/offerready/offerready" target="_blank" rel="noreferrer">
+          <a className={ITEM} href="https://github.com/dokimasia-cv/dokimasia" target="_blank" rel="noreferrer">
             source<span aria-hidden="true">&nbsp;↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </a>

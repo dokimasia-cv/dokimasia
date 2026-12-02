@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const LINK = "inline-flex min-h-10 items-center px-2 underline-offset-4 hover:text-fg hover:underline sm:min-h-8";
-const REPO = "https://github.com/offerready/offerready";
+const REPO = "https://github.com/dokimasia-cv/dokimasia";
 
 export function Footer() {
   return (

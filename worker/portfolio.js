@@ -134,7 +134,7 @@ export async function fetchPage(start, selfHost = "", resolve = resolvesPublic) 
     const res = await fetch(url.toString(), {
       redirect: "manual",
       signal,
-      headers: { "User-Agent": "OfferReadyBot/0.1 (+https://github.com/offerready/offerready)", Accept: "text/html" },
+      headers: { "User-Agent": "DokimasiaBot/0.1 (+https://github.com/dokimasia-cv/dokimasia)", Accept: "text/html" },
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       res.body?.cancel().catch(() => {});
@@ -164,7 +164,7 @@ export async function portfolio(req, env, ctx, origin, ip) {
   const target = safeUrl(here.searchParams.get("url") ?? "", here.hostname);
   if (!target) return json({ error: "give a public http(s) address" }, 400, origin);
 
-  const cacheKey = new Request(`https://cache.offerready/portfolio?u=${encodeURIComponent(target.toString())}`);
+  const cacheKey = new Request(`https://cache.dokimasia/portfolio?u=${encodeURIComponent(target.toString())}`);
   const hit = await caches.default.match(cacheKey);
   if (hit) return json(await hit.json(), 200, origin, { "X-Cache": "hit" });
 

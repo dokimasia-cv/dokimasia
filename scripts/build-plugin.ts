@@ -1,4 +1,4 @@
-// Builds the offerready/skills plugin's generated files from this repo:
+// Builds the dokimasia-cv/skills plugin's generated files from this repo:
 //   scripts/grade.mjs          the grader as one Node script
 //   references/grading-rules.md rule list with point values
 //   references/regions.md       region table
@@ -17,12 +17,12 @@ mkdirSync(join(dest, "references"), { recursive: true });
 
 const built = await Bun.build({ entrypoints: ["src/cli/grade.ts"], target: "node", format: "esm", minify: true });
 if (!built.success) throw new Error(built.logs.join("\n"));
-writeFileSync(join(dest, "scripts/grade.mjs"), `#!/usr/bin/env node\n// Generated from offerready/offerready src/cli/grade.ts. Do not edit.\n${await built.outputs[0].text()}`);
+writeFileSync(join(dest, "scripts/grade.mjs"), `#!/usr/bin/env node\n// Generated from dokimasia-cv/dokimasia src/cli/grade.ts. Do not edit.\n${await built.outputs[0].text()}`);
 
 const weights = W as Record<string, number>;
 const byScore = new Map<string, typeof RULES>();
 for (const r of RULES) byScore.set(r.meta.score, [...(byScore.get(r.meta.score) ?? []), r]);
-const rules = ["# OfferReady grading rules", "", "Generated from offerready/offerready. Point values are starting weights; findings in the app quote the line that caused them.", "", "Bases: ATS 100, professionalism 60, personality 40, hirability 40, LARP 0 (lower is better). Scores clamp to 0..100. Flags never change a score.", ""];
+const rules = ["# Dokimasia grading rules", "", "Generated from dokimasia-cv/dokimasia. Point values are starting weights; findings in the app quote the line that caused them.", "", "Bases: ATS 100, professionalism 60, personality 40, hirability 40, LARP 0 (lower is better). Scores clamp to 0..100. Flags never change a score.", ""];
 for (const [score, list] of byScore) {
   rules.push(`## ${score}`, "");
   for (const r of list) {
@@ -34,7 +34,7 @@ for (const [score, list] of byScore) {
 rules.push("## Career stages", "", ...Object.entries(STAGES).map(([k, v]) => `- \`${k}\`: ${v}`), "");
 writeFileSync(join(dest, "references/grading-rules.md"), rules.join("\n"));
 
-const regions = ["# Regions", "", "Generated from offerready/offerready.", "", "| key | region | term | photo (resume / cv) | personal data hurts | pages (early / experienced / cv) | dates | spelling |", "|---|---|---|---|---|---|---|---|"];
+const regions = ["# Regions", "", "Generated from dokimasia-cv/dokimasia.", "", "| key | region | term | photo (resume / cv) | personal data hurts | pages (early / experienced / cv) | dates | spelling |", "|---|---|---|---|---|---|---|---|"];
 for (const [k, r] of Object.entries(REGIONS)) regions.push(`| \`${k}\` | ${r.label} | ${r.term} | ${r.photo.resume} / ${r.photo.cv} | ${r.personalDataHurts ? "yes" : "no"} | ${r.pages.early} / ${r.pages.experienced} / ${r.pages.cv} | ${r.dates} | en-${r.spelling.toUpperCase()} |`);
 writeFileSync(join(dest, "references/regions.md"), regions.join("\n") + "\n");
 console.log(`wrote plugin files to ${dest}`);

@@ -161,6 +161,6 @@ describe("template layouts", () => {
       ]),
     );
     expect(r.work?.[0].summary).toBe("Built analytics on Cloudflare Workers for 45 events.");
-    expect(r.meta?.offerready?.emphasis).toEqual(["Cloudflare Workers"]);
+    expect(r.meta?.dokimasia?.emphasis).toEqual(["Cloudflare Workers"]);
   });
 });

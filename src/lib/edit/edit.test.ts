@@ -37,7 +37,7 @@ describe("paths", () => {
     expect(setAt(r, "work[0].name", undefined).work![0]).toEqual({ highlights: ["x", "y"] });
   });
   test("mapStrings keeps identity when nothing changes and skips meta", () => {
-    const withMeta = { ...r, meta: { offerready: { emphasis: ["x"] } } };
+    const withMeta = { ...r, meta: { dokimasia: { emphasis: ["x"] } } };
     expect(mapStrings(withMeta, () => undefined)).toBe(withMeta);
     const seen: string[] = [];
     mapStrings(withMeta, (_, path) => void seen.push(path));
@@ -102,8 +102,8 @@ describe("fixes", () => {
     expect(run("title-case", lower).resume).toBe(lower);
   });
   test("experience first reorders sections and is not part of fix all", () => {
-    const r: Resume = { basics: {}, meta: { offerready: { sectionOrder: ["education", "skills", "work"] } } };
-    expect(run("experience-first", r).resume.meta!.offerready!.sectionOrder!.slice(0, 3)).toEqual(["work", "education", "skills"]);
+    const r: Resume = { basics: {}, meta: { dokimasia: { sectionOrder: ["education", "skills", "work"] } } };
+    expect(run("experience-first", r).resume.meta!.dokimasia!.sectionOrder!.slice(0, 3)).toEqual(["work", "education", "skills"]);
     expect(previewFixes(r)).toEqual([]);
   });
   test("a fix can be limited to the paths of one finding", () => {
@@ -156,7 +156,7 @@ describe("paths for people and for jumps", () => {
   test("describePath counts from one and skips meta", () => {
     expect(describePath("work[1].highlights[2]")).toBe("experience 2, bullet 3");
     expect(describePath("work[0].engagements[1].startDate")).toBe("experience 1, client 2, start");
-    expect(describePath("meta.offerready.sectionOrder")).toBe("section order");
+    expect(describePath("meta.dokimasia.sectionOrder")).toBe("section order");
   });
   test("parentPath walks up one level at a time to the root", () => {
     const seen: string[] = [];

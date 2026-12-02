@@ -12,7 +12,7 @@ const WORDS_PER_PAGE = 650;
 
 export const structureRules = [
   rule({ id: "section-order", score: "professionalism", title: "Strongest section first", why: "The top third of page one gets most of the reading time. With real work history, experience goes above education; students lead with education.", source: "Ladders eye-tracking (2018)" }, (c) => {
-    const order = c.resume.meta?.offerready?.sectionOrder;
+    const order = c.resume.meta?.dokimasia?.sectionOrder;
     if (!order) return [];
     const [edu, work] = [order.indexOf("education"), order.indexOf("work")];
     const working = c.stage === "experienced" || (c.stage === "early" && (c.resume.work?.length ?? 0) >= 2);

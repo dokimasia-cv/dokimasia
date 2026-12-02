@@ -26,7 +26,7 @@ test("cleanResume makes hostile shapes safe to grade and render", () => {
     skills: [{ keywords: "a,b" }, { name: "Langs", keywords: ["Go", 1, null] }],
     projects: [{ keywords: [{}], highlights: [[]], url: 5 }],
     awards: [1],
-    meta: { offerready: { region: 5, stage: {}, emphasis: "x", githubOrgs: [1], job: { title: "T", url: "javascript:alert(1)", req: { required: ["Go"], preferred: [] } } }, other: { kept: true } },
+    meta: { dokimasia: { region: 5, stage: {}, emphasis: "x", githubOrgs: [1], job: { title: "T", url: "javascript:alert(1)", req: { required: ["Go"], preferred: [] } } }, other: { kept: true } },
     volunteer: [{ organization: "kept as is" }],
   };
   const r = cleanResume(hostile);
@@ -34,13 +34,13 @@ test("cleanResume makes hostile shapes safe to grade and render", () => {
   expect(r.work).toEqual([{ engagements: [{ highlights: ["3", "kept"] }] }]);
   expect(r.education).toBeUndefined();
   expect(r.skills).toEqual([{}, { name: "Langs", keywords: ["Go", "1"] }]);
-  expect(r.meta?.offerready?.job).toEqual({ title: "T", req: { required: ["Go"], preferred: [] } });
+  expect(r.meta?.dokimasia?.job).toEqual({ title: "T", req: { required: ["Go"], preferred: [] } });
   expect(r.meta?.other).toEqual({ kept: true });
   expect((r as Record<string, unknown>).volunteer).toEqual([{ organization: "kept as is" }]);
-  expect(() => grade(r, { region: "us", docType: "resume", job: r.meta?.offerready?.job })).not.toThrow();
+  expect(() => grade(r, { region: "us", docType: "resume", job: r.meta?.dokimasia?.job })).not.toThrow();
   expect(() => toMarkdown(r)).not.toThrow();
 
-  expect(cleanResume({ meta: { offerready: { job: { title: "T", url: "https://jobs.example/1", req: { required: "all" } } } } }).meta?.offerready?.job).toBeUndefined();
+  expect(cleanResume({ meta: { dokimasia: { job: { title: "T", url: "https://jobs.example/1", req: { required: "all" } } } } }).meta?.dokimasia?.job).toBeUndefined();
   for (const junk of [null, 5, "x", [], undefined]) expect(cleanResume(junk)).toEqual({ basics: {} });
 });
 
@@ -51,4 +51,10 @@ test("cleanRecord rejects what is not a saved resume and repairs the rest", () =
   });
   const layout = { pages: 2, columns: false, contactInMargin: false, imageOnly: false, hasPhoto: true };
   expect(cleanRecord({ id: "a", name: "n", resume: { basics: {} }, layout, updatedAt: 5 })?.layout).toEqual(layout);
+});
+
+test("files exported before the rename keep their settings", () => {
+  const r = cleanResume({ basics: {}, meta: { offerready: { region: "uk", sectionOrder: ["education", "work"] } } });
+  expect(r.meta?.dokimasia?.region).toBe("uk");
+  expect(r.meta).not.toHaveProperty("offerready");
 });

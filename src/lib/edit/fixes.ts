@@ -186,8 +186,8 @@ export const FIXES: Fix[] = [
       const next: SectionKey[] = order.filter((k) => k !== "work");
       next.splice(next.indexOf("education"), 0, "work");
       return {
-        resume: { ...resume, meta: { ...resume.meta, offerready: { ...resume.meta?.offerready, sectionOrder: next } } },
-        changes: [{ fix: "experience-first", path: "meta.offerready.sectionOrder", before: order.join(", "), after: next.join(", ") }],
+        resume: { ...resume, meta: { ...resume.meta, dokimasia: { ...resume.meta?.dokimasia, sectionOrder: next } } },
+        changes: [{ fix: "experience-first", path: "meta.dokimasia.sectionOrder", before: order.join(", "), after: next.join(", ") }],
       };
     },
   },

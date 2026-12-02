@@ -5,7 +5,7 @@ test("trimResume drops contact details and unknown fields", () => {
   const t = trimResume({
     basics: { name: "A", email: "a@b.c", phone: "1", label: "Dev", profiles: [{ url: "x" }] },
     work: [{ name: "Co", highlights: ["Did it.", { evil: 1 }, 7], secret: "s", engagements: [{ name: "Client", engagements: [{ name: "deeper" }] }] }, "junk"],
-    meta: { offerready: { job: { title: "x" } } },
+    meta: { dokimasia: { job: { title: "x" } } },
     __proto__: { polluted: true },
   });
   expect(t.basics).toEqual({ label: "Dev", summary: undefined });

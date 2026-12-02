@@ -11,8 +11,8 @@ const geistMono = Geist_Mono({
 });
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://offerready.github.io";
-const TITLE = "OfferReady: grade, edit and export your resume in the browser";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dokimasia.github.io";
+const TITLE = "Dokimasia: grade, edit and export your resume in the browser";
 const DESCRIPTION =
   "Free, open-source resume grader and editor. Scores a PDF or JSON Resume against a public rule list, with job match, a portfolio check and OA practice. Your resume stays in your browser.";
 
@@ -20,12 +20,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  applicationName: "OfferReady",
+  applicationName: "Dokimasia",
   // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/postbuild.ts.
   referrer: "no-referrer",
   openGraph: {
     type: "website",
-    siteName: "OfferReady",
+    siteName: "Dokimasia",
     title: TITLE,
     description: DESCRIPTION,
     url: `${BASE_PATH}/`,

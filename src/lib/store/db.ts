@@ -11,7 +11,7 @@ export type SavedResume = {
   updatedAt: number;
 };
 
-const DB = "offerready";
+const DB = "dokimasia";
 const STORE = "resumes";
 
 let conn: Promise<IDBDatabase> | null = null;
