@@ -5,6 +5,7 @@ import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
 import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
 import { cleanResume } from "./guard";
+import { registerOffline } from "./offline";
 
 const CURRENT = "offerready:current";
 
@@ -56,6 +57,7 @@ export function useLibrary() {
   }, [flush]);
 
   useEffect(() => {
+    registerOffline();
     listResumes()
       .then((all) => {
         setItems(all);
