@@ -53,3 +53,14 @@ for (const [name, t] of Object.entries(THEMES)) {
   writeFileSync(join(dest, `banner-${name}.png`), Buffer.from(png));
   console.log(`wrote ${join(dest, `banner-${name}.png`)}`);
 }
+
+// Org avatar: the site icon (src/app/icon.svg) at 1024px, with room for GitHub's round crop.
+const A = 1024 / 32;
+const avatar = (
+  <div style={{ display: "flex", width: "100%", height: "100%", background: THEMES.dark.bg, position: "relative" }}>
+    <div style={{ position: "absolute", left: 9 * A - 1.5 * A, top: 9 * A - 1.5 * A, width: 15.5 * A, height: 17.5 * A, borderLeft: `${3 * A}px solid ${THEMES.dark.fg}`, borderTop: `${3 * A}px solid ${THEMES.dark.fg}` }} />
+    <div style={{ position: "absolute", left: 15 * A, top: 15 * A, width: 8 * A, height: 10 * A, background: THEMES.dark.accent }} />
+  </div>
+);
+writeFileSync(join(dest, "../avatar.png"), Buffer.from(await new ImageResponse(avatar, { width: 1024, height: 1024 }).arrayBuffer()));
+console.log(`wrote ${join(dest, "../avatar.png")}`);
