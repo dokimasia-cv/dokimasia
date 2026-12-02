@@ -1,0 +1,40 @@
+// Builds the offerready/skills plugin's generated files from this repo:
+//   scripts/grade.mjs          the grader as one Node script
+//   references/grading-rules.md rule list with point values
+//   references/regions.md       region table
+// Usage: bun scripts/build-plugin.ts ../skills
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { RULES } from "../src/lib/grade";
+import { REGIONS } from "../src/lib/grade/region";
+import { STAGES } from "../src/lib/grade/stage";
+import { W } from "../src/lib/grade/weights";
+
+const dest = process.argv[2];
+if (!dest) throw new Error("usage: bun scripts/build-plugin.ts <plugin dir>");
+mkdirSync(join(dest, "scripts"), { recursive: true });
+mkdirSync(join(dest, "references"), { recursive: true });
+
+const built = await Bun.build({ entrypoints: ["src/cli/grade.ts"], target: "node", format: "esm", minify: true });
+if (!built.success) throw new Error(built.logs.join("\n"));
+writeFileSync(join(dest, "scripts/grade.mjs"), `#!/usr/bin/env node\n// Generated from offerready/offerready src/cli/grade.ts. Do not edit.\n${await built.outputs[0].text()}`);
+
+const weights = W as Record<string, number>;
+const byScore = new Map<string, typeof RULES>();
+for (const r of RULES) byScore.set(r.meta.score, [...(byScore.get(r.meta.score) ?? []), r]);
+const rules = ["# OfferReady grading rules", "", "Generated from offerready/offerready. Point values are starting weights; findings in the app quote the line that caused them.", "", "Bases: ATS 100, professionalism 60, personality 40, hirability 40, LARP 0 (lower is better). Scores clamp to 0..100. Flags never change a score.", ""];
+for (const [score, list] of byScore) {
+  rules.push(`## ${score}`, "");
+  for (const r of list) {
+    const pts = Object.entries(weights).filter(([k]) => k === r.meta.id || k.startsWith(`${r.meta.id}-`)).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`);
+    rules.push(`- **${r.meta.title}** (\`${r.meta.id}\`): ${r.meta.why}${pts.length ? ` Points: ${pts.join(", ")}.` : ""}${r.meta.source ? ` Source: ${r.meta.source}.` : ""}`);
+  }
+  rules.push("");
+}
+rules.push("## Career stages", "", ...Object.entries(STAGES).map(([k, v]) => `- \`${k}\`: ${v}`), "");
+writeFileSync(join(dest, "references/grading-rules.md"), rules.join("\n"));
+
+const regions = ["# Regions", "", "Generated from offerready/offerready.", "", "| key | region | term | photo (resume / cv) | personal data hurts | pages (early / experienced / cv) | dates | spelling |", "|---|---|---|---|---|---|---|---|"];
+for (const [k, r] of Object.entries(REGIONS)) regions.push(`| \`${k}\` | ${r.label} | ${r.term} | ${r.photo.resume} / ${r.photo.cv} | ${r.personalDataHurts ? "yes" : "no"} | ${r.pages.early} / ${r.pages.experienced} / ${r.pages.cv} | ${r.dates} | en-${r.spelling.toUpperCase()} |`);
+writeFileSync(join(dest, "references/regions.md"), regions.join("\n") + "\n");
+console.log(`wrote plugin files to ${dest}`);
