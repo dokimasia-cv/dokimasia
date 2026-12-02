@@ -6,14 +6,15 @@ import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
 import { Scores } from "@/components/scores";
 import { Alert, Button, HINT, Textarea, cx, useToast } from "@/components/ui";
-import type { GradeResult } from "@/lib/grade";
+import { applyFixes } from "@/lib/edit/fixes";
+import type { Finding, GradeResult } from "@/lib/grade";
 import { download, slug } from "@/lib/render/download";
 import type { Resume } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({ resume, result, onChange, controls }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode }) {
+export function GradeView({ resume, result, onChange, controls, onEdit }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void }) {
   const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
@@ -24,6 +25,12 @@ export function GradeView({ resume, result, onChange, controls }: { resume: Resu
   if (resume !== synced) {
     setSynced(resume);
     setJson(JSON.stringify(resume, null, 2));
+  }
+
+  function fix(f: Finding) {
+    const { resume: next, changes } = applyFixes(resume, [f.fix!], f.paths);
+    onChange(next);
+    toast(changes.length ? `fixed ${changes.length} ${changes.length === 1 ? "place" : "places"}` : "nothing to fix");
   }
 
   function regrade() {
@@ -63,11 +70,11 @@ export function GradeView({ resume, result, onChange, controls }: { resume: Resu
             ))}
           </div>
           <div data-show={show}>
-            <Findings result={result} />
+            <Findings result={result} onFix={fix} onJump={onEdit} />
           </div>
         </Panel>
         <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
-          <Flags flags={result.flags} />
+          <Flags flags={result.flags} onJump={onEdit} />
         </Panel>
         <Panel title="rules">
           <HowWeGrade />

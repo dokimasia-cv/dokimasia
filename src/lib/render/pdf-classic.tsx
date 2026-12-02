@@ -1,7 +1,8 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import type { Resume } from "../resume/types";
+import type { Resume, SectionKey } from "../resume/types";
+import { sectionOrder } from "../resume/validate";
 import { emphasisTerms, emphasize } from "./emphasis";
-import { showRange } from "./dates";
+import { showDate, showRange } from "./dates";
 
 // Single column, Helvetica, dense. Ported from the dvh.sh resume. ATS-safe: no tables, images or columns.
 const s = StyleSheet.create({
@@ -47,6 +48,177 @@ function Bullets({ items, terms }: { items?: string[]; terms: string[] }) {
   );
 }
 
+// One line of text per item: "Title, detail" on the left and a date on the right when there is one.
+function Row({ title, detail, date, url }: { title?: string; detail?: string; date?: string; url?: string }) {
+  return (
+    <View style={s.row}>
+      <Text>
+        {title && <Text style={s.bold}>{title}</Text>}
+        {detail && `${title ? ", " : ""}${detail}`}
+        {url && <Text>{"  "}<Link style={s.link} src={href(url)}>{bare(url)}</Link></Text>}
+      </Text>
+      {date && <Text style={s.muted}>{date}</Text>}
+    </View>
+  );
+}
+
+function Section({ name, resume, terms }: { name: SectionKey; resume: Resume; terms: string[] }) {
+  switch (name) {
+    case "work":
+      if (!resume.work?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Experience</Text>
+          {resume.work.map((w, i) => (
+            <View key={i} style={s.entry} wrap={!!w.engagements?.length}>
+              <View style={s.row}>
+                <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
+                <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
+              </View>
+              {w.summary && <Text>{rich(w.summary, terms)}</Text>}
+              <Bullets items={w.highlights} terms={terms} />
+              {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
+              {!!w.engagements?.length && (
+                <View style={{ marginLeft: 12, marginTop: 3 }}>
+                  {w.engagementsTitle && <Text style={s.bold}>{w.engagementsTitle}</Text>}
+                  {w.engagements.map((e, j) => (
+                    <View key={j} style={{ marginTop: 3 }} wrap={false}>
+                      <View style={s.row}>
+                        <Text style={s.title}>{[e.position, e.name].filter(Boolean).join(" | ")}</Text>
+                        <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
+                      </View>
+                      {e.summary && <Text>{rich(e.summary, terms)}</Text>}
+                      <Bullets items={e.highlights} terms={terms} />
+                      {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ))}
+        </>
+      );
+    case "projects":
+      if (!resume.projects?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Projects</Text>
+          {resume.projects.map((p, i) => (
+            <View key={i} style={s.entry} wrap={false}>
+              <View style={s.row}>
+                <Text style={s.title}>{p.name}</Text>
+                {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
+              </View>
+              {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
+              {p.description && <Text>{rich(p.description, terms)}</Text>}
+              <Bullets items={p.highlights} terms={terms} />
+            </View>
+          ))}
+        </>
+      );
+    case "skills":
+      if (!resume.skills?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Skills</Text>
+          {resume.skills.map((sk, i) => (
+            <Text key={i} style={{ marginBottom: 1.5 }}>
+              {sk.name && <Text style={s.bold}>{sk.name}{sk.keywords?.length ? ": " : ""}</Text>}
+              {(sk.keywords ?? []).join(", ")}
+            </Text>
+          ))}
+        </>
+      );
+    case "education":
+      if (!resume.education?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Education</Text>
+          {resume.education.map((e, i) => (
+            <View key={i} style={s.row}>
+              <Text>
+                {e.institution}
+                {(e.studyType || e.area) && <Text style={s.bold}>, {[e.studyType, e.area].filter(Boolean).join(", ")}</Text>}
+                {e.score && `, ${/[a-z%/:]/i.test(e.score) ? e.score : `GPA ${e.score}`}`}
+              </Text>
+              <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
+            </View>
+          ))}
+        </>
+      );
+    case "volunteer":
+      if (!resume.volunteer?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Volunteering</Text>
+          {resume.volunteer.map((v, i) => (
+            <View key={i} style={s.entry} wrap={false}>
+              <View style={s.row}>
+                <Text style={s.title}>{[v.position, v.organization].filter(Boolean).join(" | ")}</Text>
+                <Text style={s.muted}>{showRange(v.startDate, v.endDate)}</Text>
+              </View>
+              {v.summary && <Text>{rich(v.summary, terms)}</Text>}
+              <Bullets items={v.highlights} terms={terms} />
+              {v.url && <Link style={s.link} src={href(v.url)}>{bare(v.url)}</Link>}
+            </View>
+          ))}
+        </>
+      );
+    case "awards":
+      if (!resume.awards?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Awards</Text>
+          {resume.awards.map((a, i) => (
+            <View key={i} style={{ marginBottom: 1.5 }}>
+              <Row title={a.title} detail={a.awarder} date={showDate(a.date)} />
+              {a.summary && <Text>{rich(a.summary, terms)}</Text>}
+            </View>
+          ))}
+        </>
+      );
+    case "certificates":
+      if (!resume.certificates?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Certifications</Text>
+          {resume.certificates.map((c, i) => (
+            <Row key={i} title={c.name} detail={c.issuer} date={showDate(c.date)} url={c.url} />
+          ))}
+        </>
+      );
+    case "publications":
+      if (!resume.publications?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Publications</Text>
+          {resume.publications.map((p, i) => (
+            <View key={i} style={{ marginBottom: 1.5 }}>
+              <Row title={p.name} detail={p.publisher} date={showDate(p.releaseDate)} url={p.url} />
+              {p.summary && <Text>{rich(p.summary, terms)}</Text>}
+            </View>
+          ))}
+        </>
+      );
+    case "languages":
+      if (!resume.languages?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Languages</Text>
+          <Text>{resume.languages.filter((l) => l.language).map((l) => `${l.language}${l.fluency ? ` (${l.fluency})` : ""}`).join(", ")}</Text>
+        </>
+      );
+    case "interests":
+      if (!resume.interests?.length) return null;
+      return (
+        <>
+          <Text style={s.section}>Interests</Text>
+          <Text>{resume.interests.filter((n) => n.name || n.keywords?.length).map((n) => [n.name, n.keywords?.length ? (n.name ? `(${n.keywords.join(", ")})` : n.keywords.join(", ")) : ""].filter(Boolean).join(" ")).join(", ")}</Text>
+        </>
+      );
+  }
+}
+
 export function ClassicPdf({ resume }: { resume: Resume }) {
   const terms = emphasisTerms(resume);
   const b = resume.basics;
@@ -73,65 +245,8 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
         </Text>
         {b.summary && <Text style={{ marginBottom: 4 }}>{rich(b.summary, terms)}</Text>}
 
-        {!!resume.work?.length && <Text style={s.section}>Experience</Text>}
-        {resume.work?.map((w, i) => (
-          <View key={i} style={s.entry} wrap={!!w.engagements?.length}>
-            <View style={s.row}>
-              <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
-              <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
-            </View>
-            {w.summary && <Text>{rich(w.summary, terms)}</Text>}
-            <Bullets items={w.highlights} terms={terms} />
-            {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
-            {!!w.engagements?.length && (
-              <View style={{ marginLeft: 12, marginTop: 3 }}>
-                {w.engagementsTitle && <Text style={s.bold}>{w.engagementsTitle}</Text>}
-                {w.engagements.map((e, j) => (
-                  <View key={j} style={{ marginTop: 3 }} wrap={false}>
-                    <View style={s.row}>
-                      <Text style={s.title}>{[e.position, e.name].filter(Boolean).join(" | ")}</Text>
-                      <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
-                    </View>
-                    {e.summary && <Text>{rich(e.summary, terms)}</Text>}
-                    <Bullets items={e.highlights} terms={terms} />
-                    {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        ))}
-
-        {!!resume.projects?.length && <Text style={s.section}>Projects</Text>}
-        {resume.projects?.map((p, i) => (
-          <View key={i} style={s.entry} wrap={false}>
-            <View style={s.row}>
-              <Text style={s.title}>{p.name}</Text>
-              {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
-            </View>
-            {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
-            {p.description && <Text>{rich(p.description, terms)}</Text>}
-            <Bullets items={p.highlights} terms={terms} />
-          </View>
-        ))}
-
-        {!!resume.skills?.length && <Text style={s.section}>Skills</Text>}
-        {resume.skills?.map((sk, i) => (
-          <Text key={i} style={{ marginBottom: 1.5 }}>
-            {sk.name && <Text style={s.bold}>{sk.name}: </Text>}
-            {(sk.keywords ?? []).join(", ")}
-          </Text>
-        ))}
-
-        {!!resume.education?.length && <Text style={s.section}>Education</Text>}
-        {resume.education?.map((e, i) => (
-          <View key={i} style={s.row}>
-            <Text>
-              {e.institution}
-              {(e.studyType || e.area) && <Text style={s.bold}>, {[e.studyType, e.area].filter(Boolean).join(", ")}</Text>}
-            </Text>
-            <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
-          </View>
+        {sectionOrder(resume).map((key) => (
+          <Section key={key} name={key} resume={resume} terms={terms} />
         ))}
       </Page>
     </Document>

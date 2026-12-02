@@ -1,6 +1,6 @@
 import { liftEmphasis } from "../render/emphasis";
 import type { PdfDoc } from "../pdf/types";
-import type { Education, Project, Resume, Skill, Work } from "../resume/types";
+import type { Education, Project, Resume, SectionKey, Skill, Volunteer, Work } from "../resume/types";
 import { parseDateRange, type DateRange } from "./dates";
 import { splitColumns } from "./columns";
 import { toLines, type Line } from "./lines";
@@ -11,6 +11,8 @@ const PHONE = /\+?\d[\d ().-]{7,}\d/;
 const URL_RE = /^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?$/i;
 const BULLET = /^[•●▪◦‣∙·*–-]\s*/;
 const SEPARATOR = /^[|•·,]$/;
+
+const NETWORKS: Record<string, string> = { github: "GitHub", linkedin: "LinkedIn", gitlab: "GitLab", x: "X", twitter: "Twitter" };
 
 const clean = (s: string) => s.replace(/^[·•|,\s]+|[·•|,\s]+$/g, "").trim();
 
@@ -53,7 +55,7 @@ function basicsFrom(header: Line[], resume: Resume, size: number) {
           const url = urlOf(p) ?? p;
           const network = p.match(/(github|linkedin|gitlab|x|twitter)\.com/i)?.[1] ?? "";
           (basics.profiles ??= []).push({
-            network: network.charAt(0).toUpperCase() + network.slice(1),
+            network: NETWORKS[network.toLowerCase()] ?? network,
             username: url.split("/").filter(Boolean).pop(),
             url,
           });
@@ -337,7 +339,12 @@ function projectsFrom(lines: Line[]): Project[] {
 }
 
 export function pdfToResume(doc: PdfDoc): Resume {
-  const lines = splitColumns(doc).flatMap(toLines);
+  return linesToResume(splitColumns(doc).flatMap(toLines));
+}
+
+const ORDERED: Partial<Record<string, SectionKey>> = { work: "work", education: "education", skills: "skills", projects: "projects", languages: "languages", certificates: "certificates", awards: "awards", volunteer: "volunteer" };
+
+export function linesToResume(lines: Line[]): Resume {
   const { header, sections } = splitSections(lines);
   const resume: Resume = { basics: {} };
   basicsFrom(header, resume, bodySize(lines));
@@ -349,8 +356,13 @@ export function pdfToResume(doc: PdfDoc): Resume {
         resume.basics.summary = [resume.basics.summary, body.map((l) => l.text).join(" ")].filter(Boolean).join(" ");
         break;
       case "work":
-      case "volunteer":
         (resume.work ??= []).push(...workFrom(body));
+        break;
+      case "volunteer":
+        (resume.volunteer ??= []).push(...workFrom(body).map(({ name, position, url, startDate, endDate, summary, highlights }) => {
+          const v: Volunteer = { organization: name, position, url, startDate, endDate, summary, highlights };
+          return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined)) as Volunteer;
+        }));
         break;
       case "education":
         (resume.education ??= []).push(...educationFrom(body));
@@ -374,5 +386,8 @@ export function pdfToResume(doc: PdfDoc): Resume {
         break;
     }
   }
+  // The order sections came in, so the renderers and the section-order check can use it.
+  const order = [...new Set(sections.filter((s) => s.lines.length).map((s) => ORDERED[s.name]).filter((k): k is SectionKey => !!k))];
+  if (order.length > 1) resume.meta = { offerready: { sectionOrder: order } };
   return liftEmphasis(resume);
 }

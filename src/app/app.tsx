@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { JobPicker } from "@/components/job-picker";
+import { PasteImport } from "@/components/editor/paste-import";
 import { Panel } from "@/components/panel";
 import { Portfolio } from "@/components/portfolio";
 import { Review } from "@/components/review";
@@ -204,6 +205,9 @@ export function App() {
             <Button onClick={loadSample}>try a sample resume</Button>
             <Button onClick={startBlank}>start from scratch</Button>
           </div>
+          <div className="mt-4">
+            <PasteImport onImport={(r) => { lib.create(r, r.basics.name || "pasted"); setTab("grade"); }} />
+          </div>
         </Panel>
       </div>
     );
@@ -295,6 +299,7 @@ export function App() {
         {tab === "grade" && (
           <TabPanel idBase="main" id="grade">
             <GradeView
+              onEdit={() => setTab("edit")}
               resume={resume}
               result={result}
               onChange={setResume}
@@ -332,8 +337,7 @@ export function App() {
         {tab === "edit" && (
           // The arbitrary variants stop the editor grid growing past a narrow screen and keep its sticky preview below the tab bar.
           <TabPanel idBase="main" id="edit" className="[&>div]:grid-cols-[minmax(0,1fr)] lg:[&>div]:grid-cols-[repeat(2,minmax(0,1fr))] lg:[&>div>div:last-child]:top-14">
-            {/* MERGE: once Editor accepts it, pass result={result} here. */}
-            <Editor resume={resume} onChange={setResume} />
+            <Editor resume={resume} onChange={setResume} result={result} region={region} docType={docType} />
           </TabPanel>
         )}
         {tab === "job" && (

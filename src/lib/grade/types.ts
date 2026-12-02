@@ -1,6 +1,16 @@
 import type { DocType, Region, Stage } from "../resume/types";
 
-export type Finding = { id: string; delta: number; message: string; evidence?: string };
+export type Finding = {
+  id: string;
+  delta: number;
+  message: string;
+  evidence?: string;
+  /** Where in the resume it applies, e.g. "work[1].highlights[2]". First of `paths`. */
+  path?: string;
+  paths?: string[];
+  /** Id of a mechanical fix in src/lib/edit/fixes that resolves it. */
+  fix?: string;
+};
 export type Score = { score: number; findings: Finding[] };
 
 export type LayoutFacts = {
@@ -11,6 +21,10 @@ export type LayoutFacts = {
   hasPhoto: boolean;
   tinyText?: number;
   skillGraphics?: boolean;
+  /** Private-use or unmapped glyphs (icon fonts) in the text layer. */
+  glyphs?: number;
+  /** Lines styled like section headings that are not standard section names. */
+  oddHeadings?: string[];
 };
 
 // Returns true when a word is spelled correctly. Loaded lazily in the browser.
@@ -24,6 +38,8 @@ export type GradeOptions = {
   stage?: Stage;
   layout?: LayoutFacts;
   now?: number;
+  /** Current month as YYYY-MM, for future-date checks. Defaults to the real date, or December of `now`. */
+  today?: string;
   spell?: SpellCheck;
   job?: JobTarget;
 };

@@ -1,10 +1,28 @@
 import { parseDateRange } from "../parse/dates";
 import { findGutter } from "../parse/columns";
-import { toLines } from "../parse/lines";
+import { toLines, type Line } from "../parse/lines";
+import { bodySize, headingName, isKnownHeading } from "../parse/sections";
 import type { PdfDoc } from "../pdf/types";
 import type { LayoutFacts } from "./types";
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+
+// Lines set like the recognised section headings (same size, weight and case) whose name is not a known one.
+function oddHeadings(lines: Line[]): string[] {
+  const size = bodySize(lines);
+  const style = (l: Line) => `${Math.round(l.size * 2) / 2}|${l.bold}|${l.text === l.text.toUpperCase()}`;
+  const known = lines.filter((l) => headingName(l, size));
+  if (known.length < 2) return [];
+  const counts = new Map<string, number>();
+  for (const l of known) counts.set(style(l), (counts.get(style(l)) ?? 0) + 1);
+  const [common, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  // Headings must stand out from body text, or every bold line would qualify.
+  const sample = known.find((l) => style(l) === common)!;
+  const distinct = sample.size > size + 0.5 || sample.text === sample.text.toUpperCase();
+  if (n < 2 || !distinct) return [];
+  const first = lines.indexOf(known[0]);
+  return [...new Set(lines.slice(first).filter((l) => l.cells.length === 1 && style(l) === common && !isKnownHeading(l.text) && l.text.split(/\s+/).length <= 4 && /[A-Za-z]{3}/.test(l.text) && !/\d{4}|[@,.:]/.test(l.text)).map((l) => l.text))];
+}
 
 export function layoutFacts(doc: PdfDoc): LayoutFacts {
   const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
@@ -29,7 +47,10 @@ export function layoutFacts(doc: PdfDoc): LayoutFacts {
   ).length;
   // Skill bars: several thin, wide images.
   const bars = doc.images.filter((img) => img.h < 12 && img.w > 30 && img.w / img.h > 4).length;
+  const glyphs = doc.items.reduce((n, i) => n + (i.str.match(/[\uE000-\uF8FF\uFFFD]/g)?.length ?? 0), 0);
   return {
+    glyphs,
+    oddHeadings: oddHeadings(lines),
     pages: doc.pages,
     tinyText,
     skillGraphics: bars >= 3,

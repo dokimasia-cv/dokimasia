@@ -1,7 +1,7 @@
 import { SKILLS, TOOLING_DOMAINS, UNIVERSAL_DOMAINS, findSkill, mentions } from "../skills";
 import { MONEY, SCALE, VAGUE } from "../text";
 import { W } from "../weights";
-import { finding, rule } from "./types";
+import { capped, finding, rule } from "./types";
 
 const EVIDENCE = "Research: Grading Evidence";
 
@@ -23,6 +23,18 @@ const SENIOR = /\b(?:senior|sr\.?|lead|principal|staff|head of|director)\b/i;
 const SCOPE = /\b(?:team of \d+|\d+\s+(?:engineers|people|reports|developers)|led|owned|managed|mentored|hired|architected)\b/i;
 const FOUNDER = /\b(?:founder|co-founder|ceo|owner|self-employed|freelance)\b/i;
 const DOMAIN = /\b[a-z0-9-]+\.(?:com|io|dev|co|ai|app|sh|net|org|moe|lt|nl|de|uk|gg|xyz|to)\b/i;
+
+const CUT = /\b(?:reduc|decreas|cut|lower|sav|shrank|shrunk|trimm|dropp)\w*\b[^.;]*?\bby\s+(?:over\s+|more than\s+|~)?(\d[\d,]*(?:\.\d+)?)\s?%/i;
+const num = (s: string) => Number(s.replace(/,/g, ""));
+
+// A figure that cannot be true or that no reader will believe: a cut of more than 100%, a 1000%+ gain, a 100x+ multiple.
+export function implausible(text: string): string | undefined {
+  const cut = text.match(CUT);
+  if (cut && num(cut[1]) > 100) return cut[0];
+  const pct = [...text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s?%/g)].find((m) => num(m[1]) >= 1000);
+  if (pct) return pct[0];
+  return [...text.matchAll(/\b(\d[\d,]*)\s?x\b/gi)].find((m) => num(m[1]) >= 100)?.[0];
+}
 
 export const larpRules = [
   rule({ id: "skill-count", score: "larp", title: "Skill count", why: "Nobody is fluent in 40 tools. Long lists dilute the ones that matter.", source: EVIDENCE }, (c) => {
@@ -60,12 +72,14 @@ export const larpRules = [
       return def?.since && Number(m[1]) > c.now - def.since ? [finding("tool-age", W["tool-age"], `${m[1]} years of ${def.name}, which came out in ${def.since}.`, m[0])] : [];
     })),
   rule({ id: "vague", score: "larp", title: "Vague impact", why: "'Significantly improved' with no number reads as filler.", source: "Research: Static Text Heuristics" }, (c) => {
-    const vague = c.bullets.flatMap((b) => VAGUE.filter((v) => new RegExp(`\\b${v}\\b`, "i").test(b)));
-    return vague.length ? [finding("vague", Math.min(vague.length * W.vague, W["vague-cap"]), "Vague impact phrases.", [...new Set(vague)].join(", "))] : [];
+    const hits = c.lines.map((l) => ({ l, words: VAGUE.filter((v) => new RegExp(`\\b${v}\\b`, "i").test(l.text)) })).filter((h) => h.words.length);
+    const vague = hits.flatMap((h) => h.words);
+    return vague.length ? [finding("vague", Math.min(vague.length * W.vague, W["vague-cap"]), "Vague impact phrases.", [...new Set(vague)].join(", "), { paths: hits.map((h) => h.l.path) })] : [];
   }),
   rule({ id: "no-baseline", score: "larp", title: "Numbers with context", why: "'Improved performance by 40%' with no baseline or timeframe cannot be judged.", source: EVIDENCE }, (c) => {
-    const bare = c.bullets.filter((b) => PERCENT.test(b) && !BASELINE.test(b) && !SCALE.test(b));
-    return bare.length ? [finding("no-baseline", Math.min(bare.length * W["no-baseline"], W["no-baseline-cap"]), "Percentages with no baseline, scale or timeframe.", bare[0])] : [];
+    // Impossible figures are scored by their own rule, not twice.
+    const bare = c.lines.filter((l) => PERCENT.test(l.text) && !BASELINE.test(l.text) && !SCALE.test(l.text) && !implausible(l.text));
+    return bare.length ? [finding("no-baseline", capped(bare.length, W["no-baseline"], W["no-baseline-cap"]), "Percentages with no baseline, scale or timeframe.", bare[0].text, { paths: bare.map((l) => l.path) })] : [];
   }),
   rule({ id: "soft-heavy", score: "larp", title: "Hard over soft", why: "More soft skills than hard skills on a technical resume reads as padding." }, (c) =>
     c.skills.soft.length >= 5 && c.skills.soft.length > c.skills.hard.length ? [finding("soft-heavy", W["soft-heavy"], "More soft skills than hard skills.")] : []),
@@ -92,5 +106,15 @@ export const larpRules = [
       return !(hasName && hasProof);
     });
     return vague.length ? [finding("founder-entity", W["founder-entity"], "Founder/freelance role with nothing checkable: add the company name, a domain, or named clients.", vague.map((w) => w.position ?? w.name).join(", "))] : [];
+  }),
+  rule({ id: "implausible-metric", score: "larp", title: "Believable numbers", why: "Nothing can be cut by more than 100%, and a 1000% gain or a 100x multiple needs a baseline to be believed. One such figure makes a reader doubt the rest.", source: EVIDENCE }, (c) => {
+    const hits = c.lines.map((l) => ({ l, m: implausible(l.text) })).filter((h) => h.m);
+    return hits.length ? [finding("implausible-metric", capped(hits.length, W["implausible-metric"], W["implausible-metric-cap"]), "Figure that is impossible or needs a baseline to be believed.", hits[0].l.text, { paths: hits.map((h) => h.l.path) })] : [];
+  }),
+  rule({ id: "metric-reused", score: "larp", title: "Numbers that differ", why: "The same percentage in three or more bullets looks estimated, not measured.", source: EVIDENCE }, (c) => {
+    const seen = new Map<string, string[]>();
+    for (const l of c.lines) for (const m of new Set((l.text.match(/\b\d+(?:\.\d+)?\s?%/g) ?? []).map((x) => x.replace(/\s/g, "")))) seen.set(m, [...(seen.get(m) ?? []), l.path]);
+    const reused = [...seen.entries()].filter(([m, paths]) => paths.length >= 3 && m !== "100%");
+    return reused.length ? [finding("metric-reused", capped(reused.length, W["metric-reused"], W["metric-reused-cap"]), "The same percentage appears in several bullets.", reused.map(([m, paths]) => `${m} in ${paths.length} bullets`).join(", "), { paths: reused.flatMap(([, paths]) => paths) })] : [];
   }),
 ];
