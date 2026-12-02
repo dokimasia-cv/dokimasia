@@ -89,7 +89,7 @@ export const W = {
   "summary-resume": -3,
   project: 5,
   links: 5,
-  interests: 5,
+  interests: 0, // Rivera 2016: hobbies help some groups and hurt others; no flat bonus
   "soft-standalone": -2,
   "soft-standalone-cap": -8,
   "repeated-verb": -3,
@@ -115,7 +115,7 @@ export const W = {
   "soft-skill": 0.17,
   "soft-skill-cap": 1,
   seniority: -10,
-  "no-dates": -5,
+  "no-dates": -2, // Kristal 2022: years-only dates raised callbacks; keep a small nudge
   "gpa-strong": 2,
   "tutorial-clone": -3,
   "scope-missing": -5,

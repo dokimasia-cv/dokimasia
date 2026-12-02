@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { cite, studiesFor } from "@/data/studies";
 import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 
@@ -37,6 +39,11 @@ export function HowWeGrade() {
                     <span className="mt-0.5 block text-xs text-muted">
                       {r.meta.why}
                       {r.meta.source && ` (${r.meta.source})`}
+                      {studiesFor(r.meta.id).map((st) => (
+                        <Link key={st.id} href={`/sources/#${st.id}`} className="ml-1 underline underline-offset-2">
+                          {cite(st)}
+                        </Link>
+                      ))}
                     </span>
                   </li>
                 ))}

@@ -36,7 +36,7 @@ export const summaryRules = [
     if (projects.length) out.push(finding("projects", Math.min(projects.length, 3) * W.project, "Named projects.", projects.map((p) => p.name).join(", ")));
     const linked = [...(c.resume.projects ?? []), ...allWork(c.resume)].filter((e) => e.url);
     if (linked.length) out.push(finding("links", W.links, "Projects or work you can click.", `${linked.length} links`));
-    if ((c.resume.interests ?? []).some((i) => i.name)) out.push(finding("interests", W.interests, "Interests give a human hook."));
+    if ((c.resume.interests ?? []).some((i) => i.name)) out.push(finding("interests", W.interests, "Interests listed. They read as class and identity signals, so keep only ones that relate to the job."));
     return out;
   }),
   rule({ id: "soft-standalone", score: "personality", title: "Soft skills shown, not listed", why: "Adjectives like 'team player' in a list carry no evidence; show them in a bullet instead.", source: "Research: Grading Evidence" }, (c) => {

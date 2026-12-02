@@ -13,6 +13,7 @@ export function Footer() {
         <nav aria-label="Footer" className="-mx-2 flex flex-wrap">
           <Link className={LINK} href="/privacy/">privacy</Link>
           <Link className={LINK} href="/terms/">terms</Link>
+          <Link className={LINK} href="/sources/">sources</Link>
           <a className={LINK} href="https://github.com/offerready/offerready" target="_blank" rel="noreferrer">source ↗</a>
           <a className={LINK} href="https://github.com/offerready/offerready/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT license ↗</a>
         </nav>

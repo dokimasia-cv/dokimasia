@@ -1,0 +1,964 @@
+[
+  {
+    "id": "acquisti2020",
+    "authors": [
+      "Acquisti, A.",
+      "Fong, C."
+    ],
+    "year": 2019,
+    "title": "An Experiment in Hiring Discrimination via Online Social Networks",
+    "venue": "Management Science",
+    "doi": "10.1287/mnsc.2018.3269",
+    "population": "US employers; social profiles manipulated",
+    "finding": "Evidence that employers search candidates online. No national callback gap Muslim vs Christian or gay vs straight, but significant anti-Muslim bias in Republican areas.",
+    "direction": "supports flagging protected personal data; online disclosure can be used",
+    "rules": [
+      "personal-data",
+      "personal-data-flag"
+    ]
+  },
+  {
+    "id": "agrawal2016standardized",
+    "authors": [
+      "Agrawal, A.",
+      "Lacetera, N.",
+      "Lyons, E."
+    ],
+    "year": 2016,
+    "title": "Does standardized information in online markets disproportionately benefit job applicants from less developed countries?",
+    "venue": "Journal of International Economics, 103, 1-12",
+    "doi": "10.1016/j.jinteco.2016.08.003",
+    "population": "Contractors on an online contract-labor platform",
+    "finding": "Verified, standardized work-history information raised hiring odds and benefited contractors from less developed countries disproportionately.",
+    "direction": "supports verifiable over unverifiable claims",
+    "rules": [
+      "real-figures"
+    ]
+  },
+  {
+    "id": "ahmed2012soft",
+    "authors": [
+      "Ahmed, F.",
+      "Capretz, L.",
+      "Campbell, P."
+    ],
+    "year": 2012,
+    "title": "Evaluating the Demand for Soft Skills in Software Development",
+    "venue": "IT Professional, 14(1), 44-49",
+    "doi": "10.1109/MITP.2012.7",
+    "population": "IT job ads in North America, Europe, Asia and elsewhere",
+    "finding": "Communication skills appeared in 92% of ads, analytical and problem-solving in 69%, team player in 66%; innovation (9%) and fast learner (6%) were rare.",
+    "direction": "supports showing communication and teamwork, ideally through evidence",
+    "rules": [
+      "soft-standalone",
+      "soft-heavy"
+    ]
+  },
+  {
+    "id": "baert2018",
+    "authors": [
+      "Baert, S."
+    ],
+    "year": 2017,
+    "title": "Facebook profile picture appearance affects recruiters’ first hiring decisions",
+    "venue": "New Media & Society",
+    "doi": "10.1177/1461444816687294",
+    "population": "Fictitious applications to real openings in Belgium",
+    "finding": "Candidates with the most beneficial Facebook profile picture got about 38% more interview invitations than those with the least beneficial one.",
+    "direction": "supports treating online photos as screened by employers",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "baltes2018expertise",
+    "authors": [
+      "Baltes, S.",
+      "Diehl, S."
+    ],
+    "year": 2018,
+    "title": "Towards a theory of software development expertise",
+    "venue": "Proceedings of the 2018 ESEC/FSE, pp. 187-200",
+    "doi": "10.1145/3236024.3236061",
+    "population": "Software developers",
+    "finding": "Expertise self-assessments were context-dependent, and experience was not necessarily related to expertise.",
+    "direction": "supports penalising self-rated skill levels and 'expert' claims",
+    "rules": [
+      "skill-levels",
+      "expert-everything"
+    ]
+  },
+  {
+    "id": "barrick1991",
+    "authors": [
+      "Barrick, M. R.",
+      "Mount, M. K."
+    ],
+    "year": 1991,
+    "title": "The Big Five personality dimensions and job performance: A meta-analysis",
+    "venue": "Personnel Psychology, 44(1), 1-26",
+    "doi": "10.1111/j.1744-6570.1991.tb00688.x",
+    "population": "Professionals, police, managers, sales, skilled/semi-skilled",
+    "finding": "Conscientiousness related to all criteria across all occupational groups; other traits varied, some with small correlations (rho < .10).",
+    "direction": "traits matter but self-listed soft-skill words are not trait measures; keep soft-skill weight low",
+    "rules": [
+      "soft-heavy",
+      "soft-standalone"
+    ]
+  },
+  {
+    "id": "bartos2016",
+    "authors": [
+      "Bartoš, V.",
+      "Bauer, M.",
+      "Chytilová, J.",
+      "Matějka, F."
+    ],
+    "year": 2016,
+    "title": "Attention Discrimination: Theory and Field Experiments with Monitoring Information Acquisition",
+    "venue": "American Economic Review",
+    "doi": "10.1257/aer.20140571",
+    "population": "Czech Republic and Germany (labour and rental markets)",
+    "finding": "Negatively stereotyped minority names reduce employers' effort to inspect resumes.",
+    "direction": "recruiters may stop reading early; supports putting strongest content first",
+    "rules": [
+      "contact-margin",
+      "section-order"
+    ]
+  },
+  {
+    "id": "becker2019",
+    "authors": [
+      "Becker, S.",
+      "Fernandes, A.",
+      "Weichselbaumer, D."
+    ],
+    "year": 2019,
+    "title": "Discrimination in hiring based on potential and realized fertility: Evidence from a large-scale field experiment",
+    "venue": "Labour Economics",
+    "doi": "10.1016/j.labeco.2019.04.009",
+    "population": "Germany, Switzerland, Austria",
+    "finding": "For part-time jobs, married women with older children are favoured and married childless women are disadvantaged versus single childless women. No such effects for full-time jobs.",
+    "direction": "supports leaving marital status off",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "chen2018",
+    "authors": [
+      "Chen, L.",
+      "Ma, R.",
+      "Hannák, A.",
+      "Wilson, C."
+    ],
+    "year": 2018,
+    "title": "Investigating the Impact of Gender on Rank in Resume Search Engines",
+    "venue": "Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems, 1-14",
+    "doi": "10.1145/3173574.3174225",
+    "population": "Indeed, Monster, CareerBuilder resume search",
+    "finding": "Sites did not use inferred gender as an explicit ranking feature, yet tests found indirect unfairness in rankings.",
+    "direction": "recruiter-side search ranks profiles; text features matter for being found",
+    "rules": [
+      "missing-skill"
+    ]
+  },
+  {
+    "id": "cole2007",
+    "authors": [
+      "Cole, M. S.",
+      "Rubin, R. S.",
+      "Feild, H. S.",
+      "Giles, W. F."
+    ],
+    "year": 2007,
+    "title": "Recruiters’ Perceptions and Use of Applicant Résumé Information: Screening the Recent Graduate",
+    "venue": "Applied Psychology 56(2) 319-343",
+    "doi": "10.1111/j.1464-0597.2007.00288.x",
+    "population": "Experienced recruiters rating real resumes of recent or soon graduates",
+    "finding": "Perceived academic qualifications, work experience and extracurricular activities interacted to predict perceived employability.",
+    "direction": "supports weighting experience, education and activities together",
+    "rules": [
+      "no-work",
+      "gpa"
+    ]
+  },
+  {
+    "id": "correll2007",
+    "authors": [
+      "Correll, S.",
+      "Benard, S.",
+      "Paik, I."
+    ],
+    "year": 2007,
+    "title": "Getting a Job: Is There a Motherhood Penalty?",
+    "venue": "American Journal of Sociology",
+    "doi": "10.1086/511799",
+    "population": "US (lab and audit)",
+    "finding": "Lab: mothers penalised on competence and recommended salary; fathers not. Audit: employers discriminated against mothers but not fathers.",
+    "direction": "supports leaving family status off",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "derous2016",
+    "authors": [
+      "Derous, E.",
+      "Pepermans, R.",
+      "Ryan, A. M."
+    ],
+    "year": 2016,
+    "title": "Ethnic discrimination during résumé screening: Interactive effects of applicants’ ethnic salience with job context",
+    "venue": "Human Relations 70(7) 860-882",
+    "doi": "10.1177/0018726716676537",
+    "population": "HR professionals screening resumes",
+    "finding": "Equally qualified applicants with a dark skin tone got lower suitability ratings than light skin tone, depending on client contact and industry status.",
+    "direction": "supports warning against photos where they are not expected",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "derous2017age",
+    "authors": [
+      "Derous, E.",
+      "Decoster, J."
+    ],
+    "year": 2017,
+    "title": "Implicit Age Cues in Resumes: Subtle Effects on Hiring Discrimination",
+    "venue": "Frontiers in Psychology 8",
+    "doi": "10.3389/fpsyg.2017.01321",
+    "population": "HR professionals",
+    "finding": "Implicit age cues (older names, old-fashioned activities) lowered older applicants' hirability; concealing date of birth led to overall lower ratings.",
+    "direction": "contradicts the idea that dropping date of birth alone removes age bias",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "derous2019",
+    "authors": [
+      "Derous, E.",
+      "Ryan, A."
+    ],
+    "year": 2018,
+    "title": "When your resume is (not) turning you down: Modelling ethnic bias in resume screening",
+    "venue": "Human Resource Management Journal",
+    "doi": "10.1111/1748-8583.12217",
+    "population": "Review of resume-screening bias",
+    "finding": "Presents a three-stage model of biased resume screening and reviews contingencies and interventions for ethnic bias.",
+    "direction": "context on bias at screening",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "exley2022",
+    "authors": [
+      "Exley, C.",
+      "Kessler, J."
+    ],
+    "year": 2022,
+    "title": "The Gender Gap in Self-Promotion",
+    "venue": "The Quarterly Journal of Economics",
+    "doi": "10.1093/qje/qjac003",
+    "population": "US online participants and school children",
+    "finding": "Large gender gap in subjective self-evaluation on male-typed math/science tasks, present even without incentives to promote; absent on a female-typed task.",
+    "direction": "caution: wording-based confidence scoring would penalise women",
+    "rules": [
+      "summary",
+      "expert-everything"
+    ]
+  },
+  {
+    "id": "ford2019beyond",
+    "authors": [
+      "Ford, D.",
+      "Behroozi, M.",
+      "Serebrenik, A.",
+      "Parnin, C."
+    ],
+    "year": 2019,
+    "title": "Beyond the Code Itself: How Programmers Really Look at Pull Requests",
+    "venue": "2019 IEEE/ACM 41st ICSE: Software Engineering in Society, pp. 51-60",
+    "doi": "10.1109/ICSE-SEIS.2019.00014",
+    "population": "Programmers evaluating pull requests with eye tracking",
+    "finding": "After the code snippet (57% of fixation time), programmers spent most time on supplemental technical signals such as previous contributions and popular repositories (32%), and fixated on social signals more than they recalled.",
+    "direction": "supports linking visible prior work",
+    "rules": [
+      "live-links"
+    ]
+  },
+  {
+    "id": "garousi2019aligning",
+    "authors": [
+      "Garousi, V.",
+      "Giray, G.",
+      "Tüzün, E.",
+      "Catal, C.",
+      "Felderer, M."
+    ],
+    "year": 2019,
+    "title": "Aligning software engineering education with industrial needs: A meta-analysis",
+    "venue": "Journal of Systems and Software, 156, 65-83",
+    "doi": "10.1016/j.jss.2019.06.044",
+    "population": "SE graduates and industry",
+    "finding": "Requirements, design and testing were rated the most important skills; largest gaps were configuration management, SE process, design and testing.",
+    "direction": "supports crediting testing, design and tooling evidence",
+    "rules": [
+      "missing-skill",
+      "project-no-tech"
+    ]
+  },
+  {
+    "id": "hann2013allnotequal",
+    "authors": [
+      "Hann, I.",
+      "Roberts, J.",
+      "Slaughter, S."
+    ],
+    "year": 2013,
+    "title": "All Are Not Equal: An Examination of the Economic Returns to Different Forms of Participation in Open Source Software Communities",
+    "venue": "Information Systems Research, 24(3), 520-538",
+    "doi": "10.1287/isre.2013.0474",
+    "population": "Apache Software Foundation contributors over six years",
+    "finding": "Merit-based rank in Apache projects was associated with up to 18% higher wages; project-management roles paid off when the paid job was IT management.",
+    "direction": "supports crediting recognised OSS roles over raw activity",
+    "rules": [
+      "project-no-tech"
+    ]
+  },
+  {
+    "id": "higgins2004",
+    "authors": [
+      "Higgins, C. A.",
+      "Judge, T. A."
+    ],
+    "year": 2004,
+    "title": "The Effect of Applicant Influence Tactics on Recruiter Perceptions of Fit and Hiring Recommendations: A Field Study.",
+    "venue": "Journal of Applied Psychology, 89(4), 622-632",
+    "doi": "10.1037/0021-9010.89.4.622",
+    "population": "Applicants and recruiters (field study)",
+    "finding": "Ingratiation raised perceived fit and hiring recommendations; self-promotion effects were weak and non-significant.",
+    "direction": "does not support self-promotional puffery",
+    "rules": [
+      "expert-everything"
+    ]
+  },
+  {
+    "id": "hosoda2003",
+    "authors": [
+      "Hosoda, M.",
+      "Stone‐Romero, E.",
+      "COATS, G."
+    ],
+    "year": 2003,
+    "title": "THE EFFECTS OF PHYSICAL ATTRACTIVENESS ON JOB‐RELATED OUTCOMES: A META‐ANALYSIS OF EXPERIMENTAL STUDIES",
+    "venue": "Personnel Psychology",
+    "doi": "10.1111/j.1744-6570.2003.tb00157.x",
+    "population": "Experimental studies of attractiveness and job outcomes",
+    "finding": "Attractive targets fared better; weighted mean d = .37. Bias held with high job-relevant information, held for professionals as for students, for men as for women, and had decreased over time.",
+    "direction": "supports advising no photo on US resumes (photo opens a bias channel)",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "hunter1984",
+    "authors": [
+      "Hunter, J. E.",
+      "Hunter, R. F."
+    ],
+    "year": 1984,
+    "title": "Validity and utility of alternative predictors of job performance.",
+    "venue": "Psychological Bulletin, 96(1), 72-98",
+    "doi": "10.1037/0033-2909.96.1.72",
+    "population": "US entry-level jobs, including federal jobs",
+    "finding": "For entry-level jobs no predictor matched ability (mean validity .53); for selection on current performance, work sample tests (.54) were slightly better.",
+    "direction": "supports rewarding demonstrable work samples",
+    "rules": [
+      "live-links"
+    ]
+  },
+  {
+    "id": "jakesch2023",
+    "authors": [
+      "Jakesch, M.",
+      "Hancock, J. T.",
+      "Naaman, M."
+    ],
+    "year": 2023,
+    "title": "Human heuristics for AI-generated language are flawed",
+    "venue": "Proceedings of the National Academy of Sciences 120(11), e2208839120",
+    "doi": "10.1073/pnas.2208839120",
+    "population": "Self-presentations in professional, hospitality and dating contexts",
+    "finding": "Participants could not detect AI-generated self-presentations and relied on flawed cues such as first-person pronouns and family topics.",
+    "direction": "claims that readers 'spot AI resumes' are unsupported",
+    "rules": [
+      "first-person"
+    ]
+  },
+  {
+    "id": "kang2016",
+    "authors": [
+      "Kang, S.",
+      "DeCelles, K.",
+      "Tilcsik, A.",
+      "Jun, S."
+    ],
+    "year": 2016,
+    "title": "Whitened Résumés: Race and Self-Presentation in the Labor Market",
+    "venue": "Administrative Science Quarterly",
+    "doi": "10.1177/0001839216639577",
+    "population": "US/Canada racial minority students; resume audit",
+    "finding": "Minority applicants 'whiten' resumes; pro-diversity statements were not associated with less discrimination against unwhitened resumes.",
+    "direction": "context for name/affiliation cues; no grader change",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "kokkodis2016reputation",
+    "authors": [
+      "Kokkodis, M.",
+      "Ipeirotis, P."
+    ],
+    "year": 2016,
+    "title": "Reputation Transferability in Online Labor Markets",
+    "venue": "Management Science, 62(6), 1687-1706",
+    "doi": "10.1287/mnsc.2015.2217",
+    "population": "oDesk workers",
+    "finding": "Category-specific feedback models predicted worker quality up to 25% more accurately than feedback baselines; past performance in other categories is a weaker signal.",
+    "direction": "supports weighting experience relevant to the target role",
+    "rules": [
+      "title-mismatch",
+      "missing-skill"
+    ]
+  },
+  {
+    "id": "kristal2023",
+    "authors": [
+      "Kristal, A.",
+      "Nicks, L.",
+      "Gloor, J.",
+      "Hauser, O."
+    ],
+    "year": 2022,
+    "title": "Reducing discrimination against job seekers with and without employment gaps",
+    "venue": "Nature Human Behaviour",
+    "doi": "10.1038/s41562-022-01485-6",
+    "population": "UK job applications; lab follow-ups",
+    "finding": "Listing years in each role instead of start and end dates raised callbacks by about 8% versus no-gap resumes and about 15% versus resumes showing gaps; pre-registered.",
+    "direction": "supports allowing a years-per-role format instead of penalising missing dates",
+    "rules": [
+      "gap",
+      "date-format",
+      "date-mixed"
+    ]
+  },
+  {
+    "id": "kroft2013",
+    "authors": [
+      "Kroft, K.",
+      "Lange, F.",
+      "Notowidigdo, M."
+    ],
+    "year": 2013,
+    "title": "Duration Dependence and Labor Market Conditions: Evidence from a Field Experiment*",
+    "venue": "The Quarterly Journal of Economics",
+    "doi": "10.1093/qje/qjt015",
+    "population": "Real job postings in 100 US cities",
+    "finding": "Callback likelihood falls significantly with unemployment spell length, with most of the decline in the first eight months. Duration dependence is stronger in tighter local labor markets.",
+    "direction": "mixed evidence that a current gap hurts; does not support a blanket gap penalty",
+    "rules": [
+      "date-format"
+    ]
+  },
+  {
+    "id": "lahey2008",
+    "authors": [
+      "Lahey, J."
+    ],
+    "year": 2008,
+    "title": "Age, Women, and Hiring",
+    "venue": "Journal of Human Resources",
+    "doi": "10.3368/jhr.43.1.30",
+    "population": "Older women, entry-level jobs in two US cities",
+    "finding": "A younger worker is more than 40 percent more likely to be offered an interview than an older worker. Evidence leans to statistical rather than taste-based discrimination.",
+    "direction": "supports avoiding age signals",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "levashina2007",
+    "authors": [
+      "Levashina, J.",
+      "Campion, M. A."
+    ],
+    "year": 2007,
+    "title": "Measuring faking in the employment interview: Development and validation of an interview faking behavior scale.",
+    "venue": "Journal of Applied Psychology, 92(6), 1638-1656",
+    "doi": "10.1037/0021-9010.92.6.1638",
+    "population": "Mostly undergraduate job candidates",
+    "finding": "Over 90% of undergraduate candidates faked in interviews, 28% to 75% in forms closer to lying; faking scores related to second interviews or offers; past-behaviour questions resisted faking more than situational ones and follow-up questioning increased faking.",
+    "direction": "supports flagging embellishment signals",
+    "rules": [
+      "implausible-metric",
+      "metric-reused",
+      "expert-everything",
+      "title-scope"
+    ]
+  },
+  {
+    "id": "li2015great",
+    "authors": [
+      "Li, P.",
+      "Ko, A.",
+      "Zhu, J."
+    ],
+    "year": 2015,
+    "title": "What Makes a Great Software Engineer?",
+    "venue": "2015 IEEE/ACM 37th IEEE International Conference on Software Engineering, pp. 700-710",
+    "doi": "10.1109/ICSE.2015.335",
+    "population": "Experienced engineers across 13 divisions at Microsoft",
+    "finding": "Interviews with 59 experienced Microsoft engineers produced 53 attributes of great engineers, spanning technical expertise and personal, decision-making and teamwork attributes.",
+    "direction": "supports showing teamwork through evidence in bullets rather than listing soft skills",
+    "rules": [
+      "soft-standalone",
+      "soft-heavy"
+    ]
+  },
+  {
+    "id": "lippens2023",
+    "authors": [
+      "Lippens, L.",
+      "Vermeiren, S.",
+      "Baert, S."
+    ],
+    "year": 2023,
+    "title": "The state of hiring discrimination: A meta-analysis of (almost) all recent correspondence experiments",
+    "venue": "European Economic Review",
+    "doi": "10.1016/j.euroecorev.2022.104315",
+    "population": "Correspondence experiments published 2005 to 2020, many countries",
+    "finding": "Hiring discrimination against candidates with disabilities, older candidates and less physically attractive candidates is about as severe as discrimination against candidates with salient racial or ethnic characteristics. Age discrimination is stronger in Europe than in the US. No structural evidence of recent change over time once group and country are controlled.",
+    "direction": "supports discouraging photos and age or personal data where they are not expected",
+    "rules": [
+      "photo",
+      "personal-data"
+    ]
+  },
+  {
+    "id": "madera2009",
+    "authors": [
+      "Madera, J.",
+      "Hebl, M.",
+      "Martin, R."
+    ],
+    "year": 2009,
+    "title": "Gender and letters of recommendation for academia: Agentic and communal differences.",
+    "venue": "Journal of Applied Psychology",
+    "doi": "10.1037/a0016539",
+    "population": "Academic letters of recommendation",
+    "finding": "Letters described women as more communal and less agentic; communal characteristics related negatively to hiring decisions.",
+    "direction": "weak indirect support for preferring agentic, accomplishment language over communal traits",
+    "rules": [
+      "soft-heavy",
+      "soft-standalone"
+    ]
+  },
+  {
+    "id": "marlow2013traces",
+    "authors": [
+      "Marlow, J.",
+      "Dabbish, L."
+    ],
+    "year": 2013,
+    "title": "Activity traces and signals in software developer recruitment and hiring",
+    "venue": "Proceedings of the 2013 Conference on Computer Supported Cooperative Work, pp. 145-156",
+    "doi": "10.1145/2441776.2441794",
+    "population": "GitHub users involved in hiring",
+    "finding": "Employers and job seekers said GitHub cues were more reliable indicators of technical ability and motivation than resume claims, because work traces are transparent and hard to manipulate.",
+    "direction": "supports rewarding a linked, active GitHub profile",
+    "rules": [
+      "live-links"
+    ]
+  },
+  {
+    "id": "martinlacroux2016",
+    "authors": [
+      "Martin‐Lacroux, C.",
+      "Lacroux, A."
+    ],
+    "year": 2016,
+    "title": "Do Employers Forgive Applicants’ Bad Spelling in Résumés?",
+    "venue": "Business and Professional Communication Quarterly",
+    "doi": "10.1177/2329490616671310",
+    "population": "French recruiters rating application forms",
+    "finding": "Spelling errors cut shortlisting chances as much as a lack of professional experience; recruiters' own spelling skill moderated the penalty.",
+    "direction": "supports penalising spelling errors",
+    "rules": [
+      "spelling"
+    ]
+  },
+  {
+    "id": "mckinney2003",
+    "authors": [
+      "McKinney, A. P.",
+      "Carlson, K. D.",
+      "Mecham, R. L.",
+      "D'Angelo, N. C.",
+      "Connerley, M. L."
+    ],
+    "year": 2003,
+    "title": "Recruiters' Use of GPA in Initial Screening Decisions: Higher GPAs Don't Always Make the Cut",
+    "venue": "Personnel Psychology 56(4) 823-845",
+    "doi": "10.1111/j.1744-6570.2003.tb00241.x",
+    "population": "US college recruiting program",
+    "finding": "In-major GPA related more to screening (p=0.18) than overall GPA (p=0.06). The most common pattern (42% of decision sets) suggested GPA was not used; 81 of 548 sets selected against high GPAs. GPA use looked idiosyncratic to recruiters.",
+    "direction": "supports lowering GPA weight",
+    "rules": [
+      "gpa"
+    ]
+  },
+  {
+    "id": "montandon2021skills",
+    "authors": [
+      "Montandon, J.",
+      "Politowski, C.",
+      "Silva, L.",
+      "Valente, M.",
+      "Petrillo, F.",
+      "Guéhéneuc, Y."
+    ],
+    "year": 2021,
+    "title": "What skills do IT companies look for in new developers? A study with Stack Overflow jobs",
+    "venue": "Information and Software Technology, 129, 106429",
+    "doi": "10.1016/j.infsof.2020.106429",
+    "population": "Stack Overflow Jobs postings",
+    "finding": "Programming languages were the most demanded hard skills; communication, collaboration and problem-solving the most demanded soft skills. Authors recommend tailoring resumes to the position.",
+    "direction": "supports job-ad keyword matching and a skills section",
+    "rules": [
+      "missing-skill",
+      "skills-listed",
+      "title-mismatch"
+    ]
+  },
+  {
+    "id": "mossracusin2010",
+    "authors": [
+      "Moss‐Racusin, C.",
+      "Rudman, L."
+    ],
+    "year": 2010,
+    "title": "Disruptions in Women's Self-Promotion: The Backlash Avoidance Model",
+    "venue": "Psychology of Women Quarterly",
+    "doi": "10.1111/j.1471-6402.2010.01561.x",
+    "population": "US undergraduates; interview and written self-promotion",
+    "finding": "Fear of backlash disrupted women's self-promotion; self-promoting women were less successful than self-promoting men or peer-promoting women.",
+    "direction": "supports coaching concrete self-promotion in prep tools",
+    "rules": [
+      "summary"
+    ]
+  },
+  {
+    "id": "murcianogoroff2022",
+    "authors": [
+      "Murciano-Goroff, R."
+    ],
+    "year": 2021,
+    "title": "Missing Women in Tech: The Labor Market for Highly Skilled Software Engineers",
+    "venue": "Management Science",
+    "doi": "10.1287/mnsc.2021.4077",
+    "population": "Software engineers on a recruiting platform, skills checked against open-source code",
+    "finding": "Self-reported programming skills were quantitatively important predictors of recruiter interest. Women with prior experience in a language were 11.07% less likely than men to list it; recruiters were 6.47% less likely to contact a woman with comparable qualifications.",
+    "direction": "supports rewarding listed hard skills backed by evidence; caution against penalising long skill lists",
+    "rules": [
+      "skills-listed",
+      "skill-count"
+    ]
+  },
+  {
+    "id": "neumark2019",
+    "authors": [
+      "Neumark, D.",
+      "Burn, I.",
+      "Button, P."
+    ],
+    "year": 2019,
+    "title": "Is It Harder for Older Workers to Find Jobs? New and Improved Evidence from a Field Experiment",
+    "venue": "Journal of Political Economy",
+    "doi": "10.1086/701029",
+    "population": "US",
+    "finding": "Clear evidence of age discrimination against older women, especially near retirement age; much less evidence against men.",
+    "direction": "supports advice to trim very old roles and avoid age signals",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "nunley2016intern",
+    "authors": [
+      "Nunley, J.",
+      "Pugh, A.",
+      "Romero, N.",
+      "Seals, R."
+    ],
+    "year": 2016,
+    "title": "College major, internship experience, and employment opportunities: Estimates from a résumé audit",
+    "venue": "Labour Economics",
+    "doi": "10.1016/j.labeco.2015.11.002",
+    "population": "Recent US college graduates applying to business-related jobs (banking, finance, insurance, management, marketing, sales)",
+    "finding": "Working-paper version (2014): no evidence that business degrees or particular majors raise interview requests; internship experience raises the interview-request rate by about 14 percent (about 2.2 percentage points).",
+    "direction": "supports weighting real work experience such as internships over the degree label",
+    "rules": [
+      "no-work"
+    ]
+  },
+  {
+    "id": "oppenheimer2006",
+    "authors": [
+      "Oppenheimer, D."
+    ],
+    "year": 2006,
+    "title": "Consequences of erudite vernacular utilized irrespective of necessity: problems with using long words needlessly",
+    "venue": "Applied Cognitive Psychology",
+    "doi": "10.1002/acp.1178",
+    "population": "Undergraduates rating texts",
+    "finding": "Increasing text complexity lowered judged intelligence of the author, mediated by processing fluency; hard-to-read fonts had the same effect.",
+    "direction": "supports penalising needless long words and hard-to-read formatting",
+    "rules": [
+      "reading-level",
+      "filler",
+      "odd-chars"
+    ]
+  },
+  {
+    "id": "pallais2014inefficient",
+    "authors": [
+      "Pallais, A."
+    ],
+    "year": 2014,
+    "title": "Inefficient Hiring in Entry-Level Labor Markets",
+    "venue": "American Economic Review, 104(11), 3565-3599",
+    "doi": "10.1257/aer.104.11.3565",
+    "population": "Workers on an online marketplace (oDesk)",
+    "finding": "Randomly hiring inexperienced workers and giving detailed public evaluations substantially improved their later employment outcomes.",
+    "direction": "supports crediting any verifiable prior work for entry-level candidates",
+    "rules": [
+      "no-work",
+      "real-figures"
+    ]
+  },
+  {
+    "id": "quillian2019",
+    "authors": [
+      "Quillian, L.",
+      "Heath, A.",
+      "Pager, D.",
+      "Midtbøen, A.",
+      "Fleischmann, F.",
+      "Hexel, O."
+    ],
+    "year": 2019,
+    "title": "Do Some Countries Discriminate More than Others? Evidence from 97 Field Experiments of Racial Discrimination in Hiring",
+    "venue": "Sociological Science",
+    "doi": "10.15195/v6.a18",
+    "population": "Nine countries in Europe and North America",
+    "finding": "Significant discrimination against nonwhite natives in all nine countries. In high-discrimination countries white natives get nearly twice the callbacks of nonwhites; in low-discrimination countries about 25 percent more. France highest, then Sweden.",
+    "direction": "supports region-aware handling of identity signals",
+    "rules": [
+      "personal-data"
+    ]
+  },
+  {
+    "id": "raghavan2020",
+    "authors": [
+      "Raghavan, M.",
+      "Barocas, S.",
+      "Kleinberg, J.",
+      "Levy, K."
+    ],
+    "year": 2020,
+    "title": "Mitigating bias in algorithmic hiring: evaluating claims and practices",
+    "venue": "Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), 469-481",
+    "doi": "10.1145/3351095.3372828",
+    "population": "Vendors of pre-employment assessments",
+    "finding": "Reviews what vendors disclose about building, validating and de-biasing their tools; disclosures are limited and technical choices carry trade-offs.",
+    "direction": "vendor claims are thin; ATS behaviour cannot be cited from research",
+    "rules": [
+      "image-only",
+      "columns"
+    ]
+  },
+  {
+    "id": "rooth2009",
+    "authors": [
+      "Rooth, D."
+    ],
+    "year": 2009,
+    "title": "Obesity, Attractiveness, and Differential Treatment in Hiring",
+    "venue": "Journal of Human Resources",
+    "doi": "10.3368/jhr.44.3.710",
+    "population": "Sweden",
+    "finding": "Callback was six percentage points lower for men and eight for women with the weight-manipulated photo.",
+    "direction": "photos expose applicants to appearance bias",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "ruffle2015",
+    "authors": [
+      "Ruffle, B.",
+      "Shtudiner, Z."
+    ],
+    "year": 2015,
+    "title": "Are Good-Looking People More Employable?",
+    "venue": "Management Science",
+    "doi": "10.1287/mnsc.2014.1927",
+    "population": "Israel",
+    "finding": "Attractive men get significantly more callbacks than men with no photo or plain-looking men, nearly double the latter. Attractive women get no premium; women with no picture get more callbacks than attractive or plain women.",
+    "direction": "supports advising no photo where photos are optional; a photo can only help some men",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "sackett2022",
+    "authors": [
+      "Sackett, P. R.",
+      "Zhang, C.",
+      "Berry, C. M.",
+      "Lievens, F."
+    ],
+    "year": 2022,
+    "title": "Revisiting meta-analytic estimates of validity in personnel selection: Addressing systematic overcorrection for restriction of range.",
+    "venue": "Journal of Applied Psychology, 107(11), 2040-2068",
+    "doi": "10.1037/apl0000994",
+    "population": "Prior selection meta-analyses, mostly US employees across many occupations",
+    "finding": "Range-restriction corrections in earlier meta-analyses overcorrected; revised validities are .10-.20 lower than prior estimates, ranking is mostly unchanged, and structured interviews emerged as the top-ranked selection procedure.",
+    "direction": "supports rewarding concrete, job-related behavioural evidence over generic claims; caps how much any single signal can predict",
+    "rules": [
+      "xyz"
+    ]
+  },
+  {
+    "id": "schmidt1998",
+    "authors": [
+      "Schmidt, F. L.",
+      "Hunter, J. E."
+    ],
+    "year": 1998,
+    "title": "The validity and utility of selection methods in personnel psychology: Practical and theoretical implications of 85 years of research findings.",
+    "venue": "Psychological Bulletin, 124(2), 262-274",
+    "doi": "10.1037/0033-2909.124.2.262",
+    "population": "85 years of validity studies, mostly US",
+    "finding": "Validity of 19 selection procedures summarised; the highest combinations were GMA plus work sample (.63), GMA plus integrity test (.65) and GMA plus structured interview (.63).",
+    "direction": "supports weighting work-sample-like evidence (shipped projects, live links)",
+    "rules": [
+      "live-links"
+    ]
+  },
+  {
+    "id": "sterkens2023",
+    "authors": [
+      "Sterkens, P.",
+      "Caers, R.",
+      "Couck, M.",
+      "Driessche, V.",
+      "Geamanu, M.",
+      "Baert, S."
+    ],
+    "year": 2023,
+    "title": "Costly mistakes: Why and when spelling errors in resumes jeopardise interview chances",
+    "venue": "PLoS ONE",
+    "doi": "10.1371/journal.pone.0283280",
+    "population": "Belgian recruiters; extends beyond white-collar jobs",
+    "finding": "Error-laden resumes had 18.5 percentage points lower interview probability and resumes with fewer errors 7.3 points lower than error-free ones; about half the penalty ran through perceived lower interpersonal skills, conscientiousness and mental ability.",
+    "direction": "supports penalising spelling errors, even a few",
+    "rules": [
+      "spelling"
+    ]
+  },
+  {
+    "id": "terrell2017gender",
+    "authors": [
+      "Terrell, J.",
+      "Kofink, A.",
+      "Middleton, J.",
+      "Rainear, C.",
+      "Murphy-Hill, E.",
+      "Parnin, C.",
+      "Stallings, J."
+    ],
+    "year": 2017,
+    "title": "Gender differences and bias in open source: pull request acceptance of women versus men",
+    "venue": "PeerJ Computer Science, 3, e111",
+    "doi": "10.7717/peerj-cs.111",
+    "population": "GitHub contributors",
+    "finding": "Women's pull requests were accepted more often overall, but among outsiders whose gender was identifiable, men's acceptance rates were higher.",
+    "direction": "weakly supports keeping gender cues (photo) off technical profiles",
+    "rules": [
+      "photo",
+      "personal-data"
+    ]
+  },
+  {
+    "id": "tsai2010",
+    "authors": [
+      "Tsai, W.",
+      "Chi, N.",
+      "Huang, T.",
+      "Hsu, A."
+    ],
+    "year": 2010,
+    "title": "The Effects of Applicant Résumé Contents on Recruiters' Hiring Recommendations: The Mediating Roles of Recruiter Fit Perceptions",
+    "venue": "Applied Psychology 60(2) 231-254",
+    "doi": "10.1111/j.1464-0597.2010.00434.x",
+    "population": "Campus recruitment at seven universities, Taiwan",
+    "finding": "Work experience and educational background raised hiring recommendations via perceived person-job fit; work experience also worked via person-organisation fit.",
+    "direction": "supports heavy weight on relevant work experience",
+    "rules": [
+      "no-work",
+      "title-mismatch"
+    ]
+  },
+  {
+    "id": "weichselbaumer2020",
+    "authors": [
+      "Weichselbaumer, D."
+    ],
+    "year": 2019,
+    "title": "Multiple Discrimination against Female Immigrants Wearing Headscarves",
+    "venue": "ILR Review",
+    "doi": "10.1177/0019793919875707",
+    "population": "Germany",
+    "finding": "Women with a Turkish migration background were less likely to be invited; discrimination increased substantially with a headscarf.",
+    "direction": "photos carry religious signals that cost callbacks even where photos are customary",
+    "rules": [
+      "photo"
+    ]
+  },
+  {
+    "id": "wiles2025",
+    "authors": [
+      "Wiles, E.",
+      "Munyikwa, Z.",
+      "Horton, J."
+    ],
+    "year": 2025,
+    "title": "Algorithmic Writing Assistance on Jobseekers' Resumes Increases Hires",
+    "venue": "Management Science 71(12), 10144-10164",
+    "doi": "10.1287/mnsc.2024.04528",
+    "population": "Jobseekers on an online labor market (freelance platform), global",
+    "finding": "Jobseekers randomly given algorithmic writing assistance on their resumes were hired 8% more often at 10% higher wages; their resumes had fewer errors and were easier to read; no evidence employers were less satisfied.",
+    "direction": "supports penalising writing errors and rewarding readable text; argues against penalising AI-assisted writing",
+    "rules": [
+      "spelling",
+      "passive",
+      "bullet-length"
+    ]
+  }
+]
