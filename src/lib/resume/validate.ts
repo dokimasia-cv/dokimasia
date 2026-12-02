@@ -1,6 +1,6 @@
-import type { Resume } from "./types";
+import { SECTIONS, type Resume, type SectionKey } from "./types";
 
-const ARRAYS = ["work", "education", "skills", "projects", "awards", "certificates", "languages", "interests"] as const;
+const ARRAYS = ["work", "education", "skills", "projects", "volunteer", "awards", "certificates", "publications", "languages", "interests"] as const;
 
 export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
 
@@ -24,4 +24,10 @@ export function parseResumeJson(text: string): ParseResult {
     }
   }
   return { ok: true, resume: obj as Resume };
+}
+
+// Stored order first, then every other section in the default order.
+export function sectionOrder(resume: Resume): SectionKey[] {
+  const stored = (resume.meta?.offerready?.sectionOrder ?? []).filter((k) => SECTIONS.includes(k));
+  return [...new Set([...stored, ...SECTIONS])];
 }

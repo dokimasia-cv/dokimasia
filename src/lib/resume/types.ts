@@ -70,22 +70,46 @@ export type Project = {
   endDate?: string;
 };
 
+export type Volunteer = {
+  organization?: string;
+  position?: string;
+  url?: string;
+  startDate?: string;
+  endDate?: string;
+  summary?: string;
+  highlights?: string[];
+};
+
+export type Award = { title?: string; date?: string; awarder?: string; summary?: string };
+export type Certificate = { name?: string; issuer?: string; date?: string; url?: string };
+export type Publication = { name?: string; publisher?: string; releaseDate?: string; url?: string; summary?: string };
+export type Language = { language?: string; fluency?: string };
+export type Interest = { name?: string; keywords?: string[] };
+
+/** Sections the renderers can order. */
+export const SECTIONS = ["work", "projects", "skills", "education", "volunteer", "awards", "certificates", "publications", "languages", "interests"] as const;
+export type SectionKey = (typeof SECTIONS)[number];
+
 export type Resume = {
   basics: Basics;
   work?: Work[];
   education?: Education[];
   skills?: Skill[];
   projects?: Project[];
-  awards?: { title?: string; date?: string; summary?: string }[];
-  certificates?: { name?: string; issuer?: string; date?: string }[];
-  languages?: { language?: string; fluency?: string }[];
-  interests?: { name?: string; keywords?: string[] }[];
+  volunteer?: Volunteer[];
+  awards?: Award[];
+  certificates?: Certificate[];
+  publications?: Publication[];
+  languages?: Language[];
+  interests?: Interest[];
   meta?: {
     offerready?: {
       docType?: DocType;
       region?: Region;
       stage?: Stage;
       hasPhoto?: boolean;
+      /** Order the sections appear in. Missing sections follow in the default order. */
+      sectionOrder?: SectionKey[];
       /** Keywords rendered bold wherever they appear in prose. */
       emphasis?: string[];
       /** Extra GitHub orgs to include in the GitHub check. */
