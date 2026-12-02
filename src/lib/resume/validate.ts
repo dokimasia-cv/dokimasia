@@ -1,0 +1,27 @@
+import type { Resume } from "./types";
+
+const ARRAYS = ["work", "education", "skills", "projects", "awards", "certificates", "languages", "interests"] as const;
+
+export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
+
+export function parseResumeJson(text: string): ParseResult {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, error: "Not valid JSON." };
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, error: "Expected a JSON Resume object." };
+  }
+  const obj = data as Record<string, unknown>;
+  if (!obj.basics || typeof obj.basics !== "object" || Array.isArray(obj.basics)) {
+    return { ok: false, error: "Missing \"basics\" object. Is this a JSON Resume file?" };
+  }
+  for (const key of ARRAYS) {
+    if (key in obj && !Array.isArray(obj[key])) {
+      return { ok: false, error: `"${key}" should be an array.` };
+    }
+  }
+  return { ok: true, resume: obj as Resume };
+}
