@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Resume } from "../resume/types";
 import { getAt, mapStrings, setAt } from "../resume/walk";
 import { readDate } from "./dates";
+import { echoOf } from "./echo";
 import { applyFixes, cleanText, getFix, previewFixes, tidyUrl, titleCase } from "./fixes";
 import { bulletHints } from "./hints";
 import { describePath, isUnder, parentPath } from "./paths";
@@ -166,5 +167,21 @@ describe("paths for people and for jumps", () => {
     expect(isUnder("work[1].url", "work[1]")).toBe(true);
     expect(isUnder("work[10]", "work[1]")).toBe(false);
     expect(isUnder("workshop", "work")).toBe(false);
+  });
+});
+
+describe("echoOf", () => {
+  const a: Resume = { basics: { name: "A" } };
+  const b: Resume = { basics: { name: "AB" } };
+  test("a cleaned copy of a sent edit is still that edit", () => {
+    expect(echoOf([a, b], structuredClone(a))).toBe(0);
+    expect(echoOf([a, b], { basics: { name: "AB", email: undefined } })).toBe(1);
+  });
+  test("the latest matching edit wins", () => {
+    expect(echoOf([a, b, structuredClone(a)], a)).toBe(2);
+  });
+  test("a resume the editor never sent is not an echo", () => {
+    expect(echoOf([a, b], { basics: { name: "Someone Else" } })).toBe(-1);
+    expect(echoOf([], a)).toBe(-1);
   });
 });

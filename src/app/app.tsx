@@ -346,7 +346,7 @@ export function App() {
         )}
         {tab === "edit" && (
           <TabPanel idBase="main" id="edit">
-            <Editor resume={resume} onChange={setResume} result={result} region={region} docType={docType} />
+            <Editor key={record.id} resume={resume} onChange={setResume} result={result} region={region} docType={docType} />
           </TabPanel>
         )}
         {tab === "job" && (

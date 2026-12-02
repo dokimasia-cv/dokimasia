@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { echoOf, sameResume } from "@/lib/edit/echo";
 import type { Resume } from "@/lib/resume/types";
 
 const LIMIT = 100;
@@ -29,8 +30,11 @@ const fresh = (resume: Resume): History => ({ past: [], future: [], current: res
 export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
   const [hist, setHist] = useState<History>(() => fresh(resume));
   if (resume !== hist.seen) {
-    const echo = hist.sent.indexOf(resume);
-    setHist(echo >= 0 ? { ...hist, seen: resume, sent: hist.sent.slice(echo + 1) } : fresh(resume));
+    const echo = echoOf(hist.sent, resume);
+    if (echo >= 0) setHist({ ...hist, seen: resume, sent: hist.sent.slice(echo + 1) });
+    // A new copy of what is already on screen changes nothing: keep the history.
+    else if (!hist.sent.length && sameResume(resume, hist.current)) setHist({ ...hist, seen: resume });
+    else setHist(fresh(resume));
   }
 
   const latest = useRef(hist.current);
