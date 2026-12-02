@@ -8,6 +8,9 @@ updates:
     groups:
       dev:
         dependency-type: development
+      # react and react-dom must move together.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
   # Keeps the commit-SHA pins in .github/workflows current (and their version comments).
   - package-ecosystem: github-actions
     directory: /

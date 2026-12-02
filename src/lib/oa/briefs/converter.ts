@@ -8,7 +8,7 @@ export const converter = define({
   timeLimit: 120,
   timeLabel: "2 hours",
   summary: "A small conversion tool like the one a search engine shows: pick two currencies, type an amount, see the converted value from a third-party API.",
-  stack: ["Any frontend framework", "A public exchange-rate API of your choice with a currencies endpoint and a convert endpoint (a free plan that needs a registered API key)"],
+  stack: ["Any frontend framework", "A public exchange-rate API with a currencies endpoint and a convert endpoint, on a free plan that needs a registered API key. CurrencyBeacon (/v1/currencies and /v1/convert) fits; any API of that shape works"],
   sections: [
     { heading: "Goal", body: "A simple currency conversion tool, similar to the widget a search engine shows when you search for a conversion." },
     {
