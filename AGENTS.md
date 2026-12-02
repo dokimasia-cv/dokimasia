@@ -1,3 +1,62 @@
+# Agent guide
+
+Dokimasia grades, edits and exports resumes entirely in the browser. It's a static Next.js export on GitHub Pages (https://dokimasia.cc) plus an optional Cloudflare Worker. Read this before changing anything.
+
+## Hard rules
+
+- **Resumes never leave the browser.** No analytics, no uploads, no third-party scripts. The only network calls are the site itself, the public GitHub API and the optional Worker. If a change needs a server, stop and ask.
+- **No real resume text in the repo.** Tests and fixtures use made-up people. `fixtures/private/` is gitignored for local samples; never commit from it.
+- **Never commit Worker URLs, Turnstile site keys, KV ids or Cloudflare account ids.** They live in `.env.local`, `worker/wrangler*.toml` (gitignored) and repository variables.
+- **Few dependencies.** Write it in-house unless that's unreasonable. Explain any new package in the PR.
+- **Rule weights need evidence.** See "Grading" below.
+
+## Commands
+
+```sh
+bun install
+bun dev                       # http://localhost:3000
+bun test                      # all unit tests (bun:test)
+bun run lint
+bunx next typegen && bunx tsc --noEmit
+bun run build                 # static export to out/, then scripts/postbuild.ts
+```
+
+CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full set once before you push, not after every edit.
+
+## Map
+
+| Path | What's there |
+|---|---|
+| `src/app/` | Pages. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/` and `terms/` are MDX; `sources/` lists studies. |
+| `src/lib/parse/` | PDF and text to JSON Resume, including layout facts (columns, header text, images). |
+| `src/lib/grade/` | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms. |
+| `src/lib/edit/`, `render/` | Automatic fixes, and export to Markdown and PDF. |
+| `src/lib/store/` | IndexedDB storage. `guard.ts` cleans anything read from a file or from storage. |
+| `src/lib/jobs/` | Job listing parsing and resume-to-job matching. |
+| `src/data/studies.json` | Peer-reviewed studies and the rule ids each one backs. |
+| `src/cli/grade.ts` | The grader as a CLI; `scripts/build-plugin.ts` bundles it into the skills repo. |
+| `worker/` | Optional Cloudflare Worker: portfolio check (`scan.js`) and AI review (`index.js`). |
+| `scripts/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it. |
+
+## Grading
+
+A rule is `rule(meta, run)` in `src/lib/grade/rules/`. `meta` has an `id`, the score it feeds (`ats`, `professionalism`, `personality`, `hirability`, `larp` or `flag`), a `title`, a plain-language `why`, and an optional `source`. Points come only from `W` in `weights.ts`; never hard-code a number in a rule.
+
+To change a weight, add or update the study in `src/data/studies.json` (DOI required, `rules` lists the ids it backs) and say in the PR which population it studied. Most hiring research covers entry-level clerical and sales jobs, not software roles, so note that when it applies. `src/data/studies.test.ts` checks every study has a DOI and names real rules.
+
+When grading output changes, run the samples in `fixtures/private/samples` (if you have them) with `bun scripts/dump-pdf.ts <pdf> summary` before and after, and report the difference.
+
+## Style
+
+- TypeScript strict, functional React components, Tailwind classes. Shared UI pieces are in `src/components/ui.tsx`.
+- Comments say why, not what. Keep them short.
+- Test behaviour that can break: grading, parsing, guards, fixes. Don't test markup or styling.
+- User-facing text is plain and specific. No em dashes, no marketing words.
+
+## Next.js
+
+This is Next 16 with `output: "export"`. Its APIs differ from older versions, so read the matching guide in `node_modules/next/dist/docs/` before using one. Anything needing a server at request time (route handlers that aren't static, middleware, server actions) won't work here.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
