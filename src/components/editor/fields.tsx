@@ -1,11 +1,11 @@
 "use client";
 
-const INPUT = "w-full border border-line bg-bg px-2 py-1";
+const INPUT = "mt-1 w-full border border-edge bg-field px-2 py-1.5 outline-none focus:border-accent";
 
 export function Field({ label, value, onChange, wide }: { label: string; value?: string; onChange: (v: string | undefined) => void; wide?: boolean }) {
   return (
     <label className={`block ${wide ? "sm:col-span-2" : ""}`}>
-      <span className="text-xs text-muted">{label}</span>
+      <span className="text-muted">{label}</span>
       <input className={INPUT} value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
     </label>
   );
@@ -14,7 +14,7 @@ export function Field({ label, value, onChange, wide }: { label: string; value?:
 export function Area({ label, value, onChange, rows = 3 }: { label: string; value?: string; onChange: (v: string | undefined) => void; rows?: number }) {
   return (
     <label className="block sm:col-span-2">
-      <span className="text-xs text-muted">{label}</span>
+      <span className="text-muted">{label}</span>
       <textarea className={INPUT} rows={rows} value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
     </label>
   );
@@ -24,7 +24,7 @@ export function Area({ label, value, onChange, rows = 3 }: { label: string; valu
 export function Lines({ label, value, onChange }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void }) {
   return (
     <label className="block sm:col-span-2">
-      <span className="text-xs text-muted">{label} (one per line)</span>
+      <span className="text-muted">{label} (one per line)</span>
       <textarea
         className={INPUT}
         rows={Math.max(3, (value?.length ?? 0) + 1)}
@@ -42,7 +42,7 @@ export function Lines({ label, value, onChange }: { label: string; value?: strin
 export function List({ label, value, onChange }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void }) {
   return (
     <label className="block sm:col-span-2">
-      <span className="text-xs text-muted">{label} (comma separated)</span>
+      <span className="text-muted">{label} (comma separated)</span>
       <input
         className={INPUT}
         value={(value ?? []).join(", ")}
@@ -82,7 +82,7 @@ export function Entries<T>({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-muted">{title}</h3>
+        <h3 className="font-bold">{title}</h3>
         <button type="button" className={SMALL} onClick={() => onChange([...list, blank])}>+ add</button>
       </div>
       {list.map((item, i) => (

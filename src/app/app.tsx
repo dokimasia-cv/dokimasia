@@ -16,13 +16,13 @@ import { GradeView } from "./grade-view";
 
 const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading: () => <p className="text-muted">loading editor…</p> });
 
-const SELECT = "border border-line bg-bg px-2 py-1";
-const BUTTON = "border border-line px-3 py-1 hover:border-fg disabled:opacity-40";
+const SELECT = "border border-edge bg-field px-2 py-1";
+const BUTTON = "border border-edge px-3 py-1 hover:border-fg disabled:opacity-40";
 const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 
 export function App() {
   const lib = useLibrary();
-  const [tab, setTab] = useState<"grade" | "edit">("grade");
+  const [tab, setTab] = useState<"grade" | "edit" | "job">("grade");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -87,56 +87,81 @@ export function App() {
     }
   }
 
-  return (
-    <div className="mt-10 space-y-8">
-      {lib.items.length > 0 && record && (
-        <Panel title="library">
-          <div className="flex flex-wrap items-center gap-2">
-            <select aria-label="Saved resumes" className={SELECT} value={record.id} onChange={(e) => lib.select(e.target.value)}>
-              {lib.items.map((r) => (
-                <option key={r.id} value={r.id}>{r.name}</option>
-              ))}
-            </select>
-            <input aria-label="Resume name" className={`${SELECT} min-w-0 flex-1`} value={record.name} onChange={(e) => lib.update({ name: e.target.value })} />
-            <button type="button" className={BUTTON} onClick={() => lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout)}>duplicate</button>
-            <button type="button" className={BUTTON} onClick={() => lib.create({ basics: {} }, "untitled")}>new</button>
-            {confirmDelete ? (
-              <button type="button" className={`${BUTTON} text-bad`} onClick={() => { lib.remove(record.id); setConfirmDelete(false); }} onBlur={() => setConfirmDelete(false)}>
-                really delete?
-              </button>
-            ) : (
-              <button type="button" className={BUTTON} onClick={() => setConfirmDelete(true)}>delete</button>
-            )}
-          </div>
-          <p className="mt-2 text-xs text-muted">Saved in this browser only.</p>
-        </Panel>
-      )}
+  const dropzone = (
+    <label
+      className="block cursor-pointer border border-dashed border-edge p-10 text-center hover:border-fg"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        onFile(e.dataTransfer.files[0]);
+      }}
+    >
+      <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+      {busy ? "reading…" : "drop a pdf or json resume, or click to choose"}
+    </label>
+  );
 
-      <Panel title="upload">
-        <label
-          className="block cursor-pointer border border-dashed border-line p-6 text-center hover:border-fg"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            onFile(e.dataTransfer.files[0]);
-          }}
-        >
-          <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-          {busy ? "reading…" : "drop a pdf or json resume, or click to choose"}
-        </label>
-        <button
-          type="button"
-          className={`${BUTTON} mt-3`}
-          onClick={() => {
-            lib.create({ basics: {} }, "untitled");
-            setTab("edit");
-          }}
-        >
-          or start from scratch in the editor
-        </button>
-        {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
-        {resume && (
-          <div className="mt-4 flex flex-wrap gap-4">
+  const startBlank = () => {
+    lib.create({ basics: {} }, "untitled");
+    setTab("edit");
+  };
+
+  if (!record || !resume || !result) {
+    return (
+      <div className="mt-10 space-y-4">
+        <Panel title="start">
+          {dropzone}
+          <button type="button" className={`${BUTTON} mt-3`} onClick={startBlank}>or start from scratch in the editor</button>
+          {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+        </Panel>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-8 space-y-6">
+      <div className="sticky top-0 z-10 -mx-4 space-y-3 border-b border-line bg-bg px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="Saved resumes" className={SELECT} value={record.id} onChange={(e) => lib.select(e.target.value)}>
+            {lib.items.map((r) => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
+          <input aria-label="Resume name" className={`${SELECT} min-w-0 flex-1`} value={record.name} onChange={(e) => lib.update({ name: e.target.value })} />
+          <label className={`${BUTTON} cursor-pointer`}>
+            <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+            {busy ? "reading…" : "upload"}
+          </label>
+          <button type="button" className={BUTTON} onClick={startBlank}>new</button>
+          <button type="button" className={BUTTON} onClick={() => lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout)}>duplicate</button>
+          {confirmDelete ? (
+            <button type="button" className={`${BUTTON} text-bad`} onClick={() => { lib.remove(record.id); setConfirmDelete(false); }} onBlur={() => setConfirmDelete(false)}>
+              really delete?
+            </button>
+          ) : (
+            <button type="button" className={BUTTON} onClick={() => setConfirmDelete(true)}>delete</button>
+          )}
+        </div>
+        <div role="tablist" className="flex gap-1">
+          {(["grade", "edit", "job"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className={`border px-4 py-1.5 ${tab === t ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg"}`}
+              onClick={() => setTab(t)}
+            >
+              {t === "job" && job ? `job: ${job.title.slice(0, 24)}` : t}
+            </button>
+          ))}
+        </div>
+        {error && <p role="alert" className="text-bad">{error}</p>}
+      </div>
+
+      {tab === "grade" && (
+        <>
+          <div className="flex flex-wrap items-center gap-4">
             <label className="flex items-center gap-2">
               region
               <select className={SELECT} value={region} onChange={(e) => setMeta({ region: e.target.value })}>
@@ -155,35 +180,24 @@ export function App() {
             <label className="flex items-center gap-2">
               stage
               <select className={SELECT} value={stage ?? "auto"} onChange={(e) => setMeta({ stage: e.target.value === "auto" ? undefined : e.target.value })}>
-                <option value="auto">auto{result ? ` (${STAGES[result.stage].toLowerCase()})` : ""}</option>
+                <option value="auto">auto ({STAGES[result.stage].toLowerCase()})</option>
                 {STAGE_KEYS.map((key) => (
                   <option key={key} value={key}>{STAGES[key].toLowerCase()}</option>
                 ))}
               </select>
             </label>
-            {!spell && <span className="self-center text-xs text-muted">loading spell check…</span>}
+            {!spell && <span className="text-xs text-muted">loading spell check…</span>}
           </div>
-        )}
-      </Panel>
-
-      {resume && (
+          <GradeView resume={resume} result={result} onChange={setResume} />
+        </>
+      )}
+      {tab === "edit" && <Editor resume={resume} onChange={setResume} />}
+      {tab === "job" && (
         <Panel title="target job">
           <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
         </Panel>
       )}
-
-      {resume && result && (
-        <>
-          <div role="tablist" className="flex gap-2">
-            {(["grade", "edit"] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} className={`${BUTTON} ${tab === t ? "border-fg" : "text-muted"}`} onClick={() => setTab(t)}>
-                {t}
-              </button>
-            ))}
-          </div>
-          {tab === "grade" ? <GradeView resume={resume} result={result} onChange={setResume} /> : <Editor resume={resume} onChange={setResume} />}
-        </>
-      )}
+      <p className="text-xs text-muted">Saved in this browser only.</p>
     </div>
   );
 }
