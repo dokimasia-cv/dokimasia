@@ -41,6 +41,12 @@ This is Next 16, and some of its APIs differ from older versions. Read [AGENTS.m
 
 ![Alt](https://repobeats.axiom.co/api/embed/3eef03a533c3f864d9632ec58c4e670f7bee8b01.svg "Repobeats analytics image")
 
+## JSON Resume
+
+Dokimasia reads, edits and exports resumes in the [JSON Resume](https://jsonresume.org/schema) format. A PDF is read into the same shape. It uses the schema's main sections (basics, work, education, projects, skills and the rest), so an exported file opens in JSON Resume's themes and tools. Dokimasia keeps its own settings under `meta.dokimasia`.
+
+The schema is the work of the [JSON Resume project](https://github.com/jsonresume) and its contributors, under the MIT license. Dokimasia is not affiliated with it.
+
 ## License
 
 MIT
