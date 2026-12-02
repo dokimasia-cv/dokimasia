@@ -1,0 +1,38 @@
+export const metadata = { title: "Privacy · OfferReady", description: "What OfferReady does with your data." };
+
+# Privacy
+
+Last updated: December 1, 2026
+
+OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us, because there is no "us" server: the site is static files on GitHub Pages.
+
+## What stays on your device
+
+- **Resumes you upload or edit.** Saved in your browser's IndexedDB so they survive a reload. Clear them with the delete button or by clearing site data for this page.
+- **Which resume you had open.** One `localStorage` entry, `offerready:current`.
+- **Settings** like region, document type, career stage and target job. Stored inside each saved resume.
+
+## What the site downloads
+
+To work, the page fetches files from the same site: the app code, the PDF reader, spell-check dictionaries and a snapshot of public job listings. These requests carry nothing about you or your resume.
+
+GitHub hosts the site. Like any web host, GitHub sees your IP address and browser details when you load a page. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+## What we do not do
+
+- No accounts, no sign-up.
+- No cookies.
+- No analytics, tracking pixels or ads.
+- No selling or sharing data, since we never receive any.
+
+## Links you click
+
+Job listings link to the employer's own posting. Once you leave OfferReady, that site's privacy policy applies.
+
+## Future features
+
+Planned features such as AI review and portfolio checks need a server. Before any of them sends data off your device, the page will say exactly what is sent and ask first. This page will be updated when that ships.
+
+## Contact
+
+Questions or concerns: open an issue on [GitHub](https://github.com/offerready/offerready/issues).
