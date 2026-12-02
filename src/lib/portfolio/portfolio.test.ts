@@ -65,6 +65,11 @@ test("org repos count and are labelled with their org", () => {
   expect(s.findings.find((f) => f.id === "no-readme")?.evidence).toBe("acme/site");
 });
 
+test("a .github repo without a root README costs nothing", () => {
+  const s = gradeGithub(gh([repo({ name: ".github", owner: { login: "acme" }, readme: false })]), resume, NOW);
+  expect(ids(s)).not.toContain("no-readme");
+});
+
 test("remote JSON is rebuilt, and links that are not GitHub's are replaced", async () => {
   const { githubRepos, siteFacts } = await import("./fetch");
   const { safeHref, webHref } = await import("./url");

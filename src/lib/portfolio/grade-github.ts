@@ -44,7 +44,8 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
   else if (stars >= 10) add("stars", 5, "Your repos have 10+ stars.", `${stars}`);
 
   const top = own.slice(0, 6);
-  const checked = top.filter((r) => r.readme !== undefined);
+  // A .github repo holds org files and a profile/README.md, never a root README.
+  const checked = top.filter((r) => r.readme !== undefined && r.name !== ".github");
   const withReadme = checked.filter((r) => r.readme);
   if (checked.length) {
     add("readmes", withReadme.length * 2, "Recent repos with a README.", `${withReadme.length} of ${checked.length}`);
