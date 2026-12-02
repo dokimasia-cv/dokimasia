@@ -84,7 +84,8 @@ const TEST_PATH = [/(^|\/)(__tests__|tests?|specs?|e2e|cypress|playwright)\//i, 
 export const testFiles = (paths: string[]) => paths.filter((p) => !/(^|\/)node_modules\//.test(p) && TEST_PATH.some((re) => re.test(p)));
 
 const SECRET_PATH = [/(^|\/)\.env(\.(?!example$|sample$|template$|dist$|defaults?$|test$)[\w-]+)*$/i, /\.pem$/i, /(^|\/)id_(rsa|ed25519|ecdsa)$/, /(^|\/)credentials\.json$/i, /(^|\/)service[-_]?account[\w.-]*\.json$/i, /(^|\/)\.npmrc$/, /\.p12$/i, /(^|\/)secrets?\.(json|ya?ml|txt)$/i];
-export const secretFiles = (paths: string[]) => paths.filter((p) => SECRET_PATH.some((re) => re.test(p)));
+// CI config is not a secret store: a workflow called secrets.yml is usually a secret scan.
+export const secretFiles = (paths: string[]) => paths.filter((p) => !/^\.(github|gitlab|circleci)\//.test(p) && SECRET_PATH.some((re) => re.test(p)));
 
 const MANIFEST_LOCK: [RegExp, RegExp][] = [
   [/(^|\/)package\.json$/, /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|npm-shrinkwrap\.json)$/],
