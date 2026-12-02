@@ -345,8 +345,7 @@ export function App() {
           </TabPanel>
         )}
         {tab === "edit" && (
-          // The arbitrary variants stop the editor grid growing past a narrow screen and keep its sticky preview below the tab bar.
-          <TabPanel idBase="main" id="edit" className="[&>div]:grid-cols-[minmax(0,1fr)] lg:[&>div]:grid-cols-[repeat(2,minmax(0,1fr))] lg:[&>div>div:last-child]:top-14">
+          <TabPanel idBase="main" id="edit">
             <Editor resume={resume} onChange={setResume} result={result} region={region} docType={docType} />
           </TabPanel>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { requestJump } from "@/components/editor/jump";
 import { Findings, Flags } from "@/components/findings";
 import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
@@ -20,6 +21,7 @@ export function GradeView({ resume, result, onChange, controls, onEdit }: { resu
   const [synced, setSynced] = useState(resume);
   const [error, setError] = useState("");
   const [show, setShow] = useState<(typeof SHOW)[number]>("all");
+  const list = useRef<HTMLDivElement>(null);
 
   // Keep the textarea in step when the resume changes elsewhere (editor, library).
   if (resume !== synced) {
@@ -31,7 +33,15 @@ export function GradeView({ resume, result, onChange, controls, onEdit }: { resu
     const { resume: next, changes } = applyFixes(resume, [f.fix!], f.paths);
     onChange(next);
     toast(changes.length ? `fixed ${changes.length} ${changes.length === 1 ? "place" : "places"}` : "nothing to fix");
+    // The finding and its button go away with the fix. Keep the keyboard in the list.
+    requestAnimationFrame(() => document.activeElement === document.body && list.current?.focus());
   }
+
+  // Opens the edit tab on the field the finding points at.
+  const jump = onEdit && ((f: Finding) => {
+    requestJump(f.path);
+    onEdit();
+  });
 
   function regrade() {
     const parsed = parseResumeJson(json);
@@ -69,12 +79,12 @@ export function GradeView({ resume, result, onChange, controls, onEdit }: { resu
               </button>
             ))}
           </div>
-          <div data-show={show}>
-            <Findings result={result} onFix={fix} onJump={onEdit} />
+          <div data-show={show} ref={list} tabIndex={-1}>
+            <Findings result={result} onFix={fix} onJump={jump} />
           </div>
         </Panel>
         <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
-          <Flags flags={result.flags} onJump={onEdit} />
+          <Flags flags={result.flags} onJump={jump} />
         </Panel>
         <Panel title="rules">
           <HowWeGrade />
