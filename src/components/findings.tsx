@@ -1,7 +1,7 @@
 import type { Finding, GradeResult } from "@/lib/grade";
+import { BUTTON_SMALL as SMALL } from "./ui";
 
 const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", "larp"] as const;
-const SMALL = "border border-edge px-2 text-xs hover:border-fg";
 
 // `kind` feeds the data-kind attribute the show filter and the counts use.
 function sign(group: string, f: Finding): { mark: string; cls: string; kind: "good" | "bad" | "neutral"; label: string } {
