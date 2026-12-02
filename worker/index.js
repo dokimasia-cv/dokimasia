@@ -1,6 +1,8 @@
 // OfferReady proxy: fetches one public portfolio page and returns facts about
 // it as JSON. Never returns the page itself. Rate limited per IP, cached per URL.
 
+import { review } from "./review.js";
+
 const ORIGINS = ["https://offerready.github.io", "http://localhost:3000"];
 const MAX_BYTES = 1_000_000;
 const TIMEOUT_MS = 5000;
@@ -9,7 +11,8 @@ const MAX_REDIRECTS = 3;
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : ORIGINS[0],
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
     Vary: "Origin",
   };
 }
@@ -146,8 +149,17 @@ export default {
     const origin = req.headers.get("Origin") ?? "";
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const { pathname, searchParams } = new URL(req.url);
-    if (req.method !== "GET" || pathname !== "/portfolio") return json({ error: "not found" }, 404, origin);
     if (!ORIGINS.includes(origin)) return json({ error: "origin not allowed" }, 403, origin);
+    const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
+    if (req.method === "POST" && pathname === "/review") {
+      try {
+        const { status, body } = await review(req, env, ip);
+        return json(body, status, origin);
+      } catch {
+        return json({ error: "review failed, try again" }, 502, origin);
+      }
+    }
+    if (req.method !== "GET" || pathname !== "/portfolio") return json({ error: "not found" }, 404, origin);
 
     const target = safeUrl(searchParams.get("url") ?? "");
     if (!target) return json({ error: "give a public http(s) address" }, 400, origin);
@@ -156,7 +168,6 @@ export default {
     const hit = await caches.default.match(cacheKey);
     if (hit) return json(await hit.json(), 200, origin, { "X-Cache": "hit" });
 
-    const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
     if (env.LIMIT) {
       const { success } = await env.LIMIT.limit({ key: ip });
       if (!success) return json({ error: "slow down: 10 checks a minute" }, 429, origin);

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { JobPicker } from "@/components/job-picker";
 import { Panel } from "@/components/panel";
 import { Portfolio } from "@/components/portfolio";
+import { Review } from "@/components/review";
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
@@ -23,7 +24,7 @@ const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 
 export function App() {
   const lib = useLibrary();
-  const [tab, setTab] = useState<"grade" | "edit" | "job" | "portfolio">("grade");
+  const [tab, setTab] = useState<"grade" | "edit" | "job" | "portfolio" | "review">("grade");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -144,7 +145,7 @@ export function App() {
           )}
         </div>
         <div role="tablist" className="flex gap-1">
-          {(["grade", "edit", "job", "portfolio"] as const).map((t) => (
+          {(["grade", "edit", "review", "job", "portfolio"] as const).map((t) => (
             <button
               key={t}
               type="button"
@@ -198,6 +199,7 @@ export function App() {
           <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
         </Panel>
       )}
+      {tab === "review" && <Review key={record.id} resume={resume} result={result} onChange={setResume} />}
       {tab === "portfolio" && <Portfolio key={record.id} resume={resume} onChange={setResume} />}
       <p className="text-xs text-muted">Saved in this browser only.</p>
     </div>
