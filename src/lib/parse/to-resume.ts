@@ -1,3 +1,4 @@
+import { liftEmphasis } from "../render/emphasis";
 import type { PdfDoc } from "../pdf/types";
 import type { Education, Project, Resume, Skill, Work } from "../resume/types";
 import { parseDateRange, type DateRange } from "./dates";
@@ -373,5 +374,5 @@ export function pdfToResume(doc: PdfDoc): Resume {
         break;
     }
   }
-  return resume;
+  return liftEmphasis(resume);
 }

@@ -148,7 +148,7 @@ describe("template layouts", () => {
     expect(r.work?.[0].engagements?.map((e) => [e.name, e.startDate])).toEqual([["Shop Co", "2026-10"], ["Gym Co", "2026-05"]]);
   });
 
-  test("bold words inside body text survive as **markdown**", () => {
+  test("bold words inside body text become emphasis keywords", () => {
     const r = pdfToResume(
       doc([
         ...head,
@@ -160,6 +160,7 @@ describe("template layouts", () => {
         item("for 45 events.", 198, 152, 9),
       ]),
     );
-    expect(r.work?.[0].summary).toBe("Built analytics on **Cloudflare Workers** for 45 events.");
+    expect(r.work?.[0].summary).toBe("Built analytics on Cloudflare Workers for 45 events.");
+    expect(r.meta?.offerready?.emphasis).toEqual(["Cloudflare Workers"]);
   });
 });

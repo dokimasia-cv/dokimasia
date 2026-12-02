@@ -36,6 +36,11 @@ export function ResumeForm({ resume, onChange }: { resume: Resume; onChange: (r:
         <Field label="website" value={b.url} onChange={(url) => setB({ url })} />
         <Field label="location" value={b.location?.address ?? b.location?.city} onChange={(address) => setB({ location: address ? { ...b.location, address } : undefined })} />
         <Area label="summary" value={b.summary} onChange={(summary) => setB({ summary })} />
+        <List
+          label="bold keywords, bolded everywhere they appear"
+          value={resume.meta?.offerready?.emphasis}
+          onChange={(emphasis) => onChange({ ...resume, meta: { ...resume.meta, offerready: { ...resume.meta?.offerready, emphasis } } })}
+        />
       </section>
 
       <Entries<Profile>

@@ -1,5 +1,6 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Resume } from "../resume/types";
+import { emphasisTerms, emphasize } from "./emphasis";
 import { showRange } from "./dates";
 
 // Single column, Helvetica, dense. Ported from the dvh.sh resume. ATS-safe: no tables, images or columns.
@@ -29,17 +30,17 @@ function bare(url: string): string {
 }
 
 // "**x**" in resume text renders bold.
-function rich(text: string) {
-  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <Text key={i} style={s.bold}>{part}</Text> : part));
+function rich(text: string, terms: string[]) {
+  return emphasize(text, terms).map((p, i) => (p.bold ? <Text key={i} style={s.bold}>{p.text}</Text> : p.text));
 }
 
-function Bullets({ items }: { items?: string[] }) {
+function Bullets({ items, terms }: { items?: string[]; terms: string[] }) {
   return (
     <>
       {(items ?? []).map((h, i) => (
         <View key={i} style={s.bullet}>
           <Text style={s.dot}>•</Text>
-          <Text style={{ flex: 1 }}>{rich(h)}</Text>
+          <Text style={{ flex: 1 }}>{rich(h, terms)}</Text>
         </View>
       ))}
     </>
@@ -47,6 +48,7 @@ function Bullets({ items }: { items?: string[] }) {
 }
 
 export function ClassicPdf({ resume }: { resume: Resume }) {
+  const terms = emphasisTerms(resume);
   const b = resume.basics;
   const links = [b.url, ...(b.profiles ?? []).map((p) => p.url)].filter((u): u is string => !!u);
   // Plain " | " separators so parsers split contact details cleanly.
@@ -69,7 +71,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
             </Text>
           ))}
         </Text>
-        {b.summary && <Text style={{ marginBottom: 4 }}>{rich(b.summary)}</Text>}
+        {b.summary && <Text style={{ marginBottom: 4 }}>{rich(b.summary, terms)}</Text>}
 
         {!!resume.work?.length && <Text style={s.section}>Experience</Text>}
         {resume.work?.map((w, i) => (
@@ -78,8 +80,8 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
               <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
               <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
             </View>
-            {w.summary && <Text>{rich(w.summary)}</Text>}
-            <Bullets items={w.highlights} />
+            {w.summary && <Text>{rich(w.summary, terms)}</Text>}
+            <Bullets items={w.highlights} terms={terms} />
             {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
             {!!w.engagements?.length && (
               <View style={{ marginLeft: 12, marginTop: 3 }}>
@@ -90,8 +92,8 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
                       <Text style={s.title}>{[e.position, e.name].filter(Boolean).join(" | ")}</Text>
                       <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
                     </View>
-                    {e.summary && <Text>{rich(e.summary)}</Text>}
-                    <Bullets items={e.highlights} />
+                    {e.summary && <Text>{rich(e.summary, terms)}</Text>}
+                    <Bullets items={e.highlights} terms={terms} />
                     {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
                   </View>
                 ))}
@@ -108,8 +110,8 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
               {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
             </View>
             {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
-            {p.description && <Text>{rich(p.description)}</Text>}
-            <Bullets items={p.highlights} />
+            {p.description && <Text>{rich(p.description, terms)}</Text>}
+            <Bullets items={p.highlights} terms={terms} />
           </View>
         ))}
 
