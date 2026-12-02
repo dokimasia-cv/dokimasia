@@ -7,10 +7,9 @@ import type { Resume } from "@/lib/resume/types";
 import { applyRewrite } from "@/lib/review/apply";
 import type { ReviewResult } from "@/lib/review/types";
 import { Panel } from "./panel";
+import { Alert, Button, Empty, HINT } from "./ui";
 
 const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? "";
-const BUTTON = "border border-edge px-3 py-1 hover:border-fg disabled:opacity-40";
-const SMALL = "border border-edge px-2 text-xs hover:border-fg disabled:opacity-40";
 const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
 type Turnstile = {
@@ -71,7 +70,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   if (!configured) {
     return (
       <Panel title="ai review">
-        <p className="text-muted">AI review is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</p>
+        <Empty className="max-w-prose">AI review is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
       </Panel>
     );
   }
@@ -112,59 +111,68 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   return (
     <div className="space-y-8">
       <Panel title="ai review">
-        <p>One pass by an AI model over your resume: rewrites for weak bullets, questions that would let you add numbers, things to cut, and a headline.</p>
-        <div className="mt-3 border border-warn p-3 text-xs">
-          <p className="text-warn">This is the one feature where resume text leaves your browser.</p>
-          <p className="mt-1">
+        <p className="max-w-prose">One pass by an AI model over your resume: rewrites for weak bullets, questions that would let you add numbers, things to cut, and a headline.</p>
+        <div className="mt-4 max-w-prose border border-warn p-3 text-xs leading-relaxed">
+          <p className="text-warn">
+            <span aria-hidden="true">[!] </span>This is the one feature where resume text leaves your browser.
+          </p>
+          <p className="mt-1.5">
             Sent to our Cloudflare Worker and Cloudflare Workers AI: your headline, work and projects (including their links), schools and degrees, skills,
             awards, and this page&apos;s grading findings. <b>Not sent:</b> your name, email, phone, location, website or profiles. We do not store it. Limit: 5
             reviews a day.
           </p>
         </div>
-        <div ref={box} className="mt-3 min-h-[65px]" />
-        <button type="button" className={`${BUTTON} mt-2`} disabled={!token || busy} onClick={send}>
-          {busy ? "reviewing… (up to a minute)" : "send for review"}
-        </button>
-        {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+        <div ref={box} className="mt-4 min-h-[65px]" />
+        <Button variant="primary" className="mt-2" disabled={!token} busy={busy} onClick={send}>
+          {busy ? "reviewing (up to a minute)" : "send for review"}
+        </Button>
+        {!token && !busy && !error && <p className={`${HINT} mt-2`}>Waiting for the verification check above.</p>}
+        <Alert className="mt-3">{error}</Alert>
       </Panel>
 
       {review && (
-        <>
+        <div className="animate-enter space-y-8">
           {review.headline && (
             <Panel title="headline">
-              <p className="text-base">{review.headline.suggestion}</p>
-              <p className="mt-1 text-xs text-muted">{review.headline.why}</p>
-              <button
-                type="button"
-                className={`${SMALL} mt-2`}
+              <p className="max-w-prose text-base">{review.headline.suggestion}</p>
+              <p className={`${HINT} mt-1`}>{review.headline.why}</p>
+              <Button
+                variant="small"
+                className="mt-3"
                 disabled={resume.basics.label === review.headline.suggestion}
                 onClick={() => onChange({ ...resume, basics: { ...resume.basics, label: review.headline!.suggestion } })}
               >
-                {resume.basics.label === review.headline.suggestion ? "applied" : "use this headline"}
-              </button>
+                {resume.basics.label === review.headline.suggestion ? "applied ✓" : "use this headline"}
+              </Button>
             </Panel>
           )}
-          <Panel title="bullet rewrites">
+          <Panel title="bullet rewrites" aside={<span className="tabular-nums">{review.bullets.length}</span>}>
             {review.bullets.length ? (
-              <ul className="space-y-4">
+              <ul className="divide-y divide-line">
                 {review.bullets.map((b, i) => (
-                  <li key={i}>
-                    <p className="text-muted line-through decoration-line">{b.original}</p>
-                    <p className="mt-1">{b.rewrite}</p>
-                    <p className="mt-1 text-xs text-muted">{b.why}</p>
-                    <button type="button" className={`${SMALL} mt-1`} disabled={applied.has(i)} onClick={() => apply(i, b.original, b.rewrite)}>
-                      {applied.has(i) ? "applied" : "apply"}
-                    </button>
+                  <li key={i} className="max-w-prose py-4 first:pt-0 last:pb-0">
+                    <p className="grid grid-cols-[2ch_minmax(0,1fr)] text-muted">
+                      <span aria-hidden="true">−</span>
+                      <span className="line-through decoration-edge"><span className="sr-only">Before: </span>{b.original}</span>
+                    </p>
+                    <p className="mt-1 grid grid-cols-[2ch_minmax(0,1fr)]">
+                      <span aria-hidden="true" className="text-good">+</span>
+                      <span><span className="sr-only">After: </span>{b.rewrite}</span>
+                    </p>
+                    <p className="mt-1.5 pl-[2ch] text-xs text-muted">{b.why}</p>
+                    <Button variant="small" className="ml-[2ch] mt-2" disabled={applied.has(i)} onClick={() => apply(i, b.original, b.rewrite)}>
+                      {applied.has(i) ? "applied ✓" : "apply"}
+                    </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-muted">No rewrites survived our checks (we drop any that add numbers you did not write).</p>
+              <Empty>No rewrites survived our checks (we drop any that add numbers you did not write).</Empty>
             )}
           </Panel>
           {!!review.questions.length && (
             <Panel title="questions to answer">
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="max-w-prose list-['?_'] space-y-1.5 pl-[2ch] marker:text-muted">
                 {review.questions.map((q, i) => (
                   <li key={i}>{q}</li>
                 ))}
@@ -173,7 +181,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
           )}
           {!!review.cuts.length && (
             <Panel title="consider cutting">
-              <ul className="space-y-2">
+              <ul className="max-w-prose space-y-3">
                 {review.cuts.map((c, i) => (
                   <li key={i}>
                     <p>{c.text}</p>
@@ -183,8 +191,8 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
               </ul>
             </Panel>
           )}
-          <p className="text-xs text-muted">Model: {review.model}. AI suggestions can be wrong; check every change before you send your resume anywhere.</p>
-        </>
+          <p className={HINT}>Model: {review.model}. AI suggestions can be wrong; check every change before you send your resume anywhere.</p>
+        </div>
       )}
     </div>
   );

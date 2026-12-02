@@ -4,12 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { extractRequirements } from "@/lib/jobs/extract";
 import type { JobListing } from "@/lib/jobs/types";
 import type { Resume } from "@/lib/resume/types";
+import { Badge, Button, Empty, Field, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
 
 type Target = NonNullable<NonNullable<Resume["meta"]>["offerready"]>["job"];
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const INPUT = "w-full border border-line bg-bg px-2 py-1";
-const BUTTON = "border border-line px-3 py-1 hover:border-fg disabled:opacity-40";
+const MODES = [
+  { id: "pick", label: "pick a listing" },
+  { id: "paste", label: "paste a description" },
+] as const;
 
 let cached: Promise<JobListing[]> | null = null;
 function loadListings(): Promise<JobListing[]> {
@@ -19,13 +22,19 @@ function loadListings(): Promise<JobListing[]> {
 
 export function JobPicker({ value, onChange }: { value?: Target; onChange: (job: Target | undefined) => void }) {
   const [listings, setListings] = useState<JobListing[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"pick" | "paste">("pick");
   const [pasteTitle, setPasteTitle] = useState("");
   const [pasteText, setPasteText] = useState("");
 
   useEffect(() => {
-    loadListings().then(setListings).catch(() => {});
+    loadListings()
+      .then((all) => {
+        setListings(all);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("failed"));
   }, []);
 
   const shown = useMemo(() => {
@@ -35,61 +44,104 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
 
   if (value) {
     return (
-      <div className="space-y-2">
-        <p>
-          {value.title}
-          {value.company && <span className="text-muted"> · {value.company}</span>}
-          {value.url && (
-            <a className="ml-2 text-accent underline" href={value.url} target="_blank" rel="noreferrer">listing ↗</a>
+      <div className="space-y-4">
+        <div>
+          <p className="text-base font-semibold">{value.title}</p>
+          <p className="text-muted">
+            {value.company ?? "pasted description"}
+            {value.url && (
+              <>
+                {" · "}
+                <a className={LINK} href={value.url} target="_blank" rel="noreferrer">listing ↗</a>
+              </>
+            )}
+          </p>
+        </div>
+        <dl className="space-y-3 border-t border-line pt-4">
+          <div>
+            <dt className="text-xs text-muted">required</dt>
+            <dd className="mt-1 flex flex-wrap gap-1.5">
+              {value.req.required.length ? value.req.required.map((k) => <Badge key={k} className="text-fg">{k}</Badge>) : <span className="text-muted">none named</span>}
+            </dd>
+          </div>
+          {value.req.preferred.length > 0 && (
+            <div>
+              <dt className="text-xs text-muted">nice to have</dt>
+              <dd className="mt-1 flex flex-wrap gap-1.5">
+                {value.req.preferred.map((k) => <Badge key={k}>{k}</Badge>)}
+              </dd>
+            </div>
           )}
-        </p>
-        <p className="text-xs text-muted">
-          required: {value.req.required.join(", ") || "none named"}
-          {value.req.preferred.length > 0 && ` · nice to have: ${value.req.preferred.join(", ")}`}
-          {value.req.years && ` · ${value.req.years}+ years`}
-          {value.req.seniority && ` · ${value.req.seniority}`}
-        </p>
-        <button type="button" className={BUTTON} onClick={() => onChange(undefined)}>clear job</button>
+          {(value.req.years || value.req.seniority) && (
+            <div>
+              <dt className="text-xs text-muted">level</dt>
+              <dd className="mt-1">{[value.req.years && `${value.req.years}+ years`, value.req.seniority].filter(Boolean).join(" · ")}</dd>
+            </div>
+          )}
+        </dl>
+        <p className={HINT}>The match score and its findings are on the grade tab.</p>
+        <Button onClick={() => onChange(undefined)}>clear job</Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex gap-2">
-        <button type="button" className={`${BUTTON} ${mode === "pick" ? "border-fg" : "text-muted"}`} onClick={() => setMode("pick")}>pick a listing</button>
-        <button type="button" className={`${BUTTON} ${mode === "paste" ? "border-fg" : "text-muted"}`} onClick={() => setMode("paste")}>paste a job description</button>
+    <div className="space-y-4">
+      <p className={HINT}>Choose a job to add a match score to the grade tab.</p>
+      <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-2">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            aria-pressed={mode === m.id}
+            className={cx("min-h-10 cursor-pointer border px-3 sm:min-h-8", mode === m.id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
+            onClick={() => setMode(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
       </div>
       {mode === "pick" ? (
         <>
-          <input aria-label="Search listings" className={INPUT} placeholder={`search ${listings.length} listings`} value={query} onChange={(e) => setQuery(e.target.value)} />
-          <ul className="max-h-72 overflow-y-auto border border-line">
-            {shown.map((l) => (
-              <li key={l.id}>
-                <button
-                  type="button"
-                  className="w-full px-2 py-1 text-left hover:bg-line/40"
-                  onClick={() => onChange({ id: l.id, title: l.title, company: l.company, url: l.url, req: l.req })}
-                >
-                  {l.title} <span className="text-muted">· {l.company}{l.location ? ` · ${l.location}` : ""}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {listings[0]?.fetchedAt && <p className="text-xs text-muted">Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.</p>}
+          <Field label={status === "ready" ? `search ${listings.length} listings` : "search listings"}>
+            <Input type="search" placeholder="company, title or location" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </Field>
+          {status === "loading" && <Loading>loading listings</Loading>}
+          {status === "failed" && <Empty>Could not load the listings. Paste a job description instead.</Empty>}
+          {status === "ready" && shown.length === 0 && <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>}
+          {shown.length > 0 && (
+            <ul className="max-h-96 divide-y divide-line overflow-y-auto border border-line">
+              {shown.map((l) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    className="block min-h-10 w-full cursor-pointer px-3 py-2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+                    onClick={() => onChange({ id: l.id, title: l.title, company: l.company, url: l.url, req: l.req })}
+                  >
+                    <span className="block">{l.title}</span>
+                    <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {listings[0]?.fetchedAt && <p className={HINT}>Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.</p>}
         </>
       ) : (
         <>
-          <input aria-label="Job title" className={INPUT} placeholder="job title" value={pasteTitle} onChange={(e) => setPasteTitle(e.target.value)} />
-          <textarea aria-label="Job description" className={INPUT} rows={8} placeholder="paste the full job description" value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
-          <button
-            type="button"
-            className={BUTTON}
+          <Field label="job title">
+            <Input value={pasteTitle} onChange={(e) => setPasteTitle(e.target.value)} />
+          </Field>
+          <Field label="job description">
+            <Textarea rows={10} placeholder="paste the full job description" value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+          </Field>
+          <Button
+            variant="primary"
             disabled={!pasteText.trim()}
             onClick={() => onChange({ title: pasteTitle || "Pasted job", req: extractRequirements(pasteTitle, pasteText) })}
           >
             use this job
-          </button>
+          </Button>
         </>
       )}
     </div>

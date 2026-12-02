@@ -5,17 +5,20 @@ import { Findings, Flags } from "@/components/findings";
 import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
 import { Scores } from "@/components/scores";
+import { Alert, Button, HINT, Textarea, cx, useToast } from "@/components/ui";
 import type { GradeResult } from "@/lib/grade";
 import { download, slug } from "@/lib/render/download";
 import type { Resume } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
 
-const BUTTON = "border border-line px-3 py-1 hover:border-fg disabled:opacity-40";
+const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({ resume, result, onChange }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void }) {
+export function GradeView({ resume, result, onChange, controls }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode }) {
+  const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
   const [error, setError] = useState("");
+  const [show, setShow] = useState<(typeof SHOW)[number]>("all");
 
   // Keep the textarea in step when the resume changes elsewhere (editor, library).
   if (resume !== synced) {
@@ -28,40 +31,73 @@ export function GradeView({ resume, result, onChange }: { resume: Resume; result
     if (parsed.ok) {
       setError("");
       onChange(parsed.resume);
+      toast("regraded from the json");
     } else setError(parsed.error);
   }
 
+  const fileName = `${slug(resume.basics.name)}_resume.json`;
+
   return (
-    <div className="space-y-8">
-      <Panel title="scores">
-        <Scores result={result} />
-      </Panel>
-      <Panel title="findings">
-        <Findings result={result} />
-      </Panel>
-      <Panel title="flags">
-        <Flags flags={result.flags} />
-      </Panel>
-      <Panel title="rules">
-        <HowWeGrade />
-      </Panel>
-      <Panel title="parsed json resume">
-        <p className="text-muted">This is what the grader read. Fix anything the parser got wrong, then regrade, or use the edit tab.</p>
-        <textarea
-          aria-label="Parsed JSON Resume"
-          className="mt-3 h-80 w-full border border-line bg-bg p-2 text-xs"
-          spellCheck={false}
-          value={json}
-          onChange={(e) => setJson(e.target.value)}
-        />
-        {error && <p role="alert" className="mt-2 text-bad">{error}</p>}
-        <div className="mt-2 flex gap-2">
-          <button type="button" className={BUTTON} onClick={regrade}>regrade</button>
-          <button type="button" className={BUTTON} onClick={() => download(new Blob([json], { type: "application/json" }), `${slug(resume.basics.name)}_resume.json`)}>
-            download json
-          </button>
-        </div>
-      </Panel>
+    <div className="grid gap-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <div className="space-y-8 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+        <Panel title="scores">
+          <Scores result={result} />
+        </Panel>
+        {controls}
+      </div>
+
+      <div className="min-w-0 space-y-8 lg:pt-3">
+        <Panel title="findings">
+          <div role="group" aria-label="Show findings" className="mb-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-xs">
+            <span className="mr-2 text-muted">show</span>
+            {SHOW.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={show === s}
+                className={cx("min-h-10 cursor-pointer border px-3 sm:min-h-7", show === s ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
+                onClick={() => setShow(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          <div data-show={show}>
+            <Findings result={result} />
+          </div>
+        </Panel>
+        <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
+          <Flags flags={result.flags} />
+        </Panel>
+        <Panel title="rules">
+          <HowWeGrade />
+        </Panel>
+        <Panel title="parsed json resume">
+          <details>
+            <summary className="disclosure flex min-h-10 items-center sm:min-h-0">what the grader read ({json.split("\n").length} lines)</summary>
+            <p className={cx(HINT, "mt-3")}>Fix anything the parser got wrong, then regrade. The edit tab does the same with a form.</p>
+            <Textarea
+              aria-label="Parsed JSON Resume"
+              className="mt-3 h-80 text-xs! leading-normal!"
+              spellCheck={false}
+              value={json}
+              onChange={(e) => setJson(e.target.value)}
+            />
+            <Alert className="mt-2">{error}</Alert>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button onClick={regrade}>regrade</Button>
+              <Button
+                onClick={() => {
+                  download(new Blob([json], { type: "application/json" }), fileName);
+                  toast(`saved ${fileName}`);
+                }}
+              >
+                download json
+              </Button>
+            </div>
+          </details>
+        </Panel>
+      </div>
     </div>
   );
 }

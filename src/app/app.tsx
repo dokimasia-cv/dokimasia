@@ -1,11 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { JobPicker } from "@/components/job-picker";
 import { Panel } from "@/components/panel";
 import { Portfolio } from "@/components/portfolio";
 import { Review } from "@/components/review";
+import { Alert, Button, Field, FileButton, Input, LINK, Loading, MENU_ITEM, Menu, Select, Skeleton, TabPanel, Tabs, cx, useToast, type TabItem } from "@/components/ui";
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
@@ -13,19 +15,49 @@ import { STAGES } from "@/lib/grade/stage";
 import { pdfToResume } from "@/lib/parse/to-resume";
 import type { DocType, Resume, Stage } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
+import { SAMPLE_NAME, SAMPLE_RESUME } from "@/lib/sample";
 import { useLibrary } from "@/lib/store/use-library";
 import { GradeView } from "./grade-view";
 
-const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading: () => <p className="text-muted">loading editor…</p> });
+const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading: () => <Loading>loading editor</Loading> });
 
-const SELECT = "border border-edge bg-field px-2 py-1";
-const BUTTON = "border border-edge px-3 py-1 hover:border-fg disabled:opacity-40";
 const STAGE_KEYS = Object.keys(STAGES) as Stage[];
+const ACCEPT = ".pdf,.json,application/pdf,application/json";
+
+// The open tab lives in the URL hash, so reload and back/forward keep it.
+const TABS = ["grade", "edit", "review", "job", "portfolio"] as const;
+type Tab = (typeof TABS)[number];
+let lastTab: Tab = "grade";
+function readTab(): Tab {
+  const hash = window.location.hash.slice(1) as Tab;
+  // Other hashes (the skip link) leave the tab alone.
+  if (TABS.includes(hash)) lastTab = hash;
+  return lastTab;
+}
+function subscribeHash(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+function setTab(tab: Tab) {
+  lastTab = tab;
+  if (window.location.hash.slice(1) !== tab) window.location.hash = tab;
+}
+
+const FEATURES: { name: string; text: string; href?: string }[] = [
+  { name: "grade", text: "Five scores from a public rule list. Every point shows the line that earned or lost it." },
+  { name: "edit", text: "A form editor with a live PDF preview." },
+  { name: "export", text: "PDF, Markdown or JSON Resume." },
+  { name: "job match", text: "Score your resume against a real listing or a description you paste." },
+  { name: "portfolio", text: "Checks your site and your GitHub profile." },
+  { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
+];
 
 export function App() {
   const lib = useLibrary();
-  const [tab, setTab] = useState<"grade" | "edit" | "job" | "portfolio" | "review">("grade");
+  const toast = useToast();
+  const tab = useSyncExternalStore<Tab>(subscribeHash, readTab, () => "grade");
   const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState<{ variant: string; check: SpellCheck } | null>(null);
@@ -82,6 +114,7 @@ export function App() {
       }
       lib.create(next, next.basics.name || file.name.replace(/\.[^.]+$/, ""), layout, file.name);
       setTab("grade");
+      toast(`read ${file.name}`);
     } catch (e) {
       setError(`Could not read ${file.name}: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -89,119 +122,239 @@ export function App() {
     }
   }
 
-  const dropzone = (
-    <label
-      className="block cursor-pointer border border-dashed border-edge p-10 text-center hover:border-fg"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        onFile(e.dataTransfer.files[0]);
-      }}
-    >
-      <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-      {busy ? "reading…" : "drop a pdf or json resume, or click to choose"}
-    </label>
-  );
-
   const startBlank = () => {
     lib.create({ basics: {} }, "untitled");
     setTab("edit");
   };
 
+  const loadSample = () => {
+    lib.create(structuredClone(SAMPLE_RESUME), SAMPLE_NAME);
+    setTab("grade");
+    toast("sample resume loaded");
+  };
+
+  if (!lib.ready) {
+    return (
+      <div className="space-y-4 py-8" aria-busy="true">
+        <Loading>loading saved resumes</Loading>
+        <Skeleton className="h-10 max-w-xl" />
+        <Skeleton className="h-40" />
+      </div>
+    );
+  }
+
   if (!record || !resume || !result) {
     return (
-      <div className="mt-10 space-y-4">
-        <Panel title="start">
-          {dropzone}
-          <button type="button" className={`${BUTTON} mt-3`} onClick={startBlank}>or start from scratch in the editor</button>
-          {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+      <div className="grid gap-x-16 gap-y-8 py-4 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:grid-rows-[auto_1fr]">
+        <div>
+          <h1 className="max-w-[24ch] text-xl font-semibold tracking-tight sm:text-2xl">Grade, fix and export your resume.</h1>
+          <p className="mt-4 max-w-prose leading-relaxed text-muted">
+            Drop in a PDF or a JSON Resume file. OfferReady scores it, tells you why, and lets you edit and export it. It all runs in this browser tab. Your resume is not uploaded.
+          </p>
+        </div>
+
+        <div className="order-last lg:order-none lg:col-start-1">
+          <dl className="max-w-prose border-t border-line">
+            {FEATURES.map((f) => (
+              <div key={f.name} className="grid grid-cols-[11ch_minmax(0,1fr)] gap-x-4 border-b border-line py-2.5">
+                <dt>{f.href ? <Link className={LINK} href={f.href}>{f.name}</Link> : f.name}</dt>
+                <dd className="text-muted">{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 max-w-prose text-xs text-muted">
+            One exception: the optional AI review sends resume text to a model, and says so before it sends anything. See <Link className={LINK} href="/privacy/">privacy</Link>.
+          </p>
+        </div>
+
+        <Panel title="start" className="self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <label
+            className={cx(
+              "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed p-6 text-center transition-colors duration-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+              drag ? "border-solid border-fg bg-surface" : "border-edge hover:border-fg hover:bg-surface",
+            )}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDrag(true);
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDrag(false);
+              onFile(e.dataTransfer.files[0]);
+            }}
+          >
+            <input type="file" accept={ACCEPT} className="sr-only" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />
+            {busy ? (
+              <Loading>reading file</Loading>
+            ) : drag ? (
+              <span>release to grade it</span>
+            ) : (
+              <>
+                <span aria-hidden="true" className="text-lg text-muted">↓</span>
+                <span>drop your resume here</span>
+                <span className="text-muted">or click to choose a file</span>
+                <span className="mt-2 text-xs text-muted">.pdf or .json (JSON Resume)</span>
+              </>
+            )}
+          </label>
+          <Alert className="mt-3">{error}</Alert>
+          <p className="mt-4 text-xs text-muted">no resume at hand?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button onClick={loadSample}>try a sample resume</Button>
+            <Button onClick={startBlank}>start from scratch</Button>
+          </div>
         </Panel>
       </div>
     );
   }
 
+  const duplicate = () => {
+    lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout);
+    toast(`duplicated as "${record.name} copy"`);
+  };
+  const remove = () => {
+    lib.remove(record.id);
+    setConfirmDelete(false);
+    toast(`deleted "${record.name}"`);
+  };
+
+  const tabs: TabItem<Tab>[] = TABS.map((t) => ({
+    id: t,
+    label:
+      t === "job" && job ? (
+        <>
+          job <span aria-hidden="true">●</span>
+          <span className="sr-only"> (target set)</span>
+        </>
+      ) : (
+        t
+      ),
+  }));
+
   return (
-    <div className="mt-8 space-y-6">
-      <div className="sticky top-0 z-10 -mx-4 space-y-3 border-b border-line bg-bg px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="Saved resumes" className={SELECT} value={record.id} onChange={(e) => lib.select(e.target.value)}>
+    <div>
+      <h1 className="sr-only">Resume workspace</h1>
+
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+        <Field label="resume" className="w-full sm:w-60">
+          <Select value={record.id} onChange={(e) => lib.select(e.target.value)}>
             {lib.items.map((r) => (
               <option key={r.id} value={r.id}>{r.name}</option>
             ))}
-          </select>
-          <input aria-label="Resume name" className={`${SELECT} min-w-0 flex-1`} value={record.name} onChange={(e) => lib.update({ name: e.target.value })} />
-          <label className={`${BUTTON} cursor-pointer`}>
-            <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-            {busy ? "reading…" : "upload"}
+          </Select>
+        </Field>
+        <Field label="name" className="flex-1 basis-40">
+          <Input value={record.name} onChange={(e) => lib.update({ name: e.target.value })} />
+        </Field>
+        <div className="hidden gap-2 md:flex">
+          <FileButton accept={ACCEPT} onFile={onFile} busy={busy}>upload</FileButton>
+          <Button onClick={startBlank}>new</Button>
+          <Button onClick={duplicate}>duplicate</Button>
+          <Button onClick={() => setConfirmDelete(true)} aria-expanded={confirmDelete}>delete</Button>
+        </div>
+        <Menu label={<>actions <span aria-hidden="true">▾</span></>} className="md:hidden">
+          <label className={cx(MENU_ITEM, "focus-within:bg-surface")} data-menu-item>
+            <input
+              type="file"
+              accept={ACCEPT}
+              className="sr-only"
+              onChange={(e) => {
+                onFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            upload
           </label>
-          <button type="button" className={BUTTON} onClick={startBlank}>new</button>
-          <button type="button" className={BUTTON} onClick={() => lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout)}>duplicate</button>
-          {confirmDelete ? (
-            <button type="button" className={`${BUTTON} text-bad`} onClick={() => { lib.remove(record.id); setConfirmDelete(false); }} onBlur={() => setConfirmDelete(false)}>
-              really delete?
-            </button>
-          ) : (
-            <button type="button" className={BUTTON} onClick={() => setConfirmDelete(true)}>delete</button>
-          )}
-        </div>
-        <div role="tablist" className="flex gap-1">
-          {(["grade", "edit", "review", "job", "portfolio"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              className={`border px-4 py-1.5 ${tab === t ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg"}`}
-              onClick={() => setTab(t)}
-            >
-              {t === "job" && job ? `job: ${job.title.slice(0, 24)}` : t}
-            </button>
-          ))}
-        </div>
-        {error && <p role="alert" className="text-bad">{error}</p>}
+          <button type="button" className={MENU_ITEM} data-menu-item onClick={startBlank}>new</button>
+          <button type="button" className={MENU_ITEM} data-menu-item onClick={duplicate}>duplicate</button>
+          <button type="button" className={cx(MENU_ITEM, "text-bad")} data-menu-item onClick={() => setConfirmDelete(true)}>delete</button>
+        </Menu>
       </div>
 
-      {tab === "grade" && (
-        <>
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-2">
-              region
-              <select className={SELECT} value={region} onChange={(e) => setMeta({ region: e.target.value })}>
-                {Object.entries(REGIONS).map(([key, r]) => (
-                  <option key={key} value={key}>{r.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-2">
-              type
-              <select className={SELECT} value={docType} onChange={(e) => setMeta({ docType: e.target.value })}>
-                <option value="resume">resume</option>
-                <option value="cv">cv</option>
-              </select>
-            </label>
-            <label className="flex items-center gap-2">
-              stage
-              <select className={SELECT} value={stage ?? "auto"} onChange={(e) => setMeta({ stage: e.target.value === "auto" ? undefined : e.target.value })}>
-                <option value="auto">auto ({STAGES[result.stage].toLowerCase()})</option>
-                {STAGE_KEYS.map((key) => (
-                  <option key={key} value={key}>{STAGES[key].toLowerCase()}</option>
-                ))}
-              </select>
-            </label>
-            {!spell && <span className="text-xs text-muted">loading spell check…</span>}
+      {confirmDelete && (
+        <div role="alertdialog" aria-label="Confirm delete" className="animate-enter mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border border-bad px-3 py-2">
+          <p className="min-w-0 flex-1 basis-56 break-words">
+            Delete &quot;{record.name}&quot; from this browser? This cannot be undone.
+          </p>
+          <div className="flex gap-2">
+            <Button variant="danger" autoFocus onClick={remove}>delete</Button>
+            <Button onClick={() => setConfirmDelete(false)}>cancel</Button>
           </div>
-          <GradeView resume={resume} result={result} onChange={setResume} />
-        </>
+        </div>
       )}
-      {tab === "edit" && <Editor resume={resume} onChange={setResume} />}
-      {tab === "job" && (
-        <Panel title="target job">
-          <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
-        </Panel>
-      )}
-      {tab === "review" && <Review key={record.id} resume={resume} result={result} onChange={setResume} />}
-      {tab === "portfolio" && <Portfolio key={record.id} resume={resume} onChange={setResume} />}
-      <p className="text-xs text-muted">Saved in this browser only.</p>
+      {busy && <Loading className="mt-3">reading file</Loading>}
+      <Alert className="mt-3">{error}</Alert>
+
+      <div className="sticky top-0 z-10 -mx-4 mt-5 flex items-center justify-between gap-4 border-b border-line bg-bg px-4 sm:mx-0 sm:px-0">
+        <Tabs idBase="main" label="Resume tools" tabs={tabs} value={tab} onChange={setTab} className="-mb-px" />
+        <p className="hidden shrink-0 text-xs text-muted md:block">saved in this browser only</p>
+      </div>
+
+      <div className="pt-8">
+        {tab === "grade" && (
+          <TabPanel idBase="main" id="grade">
+            <GradeView
+              resume={resume}
+              result={result}
+              onChange={setResume}
+              controls={
+                <Panel title="graded as">
+                  <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                    <Field label="region">
+                      <Select value={region} onChange={(e) => setMeta({ region: e.target.value })}>
+                        {Object.entries(REGIONS).map(([key, r]) => (
+                          <option key={key} value={key}>{r.label}</option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="document type">
+                      <Select value={docType} onChange={(e) => setMeta({ docType: e.target.value })}>
+                        <option value="resume">resume</option>
+                        <option value="cv">cv</option>
+                      </Select>
+                    </Field>
+                    <Field label="career stage">
+                      <Select value={stage ?? "auto"} onChange={(e) => setMeta({ stage: e.target.value === "auto" ? undefined : e.target.value })}>
+                        <option value="auto">auto ({STAGES[result.stage].toLowerCase()})</option>
+                        {STAGE_KEYS.map((key) => (
+                          <option key={key} value={key}>{STAGES[key].toLowerCase()}</option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </div>
+                  {!spell && <Loading className="mt-3 text-xs">loading spell check</Loading>}
+                </Panel>
+              }
+            />
+          </TabPanel>
+        )}
+        {tab === "edit" && (
+          // The arbitrary variants stop the editor grid growing past a narrow screen and keep its sticky preview below the tab bar.
+          <TabPanel idBase="main" id="edit" className="[&>div]:grid-cols-[minmax(0,1fr)] lg:[&>div]:grid-cols-[repeat(2,minmax(0,1fr))] lg:[&>div>div:last-child]:top-14">
+            {/* MERGE: once Editor accepts it, pass result={result} here. */}
+            <Editor resume={resume} onChange={setResume} />
+          </TabPanel>
+        )}
+        {tab === "job" && (
+          <TabPanel idBase="main" id="job" className="max-w-3xl">
+            <Panel title="target job">
+              <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
+            </Panel>
+          </TabPanel>
+        )}
+        {tab === "review" && (
+          <TabPanel idBase="main" id="review" className="max-w-3xl">
+            <Review key={record.id} resume={resume} result={result} onChange={setResume} />
+          </TabPanel>
+        )}
+        {tab === "portfolio" && (
+          <TabPanel idBase="main" id="portfolio" className="max-w-3xl">
+            <Portfolio key={record.id} resume={resume} onChange={setResume} />
+          </TabPanel>
+        )}
+      </div>
+      <p className="mt-8 text-xs text-muted md:hidden">Saved in this browser only.</p>
     </div>
   );
 }
