@@ -1,0 +1,116 @@
+import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type { Resume } from "../resume/types";
+import { showRange } from "./dates";
+
+// Single column, Helvetica, dense. Ported from the dvh.sh resume. ATS-safe: no tables, images or columns.
+const s = StyleSheet.create({
+  page: { paddingVertical: 20, paddingHorizontal: 24, fontFamily: "Helvetica", fontSize: 9, lineHeight: 1.32, color: "#111111" },
+  name: { fontSize: 14, fontFamily: "Helvetica-Bold", textAlign: "center", marginBottom: 3 },
+  headline: { textAlign: "center", color: "#333333", marginBottom: 3 },
+  contact: { textAlign: "center", marginBottom: 8 },
+  link: { color: "#1a4fb5", textDecoration: "none" },
+  muted: { color: "#555555" },
+  section: { fontSize: 10, fontFamily: "Helvetica-Bold", marginTop: 6, marginBottom: 4, borderBottom: "1px solid #bbbbbb", paddingBottom: 2 },
+  entry: { marginBottom: 6 },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  title: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+  bullet: { flexDirection: "row", marginLeft: 8 },
+  dot: { marginRight: 4 },
+  bold: { fontFamily: "Helvetica-Bold" },
+  small: { fontSize: 8, color: "#555555" },
+});
+
+function href(url: string): string {
+  return url.startsWith("http") ? url : `https://${url}`;
+}
+
+function bare(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+function Bullets({ items }: { items?: string[] }) {
+  return (
+    <>
+      {(items ?? []).map((h, i) => (
+        <View key={i} style={s.bullet}>
+          <Text style={s.dot}>•</Text>
+          <Text style={{ flex: 1 }}>{h}</Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
+export function ClassicPdf({ resume }: { resume: Resume }) {
+  const b = resume.basics;
+  const links = [b.url, ...(b.profiles ?? []).map((p) => p.url)].filter((u): u is string => !!u);
+  // Plain " | " separators so parsers split contact details cleanly.
+  const contacts: { text: string; href?: string }[] = [
+    ...(b.email ? [{ text: b.email, href: `mailto:${b.email}` }] : []),
+    ...(b.phone ? [{ text: b.phone }] : []),
+    ...links.map((u) => ({ text: bare(u), href: href(u) })),
+    ...(b.location?.address || b.location?.city ? [{ text: (b.location.address ?? b.location.city)! }] : []),
+  ];
+  return (
+    <Document title={b.name ? `${b.name} resume` : "Resume"} author={b.name}>
+      <Page size="LETTER" style={s.page}>
+        {b.name && <Text style={s.name}>{b.name}</Text>}
+        {b.label && <Text style={s.headline}>{b.label}</Text>}
+        <Text style={s.contact}>
+          {contacts.map((c, i) => (
+            <Text key={c.text}>
+              {i > 0 && <Text style={s.muted}>{"  |  "}</Text>}
+              {c.href ? <Link style={s.link} src={c.href}>{c.text}</Link> : <Text style={s.muted}>{c.text}</Text>}
+            </Text>
+          ))}
+        </Text>
+        {b.summary && <Text style={{ marginBottom: 4 }}>{b.summary}</Text>}
+
+        {!!resume.work?.length && <Text style={s.section}>Experience</Text>}
+        {resume.work?.map((w, i) => (
+          <View key={i} style={s.entry} wrap={false}>
+            <View style={s.row}>
+              <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
+              <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
+            </View>
+            {w.summary && <Text>{w.summary}</Text>}
+            <Bullets items={w.highlights} />
+            {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
+          </View>
+        ))}
+
+        {!!resume.projects?.length && <Text style={s.section}>Projects</Text>}
+        {resume.projects?.map((p, i) => (
+          <View key={i} style={s.entry} wrap={false}>
+            <View style={s.row}>
+              <Text style={s.title}>{p.name}</Text>
+              {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
+            </View>
+            {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
+            {p.description && <Text>{p.description}</Text>}
+            <Bullets items={p.highlights} />
+          </View>
+        ))}
+
+        {!!resume.skills?.length && <Text style={s.section}>Skills</Text>}
+        {resume.skills?.map((sk, i) => (
+          <Text key={i} style={{ marginBottom: 1.5 }}>
+            {sk.name && <Text style={s.bold}>{sk.name}: </Text>}
+            {(sk.keywords ?? []).join(", ")}
+          </Text>
+        ))}
+
+        {!!resume.education?.length && <Text style={s.section}>Education</Text>}
+        {resume.education?.map((e, i) => (
+          <View key={i} style={s.row}>
+            <Text>
+              {e.institution}
+              {(e.studyType || e.area) && <Text style={s.bold}>, {[e.studyType, e.area].filter(Boolean).join(", ")}</Text>}
+            </Text>
+            <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
+          </View>
+        ))}
+      </Page>
+    </Document>
+  );
+}

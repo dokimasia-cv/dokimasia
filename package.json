@@ -12,6 +12,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "next": "16.4.6",
     "nspell": "^2.1.5",
     "pdfjs-dist": "^6.5.438",
