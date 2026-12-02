@@ -1,0 +1,64 @@
+// JSON Resume (https://jsonresume.org/schema) subset plus OfferReady metadata.
+
+export type DocType = "resume" | "cv";
+export type Region = "us" | "uk" | "dach" | "eu" | "apac";
+
+export type Profile = { network?: string; username?: string; url?: string };
+
+export type Basics = {
+  name?: string;
+  label?: string;
+  image?: string;
+  email?: string;
+  phone?: string;
+  url?: string;
+  summary?: string;
+  location?: { city?: string; region?: string; countryCode?: string; address?: string };
+  profiles?: Profile[];
+};
+
+export type Work = {
+  name?: string;
+  position?: string;
+  url?: string;
+  startDate?: string;
+  endDate?: string;
+  summary?: string;
+  highlights?: string[];
+};
+
+export type Education = {
+  institution?: string;
+  area?: string;
+  studyType?: string;
+  startDate?: string;
+  endDate?: string;
+};
+
+export type Skill = { name?: string; level?: string; keywords?: string[] };
+
+export type Project = {
+  name?: string;
+  description?: string;
+  url?: string;
+  keywords?: string[];
+  highlights?: string[];
+  startDate?: string;
+  endDate?: string;
+};
+
+export type Resume = {
+  basics: Basics;
+  work?: Work[];
+  education?: Education[];
+  skills?: Skill[];
+  projects?: Project[];
+  awards?: { title?: string; date?: string; summary?: string }[];
+  certificates?: { name?: string; issuer?: string; date?: string }[];
+  languages?: { language?: string; fluency?: string }[];
+  interests?: { name?: string; keywords?: string[] }[];
+  meta?: {
+    offerready?: { docType?: DocType; region?: Region; hasPhoto?: boolean };
+    [key: string]: unknown;
+  };
+};

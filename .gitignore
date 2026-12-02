@@ -42,3 +42,6 @@ next-env.d.ts
 
 # private planning docs (superpowers)
 /docs/superpowers/
+/fixtures/private/
+/public/pdf.worker.min.mjs
+/public/standard_fonts/
