@@ -4,7 +4,7 @@ import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 
 // By topic, so a reader can find "everything about dates" in one place.
-const GROUPS: [RuleGroup, string][] = [
+export const GROUPS: [RuleGroup, string][] = [
   ["ats", "ats and layout"],
   ["contact", "contact and links"],
   ["dates", "dates and timeline"],
