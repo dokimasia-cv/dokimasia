@@ -4,13 +4,14 @@ export const metadata = { title: "Privacy · OfferReady", description: "What Off
 
 Last updated: December 2, 2026
 
-OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages; the only server is a small Cloudflare Worker used by the portfolio check and the AI review, described below.
+OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages. The portfolio site check and the AI review need a small Cloudflare Worker. A copy of the site built without one, as the public copy is, has both switched off and sends nothing to a Worker; the sections below describe a copy that has one.
 
 ## What stays on your device
 
 - **Resumes you upload or edit.** Saved in your browser's IndexedDB so they survive a reload. Clear them with the delete button or by clearing site data for this page.
 - **Which resume you had open.** One `localStorage` entry, `offerready:current`.
 - **Settings** like region, document type, career stage and target job. Stored inside each saved resume.
+- **A copy of the site's own files.** A service worker keeps the app code and dictionaries in your browser's cache so the page loads fast and works offline. It holds nothing about you and never stores replies from GitHub or a Worker.
 
 ## What the site downloads
 
@@ -38,11 +39,11 @@ Only runs when you press **check** on the portfolio tab.
 
 ## AI review
 
-Only runs when you press **send for review** on the review tab, after a Cloudflare Turnstile check.
+Only runs when you press **send for review** on the review tab, after a Cloudflare Turnstile check. Opening the review tab loads the Turnstile widget from Cloudflare, which sees your IP address and browser details at that point.
 
 - **Sent:** your headline, work and projects (including their links), schools and degrees, skills, awards, and the grading findings shown on the page.
 - **Not sent:** your name, email, phone, location, website or profiles. The page strips them before sending.
-- The Worker passes the text to Cloudflare Workers AI and returns the suggestions. We do not store the text or the result. The Worker keeps a count of reviews per IP address per day in Cloudflare KV, which expires after two days.
+- The Worker passes the text to Cloudflare Workers AI and returns the suggestions. We do not store the text or the result. The Worker keeps a count of reviews per day in Cloudflare KV, filed under a hash of your IP address and the date rather than the address itself. It expires after two days.
 - Turnstile is Cloudflare's bot check; see [Cloudflare's Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
 
 ## Contact

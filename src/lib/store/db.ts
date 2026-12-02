@@ -1,5 +1,6 @@
 import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
+import { cleanRecord } from "./guard";
 
 export type SavedResume = {
   id: string;
@@ -13,27 +14,51 @@ export type SavedResume = {
 const DB = "offerready";
 const STORE = "resumes";
 
+let conn: Promise<IDBDatabase> | null = null;
+
+// One connection for the page, reopened if the browser closes it.
 function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => db.close();
+      db.onclose = () => { conn = null; };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("database blocked"));
+  }).catch((e) => {
+    conn = null;
+    throw e;
   });
+  return conn;
 }
 
 async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
+    let tx: IDBTransaction;
+    try {
+      tx = db.transaction(STORE, mode);
+    } catch (e) {
+      // The connection was closed under us (version change): drop it for next time.
+      conn = null;
+      reject(e);
+      return;
+    }
+    const req = fn(tx.objectStore(STORE));
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
+// Stored records are checked on the way out; anything that is not a saved
+// resume is left out rather than handed to the grader.
 export async function listResumes(): Promise<SavedResume[]> {
-  const all = await run<SavedResume[]>("readonly", (s) => s.getAll());
-  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  const all = await run<unknown[]>("readonly", (s) => s.getAll());
+  return all.map(cleanRecord).filter((r): r is SavedResume => r !== null).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export function putResume(r: SavedResume): Promise<IDBValidKey> {

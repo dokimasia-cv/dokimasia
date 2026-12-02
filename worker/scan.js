@@ -7,7 +7,11 @@ export default {
     const g = gate(req, env);
     if (g.response) return g.response;
     const { pathname } = new URL(req.url);
-    if (req.method === "GET" && pathname === "/portfolio") return portfolio(req, env, ctx, g.origin, g.ip);
+    try {
+      if (req.method === "GET" && pathname === "/portfolio") return await portfolio(req, env, ctx, g.origin, g.ip);
+    } catch {
+      return json({ error: "check failed, try again" }, 502, g.origin);
+    }
     return json({ error: "not found" }, 404, g.origin);
   },
 };

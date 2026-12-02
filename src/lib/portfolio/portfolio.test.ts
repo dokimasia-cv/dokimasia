@@ -64,3 +64,26 @@ test("org repos count and are labelled with their org", () => {
   expect(ids(s)).toContain("active");
   expect(s.findings.find((f) => f.id === "no-readme")?.evidence).toBe("acme/site");
 });
+
+test("remote JSON is rebuilt, and links that are not GitHub's are replaced", async () => {
+  const { githubRepos, siteFacts } = await import("./fetch");
+  const { safeHref, webHref } = await import("./url");
+  const repos = githubRepos([
+    { name: "a", owner: { login: "ada" }, html_url: "javascript:alert(1)", pushed_at: null, stargazers_count: "9", description: { x: 1 } },
+    { name: "b", owner: { login: "ada" }, html_url: "https://evil.example/ada/b", pushed_at: "2026-01-01T00:00:00Z" },
+    { owner: { login: "ada" } }, null, "x",
+  ]);
+  expect(repos.map((r) => r.html_url)).toEqual(["https://github.com/ada/a", "https://github.com/ada/b"]);
+  expect(repos[0]).toMatchObject({ pushed_at: "", stargazers_count: 0, description: null, fork: false });
+  expect(githubRepos({ not: "a list" })).toEqual([]);
+
+  const f = siteFacts({ url: 5, links: ["ok", 5, null, { a: 1 }], og: { image: "/o.png", __proto__: "x", evil: "y" }, h1: "nope", https: "yes" });
+  expect(f).toMatchObject({ url: "", links: ["ok"], og: { image: "/o.png" }, h1: [], https: false, bytes: 0 });
+
+  for (const bad of ["javascript:alert(1)", "data:text/html,<script>1</script>", "vbscript:x", " JaVaScRiPt:alert(1)", "file:///etc/passwd", "blob:https://x/1", "", 5, null]) expect(safeHref(bad)).toBeUndefined();
+  expect(safeHref("https://x.com/a b")).toBe("https://x.com/a%20b");
+  expect(safeHref("mailto:a@b.co", ["mailto:"])).toBe("mailto:a@b.co");
+  expect(webHref("dvh.sh/work")).toBe("https://dvh.sh/work");
+  expect(webHref("javascript:alert(1)")).toBeUndefined();
+  expect(webHref("example.com:8080/x")).toBe("https://example.com:8080/x");
+});

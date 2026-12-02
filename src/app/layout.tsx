@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "OfferReady",
+  // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/postbuild.ts.
+  referrer: "no-referrer",
   openGraph: {
     type: "website",
     siteName: "OfferReady",

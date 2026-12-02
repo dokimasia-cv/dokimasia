@@ -6,6 +6,8 @@ const REQUIRED_HEAD = /^(?:requirements|required(?: skills| qualifications)?|qua
 const OTHER_HEAD = /^(?:about (?:us|the (?:team|company|role)|[A-Z]\w+)|who we are|benefits|full-time employee benefits|perks|compensation|salary|what we offer|why join|why you'?ll love|our (?:mission|values)|the role|responsibilities|what you(?:'ll)? do|you will|in this role|this role may not be a fit|job alerts|want to learn|interviewing)\b/i;
 const PREFERRED_LINE = /\b(?:nice to have|bonus|a plus|is a plus|preferred|ideally|familiarity with)\b/i;
 
+const MAX_TEXT = 60_000;
+
 function decode(s: string): string {
   return s
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
@@ -34,7 +36,9 @@ export function seniorityOf(title: string): Seniority | undefined {
 
 // Splits a description into required / preferred / other text by headings,
 // then finds dictionary skills in each part.
-export function extractRequirements(title: string, text: string): JobRequirements {
+export function extractRequirements(title: string, full: string): JobRequirements {
+  // Pasted text is untrusted and every line below runs several patterns over it.
+  const text = full.slice(0, MAX_TEXT);
   let mode: "required" | "preferred" | "other" | "unknown" = "unknown";
   const parts = { required: [] as string[], preferred: [] as string[], unknown: [] as string[] };
   for (const raw of text.split("\n")) {

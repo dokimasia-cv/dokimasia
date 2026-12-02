@@ -19,8 +19,17 @@ const BOLD = /bold|black|heavy|semibold|demi/i;
 
 type PdfJs = typeof import("pdfjs-dist");
 
-// Browser entry: pdf.js needs a worker, served from public/.
+// Limits for an untrusted file. Pages past MAX_PAGES are counted but not read.
+export const MAX_PDF_BYTES = 20_000_000;
+export const MAX_PAGES = 30;
+const MAX_ITEMS = 40_000;
+const MAX_STR = 2000;
+const MAX_IMAGE_PIXELS = 4096 * 4096;
+const TIMEOUT_MS = 30_000;
+
+// Browser entry: pdf.js needs a worker, served from public/ on the same origin.
 export async function extractPdf(data: ArrayBuffer): Promise<PdfDoc> {
+  if (data.byteLength > MAX_PDF_BYTES) throw new Error(`PDF is over ${MAX_PDF_BYTES / 1_000_000} MB`);
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdf.worker.min.mjs`;
   return extractWith(pdfjs, data);
@@ -33,17 +42,40 @@ export async function extractWith(
   standardFontDataUrl = `${BASE_PATH}/standard_fonts/`,
 ): Promise<PdfDoc> {
   // fontExtraProperties keeps real font names, which is how bold is detected.
-  const pdf = await pdfjs.getDocument({
+  // Nothing is drawn, so fonts never reach the page; XFA forms, WebAssembly
+  // decoders and oversized images are off because the file is untrusted.
+  const task = pdfjs.getDocument({
     data: new Uint8Array(data),
     fontExtraProperties: true,
     standardFontDataUrl,
-  }).promise;
+    useWasm: false,
+    enableXfa: false,
+    disableFontFace: true,
+    useSystemFonts: false,
+    maxImageSize: MAX_IMAGE_PIXELS,
+    stopAtErrors: false,
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("PDF took too long to read")), TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([read(pdfjs, task), timeout]);
+  } finally {
+    clearTimeout(timer);
+    // Ends the worker's copy of the document, also when the timeout won.
+    task.destroy().catch(() => {});
+  }
+}
+
+async function read(pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promise<PdfDoc> {
+  const pdf = await task.promise;
   const items: PdfItem[] = [];
   const images: PdfImage[] = [];
   let pageWidth = 0;
   let pageHeight = 0;
 
-  for (let p = 1; p <= pdf.numPages; p++) {
+  for (let p = 1; p <= Math.min(pdf.numPages, MAX_PAGES) && items.length < MAX_ITEMS; p++) {
     const page = await pdf.getPage(p);
     const view = page.getViewport({ scale: 1 });
     if (p === 1) {
@@ -66,7 +98,7 @@ export async function extractWith(
         // Font not resolved; fall back to the family name.
       }
       items.push({
-        str: raw.str,
+        str: raw.str.length > MAX_STR ? raw.str.slice(0, MAX_STR) : raw.str,
         x: e,
         y: view.height - f,
         w: raw.width,
@@ -88,11 +120,12 @@ export async function extractWith(
       else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
         const w = Math.hypot(ctm[0], ctm[1]);
         const h = Math.hypot(ctm[2], ctm[3]);
-        if (w > 20 && h > 20) {
+        if (w > 20 && h > 20 && images.length < 1000) {
           images.push({ x: ctm[4], y: view.height - ctm[5] - h, w, h, page: p });
         }
       }
     }
+    page.cleanup();
   }
 
   return { items, images, pages: pdf.numPages, pageWidth, pageHeight };
