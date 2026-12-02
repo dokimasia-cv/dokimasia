@@ -88,6 +88,8 @@ export type Resume = {
       hasPhoto?: boolean;
       /** Keywords rendered bold wherever they appear in prose. */
       emphasis?: string[];
+      /** Extra GitHub orgs to include in the GitHub check. */
+      githubOrgs?: string[];
       /** Target job for the match score: a snapshot listing or a pasted description. */
       job?: { id?: string; title: string; company?: string; url?: string; req: import("../jobs/types").JobRequirements };
     };

@@ -38,10 +38,10 @@ test("bare template site loses points", () => {
 });
 
 const repo = (over: Partial<Repo>): Repo => ({
-  name: "r", fork: false, archived: false, description: "d", homepage: null, language: "TypeScript", stargazers_count: 0,
+  name: "r", owner: { login: "ada" }, fork: false, archived: false, description: "d", homepage: null, language: "TypeScript", stargazers_count: 0,
   pushed_at: "2026-11-20T00:00:00Z", html_url: "", ...over,
 });
-const gh = (repos: Repo[]): GithubFacts => ({ user: { login: "ada", name: null, bio: "builds", blog: "ada.dev", public_repos: repos.length, followers: 0, created_at: "" }, repos });
+const gh = (repos: Repo[]): GithubFacts => ({ user: { login: "ada", name: null, bio: "builds", blog: "ada.dev", public_repos: repos.length, followers: 0, created_at: "" }, repos, orgs: [] });
 const NOW = Date.parse("2026-12-01T00:00:00Z");
 
 test("active github with readmes and matching languages", () => {
@@ -57,4 +57,10 @@ test("forks only and stale accounts", () => {
 test("githubLogin reads urls and handles", () => {
   expect(githubLogin("https://github.com/dvhsh")).toBe("dvhsh");
   expect(githubLogin("@dvhsh")).toBe("dvhsh");
+});
+
+test("org repos count and are labelled with their org", () => {
+  const s = gradeGithub(gh([repo({ name: "site", owner: { login: "acme" }, readme: false })]), resume, NOW);
+  expect(ids(s)).toContain("active");
+  expect(s.findings.find((f) => f.id === "no-readme")?.evidence).toBe("acme/site");
 });

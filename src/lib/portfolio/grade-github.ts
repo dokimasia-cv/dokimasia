@@ -5,6 +5,11 @@ import type { Resume } from "../resume/types";
 import type { GithubFacts } from "./types";
 
 const DAY = 86_400_000;
+
+// "repo" for the user's own, "org/repo" for org repos.
+export function label(r: { name: string; owner: { login: string } }, login?: string) {
+  return login && r.owner.login.toLowerCase() === login.toLowerCase() ? r.name : `${r.owner.login}/${r.name}`;
+}
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 // Repos worth showing: not forks, not archived, most recently pushed first.
@@ -20,7 +25,7 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
   const own = ownRepos(facts);
 
   if (!own.length) {
-    add("no-repos", -15, facts.repos.length ? "Only forks or archived repos. Nothing public that is yours." : "No public repos.");
+    add("no-repos", -15, facts.repos.length ? "Only forks or archived repos. Nothing public that is yours or your orgs'." : "No public repos.");
     return { score: clamp(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
   }
 
@@ -43,13 +48,13 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
   const withReadme = checked.filter((r) => r.readme);
   if (checked.length) {
     add("readmes", withReadme.length * 2, "Recent repos with a README.", `${withReadme.length} of ${checked.length}`);
-    const missing = checked.filter((r) => !r.readme).map((r) => r.name);
+    const missing = checked.filter((r) => !r.readme).map((r) => label(r, user.login));
     if (missing.length) add("no-readme", -missing.length * 2, "Recent repos with no README. A visitor cannot tell what they do.", missing.join(", "));
   }
   const described = top.filter((r) => r.description?.trim());
   add("descriptions", described.length, "Recent repos with a description.", `${described.length} of ${top.length}`);
   const live = own.filter((r) => r.homepage?.trim());
-  if (live.length) add("homepages", Math.min(live.length, 3) * 2, "Repos link to a live demo.", live.slice(0, 3).map((r) => r.name).join(", "));
+  if (live.length) add("homepages", Math.min(live.length, 3) * 2, "Repos link to a live demo.", live.slice(0, 3).map((r) => label(r, user.login)).join(", "));
 
   // Languages the resume claims versus what the repos are written in.
   const repoLangs = new Set(own.map((r) => r.language?.toLowerCase()).filter(Boolean) as string[]);

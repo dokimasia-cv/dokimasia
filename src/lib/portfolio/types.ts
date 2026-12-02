@@ -23,6 +23,7 @@ export type SiteFacts = {
 
 export type Repo = {
   name: string;
+  owner: { login: string };
   fork: boolean;
   archived: boolean;
   description: string | null;
@@ -45,4 +46,5 @@ export type GithubUser = {
   created_at: string;
 };
 
-export type GithubFacts = { user: GithubUser; repos: Repo[] };
+/** `orgs` lists the organisations whose repos were included. */
+export type GithubFacts = { user: GithubUser; repos: Repo[]; orgs: string[] };

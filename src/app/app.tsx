@@ -198,7 +198,7 @@ export function App() {
           <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
         </Panel>
       )}
-      {tab === "portfolio" && <Portfolio key={record.id} resume={resume} />}
+      {tab === "portfolio" && <Portfolio key={record.id} resume={resume} onChange={setResume} />}
       <p className="text-xs text-muted">Saved in this browser only.</p>
     </div>
   );
