@@ -4,9 +4,9 @@ Grade your resume in the browser. Nothing leaves your machine.
 
 The name comes from Athens, where every candidate for public office faced a *dokimasia*, a public check that he was fit for the post, before he could take it up.
 
-**[dokimasia-cv.github.io/dokimasia](https://dokimasia-cv.github.io/dokimasia/)**
+**[dokimasia.cc](https://dokimasia.cc/)**
 
-Drop in a PDF or a [JSON Resume](https://jsonresume.org/schema) file and you get five scores back: ATS, professionalism, personality, hirability and LARP (how inflated it reads). Each finding names the rule that fired and why. When a peer-reviewed study backs a rule's weight, the rule links to it on the [sources page](https://dokimasia-cv.github.io/dokimasia/sources/).
+Drop in a PDF or a [JSON Resume](https://jsonresume.org/schema) file and you get five scores back: ATS, professionalism, personality, hirability and LARP (how inflated it reads). Each finding names the rule that fired and why. When a peer-reviewed study backs a rule's weight, the rule links to it on the [sources page](https://dokimasia.cc/sources/).
 
 No account. Your resume is saved in IndexedDB on your own device and stays there.
 
