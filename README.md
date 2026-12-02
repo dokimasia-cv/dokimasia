@@ -2,18 +2,43 @@
 
 Grade your resume in the browser. Nothing leaves your machine.
 
-Planned:
+**[offerready.github.io/offerready](https://offerready.github.io/offerready/)**
 
-- Upload a PDF or a [JSON Resume](https://jsonresume.org/schema) file and get a static grade
-- Convert PDF resumes to JSON Resume
-- Edit JSON Resume with a live PDF preview
-- Export to JSON, Markdown, or PDF
+Drop in a PDF or a [JSON Resume](https://jsonresume.org/schema) file and you get five scores back: ATS, professionalism, personality, hirability and LARP (how inflated it reads). Each finding names the rule that fired and why. When a peer-reviewed study backs a rule's weight, the rule links to it on the [sources page](https://offerready.github.io/offerready/sources/).
+
+No account. Your resume is saved in IndexedDB on your own device and stays there.
+
+## What it does
+
+- Reads a PDF into JSON Resume and notes layout problems: columns, text in the header, images, scanned pages.
+- Grades it against 88 rules. The rules adjust for 15 regions (US, UK, the DACH countries, Japan, India and more), resume or CV, and career stage.
+- Lets you edit with a live PDF preview, then export to JSON, Markdown or PDF.
+- Has a timed practice room for online assessments.
+- Optionally checks your portfolio site and gives an AI review. Both need a small Cloudflare Worker, see [`worker/`](worker/README.md). Without it they show "not set up" and the rest still works.
+
+## Where the weights come from
+
+Every point value lives in `src/lib/grade/weights.ts`. `src/data/studies.json` holds 52 studies, each checked by DOI, and the rules each one backs. Most are resume audit studies of entry-level clerical, sales and graduate jobs. None tested software roles, so read the weights as a reasoned guess, not a measurement.
 
 ## Development
 
 ```sh
 bun install
-bun dev
+bun dev        # http://localhost:3000
+bun test
+bun run build  # static export to out/
 ```
 
-Open http://localhost:3000.
+This is Next 16, and some of its APIs differ from older versions. Read [AGENTS.md](AGENTS.md) before changing app code.
+
+## Claude Code plugin
+
+[offerready/skills](https://github.com/offerready/skills) runs the same grader inside Claude Code to review, tailor and rewrite a resume.
+
+## Activity
+
+![Alt](https://repobeats.axiom.co/api/embed/927bb0d4be715831483e454534d9f0a5f7dc2d78.svg "Repobeats analytics image")
+
+## License
+
+MIT
