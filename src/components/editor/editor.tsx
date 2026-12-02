@@ -61,7 +61,7 @@ export default function Editor({ resume, onChange }: { resume: Resume; onChange:
       <div className="lg:sticky lg:top-4 lg:self-start">
         {error && <p role="alert" className="text-bad">{error}</p>}
         {url ? (
-          <iframe title="PDF preview" src={url} className="h-[80vh] w-full border border-line bg-white" />
+          <iframe title="PDF preview" src={`${url}#toolbar=0&navpanes=0&view=FitH`} className="h-[80vh] w-full border border-line bg-white" />
         ) : (
           <p className="text-muted">rendering preview…</p>
         )}
