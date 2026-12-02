@@ -39,7 +39,7 @@ This is Next 16, and some of its APIs differ from older versions. Read [AGENTS.m
 
 ## Activity
 
-![Alt](https://repobeats.axiom.co/api/embed/927bb0d4be715831483e454534d9f0a5f7dc2d78.svg "Repobeats analytics image")
+![Alt](https://repobeats.axiom.co/api/embed/3eef03a533c3f864d9632ec58c4e670f7bee8b01.svg "Repobeats analytics image")
 
 ## License
 
