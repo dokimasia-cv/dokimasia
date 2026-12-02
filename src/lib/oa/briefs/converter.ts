@@ -8,15 +8,15 @@ export const converter = define({
   timeLimit: 120,
   timeLabel: "2 hours",
   summary: "A small conversion tool like the one a search engine shows: pick two currencies, type an amount, see the converted value from a third-party API.",
-  stack: ["Any frontend framework", "CurrencyBeacon API (free plan, needs a registered API key)"],
+  stack: ["Any frontend framework", "A public exchange-rate API of your choice with a currencies endpoint and a convert endpoint (a free plan that needs a registered API key)"],
   sections: [
     { heading: "Goal", body: "A simple currency conversion tool, similar to the widget a search engine shows when you search for a conversion." },
     {
       heading: "Requirements",
       items: [
-        "Two select boxes, \"from\" and \"to\", filled from the API's currencies endpoint (/v1/currencies).",
+        "Two select boxes, \"from\" and \"to\", filled from the API's currencies endpoint.",
         "An amount input for the \"from\" currency.",
-        "The converted value comes from the API's convert endpoint (/v1/convert) and is shown for the \"to\" currency.",
+        "The converted value comes from the API's convert endpoint and is shown for the \"to\" currency.",
       ],
     },
     { heading: "Hint from the brief", body: "Look closely at what the API returns and choose the most suitable fields to map into your UI." },
@@ -26,7 +26,6 @@ export const converter = define({
   aiPolicy: "Not stated. Ask, or assume normal tool use is fine and that you must be able to explain every line in a follow-up call.",
   sourcePattern: "A two hour frontend screening task used for junior to mid roles. Rewritten as a pattern.",
   scopeNote: "Two hours, judged on composition and best practices, not on looks or feature count. Every extra is time taken from structure, states and the README.",
-  links: [{ label: "CurrencyBeacon API documentation", href: "https://currencybeacon.com/api-documentation" }],
   ambiguities: [
     { id: "key", question: "The API key will be in a frontend-only app. Is exposing it in the browser acceptable for this test?", why: "An env variable in a frontend build still ships to the browser. There is no way to hide a key without a server.", strong: "Keeps the key out of the repo with an env variable, says in the README that it is still visible in the browser, and names the production fix (a small proxy)." },
     { id: "trigger", question: "When does conversion happen: on every change, after a pause in typing, or on a button press?", why: "The search-engine widget converts as you type. The free plan has a request quota.", strong: "Converts as the user types with a debounce, cancels stale requests, and says why." },
@@ -68,7 +67,7 @@ export const converter = define({
       id: "trigger",
       question: "When do you call the convert endpoint?",
       options: [
-        { id: "debounce", label: "As the user types, debounced by a few hundred milliseconds", when: "You want the search-engine feel and to respect the quota.", cost: "A debounce and stale-request handling to write and explain.", signals: "You balance responsiveness and request count. This is the expected answer.", edge: "Changing a select should convert at once, not after the debounce. Only typing needs the delay." },
+        { id: "debounce", label: "As the user types, debounced by a few hundred milliseconds", when: "You want the search-engine feel and to respect the quota.", cost: "A debounce and stale-request handling to write and explain.", signals: "You balance responsiveness and request count, and you can say what the delay costs the user.", edge: "Changing a select should convert at once, not after the debounce. Only typing needs the delay." },
         { id: "every-key", label: "On every keystroke", when: "Not with a quota-limited API.", cost: "Typing 1000.50 sends seven requests, and responses can arrive out of order.", signals: "Missed a core frontend practice.", edge: "Without cancellation, a slow early response can overwrite the latest result." },
         { id: "submit", label: "On a convert button or Enter", when: "You want the smallest, most predictable implementation.", cost: "Less like the reference widget.", signals: "Fine and defensible: one request per intent. Use a real form so Enter works.", edge: "After the user edits the amount, the shown result is stale until they submit again. Clear it or mark it." },
       ],

@@ -107,7 +107,7 @@ export const rover = define({
     { id: "r-errors", group: "error and loading states", text: "Bad input gives a clear message with a line number and a non-zero exit code.", weight: 5 },
   ],
   explain: [
-    { id: "r-extend", question: "The grid becomes a sphere: moving off one edge wraps to the opposite one. What do you change?", covers: "The single place where position updates and bounds are decided, the tests that change, and that parsing and turning stay untouched." },
+    { id: "r-extend", question: "The grid now wraps around: moving off one edge brings the rover in at the opposite one. What do you change?", covers: "The single place where position updates and bounds are decided, the tests that change, and that parsing and turning stay untouched." },
     { id: "r-why-structure", question: "Why this many files and classes for such a small problem?", covers: "What each unit isolates, how the split helped testing, and what you deliberately did not abstract." },
     { id: "r-assumption", question: "Which assumption of yours is a reviewer most likely to disagree with?", covers: "One of edge, collision or strictness, the alternative, and how cheap it is to switch." },
   ],
