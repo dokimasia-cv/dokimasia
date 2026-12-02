@@ -147,4 +147,19 @@ describe("template layouts", () => {
     expect(r.work?.[0].engagementsTitle).toBe("Select Client Engagements");
     expect(r.work?.[0].engagements?.map((e) => [e.name, e.startDate])).toEqual([["Shop Co", "2026-10"], ["Gym Co", "2026-05"]]);
   });
+
+  test("bold words inside body text survive as **markdown**", () => {
+    const r = pdfToResume(
+      doc([
+        ...head,
+        item("Experience", 30, 120, 12, true),
+        item("Engineer | Big Corp", 30, 140, 10, true),
+        item("2021-03 - 2023-03", 470, 140, 10),
+        item("Built analytics on", 30, 152, 9),
+        item("Cloudflare Workers", 114, 152, 9, true),
+        item("for 45 events.", 198, 152, 9),
+      ]),
+    );
+    expect(r.work?.[0].summary).toBe("Built analytics on **Cloudflare Workers** for 45 events.");
+  });
 });

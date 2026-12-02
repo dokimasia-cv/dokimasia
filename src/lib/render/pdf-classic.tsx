@@ -28,13 +28,18 @@ function bare(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
+// "**x**" in resume text renders bold.
+function rich(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <Text key={i} style={s.bold}>{part}</Text> : part));
+}
+
 function Bullets({ items }: { items?: string[] }) {
   return (
     <>
       {(items ?? []).map((h, i) => (
         <View key={i} style={s.bullet}>
           <Text style={s.dot}>•</Text>
-          <Text style={{ flex: 1 }}>{h}</Text>
+          <Text style={{ flex: 1 }}>{rich(h)}</Text>
         </View>
       ))}
     </>
@@ -64,7 +69,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
             </Text>
           ))}
         </Text>
-        {b.summary && <Text style={{ marginBottom: 4 }}>{b.summary}</Text>}
+        {b.summary && <Text style={{ marginBottom: 4 }}>{rich(b.summary)}</Text>}
 
         {!!resume.work?.length && <Text style={s.section}>Experience</Text>}
         {resume.work?.map((w, i) => (
@@ -73,7 +78,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
               <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
               <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
             </View>
-            {w.summary && <Text>{w.summary}</Text>}
+            {w.summary && <Text>{rich(w.summary)}</Text>}
             <Bullets items={w.highlights} />
             {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
             {!!w.engagements?.length && (
@@ -85,7 +90,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
                       <Text style={s.title}>{[e.position, e.name].filter(Boolean).join(" | ")}</Text>
                       <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
                     </View>
-                    {e.summary && <Text>{e.summary}</Text>}
+                    {e.summary && <Text>{rich(e.summary)}</Text>}
                     <Bullets items={e.highlights} />
                     {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
                   </View>
@@ -103,7 +108,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
               {p.url && <Link style={s.link} src={href(p.url)}>{bare(p.url)}</Link>}
             </View>
             {!!p.keywords?.length && <Text style={s.small}>{p.keywords.join(", ")}</Text>}
-            {p.description && <Text>{p.description}</Text>}
+            {p.description && <Text>{rich(p.description)}</Text>}
             <Bullets items={p.highlights} />
           </View>
         ))}

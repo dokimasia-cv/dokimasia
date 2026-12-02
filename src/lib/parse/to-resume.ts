@@ -159,18 +159,19 @@ function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls:
     const kept = line.cells.filter((c, i) => i === 0 || (!parseDateRange(c.text) && !DURATION.test(clean(c.text))));
     const text = kept.map((c) => c.text).join(" | ");
     if (!text) continue;
+    const rich = kept.map((c) => c.rich ?? c.text).join(" | ");
     if (line.cells.length === 1 && urlOf(text)) {
       urls.push(urlOf(text)!);
       continue;
     }
     if (isSubheading(line)) continue;
     if (BULLET.test(text)) {
-      highlights.push(text.replace(BULLET, ""));
+      highlights.push(rich.replace(BULLET, ""));
       inBullet = true;
     } else if (inBullet) {
-      highlights[highlights.length - 1] += ` ${text}`;
+      highlights[highlights.length - 1] += ` ${rich}`;
     } else {
-      summary.push(text);
+      summary.push(rich);
     }
   }
   return { summary: summary.join(" ") || undefined, highlights, urls };

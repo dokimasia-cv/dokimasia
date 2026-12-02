@@ -1,6 +1,7 @@
 import type { PdfDoc, PdfItem } from "../pdf/types";
 
-export type Cell = { text: string; x: number; size: number; bold: boolean };
+// `rich` keeps bold runs inside mostly plain text as **markdown**.
+export type Cell = { text: string; x: number; size: number; bold: boolean; rich?: string };
 
 export type Line = {
   text: string;
@@ -19,6 +20,8 @@ export function collapseSpaced(text: string): string {
 
 function buildCell(items: PdfItem[]): Cell {
   let text = "";
+  let rich = "";
+  let open = false;
   let boldChars = 0;
   let chars = 0;
   for (let i = 0; i < items.length; i++) {
@@ -27,18 +30,37 @@ function buildCell(items: PdfItem[]): Cell {
       const prev = items[i - 1];
       const gap = it.x - (prev.x + prev.w);
       const glued = /^[.,;:)\]!?%-]/.test(it.str) || /[([$-]$/.test(prev.str);
-      if (gap > it.size * 0.15 && !glued && !text.endsWith(" ")) text += " ";
+      if (gap > it.size * 0.15 && !glued && !text.endsWith(" ")) {
+        text += " ";
+        if (open && !it.bold) {
+          rich += "**";
+          open = false;
+        }
+        rich += " ";
+      }
     }
+    const str = it.str.replace(/\s+/g, " ");
+    if (it.bold !== open && str.trim()) {
+      // Markers hug the words, never the spaces around them.
+      const lead = str.match(/^\s*/)![0];
+      rich = (open ? rich.trimEnd() + "**" + (rich.match(/\s*$/)![0]) : rich) + lead + (open ? "" : "**");
+      rich += str.slice(lead.length);
+      open = it.bold;
+    } else rich += str;
     text += it.str;
     chars += it.str.length;
     if (it.bold) boldChars += it.str.length;
   }
-  return {
+  if (open) rich = rich.trimEnd() + "**";
+  const bold = boldChars / Math.max(chars, 1) > 0.6;
+  const cell: Cell = {
     text: collapseSpaced(text.replace(/\s+/g, " ").trim()),
     x: items[0].x,
     size: Math.max(...items.map((i) => i.size)),
-    bold: boldChars / Math.max(chars, 1) > 0.6,
+    bold,
   };
+  if (!bold && boldChars > 0) cell.rich = rich.replace(/\s+/g, " ").replace(/\*\*(\s*[^\s\w*]?)\*\*/g, "$1").trim();
+  return cell;
 }
 
 // Items on one baseline become a line. A wide gap, or a change in both size
