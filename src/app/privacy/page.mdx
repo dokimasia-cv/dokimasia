@@ -2,9 +2,9 @@ export const metadata = { title: "Privacy · OfferReady", description: "What Off
 
 # Privacy
 
-Last updated: December 1, 2026
+Last updated: December 2, 2026
 
-OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us, because there is no "us" server: the site is static files on GitHub Pages.
+OfferReady runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages; the only server is a small proxy used by the portfolio check, described below.
 
 ## What stays on your device
 
@@ -29,9 +29,16 @@ GitHub hosts the site. Like any web host, GitHub sees your IP address and browse
 
 Job listings link to the employer's own posting. Once you leave OfferReady, that site's privacy policy applies.
 
+## Portfolio check
+
+Only runs when you press **check** on the portfolio tab.
+
+- **Portfolio site.** The address you type is sent to our Cloudflare Worker. It loads that one public page and returns facts about it (title, headings, link list, size). The result is cached by Cloudflare for an hour, keyed by the site address. The Worker limits checks per IP address; Cloudflare processes your IP for that and does not store it for us. No resume text is sent. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
+- **GitHub.** Your browser calls the public GitHub API directly with the username you type. GitHub sees that request like any other. Nothing passes through us.
+
 ## Future features
 
-Planned features such as AI review and portfolio checks need a server. Before any of them sends data off your device, the page will say exactly what is sent and ask first. This page will be updated when that ships.
+AI review will need to send resume text to a server. Before it does, the page will say exactly what is sent and ask first. This page will be updated when that ships.
 
 ## Contact
 

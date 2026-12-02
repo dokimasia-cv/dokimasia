@@ -1,0 +1,48 @@
+/** What the proxy Worker returns about one page. */
+export type SiteFacts = {
+  url: string;
+  status: number;
+  ms: number;
+  https: boolean;
+  redirects: number;
+  title: string;
+  description: string;
+  lang: string;
+  viewport: boolean;
+  canonical: string;
+  og: Record<string, string>;
+  h1: string[];
+  h2: string[];
+  images: number;
+  imagesNoAlt: number;
+  scripts: number;
+  links: string[];
+  bytes: number;
+  truncated: boolean;
+};
+
+export type Repo = {
+  name: string;
+  fork: boolean;
+  archived: boolean;
+  description: string | null;
+  homepage: string | null;
+  language: string | null;
+  stargazers_count: number;
+  pushed_at: string;
+  html_url: string;
+  /** Filled for the top repos only; undefined = not checked. */
+  readme?: boolean;
+};
+
+export type GithubUser = {
+  login: string;
+  name: string | null;
+  bio: string | null;
+  blog: string | null;
+  public_repos: number;
+  followers: number;
+  created_at: string;
+};
+
+export type GithubFacts = { user: GithubUser; repos: Repo[] };

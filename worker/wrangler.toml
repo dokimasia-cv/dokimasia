@@ -1,0 +1,9 @@
+name = "offerready-proxy"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "4201"
+simple = { limit = 10, period = 60 }

@@ -9,6 +9,27 @@ function sign(group: string, f: Finding): { mark: string; cls: string } {
   return { mark: `${f.delta > 0 ? "+" : "−"}${Math.abs(f.delta)}`, cls: good ? "text-good" : "text-bad" };
 }
 
+// One score's findings, biggest first.
+export function FindingList({ findings, group = "" }: { findings: Finding[]; group?: string }) {
+  const sorted = [...findings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  return (
+    <ul className="mt-1 space-y-1">
+      {sorted.map((f, i) => {
+        const { mark, cls } = sign(group, f);
+        return (
+          <li key={`${f.id}-${i}`} className="grid grid-cols-[3.5rem_1fr] gap-2">
+            <span className={`tabular-nums ${cls}`}>{mark}</span>
+            <span>
+              {f.message}
+              {f.evidence && <span className="block break-words text-xs text-muted">{f.evidence}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Findings({ result }: { result: GradeResult }) {
   return (
     <div className="space-y-5">
