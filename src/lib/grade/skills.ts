@@ -130,6 +130,7 @@ Keras||hard|ml|2015
 Hugging Face|huggingface,transformers|hard|ml|2016
 LangChain||hard|ml|2022
 OpenAI API|openai|hard|ml|2020
+Anthropic API|claude api,anthropic sdk|hard|ml|2023
 LLMs|llm,large language models|hard|ml|2018
 Machine Learning|ml|hard|ml|1959
 Deep Learning||hard|ml|2006

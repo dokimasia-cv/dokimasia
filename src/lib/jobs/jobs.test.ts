@@ -49,6 +49,18 @@ describe("match score", () => {
     expect(shown.match!.score).toBeGreaterThan(listed.match!.score);
   });
 
+  test("a close relative earns partial credit, an AI coding tool earns little", () => {
+    const ai = { title: "Engineer", req: { required: ["Node.js", "LLMs"], preferred: [] } };
+    const opts = { region: "us" as const, docType: "resume" as const, now: 2026, job: ai };
+    const node = grade(base(["Built the API on Node.js with the OpenAI API"], []), opts).match!.score;
+    const bun = grade(base(["Built the API on Bun with the Anthropic API"], []), opts);
+    const tool = grade(base(["Built the API on Bun, written with Claude Code"], []), opts).match!.score;
+    expect(bun.match!.score).toBeLessThan(node);
+    expect(bun.match!.findings[0].message).toContain("Node.js (via Bun)");
+    expect(tool).toBeLessThan(bun.match!.score);
+    expect(grade(base(["Built the API in Spring"], []), opts).match!.findings[0].evidence).toBe("missing: Node.js, LLMs");
+  });
+
   test("missing required skills are named", () => {
     const r = grade(base(["Built the React app"], ["React"]), { region: "us", docType: "resume", now: 2026, job });
     expect(r.match!.findings.find((x) => x.id === "required-skills")?.evidence).toBe("missing: TypeScript, PostgreSQL");

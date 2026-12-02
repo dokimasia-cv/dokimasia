@@ -6,6 +6,16 @@ import type { JobRequirements, Seniority } from "./types";
 const LEVELS: Seniority[] = ["intern", "junior", "mid", "senior", "staff"];
 const WEIGHTS = { required: 50, preferred: 15, years: 20, level: 15 };
 
+// A skill the listing asks for can be partly shown by a close relative. The factor
+// multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
+// calling a model API is building with LLMs; using an AI coding tool is not, so it earns little.
+const RELATED: Record<string, [string, number][]> = {
+  "Node.js": [["Bun", 0.8], ["Deno", 0.6]],
+  LLMs: [["OpenAI API", 1], ["Anthropic API", 1], ["LangChain", 1], ["Hugging Face", 0.8], ["Claude Code", 0.3], ["GitHub Copilot", 0.3], ["Cursor", 0.3], ["OpenAI Codex", 0.3]],
+  "Machine Learning": [["PyTorch", 1], ["TensorFlow", 1], ["scikit-learn", 1], ["Keras", 1]],
+  Deno: [["Node.js", 0.6], ["Bun", 0.6]],
+};
+
 function f(id: string, delta: number, message: string, evidence?: string): Finding {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
 }
@@ -26,7 +36,20 @@ export function matchScore(ctx: GradeContext, job: { title: string; req: JobRequ
   const parts: { weight: number; ratio: number; finding: (pts: number) => Finding }[] = [];
 
   // Skills shown in experience earn full credit; skills only in the list earn 60%.
-  const credit = (skill: string) => (mentions(ctx.body, skill) ? 1 : mentions(listed, skill) ? 0.6 : 0);
+  const direct = (skill: string) => (mentions(ctx.body, skill) ? 1 : mentions(listed, skill) ? 0.6 : 0);
+  const via = new Map<string, string>();
+  const credit = (skill: string) => {
+    let best = direct(skill);
+    for (const [other, factor] of RELATED[skill] ?? []) {
+      const c = direct(other) * factor;
+      if (c > best) {
+        best = c;
+        via.set(skill, other);
+      }
+    }
+    return best;
+  };
+  const note = (skills: string[]) => skills.map((s) => (via.has(s) ? `${s} (via ${via.get(s)})` : s)).join(", ");
 
   if (req.required.length) {
     const scored = req.required.map((s) => ({ s, c: credit(s) }));
@@ -37,7 +60,7 @@ export function matchScore(ctx: GradeContext, job: { title: string; req: JobRequ
       weight: WEIGHTS.required,
       ratio,
       finding: (pts) =>
-        f("required-skills", pts, `${scored.length - missing.length} of ${scored.length} required skills.${listOnly.length ? ` Listed but not shown in experience: ${listOnly.join(", ")}.` : ""}`, missing.length ? `missing: ${missing.join(", ")}` : undefined),
+        f("required-skills", pts, `${scored.length - missing.length} of ${scored.length} required skills.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`, missing.length ? `missing: ${missing.join(", ")}` : undefined),
     });
   }
   if (req.preferred.length) {
