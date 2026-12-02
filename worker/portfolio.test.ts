@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { extract, safeUrl } from "./index.js";
+import { extract, safeUrl } from "./portfolio.js";
 
 test("safeUrl blocks private and odd targets", () => {
   for (const bad of ["file:///etc/passwd", "http://localhost", "http://10.0.0.1", "http://[::1]", "https://a:b@x.com", "http://x.com:8080", "http://router.lan", "intranet"]) {

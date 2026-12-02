@@ -50,3 +50,4 @@ next-env.d.ts
 # your own Worker config
 /worker/wrangler.toml
 !.env.example
+/worker/wrangler.scan.toml

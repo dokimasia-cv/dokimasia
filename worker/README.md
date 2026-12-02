@@ -7,6 +7,13 @@ Optional. Powers two features the browser cannot do alone:
 
 Without it, everything else in OfferReady still works and those two features show "not set up".
 
+Two entrypoints share `portfolio.js`:
+
+- `scan.js`: the portfolio check only. No AI, no KV, no secrets. Safe to point a public site at (`wrangler.scan.example.toml`).
+- `index.js`: portfolio check plus AI review. Keep this one for yourself (local dev or a private site), because whoever can reach it spends your Workers AI allowance.
+
+For a public site, deploy `scan.js` and set only `NEXT_PUBLIC_PROXY_URL`; leave `NEXT_PUBLIC_TURNSTILE_SITEKEY` empty so AI review stays off.
+
 ## Run your own
 
 1. Create a KV namespace: `wrangler kv namespace create offerready-limits`.
