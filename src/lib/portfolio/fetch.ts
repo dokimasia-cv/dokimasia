@@ -1,6 +1,8 @@
 import type { GithubFacts, GithubUser, Repo, SiteFacts } from "./types";
 
-export const PROXY = process.env.NEXT_PUBLIC_PROXY_URL ?? "https://YOUR-WORKER.workers.dev";
+// Your own Worker (see worker/README.md). Empty means the portfolio site check
+// and AI review are off for this copy of the site.
+export const PROXY = (process.env.NEXT_PUBLIC_PROXY_URL ?? "").replace(/\/$/, "");
 
 export async function fetchSite(url: string): Promise<SiteFacts> {
   const res = await fetch(`${PROXY}/portfolio?url=${encodeURIComponent(url)}`);

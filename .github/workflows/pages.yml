@@ -24,6 +24,8 @@ jobs:
       - run: bun run build
         env:
           PAGES_BASE_PATH: /offerready
+          NEXT_PUBLIC_PROXY_URL: ${{ vars.PROXY_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

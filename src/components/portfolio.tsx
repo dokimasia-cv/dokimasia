@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Score } from "@/lib/grade/types";
-import { fetchGithub, fetchSite, githubLogin } from "@/lib/portfolio/fetch";
+import { PROXY, fetchGithub, fetchSite, githubLogin } from "@/lib/portfolio/fetch";
 import { gradeGithub, label, ownRepos } from "@/lib/portfolio/grade-github";
 import { gradeSite } from "@/lib/portfolio/grade-site";
 import type { GithubFacts, SiteFacts } from "@/lib/portfolio/types";
@@ -57,6 +57,10 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
   return (
     <div className="space-y-8">
       <Panel title="portfolio site">
+        {!PROXY ? (
+          <p className="text-muted">The site check is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</p>
+        ) : (
+        <>
         <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); checkSite(); }}>
           <input aria-label="Portfolio URL" className={INPUT} placeholder="yoursite.com" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} />
           <button type="submit" className={BUTTON} disabled={!siteUrl.trim() || site.status === "busy"}>{site.status === "busy" ? "checking…" : "check"}</button>
@@ -69,6 +73,8 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
             <p className="text-xs text-muted">{site.facts.url} · {site.facts.status} · {site.facts.ms} ms · {Math.round(site.facts.bytes / 1000)} KB HTML</p>
             <FindingList findings={gradeSite(site.facts, resume).findings} />
           </div>
+        )}
+        </>
         )}
       </Panel>
 

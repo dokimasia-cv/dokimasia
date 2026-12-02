@@ -46,3 +46,7 @@ next-env.d.ts
 /public/pdf.worker.min.mjs
 /public/standard_fonts/
 /public/dict/
+
+# your own Worker config
+/worker/wrangler.toml
+!.env.example

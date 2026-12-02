@@ -3,14 +3,15 @@
 
 import { review } from "./review.js";
 
-const ORIGINS = ["https://offerready.github.io", "http://localhost:3000"];
+// Comma-separated ALLOWED_ORIGINS var, e.g. "https://you.github.io,http://localhost:3000".
+let ORIGINS = [];
 const MAX_BYTES = 1_000_000;
 const TIMEOUT_MS = 5000;
 const MAX_REDIRECTS = 3;
 
 function cors(origin) {
   return {
-    "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : ORIGINS[0],
+    "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : "null",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     Vary: "Origin",
@@ -128,7 +129,7 @@ async function fetchPage(start) {
     const res = await fetch(url.toString(), {
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "User-Agent": "OfferReadyBot/0.1 (+https://offerready.github.io/offerready/)", Accept: "text/html" },
+      headers: { "User-Agent": "OfferReadyBot/0.1 (+https://github.com/offerready/offerready)", Accept: "text/html" },
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       const next = safeUrl(new URL(res.headers.get("location"), url).toString());
@@ -146,6 +147,7 @@ async function fetchPage(start) {
 
 export default {
   async fetch(req, env, ctx) {
+    ORIGINS = String(env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
     const origin = req.headers.get("Origin") ?? "";
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const { pathname, searchParams } = new URL(req.url);

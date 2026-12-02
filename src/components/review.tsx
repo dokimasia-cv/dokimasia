@@ -8,7 +8,7 @@ import { applyRewrite } from "@/lib/review/apply";
 import type { ReviewResult } from "@/lib/review/types";
 import { Panel } from "./panel";
 
-const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? "YOUR-TURNSTILE-SITEKEY";
+const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? "";
 const BUTTON = "border border-edge px-3 py-1 hover:border-fg disabled:opacity-40";
 const SMALL = "border border-edge px-2 text-xs hover:border-fg disabled:opacity-40";
 const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
@@ -45,7 +45,10 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   const [review, setReview] = useState<ReviewResult | null>(null);
   const [applied, setApplied] = useState<Set<number>>(new Set());
 
+  const configured = !!PROXY && !!SITEKEY;
+
   useEffect(() => {
+    if (!configured) return;
     let live = true;
     loadTurnstile()
       .then((t) => {
@@ -63,7 +66,15 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = null;
     };
-  }, []);
+  }, [configured]);
+
+  if (!configured) {
+    return (
+      <Panel title="ai review">
+        <p className="text-muted">AI review is not set up on this copy of OfferReady. It needs your own Cloudflare Worker: see worker/README.md in the repo.</p>
+      </Panel>
+    );
+  }
 
   async function send() {
     setBusy(true);
