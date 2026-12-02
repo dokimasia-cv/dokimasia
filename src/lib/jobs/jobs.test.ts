@@ -58,3 +58,8 @@ describe("match score", () => {
     expect(grade(base([], []), { region: "us", docType: "resume", now: 2026 }).match).toBeUndefined();
   });
 });
+
+test("htmlToText decodes each layer once and leaves no tags", () => {
+  expect(htmlToText("a &amp;amp;lt;b&amp;gt; c")).toBe("a &lt;b> c");
+  expect(htmlToText("<scr<script>ipt>x")).toBe("x");
+});

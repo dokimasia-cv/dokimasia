@@ -8,19 +8,30 @@ const PREFERRED_LINE = /\b(?:nice to have|bonus|a plus|is a plus|preferred|ideal
 
 const MAX_TEXT = 60_000;
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", rsquo: "'", lsquo: "'", nbsp: " ", mdash: "-", ndash: "-" };
+
+// One pass, so "&amp;lt;" becomes "&lt;" and not "<".
 function decode(s: string): string {
-  return s
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
-    .replace(/&#39;|&rsquo;|&lsquo;/g, "'").replace(/&nbsp;|\u00a0/g, " ").replace(/&mdash;|&ndash;/g, "-");
+  return s.replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e).replace(/\u00a0/g, " ");
 }
 
-// Greenhouse double-escapes its HTML, so entities are decoded before and after stripping tags.
+// Removes tags until none are left, so a tag split by another cannot survive.
+function stripTags(s: string): string {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^<>]*>/g, "");
+  } while (s !== prev);
+  return s.replace(/[<>]/g, "");
+}
+
+// Greenhouse escapes its HTML twice: one decode exposes the tags, a second (after
+// stripping them) turns the remaining entities into text.
 export function htmlToText(html: string): string {
-  return decode(decode(html))
+  const tagged = decode(html)
     .replace(/<\s*(?:br|\/p|\/li|\/h\d|\/div)\s*\/?>/gi, "\n")
-    .replace(/<li[^>]*>/gi, "\n- ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&[a-z]+;/g, (e) => decode(e))
+    .replace(/<li[^>]*>/gi, "\n- ");
+  return decode(stripTags(tagged))
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim();

@@ -100,7 +100,7 @@ export function skillTerms(resume: Resume): string[] {
 
 export function countMatches(text: string, words: string[]): string[] {
   const lower = text.toLowerCase();
-  return words.filter((w) => new RegExp(`\\b${w.replace(/[-+]/g, "\\$&")}\\b`).test(lower));
+  return words.filter((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}\\b`).test(lower));
 }
 
 // Characters that look fine on screen and break copy-paste, search or a parser.
