@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Findings, Flags } from "@/components/findings";
 import { Panel } from "@/components/panel";
+import { HowWeGrade } from "@/components/rules";
 import { Scores } from "@/components/scores";
-import { grade, layoutFacts, type LayoutFacts } from "@/lib/grade";
-import { REGIONS } from "@/lib/grade/region";
+import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
+import { REGIONS, isRegion } from "@/lib/grade/region";
+import { loadSpell } from "@/lib/grade/spell";
+import { STAGES } from "@/lib/grade/stage";
 import { pdfToResume } from "@/lib/parse/to-resume";
-import type { DocType, Region, Resume } from "@/lib/resume/types";
+import type { DocType, Region, Resume, Stage } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
 
 const SELECT = "border border-line bg-bg px-2 py-1";
@@ -22,13 +25,32 @@ export function Grader() {
   const [busy, setBusy] = useState(false);
   const [region, setRegion] = useState<Region>("us");
   const [docType, setDocType] = useState<DocType>("resume");
+  const [stage, setStage] = useState<Stage | "auto">("auto");
+  const [loaded, setLoaded] = useState<{ variant: string; check: SpellCheck } | null>(null);
+
+  // The dictionary loads after the first grade; the grade reruns when it arrives.
+  const variant = REGIONS[region].spelling;
+  const spell = loaded?.variant === variant ? loaded.check : undefined;
+  useEffect(() => {
+    if (!resume) return;
+    let live = true;
+    loadSpell(variant)
+      .then((check) => live && setLoaded({ variant, check }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [resume, variant]);
 
   const result = useMemo(
-    () => (resume ? grade(resume, { region, docType, layout }) : null),
-    [resume, region, docType, layout],
+    () => (resume ? grade(resume, { region, docType, layout, spell, stage: stage === "auto" ? undefined : stage }) : null),
+    [resume, region, docType, layout, spell, stage],
   );
 
   function load(next: Resume, facts?: LayoutFacts) {
+    const meta = next.meta?.offerready;
+    if (isRegion(meta?.region)) setRegion(meta.region);
+    if (meta?.docType === "resume" || meta?.docType === "cv") setDocType(meta.docType);
     setResume(next);
     setLayout(facts);
     setJson(JSON.stringify(next, null, 2));
@@ -104,8 +126,18 @@ export function Grader() {
               <option value="cv">cv</option>
             </select>
           </label>
+          <label className="flex items-center gap-2">
+            stage
+            <select className={SELECT} value={stage} onChange={(e) => setStage(e.target.value as Stage | "auto")}>
+              <option value="auto">auto{result ? ` (${STAGES[result.stage].toLowerCase()})` : ""}</option>
+              {Object.entries(STAGES).map(([key, label]) => (
+                <option key={key} value={key}>{label.toLowerCase()}</option>
+              ))}
+            </select>
+          </label>
         </div>
         {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+        {resume && !spell && <p className="mt-3 text-xs text-muted">loading spell check…</p>}
       </Panel>
 
       {result && (
@@ -118,6 +150,9 @@ export function Grader() {
           </Panel>
           <Panel title="flags">
             <Flags flags={result.flags} />
+          </Panel>
+          <Panel title="rules">
+            <HowWeGrade />
           </Panel>
           <Panel title="parsed json resume">
             <p className="text-muted">This is what the grader read. Fix anything the parser got wrong, then regrade.</p>
