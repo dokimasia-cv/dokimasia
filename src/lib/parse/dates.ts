@@ -5,6 +5,8 @@ const MONTH = `(?:${MONTHS.join("|")})[a-z]*\\.?`;
 const POINT = `(?:\\d{4}-\\d{2}|\\d{1,2}/\\d{4}|${MONTH}\\s+\\d{4}|\\d{4})`;
 const OPEN = "(?:present|current|now|ongoing|today)";
 const RANGE = new RegExp(`(${POINT})\\s*(?:[-–—]|to)\\s*(${POINT}|${OPEN})`, "i");
+// "Mar. 2010 Aug. 2017": two month-year points with no separator (Awesome-CV).
+const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, "i");
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
 
 function toIso(s: string): string {
@@ -22,7 +24,7 @@ function toIso(s: string): string {
 }
 
 export function parseDateRange(s: string): DateRange | null {
-  const r = s.match(RANGE);
+  const r = s.match(RANGE) ?? s.match(BARE);
   if (r) {
     const open = new RegExp(`^${OPEN}$`, "i").test(r[2]);
     return { start: toIso(r[1]), end: open ? undefined : toIso(r[2]), current: open };

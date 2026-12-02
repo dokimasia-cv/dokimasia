@@ -18,7 +18,9 @@ export const contactRules = [
     const out = [];
     if (JOKE.test(handle)) out.push(finding("email-handle", W["email-handle"], "Email handle reads as a joke or gamer tag.", email));
     if (LEGACY.includes(domain)) out.push(finding("email-legacy", W["email-legacy"], "Hotmail/AOL/Yahoo addresses read as dated.", email));
-    else if (!FREE.includes(domain)) {
+    else if (/\.edu$|\.ac\.[a-z]{2}$|\.edu\.[a-z]{2}$/.test(domain)) {
+      out.push(finding("email-school", 0, "School email. Fine while studying, but it may stop working after you graduate.", email));
+    } else if (!FREE.includes(domain)) {
       out.push(finding("email-own-domain", W["email-own-domain"], "Email on your own domain.", email));
       const site = domainOf(c.resume.basics.url);
       if (site && (site === domain || site.endsWith(`.${domain}`))) {

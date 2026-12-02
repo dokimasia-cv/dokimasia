@@ -163,6 +163,19 @@ SAP||hard|enterprise|1972
 Salesforce||hard|enterprise|1999
 COBOL||hard|enterprise|1959
 Jira||hard|business|2002
+VS Code|vscode,visual studio code|hard|tooling|2015
+Visual Studio||hard|tooling|1997
+IntelliJ|intellij idea|hard|tooling|2001
+PyCharm||hard|tooling|2010
+Eclipse||hard|tooling|2001
+Xcode||hard|tooling|2003
+Vim|neovim|hard|tooling|1991
+Postman||hard|tooling|2014
+Jupyter|jupyter notebook|hard|tooling|2014
+WordPress||hard|frontend|2003
+Material-UI|mui,material ui|hard|frontend|2014
+Travis CI|travisci|hard|devops|2011
+Matplotlib||hard|data|2003
 Vitest||hard|testing|2021
 Jest||hard|testing|2014
 JUnit|junit 5|hard|testing|1997
@@ -211,9 +224,9 @@ export const SKILLS: SkillDef[] = RAW.trim()
 const AMBIGUOUS = new Set(["spring", "express", "swift", "rust", "excel", "helm", "remix", "solid", "astro", "next", "node", "react", "vue", "cursor", "claude", "workers", "mongo", "elastic", "fly", "crypto", "unity", "communication", "leadership", "creativity", "organization"]);
 
 // Infra and tooling people list but rarely describe in bullets.
-export const TOOLING_DOMAINS = new Set(["devops", "ai-tools", "testing"]);
+export const TOOLING_DOMAINS = new Set(["devops", "ai-tools", "testing", "tooling"]);
 // Domains everyone touches; they do not make a skill list scattered.
-export const UNIVERSAL_DOMAINS = new Set(["lang", "devops", "testing", "ai-tools", "cloud"]);
+export const UNIVERSAL_DOMAINS = new Set(["lang", "devops", "testing", "ai-tools", "cloud", "tooling"]);
 
 const INDEX = new Map<string, SkillDef>();
 for (const s of SKILLS) for (const k of [s.name, ...s.aliases]) INDEX.set(k.toLowerCase(), s);
@@ -232,7 +245,8 @@ export function mentions(text: string, term: string): boolean {
   const def = findSkill(term);
   // "HTML / CSS" or "JVM bytecode (ASM)": any piece counts.
   const pieces = term.split(/\s*\/\s*|\s*\(|\)/).map((p) => p.trim()).filter((p) => p.length > 1);
-  const words = def ? [def.name, ...def.aliases] : pieces;
+  // "SQL (Postgres)": the dictionary entry and the bracketed piece both count.
+  const words = def ? [def.name, ...def.aliases, ...pieces.flatMap((p) => { const d = findSkill(p); return d ? [d.name, ...d.aliases] : []; })] : pieces;
   return words.some((w) => {
     // Short or everyday words ("Go", "C", "Spring", "Excel") must match case.
     const strict = w.length <= 3 || AMBIGUOUS.has(w.toLowerCase());

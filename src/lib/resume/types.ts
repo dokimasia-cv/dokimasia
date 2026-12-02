@@ -37,6 +37,7 @@ export type Basics = {
 export type Work = {
   name?: string;
   position?: string;
+  location?: string;
   url?: string;
   startDate?: string;
   endDate?: string;

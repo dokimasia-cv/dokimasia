@@ -8,7 +8,8 @@ const PASSIVE = new RegExp(`\\b${BE}\\s+(?:\\w+ly\\s+)?(\\w+(?:ed|en))\\b`, "i")
 // Participles that read as adjectives after "is/was".
 const ADJECTIVE_PARTICIPLES = new Set(["interested", "experienced", "skilled", "based", "focused", "involved", "used", "excited", "dedicated", "motivated", "open", "often", "given", "even", "seen"]);
 const FIRST_PERSON = /\b(?:I|me|my|myself)\b/g;
-const PRESENT_START = /^(?:build|lead|design|develop|manage|own|run|write|maintain|create|ship|drive|work|help|mentor)s?\b/i;
+// "lead" and "work" are left out: "Lead engineer on..." is a noun phrase.
+const PRESENT_START = /^(?:build|design|develop|manage|own|run|write|maintain|create|ship|drive|help|mentor)s?\b/i;
 const PAST_START = /^\w+ed\b|^(?:built|led|wrote|ran|drove|grew|cut|made|took|set|won|sold|began|became|brought|taught|thought|found|kept|held|shipped)\b/i;
 const BRITISH = /\b(?:colour|organis(?:e|ed|ation)|optimis(?:e|ed|ation)|analys(?:e|ed)|behaviour|centre|licence|favour|catalogue|realis(?:e|ed))\b/i;
 const AMERICAN = /\b(?:color|organiz(?:e|ed|ation)|optimiz(?:e|ed|ation)|analyz(?:e|ed)|behavior|center|favor|catalog|realiz(?:e|ed))\b/i;
@@ -65,7 +66,8 @@ export const writingRules = [
       const v = h.text.split(/\s+/)[0]?.toLowerCase().replace(/[^a-z-]/g, "");
       if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
     }
-    const top = [...counts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1])[0];
+    const min = Math.max(3, Math.ceil(c.highlights.length * 0.25));
+    const top = [...counts.entries()].filter(([, n]) => n >= min).sort((a, b) => b[1] - a[1])[0];
     return top ? [finding("repeated-verb", W["repeated-verb"], `"${top[0]}" starts ${top[1]} bullets.`)] : [];
   }),
   rule({ id: "spelling", score: "professionalism", title: "Spelling", why: "Typos are the fastest way to lose a careful reader.", source: SRC }, (c) => {
@@ -73,7 +75,12 @@ export const writingRules = [
     // Drop URLs, emails and versioned tokens, then check each part of hyphenated words.
     const text = c.corpus.replace(/\S+[@/.]\S+/g, " ");
     const words = (text.match(/[A-Za-z][A-Za-z'-]*/g) ?? []).flatMap((t) => t.split("-")).map((w) => w.replace(/^'+|'+$|'s$/g, ""));
-    const typos = [...new Set(words)].filter((w) => spellable(w) && !c.spell!(w));
+    // "highimpact": a hyphen lost in PDF extraction, not a typo, if it splits into two real words.
+    const joined = (w: string) => {
+      for (let i = 3; i <= w.length - 3; i++) if (c.spell!(w.slice(0, i)) && c.spell!(w.slice(i))) return true;
+      return false;
+    };
+    const typos = [...new Set(words)].filter((w) => spellable(w) && !c.spell!(w) && !joined(w));
     if (!typos.length) return [];
     return [finding("typo", Math.max(typos.length * W.typo, W["typo-cap"]), `${typos.length} possible typos.`, typos.slice(0, 12).join(", "))];
   }),

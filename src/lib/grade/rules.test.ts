@@ -55,7 +55,8 @@ describe("bullets", () => {
 describe("spelling", () => {
   const resume = withWork([job(["Shipped a Next.js dashboard with gRPC and k8s, so users recieve alerts"])]);
   test("flags typos, not tech terms", () => {
-    const r = grade(resume, { ...US, spell: (w) => w !== "recieve" });
+    const known = new Set(["shipped", "with", "users", "alerts", "receive"]);
+    const r = grade(resume, { ...US, spell: (w) => known.has(w.toLowerCase()) });
     expect(r.professionalism.findings.find((f) => f.id === "typo")?.evidence).toBe("recieve");
   });
   test("skips when no checker is loaded", () => {

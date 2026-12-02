@@ -76,3 +76,50 @@ describe("pdfToResume", () => {
     expect(resume.skills).toEqual([{ name: "Languages", keywords: ["TypeScript", "Go", "SQL"] }]);
   });
 });
+
+describe("template layouts", () => {
+  const head = [item("Jane Doe", 200, 40, 24, true), item("jane@jane.dev", 200, 70, 9)];
+
+  test("Jake style: title and dates, then company and location", () => {
+    const r = pdfToResume(
+      doc([
+        ...head,
+        item("Experience", 30, 120, 12, true),
+        item("Research Assistant", 30, 140, 10, true),
+        item("June 2020 - Present", 470, 140, 10),
+        item("Texas A&M University", 30, 152, 10),
+        item("College Station, TX", 470, 152, 10),
+        item("• Built a REST API with Flask for 200 users", 40, 166, 10),
+      ]),
+    );
+    expect(r.work?.[0]).toMatchObject({ position: "Research Assistant", name: "Texas A&M University", location: "College Station, TX", startDate: "2020-06" });
+  });
+
+  test("Jake style education: school and location, then degree and dates", () => {
+    const r = pdfToResume(
+      doc([
+        ...head,
+        item("Education", 30, 120, 12, true),
+        item("Southwestern University", 30, 140, 10, true),
+        item("Georgetown, TX", 470, 140, 10),
+        item("Bachelor of Arts in Computer Science", 30, 152, 10),
+        item("Aug. 2018 - May 2021", 470, 152, 10),
+      ]),
+    );
+    expect(r.education?.[0]).toMatchObject({ institution: "Southwestern University", studyType: "Bachelor of Arts", area: "Computer Science", startDate: "2018-08", endDate: "2021-05" });
+  });
+
+  test("RenderCV style: 'Company, Role' header and dates beside the first bullet", () => {
+    const r = pdfToResume(
+      doc([
+        ...head,
+        item("Experience", 30, 120, 12, true),
+        item("Nexus AI, Co-Founder & CTO", 30, 140, 10),
+        item("San Francisco, CA", 470, 140, 10),
+        item("• Raised $18M Series A led by Sequoia Capital", 40, 152, 10),
+        item("June 2023 – present", 470, 152, 10),
+      ]),
+    );
+    expect(r.work?.[0]).toMatchObject({ position: "Co-Founder & CTO", name: "Nexus AI", startDate: "2023-06", highlights: ["Raised $18M Series A led by Sequoia Capital"] });
+  });
+});

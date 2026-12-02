@@ -1,4 +1,5 @@
 import { parseDateRange } from "../parse/dates";
+import { findGutter } from "../parse/columns";
 import { toLines } from "../parse/lines";
 import type { PdfDoc } from "../pdf/types";
 import type { LayoutFacts } from "./types";
@@ -8,6 +9,7 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 export function layoutFacts(doc: PdfDoc): LayoutFacts {
   const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
   const lines = toLines(doc);
+  const gutter = Array.from({ length: doc.pages }, (_, i) => findGutter(doc.items.filter((it) => it.page === i + 1), doc.pageWidth, doc.pageHeight)).some((g) => g !== undefined);
   const mid = doc.pageWidth * 0.35;
   // A second column shows up as long prose cells that start right of centre.
   const rightProse = lines.filter((l) =>
@@ -31,7 +33,7 @@ export function layoutFacts(doc: PdfDoc): LayoutFacts {
     pages: doc.pages,
     tinyText,
     skillGraphics: bars >= 3,
-    columns: rightProse >= 4,
+    columns: gutter || rightProse >= 4,
     contactInMargin,
     imageOnly: chars < 20 * doc.pages,
     hasPhoto,
