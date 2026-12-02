@@ -2,7 +2,7 @@ import type { Resume, Stage } from "../resume/types";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";
-import { allWork, bullets, corpus, skillTerms } from "./text";
+import { corpus, located, skillTerms, type Located } from "./text";
 import type { GradeOptions, LayoutFacts, SpellCheck } from "./types";
 
 export type GradeContext = {
@@ -18,8 +18,14 @@ export type GradeContext = {
   body: string;
   /** Work and project summaries plus highlights. */
   bullets: string[];
+  /** Every summary, description and bullet with its path. `bullets` is the same list as plain text. */
+  lines: Located[];
   /** Work highlights with the role they belong to. */
-  highlights: { text: string; current: boolean }[];
+  highlights: Located[];
+  /** All bullets: work, project and volunteer highlights. */
+  points: Located[];
+  /** Current month as a month index (year * 12 + month). */
+  month: number;
   skills: { terms: string[]; hard: string[]; soft: string[] };
   early: boolean;
   spell?: SpellCheck;
@@ -38,6 +44,10 @@ export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
   const hard: string[] = [];
   const soft: string[] = [];
   for (const t of terms) (findSkill(t)?.kind === "soft" ? soft : hard).push(t);
+  const lines = located(resume);
+  const today = opts.today?.match(/^(\d{4})-(\d{2})/);
+  const real = new Date();
+  const month = today ? Number(today[1]) * 12 + Number(today[2]) - 1 : opts.now ? opts.now * 12 + 11 : real.getFullYear() * 12 + real.getMonth();
   const firstJob = Math.min(...(resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4)) || now), now);
   return {
     resume,
@@ -48,8 +58,11 @@ export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
     now,
     corpus: corpus(resume),
     body: corpus(resume, false),
-    bullets: bullets(resume),
-    highlights: allWork(resume).flatMap((w) => (w.highlights ?? []).map((text) => ({ text, current: !w.endDate }))),
+    bullets: lines.map((l) => l.text),
+    lines,
+    highlights: lines.filter((l) => l.bullet && l.kind === "work"),
+    points: lines.filter((l) => l.bullet),
+    month,
     skills: { terms, hard, soft },
     early: ["student", "new-grad", "founder"].includes(stage) || now - firstJob <= 4,
     spell: opts.spell,

@@ -1,15 +1,30 @@
 import { yearOf } from "../../parse/dates";
-import { ACTION_VERBS, allWork, MONEY, QUANTIFIED, SCALE } from "../text";
+import { ACTION_VERBS, allWork, leadVerb, METHOD, MONEY, QUANTIFIED, SCALE, WEAK_OPENER } from "../text";
 import { W } from "../weights";
-import { finding, rule } from "./types";
+import { capped, finding, rule } from "./types";
 
 const BOCK = "Laszlo Bock, XYZ formula (2014)";
 const EVIDENCE = "Research: Grading Evidence";
-const METHOD = /\b(?:by|using|via|through|with|built|building|rewriting|migrating|introducing|automating)\b/i;
-const WEAK = /^(?:responsible for|helped|help|worked on|assisted|involved in|tasked with|participated in|duties included|in charge of)\b/i;
 const SENIOR = /\b(?:senior|sr\.?|lead|principal|staff|head of|director|vp|chief)\b/i;
 const SCOPE = /\b(?:team of \d+|\d+\s+(?:engineers|people|reports|developers)|led|owned|managed|mentored|hired|architected|roadmap|org-wide|company-wide|across \d+)\b/i;
 const CLONE = /\b(?:to-?do(?: list)? app|weather app|calculator|(?:netflix|spotify|twitter|amazon|airbnb|youtube|instagram|uber) clone|tic[- ]tac[- ]toe|portfolio website)\b/i;
+
+// Reads a grade in the common scales: GPA of 4, UK classes, of 10, percent.
+export function readScore(score?: string): { label: string; strong: boolean } | undefined {
+  const s = score?.trim();
+  if (!s) return undefined;
+  const uk = s.match(/\b(first|1st|2[:.]1|upper second|2[:.]2|lower second|third|3rd|distinction|merit|pass)\b/i)?.[1].toLowerCase();
+  if (uk) return { label: s, strong: /first|1st|2[:.]1|upper|distinction/.test(uk) };
+  const pct = s.match(/(\d{2,3}(?:\.\d+)?)\s?%/);
+  if (pct) return { label: `${pct[1]}%`, strong: Number(pct[1]) >= 75 };
+  const of = s.match(/(\d{1,2}(?:\.\d+)?)\s*\/\s*(\d{1,3})(?:\.0+)?\b/);
+  const n = Number(of?.[1] ?? s.match(/\d{1,2}\.\d+|\b\d\b/)?.[0]);
+  if (!(n > 0)) return undefined;
+  const scale = of ? Number(of[2]) : n <= 4.3 ? 4 : n <= 10 ? 10 : 0;
+  if (!scale || n > scale * 1.1) return undefined;
+  const bar = (scale <= 5 ? 0.875 : 0.75) * scale;
+  return { label: `GPA ${n}${of ? `/${of[2]}` : ""}`, strong: n >= bar };
+}
 
 export const impactRules = [
   rule({ id: "no-work", score: "hirability", title: "Has experience", why: "Recruiters scan titles and dates first.", source: "Ladders eye-tracking (2018)" }, (c) =>
@@ -37,10 +52,10 @@ export const impactRules = [
   rule({ id: "verbs", score: "hirability", title: "Strong openers", why: "Bullets that start with what you did read faster than ones that start with a duty.", source: "Research: Static Text Heuristics" }, (c) => {
     const hs = c.highlights.map((h) => h.text);
     const out = [];
-    const weak = hs.filter((h) => WEAK.test(h));
-    if (weak.length) out.push(finding("weak-opener", Math.max(weak.length * W["weak-opener"], W["weak-opener-cap"]), "Weak openers. Lead with the action.", weak[0]));
+    const weak = c.highlights.filter((h) => WEAK_OPENER.test(h.text));
+    if (weak.length) out.push(finding("weak-opener", capped(weak.length, W["weak-opener"], W["weak-opener-cap"]), "Weak openers. Lead with the action.", weak[0].text, { paths: weak.map((h) => h.path) }));
     if (hs.length >= 3) {
-      const strong = hs.filter((h) => ACTION_VERBS.has(h.split(/\s+/)[0].toLowerCase().replace(/[^a-z-]/g, "")));
+      const strong = hs.filter((h) => ACTION_VERBS.has(leadVerb(h)));
       if (strong.length / hs.length >= 0.6) out.push(finding("action-verbs", W["action-verbs"], "Bullets start with action verbs."));
     }
     return out;
@@ -62,11 +77,14 @@ export const impactRules = [
     if (work.length && work.every((w) => !w.startDate)) out.push(finding("no-dates", W["no-dates"], "Work entries have no dates."));
     return out;
   }),
-  rule({ id: "gpa", score: "professionalism", title: "GPA", why: "Show GPA only when it helps: students and new grads with 3.5+.", source: EVIDENCE }, (c) => {
-    const gpa = (c.resume.education ?? []).map((e) => Number(e.score?.match(/\d\.\d+/)?.[0])).find((n) => n > 0 && n <= 4.3);
-    if (!gpa) return [];
-    if (gpa < 3.5) return [finding("gpa", W.gpa, `GPA ${gpa} is below the usual 3.5 bar. Leave it off.`)];
-    return ["student", "new-grad"].includes(c.stage) ? [finding("gpa-strong", W["gpa-strong"], `GPA ${gpa} helps at this stage.`)] : [];
+  rule({ id: "gpa", score: "professionalism", title: "Grades", why: "Show grades only when they help: students and new grads with 3.5+ of 4, a First or 2:1, 7.5+ of 10 or 75%+. After a first job nobody reads them.", source: EVIDENCE }, (c) => {
+    const at = (c.resume.education ?? []).map((e, i) => ({ score: readScore(e.score), path: `education[${i}].score` })).find((e) => e.score);
+    if (!at?.score) return [];
+    const { label, strong } = at.score;
+    const where = { paths: [at.path] };
+    if (c.stage === "experienced") return [finding("gpa-stale", W["gpa-stale"], `${label} listed with 8+ years of work. Drop it and use the space for work.`, undefined, where)];
+    if (!strong) return [finding("gpa", W.gpa, `${label} is below the usual bar for listing grades. Leave it off.`, undefined, where)];
+    return ["student", "new-grad"].includes(c.stage) ? [finding("gpa-strong", W["gpa-strong"], `${label} helps at this stage.`, undefined, where)] : [];
   }),
   rule({ id: "tutorial-clone", score: "hirability", title: "Beyond tutorials", why: "Clone projects with no users or scale look like coursework.", source: EVIDENCE }, (c) => {
     const clones = (c.resume.projects ?? []).filter((p) => {

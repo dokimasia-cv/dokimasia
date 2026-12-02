@@ -221,7 +221,7 @@ export const SKILLS: SkillDef[] = RAW.trim()
     };
   });
 
-const AMBIGUOUS = new Set(["spring", "express", "swift", "rust", "excel", "helm", "remix", "solid", "astro", "next", "node", "react", "vue", "cursor", "claude", "workers", "mongo", "elastic", "fly", "crypto", "unity", "communication", "leadership", "creativity", "organization"]);
+export const AMBIGUOUS = new Set(["spring", "express", "swift", "rust", "excel", "helm", "remix", "solid", "astro", "next", "node", "react", "vue", "cursor", "claude", "workers", "mongo", "elastic", "fly", "crypto", "unity", "communication", "leadership", "creativity", "organization"]);
 
 // Infra and tooling people list but rarely describe in bullets.
 export const TOOLING_DOMAINS = new Set(["devops", "ai-tools", "testing", "tooling"]);

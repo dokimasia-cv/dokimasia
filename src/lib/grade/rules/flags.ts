@@ -1,15 +1,9 @@
-import { yearOf } from "../../parse/dates";
-import { MONEY, SCALE } from "../text";
+import { MONEY, monthIndex, SCALE } from "../text";
 import { finding, rule } from "./types";
 
 const FOUNDER = /\b(?:founder|co-founder|ceo|cto|owner|self-employed|freelance)\b/i;
 const SENSITIVE = /\b(?:date of birth|dob|marital status|nationality|religion)\b/i;
 const AI_TELLS = ["spearheaded", "leveraged", "leveraging", "delve", "seamless", "seamlessly", "robust", "pivotal", "showcasing", "intricate", "realm", "tapestry", "meticulous", "fostered", "orchestrated", "synergy"];
-
-function monthIndex(iso?: string): number | undefined {
-  const y = yearOf(iso);
-  return y === undefined ? undefined : y * 12 + (Number(iso!.slice(5, 7)) || 1) - 1;
-}
 
 function variance(ns: number[]): number {
   const mean = ns.reduce((a, b) => a + b, 0) / ns.length;
@@ -25,15 +19,20 @@ export const flagRules = [
         ? [finding("founder-no-figures", 0, "Founder/owner role with no revenue, users or client count. Recruiters will ask.", role.trim())]
         : [];
     })),
-  rule({ id: "gap", score: "flag", title: "Employment gaps", why: "Gaps over 6 months get asked about; have the answer ready." }, (c) => {
-    const spans = (c.resume.work ?? [])
-      .map((w) => ({ w, start: monthIndex(w.startDate), end: w.endDate ? monthIndex(w.endDate) ?? Infinity : Infinity }))
-      .filter((s): s is { w: (typeof s)["w"]; start: number; end: number } => s.start !== undefined)
+  rule({ id: "gap", score: "flag", title: "Employment gaps", why: "Gaps over 6 months get asked about; have the answer ready. Time in education counts as explained." }, (c) => {
+    if (c.stage === "student") return [];
+    const span = (path: string, label: string | undefined, start?: string, end?: string, work = true) => ({ path, label, work, start: monthIndex(start), end: end ? monthIndex(end, true) ?? Infinity : Infinity });
+    const spans = [
+      ...(c.resume.work ?? []).map((w, i) => span(`work[${i}]`, w.name ?? w.position, w.startDate, w.endDate)),
+      // A degree with only an end date still covers the years before it.
+      ...(c.resume.education ?? []).map((e, i) => span(`education[${i}]`, e.institution, e.startDate ?? e.endDate, e.endDate ?? e.startDate, false)),
+    ]
+      .filter((s): s is typeof s & { start: number } => s.start !== undefined)
       .sort((a, b) => a.start - b.start);
     const out = [];
     let reach = -Infinity;
     for (const s of spans) {
-      if (reach !== -Infinity && s.start - reach > 6) out.push(finding("gap", 0, `Gap of ${s.start - reach} months before ${s.w.name ?? s.w.position}.`));
+      if (s.work && reach !== -Infinity && s.start - reach > 6) out.push(finding("gap", 0, `Gap of ${s.start - reach} months before ${s.label}.`, undefined, { paths: [s.path] }));
       reach = Math.max(reach, s.end);
     }
     return out;

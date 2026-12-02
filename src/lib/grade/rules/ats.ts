@@ -1,6 +1,6 @@
 import { maxPages } from "../region";
 import { W } from "../weights";
-import { finding, rule } from "./types";
+import { capped, finding, rule } from "./types";
 
 const SRC = "Research: ATS Internals";
 
@@ -30,5 +30,11 @@ export const atsRules = [
     if (!c.resume.education?.length) out.push(finding("no-education", W["no-education"], "Parser could not find an education section."));
     if (!c.resume.skills?.length) out.push(finding("no-skills", W["no-skills"], "Parser could not find a skills section."));
     return out;
+  }),
+  rule({ id: "icon-glyphs", score: "ats", title: "No icon-font glyphs", why: "Icon fonts put private-use characters in the text layer. A parser reads them as junk next to your phone number and email.", source: SRC }, (c) =>
+    (c.layout?.glyphs ?? 0) > 0 ? [finding("icon-glyphs", W["icon-glyphs"], "Icon-font or unmapped characters in the text. Use plain labels or none.", `${c.layout?.glyphs} characters`)] : []),
+  rule({ id: "odd-heading", score: "ats", title: "Standard heading names", why: "Parsers file content by heading. Under a heading they do not know, the content lands in the previous section or is dropped.", source: SRC }, (c) => {
+    const odd = c.layout?.oddHeadings ?? [];
+    return odd.length ? [finding("odd-heading", capped(odd.length, W["odd-heading"], W["odd-heading-cap"]), "Section headings a parser may not recognise. Use names like Experience, Projects, Skills, Education.", odd.join(", "))] : [];
   }),
 ];
