@@ -3,6 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { extractRequirements, htmlToText } from "../src/lib/jobs/extract";
 import type { JobListing } from "../src/lib/jobs/types";
+import { safeHref } from "../src/lib/portfolio/url";
 
 const GREENHOUSE: [string, string][] = [
   ["vercel", "Vercel"], ["stripe", "Stripe"], ["figma", "Figma"], ["discord", "Discord"], ["cloudflare", "Cloudflare"],
@@ -32,9 +33,10 @@ function pick<T extends { title: string }>(jobs: T[]): T[] {
   return out.slice(0, PER_COMPANY);
 }
 
+// The description is read for requirements and then dropped: the page never
+// shows it, and it was 94% of the file. Links must be plain https.
 function listing(base: Omit<JobListing, "req" | "text">, text: string): JobListing {
-  const trimmed = text.slice(0, 8000);
-  return { ...base, text: trimmed, req: extractRequirements(base.title, trimmed) };
+  return { ...base, url: safeHref(base.url, ["https:"]), req: extractRequirements(base.title, text.slice(0, 8000)) };
 }
 
 const out: JobListing[] = [];

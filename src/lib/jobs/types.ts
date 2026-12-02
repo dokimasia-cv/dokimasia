@@ -20,6 +20,7 @@ export type JobListing = {
   url?: string;
   source: "greenhouse" | "ashby" | "pasted";
   fetchedAt?: string;
-  text: string;
+  /** The description `req` was read from. Left out of the shipped snapshot: the page only needs `req`. */
+  text?: string;
   req: JobRequirements;
 };
