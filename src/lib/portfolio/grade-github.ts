@@ -31,8 +31,8 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
 
   const lastPush = Math.max(...own.map((r) => Date.parse(r.pushed_at)));
   const days = Math.round((now - lastPush) / DAY);
-  if (days <= 90) add("active", 10, "Pushed to your own repos in the last 90 days.", `${days} days ago`);
-  else if (days > 365) add("stale", -10, "No pushes to your own repos in over a year.", `${days} days ago`);
+  if (days <= 90) add("active", 10, "Pushed to your or your orgs' repos in the last 90 days.", `${days} days ago`);
+  else if (days > 365) add("stale", -10, "No pushes to your or your orgs' repos in over a year.", `${days} days ago`);
 
   if (user.bio) add("bio", 3, "Profile has a bio.");
   else add("no-bio", -2, "No profile bio. One line on what you build.");
