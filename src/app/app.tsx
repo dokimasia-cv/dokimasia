@@ -124,6 +124,16 @@ export function App() {
           <input type="file" accept=".pdf,.json,application/pdf,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
           {busy ? "reading…" : "drop a pdf or json resume, or click to choose"}
         </label>
+        <button
+          type="button"
+          className={`${BUTTON} mt-3`}
+          onClick={() => {
+            lib.create({ basics: {} }, "untitled");
+            setTab("edit");
+          }}
+        >
+          or start from scratch in the editor
+        </button>
         {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
         {resume && (
           <div className="mt-4 flex flex-wrap gap-4">
