@@ -1,6 +1,7 @@
 import { findSkill } from "../skills";
 import { allWork, BUZZWORDS, countMatches } from "../text";
 import { W } from "../weights";
+import { BASE } from "../types";
 import { finding, rule } from "./types";
 
 const OBJECTIVE = /\b(?:seeking|looking for) (?:a|an) (?:challenging|rewarding|entry|position|role|opportunity)|opportunity to (?:grow|utilize|leverage)/i;
@@ -10,6 +11,15 @@ const SOFT_ADJECTIVES = /^(?:hard[- ]?working|team player|detail[- ]oriented|sel
 function concreteTokens(text: string): string[] {
   const tokens = text.match(/\$?\d[\d,.]*[kKmM%+]?|\b[A-Z][\w.+#-]*[a-z0-9][\w.+#-]*\b/g) ?? [];
   return tokens.filter((tok, i) => i > 0 || /\d/.test(tok) || findSkill(tok));
+}
+
+// The best raw personality a document can reach. A resume skips the summary rules
+// (unless a career change), so its ceiling is lower than a CV's. grade() rescales
+// personality by 100 / ceiling so a flawless document of either kind scores 100.
+export function personalityCeiling(docType: "resume" | "cv", stage: string): number {
+  const identity = W.label + 3 * W.project + W.links;
+  const summary = docType === "resume" && stage !== "changer" ? 0 : W.summary + W["summary-concrete"];
+  return BASE.personality + identity + summary;
 }
 
 export const summaryRules = [

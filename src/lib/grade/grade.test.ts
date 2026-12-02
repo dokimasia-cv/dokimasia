@@ -115,3 +115,15 @@ describe("edge cases", () => {
     expect(grade(base({ basics: { name: "J" } }), US).personality.findings.map((f) => f.id)).toContain("label-missing");
   });
 });
+
+test("personality reaches 100 on a flawless resume and a flawless CV, and its points add up", () => {
+  const projects = ["Atlas", "Beacon", "Comet"].map((name) => ({ name, url: `https://example.com/${name}` }));
+  const summary = "Frontend engineer building React and TypeScript checkouts at Acme, cut load time 40%.";
+  for (const [docType, basics] of [["resume", undefined], ["cv", { summary }]] as const) {
+    const r = base({ projects, ...(basics && { basics: { ...base().basics, ...basics } }) });
+    const p = grade(r, { ...US, docType }).personality;
+    expect(p.score).toBe(100);
+  }
+  const weak = grade(base({ basics: { name: "Jane Doe", email: "jane.doe@gmail.com" } }), US).personality;
+  expect(weak.score).toBeLessThan(60);
+});

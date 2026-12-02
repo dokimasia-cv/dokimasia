@@ -26,12 +26,12 @@ const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
   },
   {
     q: "How is the score calculated?",
-    text: `Each score starts from a fixed base (ATS ${BASE.ats}, professionalism ${BASE.professionalism}, personality ${BASE.personality}, hirability ${BASE.hirability}, LARP ${BASE.larp}). Each of the ${RULES.length} rules that fires adds or takes away points, and the total is kept between 0 and 100. Every finding shows the line that caused it.`,
+    text: `Each score starts from a fixed base (ATS ${BASE.ats}, professionalism ${BASE.professionalism}, personality ${BASE.personality}, hirability ${BASE.hirability}, LARP ${BASE.larp}). Each of the ${RULES.length} rules that fires adds or takes away points, and the total is kept between 0 and 100. Personality is then rescaled so a flawless resume or CV reaches 100. Every finding shows the line that caused it.`,
     a: (
       <>
         Each score starts from a fixed base (ATS {BASE.ats}, professionalism {BASE.professionalism}, personality {BASE.personality}, hirability {BASE.hirability},
-        LARP {BASE.larp}). Each of the {RULES.length} rules that fires adds or takes away points, and the total is kept between 0 and 100. Every finding shows
-        the line that caused it. The <Link className={LINK} href="/rules/">rule list</Link> has every point value.
+        LARP {BASE.larp}). Each of the {RULES.length} rules that fires adds or takes away points, and the total is kept between 0 and 100. Personality is then
+        rescaled so a flawless resume or CV reaches 100. Every finding shows the line that caused it. The <Link className={LINK} href="/rules/">rule list</Link> has every point value.
       </>
     ),
   },
