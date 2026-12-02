@@ -1,0 +1,104 @@
+import type { LayoutFacts } from "../grade";
+import { safeHref } from "../portfolio/url";
+import type { Resume } from "../resume/types";
+import type { SavedResume } from "./db";
+
+// Largest JSON resume file worth reading. Check file.size before file.text().
+export const MAX_JSON_BYTES = 2_000_000;
+const MAX_DEPTH = 12;
+const MAX_ARRAY = 500;
+const MAX_KEYS = 200;
+const MAX_STRING = 20_000;
+const BANNED = new Set(["__proto__", "constructor", "prototype"]);
+
+// Plain JSON with bounded depth, width and string length, and none of the keys
+// that reach Object.prototype.
+export function clamp(v: unknown, depth = 0): unknown {
+  if (typeof v === "string") return v.length > MAX_STRING ? v.slice(0, MAX_STRING) : v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
+  if (typeof v === "boolean" || v === null) return v;
+  if (typeof v !== "object" || depth >= MAX_DEPTH) return undefined;
+  if (Array.isArray(v)) return v.slice(0, MAX_ARRAY).map((x) => clamp(x, depth + 1)).filter((x) => x !== undefined);
+  const out: Record<string, unknown> = {};
+  let n = 0;
+  for (const k of Object.keys(v)) {
+    if (BANNED.has(k) || n++ >= MAX_KEYS) continue;
+    const c = clamp((v as Record<string, unknown>)[k], depth + 1);
+    if (c !== undefined) out[k] = c;
+  }
+  return out;
+}
+
+type Spec = "s" | "n" | "b" | [Spec] | { [key: string]: Spec };
+
+const S = "s";
+const ROLE: { [key: string]: Spec } = { name: S, position: S, location: S, url: S, startDate: S, endDate: S, summary: S, highlights: [S], engagementsTitle: S };
+const RESUME: Spec = {
+  basics: { name: S, label: S, image: S, email: S, phone: S, url: S, summary: S, location: { city: S, region: S, countryCode: S, address: S }, profiles: [{ network: S, username: S, url: S }] },
+  work: [{ ...ROLE, engagements: [{ ...ROLE }] }],
+  education: [{ institution: S, area: S, studyType: S, startDate: S, endDate: S, score: S }],
+  skills: [{ name: S, level: S, keywords: [S] }],
+  projects: [{ name: S, description: S, url: S, keywords: [S], highlights: [S], startDate: S, endDate: S }],
+  awards: [{ title: S, date: S, summary: S }],
+  certificates: [{ name: S, issuer: S, date: S }],
+  languages: [{ language: S, fluency: S }],
+  interests: [{ name: S, keywords: [S] }],
+  meta: {
+    offerready: {
+      docType: S, region: S, stage: S, hasPhoto: "b", emphasis: [S], githubOrgs: [S],
+      job: { id: S, title: S, company: S, url: S, req: { required: [S], preferred: [S], years: "n", seniority: S, degree: S } },
+    },
+  },
+};
+const LAYOUT: Spec = { pages: "n", columns: "b", contactInMargin: "b", imageOnly: "b", hasPhoto: "b", tinyText: "n", skillGraphics: "b" };
+
+// Forces every field the app reads into the type it expects and drops what
+// does not fit. Fields the app does not know are kept as they are.
+function fit(v: unknown, spec: Spec): unknown {
+  if (spec === "s") return typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined;
+  if (spec === "n") return typeof v === "number" ? v : undefined;
+  if (spec === "b") return typeof v === "boolean" ? v : undefined;
+  if (Array.isArray(spec)) return Array.isArray(v) ? v.map((x) => fit(x, spec[0])).filter((x) => x !== undefined) : undefined;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const out: Record<string, unknown> = { ...v };
+  for (const k of Object.keys(spec)) {
+    if (!(k in out)) continue;
+    const f = fit(out[k], spec[k]);
+    if (f === undefined) delete out[k];
+    else out[k] = f;
+  }
+  return out;
+}
+
+// A resume from a file, the JSON box or storage, made safe to grade and render.
+export function cleanResume(raw: unknown): Resume {
+  const r = (fit(clamp(raw), RESUME) ?? {}) as Resume;
+  r.basics ??= {};
+  const or = r.meta?.offerready;
+  if (or?.job) {
+    const { job } = or;
+    const url = safeHref(job.url);
+    if (typeof job.title !== "string" || !Array.isArray(job.req?.required) || !Array.isArray(job.req?.preferred)) delete or.job;
+    else if (url) job.url = url;
+    else delete job.url;
+  }
+  return r;
+}
+
+// A stored record, or null when it is not one. IndexedDB is not trusted: other
+// code on the origin, an old version or a damaged profile may have written it.
+export function cleanRecord(raw: unknown): SavedResume | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.id !== "string" || !o.id || o.id.length > 100 || !o.resume || typeof o.resume !== "object" || Array.isArray(o.resume)) return null;
+  const layout = fit(clamp(o.layout), LAYOUT) as LayoutFacts | undefined;
+  const whole = layout && typeof layout.pages === "number" && (["columns", "contactInMargin", "imageOnly", "hasPhoto"] as const).every((k) => typeof layout[k] === "boolean");
+  return {
+    id: o.id,
+    name: typeof o.name === "string" && o.name ? o.name.slice(0, 200) : "untitled",
+    resume: cleanResume(o.resume),
+    layout: whole ? layout : undefined,
+    sourceFileName: typeof o.sourceFileName === "string" ? o.sourceFileName.slice(0, 255) : undefined,
+    updatedAt: typeof o.updatedAt === "number" && Number.isFinite(o.updatedAt) ? o.updatedAt : 0,
+  };
+}
