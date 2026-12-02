@@ -84,7 +84,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
           <div className="mt-4 space-y-2">
             <ScoreLine label="github" score={gradeGithub(gh.facts, resume)} />
             <p className="text-xs text-muted">
-              {gh.facts.user.public_repos} public repos · {ownRepos(gh.facts).length} yours or your orgs yours and your orgs'{ghapos;{gh.facts.orgs.length ? ` (${gh.facts.orgs.join(", ")})` : ""} · {gh.facts.user.followers} followers
+              {gh.facts.user.public_repos} public repos · {ownRepos(gh.facts).length} yours or your orgs&apos;{gh.facts.orgs.length ? ` (${gh.facts.orgs.join(", ")})` : ""} · {gh.facts.user.followers} followers
             </p>
             <FindingList findings={gradeGithub(gh.facts, resume).findings} />
             <ul className="mt-3 space-y-1 text-xs">
