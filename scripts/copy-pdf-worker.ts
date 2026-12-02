@@ -1,5 +1,7 @@
 // Serves pdf.js assets from public/ so the static export can load them.
-import { copyFileSync, cpSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync } from "node:fs";
+
+mkdirSync("public", { recursive: true });
 
 copyFileSync(
   "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
