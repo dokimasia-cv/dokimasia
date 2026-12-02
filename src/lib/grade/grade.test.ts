@@ -1,0 +1,109 @@
+import { describe, expect, test } from "bun:test";
+import type { Resume } from "../resume/types";
+import { grade } from "./index";
+import type { GradeOptions, LayoutFacts } from "./types";
+
+const US: GradeOptions = { region: "us", docType: "resume", now: 2026 };
+const LAYOUT: LayoutFacts = { pages: 1, columns: false, contactInMargin: false, imageOnly: false, hasPhoto: false };
+
+function base(overrides: Partial<Resume> = {}): Resume {
+  return {
+    basics: { name: "Jane Doe", email: "jane.doe@gmail.com", label: "Frontend Engineer" },
+    work: [
+      {
+        name: "Acme",
+        position: "Frontend Engineer",
+        startDate: "2022-01",
+        highlights: ["Built the checkout in React and TypeScript, cutting load time by 40%"],
+      },
+    ],
+    skills: [{ name: "Languages", keywords: ["TypeScript", "React"] }],
+    ...overrides,
+  };
+}
+
+const ids = (findings: { id: string }[]) => findings.map((f) => f.id);
+
+describe("professionalism", () => {
+  test("own-domain email beats gmail", () => {
+    const own = grade(base({ basics: { ...base().basics, email: "jane@jane.dev", url: "https://jane.dev" } }), US);
+    const gmail = grade(base(), US);
+    expect(own.professionalism.score).toBeGreaterThan(gmail.professionalism.score);
+    expect(ids(own.professionalism.findings)).toContain("email-matches-site");
+  });
+
+  test("joke handle is penalised", () => {
+    const r = grade(base({ basics: { ...base().basics, email: "xXsniperXx@gmail.com" } }), US);
+    expect(ids(r.professionalism.findings)).toContain("email-handle");
+  });
+
+  test("US resume with a photo loses points", () => {
+    const r = grade(base(), { ...US, layout: { ...LAYOUT, hasPhoto: true } });
+    expect(ids(r.professionalism.findings)).toContain("photo-avoid");
+  });
+
+  test("DACH CV without a photo loses points", () => {
+    const r = grade(base(), { region: "dach", docType: "cv", now: 2026, layout: LAYOUT });
+    expect(ids(r.professionalism.findings)).toContain("photo-expected");
+  });
+});
+
+describe("larp", () => {
+  const many = (n: number) => [{ name: "All", keywords: Array.from({ length: n }, (_, i) => `Skill${i}`) }];
+
+  test("45 skills scores worse than 12", () => {
+    expect(grade(base({ skills: many(45) }), US).larp.score).toBeGreaterThan(grade(base({ skills: many(12) }), US).larp.score);
+  });
+
+  test("listed but unused skills are named as evidence", () => {
+    const r = grade(base({ skills: [{ keywords: ["TypeScript", "React", "Django", "Flask", "Laravel", "Rails"] }] }), US);
+    const f = r.larp.findings.find((x) => x.id === "unused-skills");
+    expect(f?.evidence).toContain("Django");
+    expect(f?.evidence).not.toContain("React");
+  });
+
+  test("title with no backing skills", () => {
+    const r = grade(base({ basics: { name: "J", label: "Machine Learning Engineer" } }), US);
+    expect(ids(r.larp.findings)).toContain("title-mismatch");
+  });
+
+  test("years of a tool older than the tool", () => {
+    const r = grade(base({ basics: { name: "J", summary: "10 years of experience with Bun and React." } }), US);
+    expect(ids(r.larp.findings)).toContain("tool-age");
+  });
+});
+
+describe("hirability and flags", () => {
+  test("revenue figure adds a finding", () => {
+    const r = grade(base({ work: [{ name: "Studio", position: "Founder", startDate: "2024-03", summary: "Agency with 3 clients and $20,000+ in revenue." }] }), US);
+    expect(ids(r.hirability.findings)).toContain("real-figures");
+  });
+
+  test("founder without figures is a flag, not a score change", () => {
+    const withFigures = grade(base({ work: [{ name: "Startup", position: "Founder", startDate: "2024-01", summary: "Built a SaaS with $5k MRR." }] }), US);
+    const without = grade(base({ work: [{ name: "Startup", position: "Founder", startDate: "2024-01", summary: "Built a SaaS." }] }), US);
+    expect(ids(without.flags)).toContain("founder-no-figures");
+    expect(ids(withFigures.flags)).not.toContain("founder-no-figures");
+    expect(without.flags.every((f) => f.delta === 0)).toBe(true);
+  });
+});
+
+describe("edge cases", () => {
+  test("basics-only resume grades without throwing", () => {
+    const r = grade({ basics: {} }, { ...US, layout: LAYOUT });
+    for (const s of [r.ats!, r.professionalism, r.personality, r.hirability, r.larp]) {
+      expect(s.score).toBeGreaterThanOrEqual(0);
+      expect(s.score).toBeLessThanOrEqual(100);
+    }
+  });
+
+  test("image-only PDF hits ATS and flags", () => {
+    const r = grade({ basics: {} }, { ...US, layout: { ...LAYOUT, imageOnly: true } });
+    expect(ids(r.ats!.findings)).toContain("image-only");
+    expect(ids(r.flags)).toContain("scanned");
+  });
+
+  test("JSON input has no ATS score", () => {
+    expect(grade(base(), US).ats).toBeUndefined();
+  });
+});

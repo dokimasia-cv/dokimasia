@@ -1,0 +1,31 @@
+import { parseDateRange } from "../parse/dates";
+import { toLines } from "../parse/lines";
+import type { PdfDoc } from "../pdf/types";
+import type { LayoutFacts } from "./types";
+
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+
+export function layoutFacts(doc: PdfDoc): LayoutFacts {
+  const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
+  const lines = toLines(doc);
+  const mid = doc.pageWidth * 0.35;
+  // A second column shows up as long prose cells that start right of centre.
+  const rightProse = lines.filter((l) =>
+    l.cells.some((c, i) => i > 0 && c.x > mid && c.text.length > 30 && !parseDateRange(c.text)),
+  ).length;
+  const margin = doc.pageHeight * 0.04;
+  const contactInMargin = doc.items.some(
+    (i) => EMAIL.test(i.str) && (i.y < margin || i.y > doc.pageHeight - margin),
+  );
+  const hasPhoto = doc.images.some((img) => {
+    const ratio = img.w / img.h;
+    return img.page === 1 && img.y < doc.pageHeight / 3 && ratio > 0.6 && ratio < 1.4 && img.w > 40;
+  });
+  return {
+    pages: doc.pages,
+    columns: rightProse >= 4,
+    contactInMargin,
+    imageOnly: chars < 20 * doc.pages,
+    hasPhoto,
+  };
+}
