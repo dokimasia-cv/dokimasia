@@ -1,5 +1,5 @@
 import { yearOf } from "../../parse/dates";
-import { ACTION_VERBS, MONEY, QUANTIFIED, SCALE } from "../text";
+import { ACTION_VERBS, allWork, MONEY, QUANTIFIED, SCALE } from "../text";
 import { W } from "../weights";
 import { finding, rule } from "./types";
 
@@ -46,7 +46,7 @@ export const impactRules = [
     return out;
   }),
   rule({ id: "live-links", score: "hirability", title: "Shipped work", why: "A live link is proof.", source: EVIDENCE }, (c) =>
-    [...(c.resume.work ?? []), ...(c.resume.projects ?? [])].some((e) => e.url) ? [finding("live-links", W["live-links"], "Shipped work with live links.")] : []),
+    [...allWork(c.resume), ...(c.resume.projects ?? [])].some((e) => e.url) ? [finding("live-links", W["live-links"], "Shipped work with live links.")] : []),
   rule({ id: "skills-listed", score: "hirability", title: "Skills", why: "Hard skills count for more than soft skills, about three to one." }, (c) => {
     const out = [];
     if (c.skills.hard.length) out.push(finding("hard-skills", Math.min(c.skills.hard.length * W["hard-skill"], W["hard-skill-cap"]), "Hard skills listed.", `${c.skills.hard.length}`));

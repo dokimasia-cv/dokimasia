@@ -1,3 +1,4 @@
+import { allWork } from "../text";
 import { W } from "../weights";
 import { finding, rule } from "./types";
 
@@ -41,7 +42,7 @@ export const contactRules = [
     return out;
   }),
   rule({ id: "placeholder-link", score: "professionalism", title: "Real links", why: "Template placeholders left in links look careless." }, (c) => {
-    const urls = [c.resume.basics.url, ...(c.resume.basics.profiles ?? []).map((p) => p.url), ...(c.resume.projects ?? []).map((p) => p.url), ...(c.resume.work ?? []).map((w) => w.url)];
+    const urls = [c.resume.basics.url, ...(c.resume.basics.profiles ?? []).map((p) => p.url), ...(c.resume.projects ?? []).map((p) => p.url), ...allWork(c.resume).map((w) => w.url)];
     const bad = urls.filter((u): u is string => !!u && PLACEHOLDER.test(u));
     return bad.length ? [finding("placeholder-link", W["placeholder-link"], "Link still has template placeholder text.", bad.join(", "))] : [];
   }),

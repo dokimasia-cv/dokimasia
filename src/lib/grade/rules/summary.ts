@@ -1,5 +1,5 @@
 import { findSkill } from "../skills";
-import { BUZZWORDS, countMatches } from "../text";
+import { allWork, BUZZWORDS, countMatches } from "../text";
 import { W } from "../weights";
 import { finding, rule } from "./types";
 
@@ -29,7 +29,7 @@ export const summaryRules = [
     if (c.resume.basics.label) out.push(finding("label", W.label, "Headline says what you do.", c.resume.basics.label));
     const projects = (c.resume.projects ?? []).filter((p) => p.name);
     if (projects.length) out.push(finding("projects", Math.min(projects.length, 3) * W.project, "Named projects.", projects.map((p) => p.name).join(", ")));
-    const linked = [...(c.resume.projects ?? []), ...(c.resume.work ?? [])].filter((e) => e.url);
+    const linked = [...(c.resume.projects ?? []), ...allWork(c.resume)].filter((e) => e.url);
     if (linked.length) out.push(finding("links", W.links, "Projects or work you can click.", `${linked.length} links`));
     if ((c.resume.interests ?? []).some((i) => i.name)) out.push(finding("interests", W.interests, "Interests give a human hook."));
     return out;

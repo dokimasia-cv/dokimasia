@@ -2,7 +2,7 @@ import type { Resume, Stage } from "../resume/types";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";
-import { bullets, corpus, skillTerms } from "./text";
+import { allWork, bullets, corpus, skillTerms } from "./text";
 import type { GradeOptions, LayoutFacts, SpellCheck } from "./types";
 
 export type GradeContext = {
@@ -43,7 +43,7 @@ export function buildContext(resume: Resume, opts: GradeOptions): GradeContext {
     corpus: corpus(resume),
     body: corpus(resume, false),
     bullets: bullets(resume),
-    highlights: (resume.work ?? []).flatMap((w) => (w.highlights ?? []).map((text) => ({ text, current: !w.endDate }))),
+    highlights: allWork(resume).flatMap((w) => (w.highlights ?? []).map((text) => ({ text, current: !w.endDate }))),
     skills: { terms, hard, soft },
     early: ["student", "new-grad", "founder"].includes(stage) || now - firstJob <= 4,
     spell: opts.spell,

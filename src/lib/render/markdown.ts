@@ -19,6 +19,14 @@ export function toMarkdown(r: Resume): string {
       out.push("", `### ${title}`, [showRange(w.startDate, w.endDate), w.url].filter(Boolean).join(" · "));
       if (w.summary) out.push("", w.summary);
       if (w.highlights?.length) out.push("", ...w.highlights.map((h) => `- ${h}`));
+      if (w.engagements?.length) {
+        if (w.engagementsTitle) out.push("", `**${w.engagementsTitle}**`);
+        for (const e of w.engagements) {
+          out.push("", `#### ${[e.position, e.name].filter(Boolean).join(", ")}`, [showRange(e.startDate, e.endDate), e.url].filter(Boolean).join(" · "));
+          if (e.summary) out.push("", e.summary);
+          if (e.highlights?.length) out.push("", ...e.highlights.map((h) => `- ${h}`));
+        }
+      }
     }
   }
   if (r.projects?.length) {

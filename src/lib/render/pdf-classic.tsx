@@ -68,7 +68,7 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
 
         {!!resume.work?.length && <Text style={s.section}>Experience</Text>}
         {resume.work?.map((w, i) => (
-          <View key={i} style={s.entry} wrap={false}>
+          <View key={i} style={s.entry} wrap={!!w.engagements?.length}>
             <View style={s.row}>
               <Text style={s.title}>{[w.position, w.name].filter(Boolean).join(" | ")}</Text>
               <Text style={s.muted}>{showRange(w.startDate, w.endDate)}</Text>
@@ -76,6 +76,22 @@ export function ClassicPdf({ resume }: { resume: Resume }) {
             {w.summary && <Text>{w.summary}</Text>}
             <Bullets items={w.highlights} />
             {w.url && <Link style={s.link} src={href(w.url)}>{bare(w.url)}</Link>}
+            {!!w.engagements?.length && (
+              <View style={{ marginLeft: 12, marginTop: 3 }}>
+                {w.engagementsTitle && <Text style={s.bold}>{w.engagementsTitle}</Text>}
+                {w.engagements.map((e, j) => (
+                  <View key={j} style={{ marginTop: 3 }} wrap={false}>
+                    <View style={s.row}>
+                      <Text style={s.title}>{[e.position, e.name].filter(Boolean).join(" | ")}</Text>
+                      <Text style={s.muted}>{showRange(e.startDate, e.endDate)}</Text>
+                    </View>
+                    {e.summary && <Text>{e.summary}</Text>}
+                    <Bullets items={e.highlights} />
+                    {e.url && <Link style={s.link} src={href(e.url)}>{bare(e.url)}</Link>}
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         ))}
 

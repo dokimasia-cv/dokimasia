@@ -11,7 +11,11 @@ export function tidy(r: Resume): Resume {
   };
   return {
     ...r,
-    work: r.work?.map((w) => ({ ...w, highlights: clean(w.highlights) })),
+    work: r.work?.map((w) => ({
+      ...w,
+      highlights: clean(w.highlights),
+      engagements: w.engagements?.map((e) => ({ ...e, highlights: clean(e.highlights) })),
+    })),
     projects: r.projects?.map((p) => ({ ...p, highlights: clean(p.highlights), keywords: clean(p.keywords) })),
     skills: r.skills?.map((s) => ({ ...s, keywords: clean(s.keywords) })),
   };
@@ -56,13 +60,22 @@ export function ResumeForm({ resume, onChange }: { resume: Resume; onChange: (r:
         label={(w) => [w.position, w.name].filter(Boolean).join(" @ ")}
         render={(w, put) => (
           <>
-            <Field label="position" value={w.position} onChange={(position) => put({ ...w, position })} />
-            <Field label="company" value={w.name} onChange={(name) => put({ ...w, name })} />
-            <Field label="start (YYYY-MM)" value={w.startDate} onChange={(startDate) => put({ ...w, startDate })} />
-            <Field label="end (blank = present)" value={w.endDate} onChange={(endDate) => put({ ...w, endDate })} />
-            <Field label="url" value={w.url} onChange={(url) => put({ ...w, url })} wide />
-            <Area label="summary" value={w.summary} onChange={(summary) => put({ ...w, summary })} rows={2} />
-            <Lines label="highlights" value={w.highlights} onChange={(highlights) => put({ ...w, highlights })} />
+            <WorkFields w={w} put={put} />
+            <div className="space-y-2 sm:col-span-2">
+              <Field
+                label="client engagements heading (optional)"
+                value={w.engagementsTitle}
+                onChange={(engagementsTitle) => put({ ...w, engagementsTitle })}
+              />
+              <Entries<Work>
+                title="client engagements"
+                items={w.engagements}
+                onChange={(engagements) => put({ ...w, engagements })}
+                blank={{}}
+                label={(e) => [e.position, e.name].filter(Boolean).join(" @ ")}
+                render={(e, putE) => <WorkFields w={e} put={putE} client />}
+              />
+            </div>
           </>
         )}
       />
@@ -116,5 +129,19 @@ export function ResumeForm({ resume, onChange }: { resume: Resume; onChange: (r:
         )}
       />
     </div>
+  );
+}
+
+function WorkFields({ w, put, client }: { w: Work; put: (w: Work) => void; client?: boolean }) {
+  return (
+    <>
+      <Field label={client ? "role (optional)" : "position"} value={w.position} onChange={(position) => put({ ...w, position })} />
+      <Field label={client ? "client" : "company"} value={w.name} onChange={(name) => put({ ...w, name })} />
+      <Field label="start (YYYY-MM)" value={w.startDate} onChange={(startDate) => put({ ...w, startDate })} />
+      <Field label="end (blank = present)" value={w.endDate} onChange={(endDate) => put({ ...w, endDate })} />
+      <Field label="url" value={w.url} onChange={(url) => put({ ...w, url })} wide />
+      <Area label="summary" value={w.summary} onChange={(summary) => put({ ...w, summary })} rows={2} />
+      <Lines label="highlights" value={w.highlights} onChange={(highlights) => put({ ...w, highlights })} />
+    </>
   );
 }

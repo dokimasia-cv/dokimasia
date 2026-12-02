@@ -122,4 +122,29 @@ describe("template layouts", () => {
     );
     expect(r.work?.[0]).toMatchObject({ position: "Co-Founder & CTO", name: "Nexus AI", startDate: "2023-06", highlights: ["Raised $18M Series A led by Sequoia Capital"] });
   });
+
+  test("client engagements nest under the role above them", () => {
+    const r = pdfToResume(
+      doc([
+        ...head,
+        item("Experience", 30, 120, 12, true),
+        item("Founder & Consultant | Acme Studio", 30, 140, 10, true),
+        item("2024-03 - Present", 470, 140, 10),
+        item("Runs a consultancy with 10+ clients.", 30, 152, 9),
+        item("Select Client Engagements", 45, 164, 9, true),
+        item("Shop Co", 45, 176, 10, true),
+        item("Oct 2026 - Present", 470, 176, 10),
+        item("Storefront with Stripe checkout.", 45, 188, 9),
+        item("Gym Co", 45, 200, 10, true),
+        item("May 2026 - May 2026", 470, 200, 10),
+        item("Lead-gen site.", 45, 212, 9),
+        item("Engineer | Big Corp", 30, 230, 10, true),
+        item("2021-03 - 2023-03", 470, 230, 10),
+        item("Built things.", 30, 242, 9),
+      ]),
+    );
+    expect(r.work?.map((w) => w.name)).toEqual(["Acme Studio", "Big Corp"]);
+    expect(r.work?.[0].engagementsTitle).toBe("Select Client Engagements");
+    expect(r.work?.[0].engagements?.map((e) => [e.name, e.startDate])).toEqual([["Shop Co", "2026-10"], ["Gym Co", "2026-05"]]);
+  });
 });

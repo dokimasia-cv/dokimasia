@@ -43,6 +43,10 @@ export type Work = {
   endDate?: string;
   summary?: string;
   highlights?: string[];
+  /** Non-standard: client work nested under a consultancy or freelance role. */
+  engagements?: Work[];
+  /** Heading shown above `engagements`, e.g. "Select Client Engagements". */
+  engagementsTitle?: string;
 };
 
 export type Education = {

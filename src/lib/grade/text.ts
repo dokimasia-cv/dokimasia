@@ -1,4 +1,4 @@
-import type { Resume } from "../resume/types";
+import type { Resume, Work } from "../resume/types";
 
 export const BUZZWORDS = [
   "passionate", "results-driven", "results driven", "dynamic", "synergy", "go-getter", "rockstar", "ninja",
@@ -25,11 +25,16 @@ export const QUANTIFIED = /\d+(?:[.,]\d+)?\s?(?:%|x\b|k\b|m\b|ms\b|\+)|\$\s?\d|\
 export const MONEY = /\$\s?\d[\d,.]*\s?[kKmMbB]?\+?|\d[\d,.]*\s?(?:k|m)?\s?(?:usd|eur|gbp)\b/i;
 export const SCALE = /\b\d[\d,.]*\s?[kKmM]?\+?\s+(?:users|clients|customers|downloads|players|members|subscribers|installs|tenants|vendors|students|businesses|stores|sites)\b|\b(?:thousands|millions|hundreds) of (?:\w+ )?(?:users|clients|customers|players|members)\b/i;
 
+// Roles plus any client engagements nested under them.
+export function allWork(resume: Resume): Work[] {
+  return (resume.work ?? []).flatMap((w) => [w, ...(w.engagements ?? [])]);
+}
+
 // Every sentence the person wrote outside the skills section.
 // With titles off, job titles are left out so a title cannot back up itself.
 export function corpus(resume: Resume, titles = true): string {
   const parts: (string | undefined)[] = [titles ? resume.basics.label : undefined, resume.basics.summary];
-  for (const w of resume.work ?? []) parts.push(titles ? w.position : undefined, w.name, w.summary, ...(w.highlights ?? []));
+  for (const w of allWork(resume)) parts.push(titles ? w.position : undefined, w.name, w.summary, ...(w.highlights ?? []));
   for (const p of resume.projects ?? []) parts.push(p.name, p.description, ...(p.keywords ?? []), ...(p.highlights ?? []));
   for (const a of resume.awards ?? []) parts.push(a.title, a.summary);
   for (const c of resume.certificates ?? []) parts.push(c.name);
@@ -38,7 +43,7 @@ export function corpus(resume: Resume, titles = true): string {
 
 export function bullets(resume: Resume): string[] {
   return [
-    ...(resume.work ?? []).flatMap((w) => [w.summary, ...(w.highlights ?? [])]),
+    ...allWork(resume).flatMap((w) => [w.summary, ...(w.highlights ?? [])]),
     ...(resume.projects ?? []).flatMap((p) => [p.description, ...(p.highlights ?? [])]),
   ].filter((s): s is string => !!s);
 }

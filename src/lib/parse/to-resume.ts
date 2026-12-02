@@ -190,33 +190,58 @@ function splitRole(text: string): [string, string | undefined] {
 }
 
 function workFrom(lines: Line[]): Work[] {
-  return entries(lines).map((entry) => {
-    const { body } = entry;
-    const { range, location, fields } = headFields(entry);
-    const work: Work = {};
-    const [a, b] = splitRole(fields[0] ?? "");
-    if (b) {
-      work.position = a;
-      work.name = b;
-    } else if (fields[1]) {
-      // Two fields: whichever reads like a job title is the position.
-      const titleFirst = ROLE.test(a) && !ROLE.test(fields[1]);
-      work.position = titleFirst ? a : fields[1];
-      work.name = titleFirst ? fields[1] : a;
-    } else {
-      work.name = a;
+  const out: Work[] = [];
+  // A bare label ("Select Client Engagements") followed by indented entries
+  // nests those entries under the role above it.
+  let parent: { work: Work; x: number } | undefined;
+  for (const entry of entries(lines)) {
+    const work = workEntry(entry);
+    const x = entry.heads[0].x;
+    if (Object.keys(work).length <= 1) {
+      const host = out[out.length - 1];
+      if (host && !entry.body.length && work.name) {
+        host.engagementsTitle = work.name;
+        parent = { work: host, x: Infinity };
+      }
+      continue;
     }
-    if (location) work.location = location;
-    if (range) {
-      work.startDate = range.start;
-      if (range.end) work.endDate = range.end;
+    if (parent && !work.position && (parent.x === Infinity || x >= parent.x - 2)) {
+      if (parent.x === Infinity) parent.x = x;
+      (parent.work.engagements ??= []).push(work);
+      continue;
     }
-    const { summary, highlights, urls } = bodyText(body);
-    if (summary) work.summary = summary;
-    if (highlights.length) work.highlights = highlights;
-    if (urls[0]) work.url = urls[0];
-    return work;
-  }).filter((w) => Object.keys(w).length > 1); // drop bare group labels
+    parent = undefined;
+    out.push(work);
+  }
+  return out;
+}
+
+function workEntry(entry: Entry): Work {
+  const { body } = entry;
+  const { range, location, fields } = headFields(entry);
+  const work: Work = {};
+  const [a, b] = splitRole(fields[0] ?? "");
+  if (b) {
+    work.position = a;
+    work.name = b;
+  } else if (fields[1]) {
+    // Two fields: whichever reads like a job title is the position.
+    const titleFirst = ROLE.test(a) && !ROLE.test(fields[1]);
+    work.position = titleFirst ? a : fields[1];
+    work.name = titleFirst ? fields[1] : a;
+  } else {
+    work.name = a;
+  }
+  if (location) work.location = location;
+  if (range) {
+    work.startDate = range.start;
+    if (range.end) work.endDate = range.end;
+  }
+  const { summary, highlights, urls } = bodyText(body);
+  if (summary) work.summary = summary;
+  if (highlights.length) work.highlights = highlights;
+  if (urls[0]) work.url = urls[0];
+  return work;
 }
 
 function educationFrom(lines: Line[]): Education[] {
