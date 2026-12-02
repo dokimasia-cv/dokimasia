@@ -1,46 +1,30 @@
 @import "tailwindcss";
 
+/* theme.js (public/) sets data-theme on <html> before first paint. Without
+   JavaScript the tokens still follow the system through light-dark(). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #fafaf9;
-  --fg: #1c1917;
-  --muted: #78716c;
-  --line: #d6d3d1;
-  --field: #ffffff;
-  --edge: #a8a29e;
-  --accent: #2563eb;
-  --good: #15803d;
-  --bad: #b91c1c;
-  --warn: #b45309;
+  color-scheme: light dark;
+  --bg: light-dark(#fafaf9, #0f0e0d);
+  --fg: light-dark(#1c1917, #e7e5e4);
+  --muted: light-dark(#65605b, #a8a29e);
+  --line: light-dark(#d6d3d1, #3b3835);
+  --field: light-dark(#ffffff, #1a1817);
+  --surface: light-dark(#f0efed, #1f1d1b);
+  --edge: light-dark(#85807a, #7d7670);
+  --accent: light-dark(#1d4ed8, #7ab4fb);
+  --good: light-dark(#166b34, #5fd68a);
+  --bad: light-dark(#b01c1c, #f88484);
+  --warn: light-dark(#9a4a07, #f2b93b);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c0a09;
-    --fg: #e7e5e4;
-    --muted: #a8a29e;
-    --line: #44403c;
-    --field: #1c1917;
-    --edge: #78716c;
-    --accent: #60a5fa;
-    --good: #4ade80;
-    --bad: #f87171;
-    --warn: #fbbf24;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0c0a09;
-  --fg: #e7e5e4;
-  --muted: #a8a29e;
-  --line: #44403c;
-  --field: #1c1917;
-  --edge: #78716c;
-  --accent: #60a5fa;
-  --good: #4ade80;
-  --bad: #f87171;
-  --warn: #fbbf24;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -49,15 +33,127 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-field: var(--field);
+  --color-surface: var(--surface);
   --color-edge: var(--edge);
   --color-accent: var(--accent);
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-warn: var(--warn);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Type scale: 1.25 ratio above the 14px body. Fixed rem, this is an app UI. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 2.25rem;
+  --container-prose: 68ch;
+  --animate-enter: enter 120ms ease-out both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes spin-frames {
+  0% { content: "|"; }
+  25% { content: "/"; }
+  50% { content: "-"; }
+  75% { content: "\\"; }
+}
+
+@keyframes pulse-dim {
+  50% { opacity: 0.45; }
+}
+
+html {
+  scroll-padding-top: 4rem;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
+  font-variant-ligatures: none;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* One focus style for every control. Unlayered so it wins over utilities. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Disclosure marker in the box-drawing idiom, opted into with .disclosure. */
+summary.disclosure {
+  cursor: pointer;
+  list-style: none;
+}
+summary.disclosure::-webkit-details-marker {
+  display: none;
+}
+summary.disclosure::before {
+  content: "+";
+  display: inline-block;
+  width: 2ch;
+  color: var(--muted);
+}
+details[open] > summary.disclosure::before {
+  content: "-";
+}
+
+/* Text spinner: | / - \ */
+.spinner::before {
+  content: "|";
+  display: inline-block;
+  width: 1ch;
+  animation: spin-frames 0.6s steps(1) infinite;
+}
+
+.skeleton {
+  background: var(--surface);
+  animation: pulse-dim 1.2s ease-in-out infinite;
+}
+
+/* Segmented meter fill: hard ticks, like a row of block characters. */
+.meter-fill {
+  background: currentColor;
+  mask-image: repeating-linear-gradient(to right, #000 0 5px, transparent 5px 7px);
+}
+
+/* Findings filter: the wrapper says what to show, items say what they are. */
+[data-show="issues"] [data-kind="good"],
+[data-show="wins"] [data-kind="bad"],
+[data-show="wins"] [data-kind="neutral"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner::before {
+    animation: none;
+    content: "…";
+  }
 }
