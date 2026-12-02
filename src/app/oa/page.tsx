@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { BriefList } from "@/components/oa/brief-list";
 import { Panel } from "@/components/panel";
+import { pageMeta, ROUTES } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Take-home practice · Dokimasia",
-  description: "Practice for take-home assessments: commit to decisions, justify them, then see the trade-offs. Nothing leaves your browser.",
-};
+export const metadata: Metadata = pageMeta(ROUTES.oa);
 
 const RULES = [
   { name: "you decide", text: "Every step asks for your answer first. Nothing is revealed until you have written one." },

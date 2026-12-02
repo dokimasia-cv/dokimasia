@@ -1,0 +1,28 @@
+import { STUDIES } from "@/data/studies";
+import { RULES } from "@/lib/grade";
+import { REGIONS } from "@/lib/grade/region";
+import { REPO, ROUTES, url } from "@/lib/seo";
+
+export const dynamic = "force-static";
+
+// A plain-text map of the site for language-model crawlers (llmstxt.org). Built from the same data as the pages.
+export function GET() {
+  const text = `# Dokimasia
+
+> ${ROUTES.home.description}
+
+Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume against ${RULES.length} rules, adjusted for ${Object.keys(REGIONS).length} regions, in five scores: ATS, professionalism, personality, hirability and LARP. It runs in the browser; the resume is not uploaded.
+
+## Pages
+
+- [Rules](${url(ROUTES.rules.path)}): every rule, what it checks, its points and its sources
+- [Sources](${url(ROUTES.sources.path)}): the ${STUDIES.length} peer-reviewed hiring studies behind the weights
+- [Take-home practice](${url(ROUTES.oa.path)}): practice for take-home coding assessments
+- [Privacy](${url(ROUTES.privacy.path)}): what is stored and where
+
+## Code
+
+- [GitHub](${REPO}): source, MIT licence
+`;
+  return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
+}

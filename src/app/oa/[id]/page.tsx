@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Session } from "@/components/oa/session";
 import { BRIEFS, findBrief } from "@/lib/oa/briefs";
 import { CUSTOM_ID } from "@/lib/oa/custom";
+import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -13,7 +14,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${findBrief(id)?.title ?? "Your own brief"} · take-home practice · Dokimasia` };
+  const brief = findBrief(id);
+  if (!brief) return { title: "Your own brief · take-home practice · Dokimasia", robots: { index: false } };
+  const description = brief.summary.length > 160 ? `${brief.summary.slice(0, 157).replace(/\s+\S*$/, "")}...` : brief.summary;
+  return pageMeta({ path: `oa/${id}/`, title: `${brief.title} · take-home practice`, description });
 }
 
 export default async function OaSessionPage({ params }: Props) {

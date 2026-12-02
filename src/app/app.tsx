@@ -144,6 +144,13 @@ export function App() {
     toast("sample resume loaded");
   };
 
+  // The server-rendered intro in page.tsx collapses to its heading while a resume is open.
+  const open = Boolean(resume);
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-has-resume", open);
+    return () => document.documentElement.removeAttribute("data-has-resume");
+  }, [open]);
+
   if (!lib.ready) {
     return (
       <div className="space-y-4 py-8" aria-busy="true">
@@ -156,14 +163,7 @@ export function App() {
 
   if (!record || !resume || !result) {
     return (
-      <div className="grid gap-x-16 gap-y-8 py-4 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:grid-rows-[auto_1fr]">
-        <div>
-          <h1 className="max-w-[24ch] text-xl font-semibold tracking-tight sm:text-2xl">Grade, fix and export your resume.</h1>
-          <p className="mt-4 max-w-prose leading-relaxed text-muted">
-            Drop in a PDF or a JSON Resume file. Dokimasia scores it, tells you why, and lets you edit and export it. It all runs in this browser tab. Your resume is not uploaded.
-          </p>
-        </div>
-
+      <div className="grid gap-x-16 gap-y-8 py-4 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
         <div className="order-last lg:order-none lg:col-start-1">
           <dl className="max-w-prose border-t border-line">
             {FEATURES.map((f) => (
@@ -178,7 +178,7 @@ export function App() {
           </p>
         </div>
 
-        <Panel title="start" className="self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <Panel title="start" className="self-start lg:col-start-2 lg:row-start-1">
           <label
             className={cx(
               "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed p-6 text-center transition-colors duration-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
@@ -248,8 +248,6 @@ export function App() {
 
   return (
     <div>
-      <h1 className="sr-only">Resume workspace</h1>
-
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <Field label="resume" className="w-full sm:w-60">
           <Select value={record.id} onChange={(e) => lib.select(e.target.value)}>

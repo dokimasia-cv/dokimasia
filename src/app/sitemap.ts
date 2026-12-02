@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
+import { lastModified } from "@/lib/lastmod";
 import { BRIEFS } from "@/lib/oa/briefs";
+import { ROUTES, url } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
-const SITE = "https://dokimasia.cc";
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "sources/", "oa/", "privacy/", "terms/", ...BRIEFS.map((b) => `oa/${b.id}/`)];
-  return pages.map((p) => ({ url: `${SITE}/${p}` }));
+  return [
+    ...Object.values(ROUTES).map((r) => ({ url: url(r.path), lastModified: lastModified(r.source) })),
+    ...BRIEFS.map((b) => ({ url: url(`oa/${b.id}/`), lastModified: lastModified(`src/lib/oa/briefs/`) })),
+  ];
 }

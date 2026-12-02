@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { JsonLd } from "@/components/json-ld";
+import { NAME, ORG_ID, pageMeta, REPO, ROUTES, SITE } from "@/lib/seo";
 import { ToastProvider } from "@/components/toast";
 import "./globals.css";
 
@@ -11,26 +13,21 @@ const geistMono = Geist_Mono({
 });
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dokimasia.cc";
-const TITLE = "Dokimasia: grade, edit and export your resume in the browser";
-const DESCRIPTION =
-  "Free, open-source resume grader and editor. Scores a PDF or JSON Resume against a public rule list, with job match, a portfolio check and OA practice. Your resume stays in your browser.";
 
+// Site-wide defaults only. Each page sets its own title, description, canonical and share text through pageMeta.
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  applicationName: "Dokimasia",
+  metadataBase: new URL(SITE),
+  ...pageMeta(ROUTES.home),
+  applicationName: NAME,
   // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/postbuild.ts.
   referrer: "no-referrer",
-  openGraph: {
-    type: "website",
-    siteName: "Dokimasia",
-    title: TITLE,
-    description: DESCRIPTION,
-    url: `${BASE_PATH}/`,
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const SITE_LD = {
+  "@graph": [
+    { "@type": "Organization", "@id": ORG_ID, name: NAME, url: `${SITE}/`, logo: `${SITE}/icon.svg`, sameAs: [REPO, "https://github.com/dokimasia-cv"] },
+    { "@type": "WebSite", "@id": `${SITE}/#site`, name: NAME, url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en" },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -49,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             An external file, so a CSP needs no inline-script allowance for it. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src={`${BASE_PATH}/theme.js`} />
+        <JsonLd data={SITE_LD} />
       </head>
       <body className="flex min-h-full flex-col font-mono text-sm">
         <a

@@ -1,7 +1,7 @@
 import type { Finding, GradeResult } from "@/lib/grade";
 import { Badge, Meter, cx, toneClass, type Tone } from "./ui";
 
-const ROWS = [
+export const SCORE_ROWS = [
   { key: "ats", label: "ats", hint: "can software parse it" },
   { key: "professionalism", label: "professionalism", hint: "writing and format" },
   { key: "personality", label: "personality", hint: "who you are" },
@@ -10,7 +10,7 @@ const ROWS = [
   { key: "match", label: "match", hint: "fit for the target job" },
 ] as const;
 
-type Key = (typeof ROWS)[number]["key"];
+type Key = (typeof SCORE_ROWS)[number]["key"];
 
 // A word next to every number, so colour is never the only cue.
 // LARP runs the other way: a low number is the good one.
@@ -49,7 +49,7 @@ export function Scores({ result }: { result: GradeResult }) {
   return (
     <div>
       <dl className="space-y-4">
-        {ROWS.map(({ key, label, hint }) => {
+        {SCORE_ROWS.map(({ key, label, hint }) => {
           const s = result[key];
           if (key === "match" && !s) return null;
           const r = s ? rate(key, s.score) : null;

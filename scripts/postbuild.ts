@@ -15,8 +15,9 @@ const TURNSTILE = "https://challenges.cloudflare.com";
 
 const sha = (text: string | Buffer) => createHash("sha256").update(text).digest("base64");
 const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+// JSON-LD is data, never executed, so it needs no script-src hash.
 const inline = (html: string, tag: "script" | "style") =>
-  [...html.matchAll(new RegExp(`<${tag}(?![^>]*\\ssrc=)[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]).filter(Boolean);
+  [...html.matchAll(new RegExp(`<${tag}(?![^>]*\\ssrc=)(?![^>]*\\stype="application/ld\\+json")[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]).filter(Boolean);
 const hashes = (parts: string[]) => [...new Set(parts.map((p) => `'sha256-${sha(p)}'`))].join(" ");
 
 // The Worker is whatever this build was configured with; nothing is hardcoded.

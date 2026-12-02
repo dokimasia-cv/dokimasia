@@ -14,6 +14,8 @@ test("policy hashes each inline script and allows nothing inline or evaluated", 
   expect(p.split("; ").find((d) => d.startsWith("style-src-elem"))).toMatch(/^style-src-elem 'self' 'sha256-[^']+'$/);
   expect(policy(html.replace("go()", "evil()"), {})).not.toBe(p);
   expect(p).not.toContain('"');
+  const withLd = html.replace("</head>", `<script type="application/ld+json">{"@type":"WebSite"}</script></head>`);
+  expect(policy(withLd, {})).toBe(p);
 });
 
 test("policy opens only the configured Worker origin, and Turnstile only with a sitekey", () => {

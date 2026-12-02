@@ -157,3 +157,14 @@ details[open] > summary.disclosure::before {
     content: "…";
   }
 }
+
+/* Home intro (page.tsx): only the heading stays once a resume is open. */
+[data-has-resume] .intro-more {
+  display: none;
+}
+[data-has-resume] .intro h1 {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-muted);
+  margin-bottom: 1rem;
+}

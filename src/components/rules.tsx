@@ -22,6 +22,9 @@ export function HowWeGrade() {
     <details>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-0">how we grade ({RULES.length} rules)</summary>
       <div className="mt-4 space-y-6">
+        <p className="text-xs text-muted">
+          Points per rule and the studies behind them are on the <Link href="/rules/" className="underline underline-offset-2">rule list</Link>.
+        </p>
         {GROUPS.map(([group, label]) => {
           const rules = RULES.filter((r) => r.meta.group === group);
           if (!rules.length) return null;
