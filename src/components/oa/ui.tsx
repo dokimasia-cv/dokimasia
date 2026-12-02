@@ -1,48 +1,147 @@
-import type { Finding } from "@/lib/oa/types";
+"use client";
 
-export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-export const INPUT = "border border-edge bg-field px-2 py-1 outline-none focus:border-accent";
-export const AREA = `${INPUT} block w-full resize-y leading-relaxed`;
-export const BUTTON = `border border-edge px-3 py-1 hover:border-fg disabled:opacity-40 disabled:hover:border-edge ${FOCUS}`;
-export const PRIMARY = `border border-fg bg-fg px-3 py-1 text-bg hover:opacity-90 disabled:opacity-40 ${FOCUS}`;
-export const LINK = `underline decoration-edge underline-offset-4 hover:decoration-fg ${FOCUS}`;
+// The few pieces the take-home pages need on top of components/ui.tsx:
+// checkbox and radio rows, the locked placeholder and the reveal focus hook.
+import { useEffect, useRef, type ReactNode } from "react";
+import { rate } from "@/components/scores";
+import { Badge, Button, Meter, cx } from "@/components/ui";
 
-export const scoreClass = (n: number) => (n >= 75 ? "text-good" : n >= 50 ? "text-warn" : "text-bad");
+const BOX = "mt-1 size-4 shrink-0 cursor-pointer accent-[var(--fg)] disabled:cursor-not-allowed sm:mt-0.5";
 
-// "[████████░░░░] " style bar. Decorative: pair it with text.
-export function Bar({ value, width = 20 }: { value: number; width?: number }) {
-  const filled = Math.round(Math.max(0, Math.min(1, value)) * width);
+export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
-    <span aria-hidden="true" className="whitespace-nowrap">
-      <span>{"█".repeat(filled)}</span>
-      <span className="text-line">{"░".repeat(width - filled)}</span>
-    </span>
-  );
-}
-
-export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
-  return (
-    <label className="grid cursor-pointer grid-cols-[1.25rem_1fr] gap-2">
-      <input type="checkbox" className={`mt-1 accent-[var(--accent)] ${FOCUS}`} checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{children}</span>
+    <label className="grid cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 py-1.5 sm:py-0.5">
+      <input type="checkbox" className={BOX} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="min-w-0 break-words">{children}</span>
     </label>
   );
 }
 
-// Same +/− lines as the resume grader.
-export function FindingLines({ findings }: { findings: Finding[] }) {
-  const sorted = [...findings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+// One option of a radio group, as a bordered row. Wrap the group in a fieldset.
+export function RadioRow({ name, checked, disabled, onChange, children }: { name: string; checked: boolean; disabled?: boolean; onChange: () => void; children: ReactNode }) {
   return (
-    <ul className="mt-1 space-y-1">
-      {sorted.map((f) => (
-        <li key={f.id} className="grid grid-cols-[3.5rem_1fr] gap-2">
-          <span className={`tabular-nums ${f.delta === 0 ? "text-muted" : f.delta > 0 ? "text-good" : "text-bad"}`}>{f.delta === 0 ? "·" : `${f.delta > 0 ? "+" : "−"}${Math.abs(f.delta)}`}</span>
-          <span>
-            {f.message}
-            {f.evidence && <span className="block break-words text-xs text-muted">{f.evidence}</span>}
-          </span>
+    <label className={cx("grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 border px-3 py-2 transition-colors duration-100", checked ? "border-fg bg-surface" : "border-line", disabled ? !checked && "text-muted" : "cursor-pointer hover:border-fg")}>
+      <input type="radio" className={BOX} name={name} checked={checked} disabled={disabled} onChange={onChange} />
+      <span className="min-w-0 break-words">{children}</span>
+    </label>
+  );
+}
+
+// Radio group drawn as one row of cells. The native inputs keep arrow-key behaviour.
+export function Segmented<T extends string>({ name, legend, options, value, onChange, className }: { name: string; legend: string; options: readonly T[]; value?: T; onChange: (v: T) => void; className?: string }) {
+  return (
+    <fieldset className={cx("flex min-w-0", className)}>
+      <legend className="sr-only">{legend}</legend>
+      {options.map((o) => (
+        <label
+          key={o}
+          className={cx(
+            "-ml-px flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1 border px-3 transition-colors duration-100 first:ml-0 has-[:focus-visible]:z-[2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:min-h-8",
+            value === o ? "z-[1] border-fg bg-fg text-bg" : "border-edge text-muted hover:border-fg hover:text-fg",
+          )}
+        >
+          <input type="radio" className="sr-only" name={name} checked={value === o} onChange={() => onChange(o)} />
+          {o}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+export function Bullets({ items, className }: { items: string[]; className?: string }) {
+  return (
+    <ul className={cx("space-y-1.5", className)}>
+      {items.map((x) => (
+        <li key={x} className="grid grid-cols-[2ch_minmax(0,1fr)]">
+          <span className="text-muted" aria-hidden="true">·</span>
+          <span className="min-w-0 break-words">{x}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+// Heading at the top of every step. The tab panel around it takes focus on a step change.
+export function StepHead({ n, total, title, children }: { n: number; total: number; title: string; children?: ReactNode }) {
+  return (
+    <div className="mb-8">
+      <h2 className="font-semibold">
+        <span className="font-normal text-muted">step {n} of {total} · </span>
+        {title}
+      </h2>
+      {children && <p className="mt-2 max-w-prose leading-relaxed text-muted">{children}</p>}
+    </div>
+  );
+}
+
+// What stands in for a reveal until the user has committed an answer.
+export function Locked({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cx("flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-dashed border-edge px-3 py-2 text-muted", className)}>
+      <Badge>locked</Badge>
+      <span className="min-w-0 flex-1 basis-48">{children}</span>
+    </div>
+  );
+}
+
+export function RevealedMark({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <Badge tone="good">revealed</Badge>
+      {children}
+    </p>
+  );
+}
+
+// Moves focus to the returned ref when `open` turns true after the first render,
+// so a reveal is announced and the keyboard lands on it. A reload leaves focus alone.
+export function useRevealFocus<T extends HTMLElement>(open: boolean) {
+  const ref = useRef<T>(null);
+  const was = useRef(open);
+  useEffect(() => {
+    if (open && !was.current) ref.current?.focus();
+    was.current = open;
+  }, [open]);
+  return ref;
+}
+
+// A 0 to 100 score the way the resume scores show one: number, word, meter.
+export function ScoreLine({ label, score, hint }: { label: string; score: number; hint?: ReactNode }) {
+  const r = rate(label, score);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="min-w-0">
+          {label}
+          {hint && <span className="block text-xs text-muted">{hint}</span>}
+        </p>
+        <p className="flex shrink-0 items-baseline gap-2">
+          <span className="text-lg font-semibold tabular-nums">{score}</span>
+          <span className="sr-only">out of 100,</span>
+          <Badge tone={r.tone} className="min-w-[6ch] justify-center">{r.word}</Badge>
+        </p>
+      </div>
+      <Meter className="mt-1.5" value={score} tone={r.tone} label={`${label} score`} />
+    </div>
+  );
+}
+
+// Inline confirmation, the same shape as the resume delete.
+export function Confirm({ label, action, onConfirm, onCancel, children }: { label: string; action: string; onConfirm: () => void; onCancel: () => void; children: ReactNode }) {
+  return (
+    <div
+      role="alertdialog"
+      aria-label={label}
+      className="animate-enter flex flex-wrap items-center gap-x-4 gap-y-2 border border-bad px-3 py-2"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+    >
+      <p className="min-w-0 flex-1 basis-56 break-words">{children}</p>
+      <div className="flex gap-2">
+        <Button variant="danger" autoFocus onClick={onConfirm}>{action}</Button>
+        <Button onClick={onCancel}>cancel</Button>
+      </div>
+    </div>
   );
 }

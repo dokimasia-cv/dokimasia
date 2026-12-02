@@ -1,17 +1,26 @@
 "use client";
 
 import { Panel } from "@/components/panel";
+import { Button, Field, HINT, LABEL, Textarea, cx, useToast } from "@/components/ui";
 import { decisionLog } from "@/lib/oa/markdown";
 import { gaps, readiness } from "@/lib/oa/score";
-import { RUBRIC_GROUPS, type ExplainAnswer } from "@/lib/oa/types";
+import { RUBRIC_GROUPS, type ExplainAnswer, type ExplainQuestion } from "@/lib/oa/types";
 import { download, slug } from "@/lib/render/download";
 import { RepoCheck } from "./repo-check";
-import type { StageProps } from "./stages";
+import { Cards, type StageProps } from "./stages";
 import { Planner } from "./timer";
-import { AREA, BUTTON, Bar, Check, PRIMARY, scoreClass } from "./ui";
+import { Bullets, Check, Locked, RevealedMark, ScoreLine, useRevealFocus } from "./ui";
 
-export function exportLog({ brief, attempt }: Pick<StageProps, "brief" | "attempt">) {
-  download(new Blob([decisionLog(brief, attempt)], { type: "text/markdown" }), `${slug(brief.title)}_decision_log.md`);
+// Saves the decision log as Markdown and returns the file name for the toast.
+export function exportLog({ brief, attempt }: Pick<StageProps, "brief" | "attempt">): string {
+  const name = `${slug(brief.title)}_decision_log.md`;
+  download(new Blob([decisionLog(brief, attempt)], { type: "text/markdown" }), name);
+  return name;
+}
+
+function ExportButton({ brief, attempt, className }: Pick<StageProps, "brief" | "attempt"> & { className?: string }) {
+  const toast = useToast();
+  return <Button className={className} onClick={() => toast(`saved ${exportLog({ brief, attempt })}`)}>export decision log (.md)</Button>;
 }
 
 export function BuildStage({ brief, attempt, update }: StageProps) {
@@ -25,41 +34,33 @@ export function BuildStage({ brief, attempt, update }: StageProps) {
   );
   return (
     <div className="space-y-8">
-      <p className="max-w-3xl text-muted">Now build it yourself, in your own editor. This page does not write code. Start the timer above, keep this checklist open, and come back when you are ready to review.</p>
       <Panel title="plan">
         <Planner phases={attempt.phases} timer={attempt.timer} limit={brief.timeLimit} onChange={(phases) => update({ phases })} />
       </Panel>
       <div className="grid gap-8 md:grid-cols-2">
         <Panel title="your musts">
-          {musts.length ? <ul className="space-y-2">{musts.map((s) => row(`s:${s.id}`, `${s.feature} (~${s.hours} h)`))}</ul> : <p className="text-muted">Nothing marked must yet. Sort the scope first.</p>}
+          {musts.length ? <ul className="space-y-1.5">{musts.map((s) => row(`s:${s.id}`, `${s.feature || "unnamed feature"} (~${s.hours} h)`))}</ul> : <p className="text-muted">Nothing marked must yet. Sort the scope in step 3 first.</p>}
           {shoulds.length > 0 && (
             <>
-              <h3 className="mt-4 text-muted">shoulds, only after every must</h3>
-              <ul className="mt-2 space-y-2">{shoulds.map((s) => row(`s:${s.id}`, `${s.feature} (~${s.hours} h)`))}</ul>
+              <h3 className={cx(LABEL, "mt-5 border-t border-line pt-4")}>shoulds, only after every must</h3>
+              <ul className="mt-2 space-y-1.5">{shoulds.map((s) => row(`s:${s.id}`, `${s.feature || "unnamed feature"} (~${s.hours} h)`))}</ul>
             </>
           )}
         </Panel>
         <Panel title="before you send">
-          <ul className="space-y-2">
+          <ul className="space-y-1.5">
             {brief.deliverables.map((d, i) => row(`d:${i}`, d))}
             {row("x:assumptions", "Assumptions and cuts are written in the README.")}
             {row("x:fresh", "Fresh clone, README steps only: it runs.")}
             {row("x:secrets", "No secrets in the repo or its history.")}
           </ul>
-          <button type="button" className={`${BUTTON} mt-4`} onClick={() => exportLog({ brief, attempt })}>export decision log (.md)</button>
-          <p className="mt-2 text-xs text-muted">Your assumptions, scope reasons and decisions as Markdown. Edit it into the README, in your own words.</p>
+          <ExportButton brief={brief} attempt={attempt} className="mt-5" />
+          <p className={cx(HINT, "mt-2")}>Your assumptions, scope reasons and decisions as Markdown. Edit it into the README, in your own words.</p>
         </Panel>
       </div>
       {brief.criteria.length > 0 && (
         <Panel title="what they said they judge">
-          <ul className="space-y-1">
-            {brief.criteria.map((c) => (
-              <li key={c} className="grid grid-cols-[1rem_1fr] gap-1">
-                <span className="text-muted" aria-hidden="true">·</span>
-                <span>{c}</span>
-              </li>
-            ))}
-          </ul>
+          <Bullets items={brief.criteria} className="max-w-prose" />
         </Panel>
       )}
     </div>
@@ -72,70 +73,81 @@ export function ReviewStage({ brief, attempt, update }: StageProps) {
   const total = brief.rubric.reduce((s, r) => s + r.weight, 0);
   const handled = brief.traps.filter((t) => attempt.traps[t.id]).length;
   return (
-    <div className="space-y-8">
-      <Panel title="readiness">
-        <p className="text-base" aria-live="polite">
-          <Bar value={score / 100} /> <span className={`tabular-nums ${scoreClass(score)}`}>{score}</span>
-          <span className="text-muted">/100</span>
-        </p>
-        <p className="mt-1 text-xs text-muted">Share of checklist weight you ticked. It is a self-review: the score is only as honest as the ticks.</p>
-        {open.length > 0 && (
-          <>
-            <h3 className="mt-4 text-muted">gaps, biggest first</h3>
-            <ul className="mt-1 space-y-1">
-              {open.slice(0, 6).map((r) => (
-                <li key={r.id} className="grid grid-cols-[3.5rem_1fr] gap-2">
-                  <span className="tabular-nums text-bad">−{Math.round((r.weight / total) * 100)}</span>
-                  <span>
-                    {r.text} <span className="text-xs text-muted">{r.group}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {open.length > 6 && <p className="mt-1 text-xs text-muted">+{open.length - 6} more below.</p>}
-          </>
-        )}
-        <button type="button" className={`${BUTTON} mt-4`} onClick={() => exportLog({ brief, attempt })}>export decision log (.md)</button>
-      </Panel>
+    <div className="grid gap-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <div className="lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+        <Panel title="readiness">
+          <div aria-live="polite">
+            <ScoreLine label="readiness" score={score} hint="share of weight ticked" />
+          </div>
+          <p className={cx(HINT, "mt-3")}>A self-review: the score is only as honest as the ticks.</p>
+          {open.length > 0 ? (
+            <div className="mt-4 border-t border-line pt-4 text-xs">
+              <h3 className="text-muted">biggest gaps</h3>
+              <ul className="mt-2 space-y-1.5">
+                {open.slice(0, 5).map((r) => (
+                  <li key={r.id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-2">
+                    <span className="text-right tabular-nums text-bad">−{Math.round((r.weight / total) * 100)}</span>
+                    <span className="break-words">{r.text}</span>
+                  </li>
+                ))}
+              </ul>
+              {open.length > 5 && <p className="mt-2 text-muted">and {open.length - 5} more unticked.</p>}
+            </div>
+          ) : (
+            <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Every item is ticked.</p>
+          )}
+          <ExportButton brief={brief} attempt={attempt} className="mt-4" />
+        </Panel>
+      </div>
 
-      <Panel title="self-review checklist">
-        <div className="space-y-5">
-          {RUBRIC_GROUPS.map((g) => {
-            const items = brief.rubric.filter((r) => r.group === g);
-            if (!items.length) return null;
-            return (
-              <fieldset key={g}>
-                <legend className="text-muted">{g}</legend>
-                <ul className="mt-1 space-y-2">
-                  {items.map((r) => (
-                    <li key={r.id}>
-                      <Check checked={!!attempt.rubric[r.id]} onChange={(v) => update({ rubric: { ...attempt.rubric, [r.id]: v } })}>
-                        {r.text} <span className="text-xs text-muted tabular-nums">×{r.weight}</span>
-                      </Check>
-                    </li>
-                  ))}
-                </ul>
-              </fieldset>
-            );
-          })}
-        </div>
-      </Panel>
+      <div className="min-w-0 space-y-8 lg:pt-3">
+        <Panel title="self-review checklist">
+          <div className="space-y-5">
+            {RUBRIC_GROUPS.map((g) => {
+              const items = brief.rubric.filter((r) => r.group === g);
+              if (!items.length) return null;
+              const ticked = items.filter((r) => attempt.rubric[r.id]).length;
+              return (
+                <div key={g} role="group" aria-labelledby={`rubric-${slug(g)}`} className="border-t border-line pt-4 first:border-t-0 first:pt-0">
+                  <div className="mb-2 flex items-baseline justify-between gap-3">
+                    <h3 id={`rubric-${slug(g)}`} className="font-semibold">{g}</h3>
+                    <span className="text-xs tabular-nums text-muted">{ticked}/{items.length}</span>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {items.map((r) => (
+                      <li key={r.id}>
+                        <Check checked={!!attempt.rubric[r.id]} onChange={(v) => update({ rubric: { ...attempt.rubric, [r.id]: v } })}>
+                          {r.text}{" "}
+                          <span className="whitespace-nowrap text-xs tabular-nums text-muted">
+                            <span aria-hidden="true">×{r.weight}</span>
+                            <span className="sr-only">weight {r.weight}</span>
+                          </span>
+                        </Check>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
 
-      <Panel title="traps on this brief">
-        <p className="text-muted" aria-live="polite">Common ways candidates lose points here. Tick each one you handled. {handled} of {brief.traps.length}.</p>
-        <ul className="mt-3 space-y-3">
-          {brief.traps.map((t) => (
-            <li key={t.id}>
-              <Check checked={!!attempt.traps[t.id]} onChange={(v) => update({ traps: { ...attempt.traps, [t.id]: v } })}>
-                {t.text}
-                <span className="block text-muted">{t.fix}</span>
-              </Check>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+        <Panel title="traps on this brief" aside={<span className="tabular-nums" aria-live="polite">{handled} of {brief.traps.length} handled</span>}>
+          <p className="max-w-prose text-muted">Common ways candidates lose points here. Tick each one you handled.</p>
+          <ul className="mt-3 space-y-3">
+            {brief.traps.map((t) => (
+              <li key={t.id}>
+                <Check checked={!!attempt.traps[t.id]} onChange={(v) => update({ traps: { ...attempt.traps, [t.id]: v } })}>
+                  <span className="block max-w-prose">{t.text}</span>
+                  <span className="mt-0.5 block max-w-prose border-l border-edge pl-2 text-xs text-muted">{t.fix}</span>
+                </Check>
+              </li>
+            ))}
+          </ul>
+        </Panel>
 
-      <RepoCheck saved={attempt.repo} onSave={(repo) => update({ repo })} />
+        <RepoCheck saved={attempt.repo} onSave={(repo) => update({ repo })} />
+      </div>
     </div>
   );
 }
@@ -143,36 +155,47 @@ export function ReviewStage({ brief, attempt, update }: StageProps) {
 const MIN_ANSWER = 40;
 const BLANK: ExplainAnswer = { answer: "", revealed: false };
 
-export function ExplainStage({ brief, attempt, update }: StageProps) {
-  const done = brief.explain.filter((q) => attempt.explain[q.id]?.revealed).length;
+function ExplainCard({ q, index, total, a, set }: { q: ExplainQuestion; index: number; total: number; a: ExplainAnswer; set: (patch: Partial<ExplainAnswer>) => void }) {
+  const chars = a.answer.trim().length;
+  const countId = `explain-${q.id}-count`;
+  const region = useRevealFocus<HTMLDivElement>(a.revealed);
   return (
-    <div className="space-y-8">
-      <p className="max-w-3xl text-muted" aria-live="polite">
-        Most take-homes end with a call where you explain your code. Answer about the code you actually wrote, out loud first if you can, then in writing. {done} of {brief.explain.length} answered.
-      </p>
+    <Panel title={`question ${index + 1} of ${total}`} aside={a.revealed ? "answered" : undefined}>
+      <Field label="your answer, about the code you actually wrote">
+        <span className="max-w-prose font-semibold">{q.question}</span>
+        <Textarea rows={5} value={a.answer} aria-describedby={a.revealed ? undefined : countId} onChange={(e) => set({ answer: e.target.value })} />
+      </Field>
+      {a.revealed ? (
+        <div ref={region} tabIndex={-1} className="animate-enter mt-4 border-t border-line pt-4">
+          <RevealedMark>a good answer covers</RevealedMark>
+          <p className="mt-2 max-w-prose">{q.covers}</p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button variant="primary" disabled={chars < MIN_ANSWER} onClick={() => set({ revealed: true })}>show what a good answer covers</Button>
+            <p id={countId} className="text-xs tabular-nums text-muted">
+              {chars}/{MIN_ANSWER} characters{chars < MIN_ANSWER ? ` · ${MIN_ANSWER - chars} to go` : " · long enough"}
+            </p>
+          </div>
+          <Locked className="mt-4">What a good answer covers. Write yours first.</Locked>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+export function ExplainStage({ brief, attempt, update }: StageProps) {
+  return (
+    <Cards title="questions" word="answered" items={brief.explain.map((q) => ({ id: `explain-${q.id}`, text: q.question, done: !!attempt.explain[q.id]?.revealed }))}>
       {brief.explain.map((q, i) => {
         const a = attempt.explain[q.id] ?? BLANK;
-        const set = (patch: Partial<ExplainAnswer>) => update({ explain: { ...attempt.explain, [q.id]: { ...a, ...patch } } });
-        const id = `explain-${q.id}`;
-        const short = a.answer.trim().length < MIN_ANSWER;
         return (
-          <Panel key={q.id} title={`question ${i + 1}`}>
-            <label htmlFor={id} className="block text-base">{q.question}</label>
-            <textarea id={id} className={`${AREA} mt-3`} rows={5} value={a.answer} onChange={(e) => set({ answer: e.target.value })} />
-            {a.revealed ? (
-              <div className="mt-3 grid gap-x-3 gap-y-1 border-t border-line pt-3 sm:grid-cols-[10rem_1fr]">
-                <span className="text-muted">a good answer covers</span>
-                <span>{q.covers}</span>
-              </div>
-            ) : (
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <button type="button" className={PRIMARY} disabled={short} onClick={() => set({ revealed: true })}>show what a good answer covers</button>
-                {short && <span className="text-xs text-muted">Write your answer first ({a.answer.trim().length}/{MIN_ANSWER}).</span>}
-              </div>
-            )}
-          </Panel>
+          <div key={q.id} id={`explain-${q.id}`}>
+            <ExplainCard q={q} index={i} total={brief.explain.length} a={a} set={(patch) => update({ explain: { ...attempt.explain, [q.id]: { ...a, ...patch } } })} />
+          </div>
         );
       })}
-    </div>
+    </Cards>
   );
 }

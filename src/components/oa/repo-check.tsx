@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { FindingList } from "@/components/findings";
 import { Panel } from "@/components/panel";
+import { Alert, Button, Field, HINT, Input, Loading, cx, useToast } from "@/components/ui";
 import { RepoError, checkRepo, fetchRepo, parseRepoUrl } from "@/lib/oa/repo-check";
 import type { Attempt } from "@/lib/oa/types";
-import { BUTTON, FindingLines, INPUT, scoreClass } from "./ui";
+import { ScoreLine } from "./ui";
 
 type Saved = NonNullable<Attempt["repo"]>;
 
 export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved) => void }) {
+  const toast = useToast();
   const [url, setUrl] = useState(saved?.url ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +27,7 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
     try {
       const { findings } = checkRepo(await fetchRepo(target.owner, target.repo));
       onSave({ url: url.trim(), checkedAt: Date.now(), findings });
+      toast(`checked ${target.owner}/${target.repo}`);
     } catch (e) {
       setError(e instanceof RepoError ? e.message : `Check failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -32,23 +36,35 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
   }
 
   const score = saved ? Math.max(0, Math.min(100, 50 + saved.findings.reduce((s, f) => s + f.delta, 0))) : 0;
+  const issues = saved?.findings.filter((f) => f.delta < 0).length ?? 0;
+  const wins = saved?.findings.filter((f) => f.delta > 0).length ?? 0;
 
   return (
     <Panel title="submission check">
-      <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); run(); }}>
-        <input aria-label="Public GitHub repository URL" className={`${INPUT} min-w-0 flex-1`} placeholder="github.com/you/your-take-home" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="submit" className={BUTTON} disabled={!url.trim() || busy}>{busy ? "checking…" : "check repo"}</button>
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run();
+        }}
+      >
+        <Field label="public github repository" className="flex-1 basis-64">
+          <Input placeholder="github.com/you/your-take-home" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} />
+        </Field>
+        <Button type="submit" disabled={!url.trim()} busy={busy}>{busy ? "checking" : saved ? "check again" : "check repo"}</Button>
       </form>
-      <p className="mt-2 text-xs text-muted">Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.</p>
-      {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+      <p className={cx(HINT, "mt-2")}>Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.</p>
+      <Alert className="mt-3">{error}</Alert>
+      {busy && <Loading className="mt-3">reading the repository</Loading>}
       {saved && !busy && (
-        <div className="mt-4 space-y-2" aria-live="polite">
-          <p className="text-base">
-            repo <span className={`tabular-nums ${scoreClass(score)}`}>{score}</span>
-            <span className="text-muted">/100</span>
-          </p>
-          <p className="text-xs text-muted">{saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}</p>
-          <FindingLines findings={saved.findings} />
+        <div className="mt-5 border-t border-line pt-4">
+          <div className="max-w-sm">
+            <ScoreLine label="repo" score={score} hint={`${issues} ${issues === 1 ? "issue" : "issues"} · ${wins} ${wins === 1 ? "win" : "wins"}`} />
+          </div>
+          <p className="mt-3 break-words text-xs text-muted">{saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}</p>
+          <div className="mt-3">
+            <FindingList findings={saved.findings} />
+          </div>
         </div>
       )}
     </Panel>
