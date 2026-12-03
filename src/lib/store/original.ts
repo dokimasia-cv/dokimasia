@@ -4,7 +4,8 @@ import type { Resume } from "../resume/types";
 // section order), so changing a setting doesn't count as editing the resume.
 // FNV-1a over the JSON: only compared with itself, never used for security.
 export function contentKey(resume: Resume): string {
-  const { meta: _meta, ...content } = resume;
+  const content: Partial<Resume> = { ...resume };
+  delete content.meta;
   const s = JSON.stringify(content);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);

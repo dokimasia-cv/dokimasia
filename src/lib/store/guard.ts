@@ -45,7 +45,7 @@ const RESUME: Spec = {
   interests: [{ name: S, keywords: [S] }],
   meta: {
     dokimasia: {
-      docType: S, region: S, stage: S, hasPhoto: "b", emphasis: [S], githubOrgs: [S],
+      docType: S, region: S, stage: S, hasPhoto: "b", emphasis: [S], githubOrgs: [S], template: { id: S, hash: S },
       job: { id: S, title: S, company: S, url: S, location: S, remote: "b", stack: [S], employees: "n", employeesAsOf: S, req: { required: [S], preferred: [S], years: "n", seniority: S, degree: S } },
     },
   },

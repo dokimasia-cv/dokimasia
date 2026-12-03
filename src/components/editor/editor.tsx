@@ -3,14 +3,15 @@
 import { pdf } from "@react-pdf/renderer";
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Panel } from "@/components/panel";
-import { Alert, Badge, Button, HINT, LABEL, cx, useToast } from "@/components/ui";
+import { Alert, Badge, Button, HINT, LABEL, Select, cx, useToast } from "@/components/ui";
 import { applyFixes } from "@/lib/edit/fixes";
 import { grade, type GradeResult } from "@/lib/grade";
 import { REGIONS, isRegion, maxPages } from "@/lib/grade/region";
 import { wordCount } from "@/lib/grade/text";
 import { download, slug } from "@/lib/render/download";
 import { toMarkdown } from "@/lib/render/markdown";
-import { ClassicPdf } from "@/lib/render/pdf-classic";
+import { ResumePdf } from "@/lib/render/pdf";
+import { PRESETS, presetsFor, templateMeta, templateOf } from "@/lib/render/template";
 import type { DocType, Region, Resume } from "@/lib/resume/types";
 import { countUnder, HelpContext, indexFindings, type EditorHelp } from "./context";
 import { FixPanel } from "./fix-panel";
@@ -138,16 +139,24 @@ export default function Editor({ resume: saved, onChange, result, region: region
     step(!(key === "y" || e.shiftKey));
   }
 
+  const template = templateOf(resume);
+  async function pickTemplate(id: string) {
+    if (!Object.hasOwn(PRESETS, id)) return;
+    const ref = await templateMeta(PRESETS[id]);
+    update((r) => ({ ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, template: ref } } }), true);
+  }
+
   const name = slug(resume.basics.name);
   const save = (data: Blob, ext: string) => {
-    download(data, `${name}_resume.${ext}`);
-    toast(`saved ${name}_resume.${ext}`);
+    const file = `${name}_${docType === "cv" ? "cv" : "resume"}.${ext}`;
+    download(data, file);
+    toast(`saved ${file}`);
   };
   async function exportPdf() {
     setExporting(true);
     setError("");
     try {
-      save(await pdf(<ClassicPdf resume={tidy(resume)} />).toBlob(), "pdf");
+      save(await pdf(<ResumePdf resume={tidy(resume)} />).toBlob(), "pdf");
     } catch (e) {
       setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -184,7 +193,16 @@ export default function Editor({ resume: saved, onChange, result, region: region
               </>
             )}
           </p>
-          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <label className="flex items-center gap-2 sm:ml-auto">
+            <span className={LABEL}>{docType === "cv" ? "cv template" : "resume template"}</span>
+            <Select value={template.id} onChange={(e) => void pickTemplate(e.target.value)}>
+              {template.id === "custom" && <option value="custom">{template.name}</option>}
+              {presetsFor(docType).map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </Select>
+          </label>
+          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2">
             <span className={LABEL}>export</span>
             {original && (
               <Button onClick={() => save(original, "pdf")} title={unedited ? "The PDF you uploaded, with its own formatting" : "The PDF you uploaded, without your edits since"}>

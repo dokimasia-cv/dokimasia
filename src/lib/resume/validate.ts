@@ -1,3 +1,4 @@
+import { templateOf } from "../render/template";
 import { SECTIONS, type Resume, type SectionKey } from "./types";
 
 const ARRAYS = ["work", "education", "skills", "projects", "volunteer", "awards", "certificates", "publications", "languages", "interests"] as const;
@@ -27,8 +28,8 @@ export function parseResumeJson(text: string): ParseResult {
   return { ok: true, resume: obj as Resume };
 }
 
-// Stored order first, then every other section in the default order.
+// Stored order first, then the template's own order (a CV puts education first), then the rest.
 export function sectionOrder(resume: Resume): SectionKey[] {
   const stored = (resume.meta?.dokimasia?.sectionOrder ?? []).filter((k) => SECTIONS.includes(k));
-  return [...new Set([...stored, ...SECTIONS])];
+  return [...new Set([...stored, ...(templateOf(resume).order ?? []), ...SECTIONS])];
 }

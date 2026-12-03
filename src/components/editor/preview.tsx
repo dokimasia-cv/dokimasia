@@ -4,7 +4,7 @@ import { pdf } from "@react-pdf/renderer";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/panel";
 import { Alert, Loading, Skeleton, Spinner, cx } from "@/components/ui";
-import { ClassicPdf } from "@/lib/render/pdf-classic";
+import { ResumePdf } from "@/lib/render/pdf";
 import type { Resume } from "@/lib/resume/types";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -23,7 +23,7 @@ export function Preview({ resume, onPages, className }: { /** Already tidied, as
     let live = true;
     const timer = setTimeout(async () => {
       try {
-        const blob = await pdf(<ClassicPdf resume={resume} />).toBlob();
+        const blob = await pdf(<ResumePdf resume={resume} />).toBlob();
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdf.worker.min.mjs`;
         const doc = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), standardFontDataUrl: `${BASE_PATH}/standard_fonts/` }).promise;
