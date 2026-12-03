@@ -35,8 +35,10 @@ export function toCompany(id: string, rows: Row[], o: { name?: string; aliases: 
   };
 }
 
+// A company's own product ("Vercel" at Vercel) is not part of its stack.
 function findStack(stacks: Stacks, names: string[]) {
-  return Object.entries(stacks).find(([k]) => names.some((n) => sameCompany(k, n)))?.[1];
+  const stack = Object.entries(stacks).find(([k]) => names.some((n) => sameCompany(k, n)))?.[1];
+  return stack && { ...stack, skills: stack.skills.filter((s) => !names.some((n) => sameCompany(s.name, n))) };
 }
 
 // A company with no Wikidata item: only what its own job posts say.

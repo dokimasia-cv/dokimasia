@@ -9,9 +9,9 @@ test("the latest dated employee count wins over older and undated ones", () => {
 });
 
 test("a company finds its stack and is found by alias, ignoring Inc. and case", () => {
-  const stacks = { "Meta Inc.": { posts: 4, skills: [{ name: "React", posts: 3 }] } };
+  const stacks = { "Meta Inc.": { posts: 4, skills: [{ name: "Meta", posts: 4 }, { name: "React", posts: 3 }] } };
   const c = toCompany("Q380", [{ c: "Q380", label: "Meta Platforms" }], { name: "Meta", aliases: ["Facebook"], sp500: true, stacks, fetchedAt: "2026-12-02" });
-  expect(c.technologies[0].name).toBe("React");
+  expect(c.technologies.map((t) => t.name)).toEqual(["React"]);
   expect(c.stage).toBe("public");
   const all: Company[] = [c];
   expect(findCompany(all, "facebook")?.name).toBe("Meta");
