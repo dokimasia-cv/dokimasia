@@ -9,6 +9,7 @@ import { Alert, Button, Field, FileButton, Input, LINK, Loading, MENU_ITEM, Menu
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
+import { contentKey } from "@/lib/store/original";
 import { parseIssues } from "@/lib/parse/issues";
 import { STAGES } from "@/lib/grade/stage";
 import type { DocType, Resume, Stage } from "@/lib/resume/types";
@@ -95,8 +96,11 @@ export function App() {
   // Keyed by record id, so switching resumes never grades one with another's export.
   const [exported, setExported] = useState<{ id: string; layout?: LayoutFacts; failed?: boolean } | null>(null);
   const recordId = record?.id;
+  // An upload with its PDF kept grades as that PDF until the content is edited; after that, as the export.
+  const unedited = useMemo(() => !!(record?.original && resume && record.originalKey === contentKey(resume)), [record, resume]);
+  const uploadLayout = record?.original && !unedited ? undefined : record?.layout;
   useEffect(() => {
-    if (!resume || !recordId || record?.layout) return;
+    if (!resume || !recordId || uploadLayout) return;
     let live = true;
     const timer = setTimeout(async () => {
       try {
@@ -112,14 +116,14 @@ export function App() {
       live = false;
       clearTimeout(timer);
     };
-  }, [resume, recordId, record?.layout]);
+  }, [resume, recordId, uploadLayout]);
   const mine = exported && exported.id === recordId ? exported : null;
-  const layout = record?.layout ?? mine?.layout;
-  const fromExport = !record?.layout;
+  const layout = uploadLayout ?? mine?.layout;
+  const fromExport = !uploadLayout;
   const exportFailed = fromExport && Boolean(mine?.failed);
 
   // Only uploaded PDFs are checked: a JSON file or an edit is what the person wrote.
-  const issues = useMemo(() => (resume && record?.layout ? parseIssues(resume) : []), [resume, record?.layout]);
+  const issues = useMemo(() => (resume && uploadLayout ? parseIssues(resume) : []), [resume, uploadLayout]);
 
   const job = meta.job;
   const result = useMemo(
@@ -138,6 +142,7 @@ export function App() {
     try {
       let next: Resume;
       let layout: LayoutFacts | undefined;
+      let original: Blob | undefined;
       if (file.name.toLowerCase().endsWith(".json")) {
         if (file.size > MAX_JSON_BYTES) {
           setError("That JSON file is too large to be a resume.");
@@ -155,11 +160,14 @@ export function App() {
           setError(`That PDF is over ${MAX_PDF_BYTES / 1_000_000} MB.`);
           return;
         }
-        const doc = await extractPdf(await file.arrayBuffer());
+        const bytes = await file.arrayBuffer();
+        // Copied before pdf.js reads (and may detach) the buffer.
+        original = new Blob([bytes.slice(0)], { type: "application/pdf" });
+        const doc = await extractPdf(bytes);
         next = pdfToResume(doc);
         layout = layoutFacts(doc);
       }
-      lib.create(next, next.basics.name || file.name.replace(/\.[^.]+$/, ""), layout, file.name);
+      lib.create(next, next.basics.name || file.name.replace(/\.[^.]+$/, ""), layout, file.name, original);
       setTab("grade");
       toast(`read ${file.name}`);
     } catch (e) {
@@ -412,7 +420,7 @@ export function App() {
         )}
         {tab === "edit" && (
           <TabPanel idBase="main" id="edit">
-            <Editor key={record.id} resume={resume} onChange={setResume} result={result} region={region} docType={docType} />
+            <Editor key={record.id} resume={resume} onChange={setResume} result={result} region={region} docType={docType} original={record.original} unedited={unedited} />
           </TabPanel>
         )}
         {tab === "job" && (

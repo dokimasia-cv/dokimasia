@@ -85,6 +85,13 @@ export function cleanResume(raw: unknown): Resume {
   return r;
 }
 
+// The stored PDF is kept only when it is a PDF blob within the upload cap, with its key.
+function keepOriginal(o: Record<string, unknown>): boolean {
+  return typeof Blob !== "undefined" && o.original instanceof Blob && o.original.type === "application/pdf" && o.original.size <= MAX_ORIGINAL_BYTES && typeof o.originalKey === "string" && o.originalKey.length <= 40;
+}
+
+export const MAX_ORIGINAL_BYTES = 20_000_000;
+
 // A stored record, or null when it is not one. IndexedDB is not trusted: other
 // code on the origin, an old version or a damaged profile may have written it.
 export function cleanRecord(raw: unknown): SavedResume | null {
@@ -99,6 +106,7 @@ export function cleanRecord(raw: unknown): SavedResume | null {
     resume: cleanResume(o.resume),
     layout: whole ? layout : undefined,
     sourceFileName: typeof o.sourceFileName === "string" ? o.sourceFileName.slice(0, 255) : undefined,
+    ...(keepOriginal(o) ? { original: o.original as Blob, originalKey: o.originalKey as string } : {}),
     updatedAt: typeof o.updatedAt === "number" && Number.isFinite(o.updatedAt) ? o.updatedAt : 0,
   };
 }

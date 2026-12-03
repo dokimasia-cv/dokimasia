@@ -5,6 +5,7 @@ import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
 import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
 import { cleanResume } from "./guard";
+import { contentKey } from "./original";
 import { registerOffline } from "./offline";
 
 const CURRENT = "dokimasia:current";
@@ -94,8 +95,17 @@ export function useLibrary() {
   );
 
   const create = useCallback(
-    (resume: Resume, name: string, layout?: LayoutFacts, sourceFileName?: string) => {
-      const record: SavedResume = { id: crypto.randomUUID(), name: name.slice(0, 200), resume: cleanResume(resume), layout, sourceFileName, updatedAt: Date.now() };
+    (resume: Resume, name: string, layout?: LayoutFacts, sourceFileName?: string, original?: Blob) => {
+      const clean = cleanResume(resume);
+      const record: SavedResume = {
+        id: crypto.randomUUID(),
+        name: name.slice(0, 200),
+        resume: clean,
+        layout,
+        sourceFileName,
+        ...(original ? { original, originalKey: contentKey(clean) } : {}),
+        updatedAt: Date.now(),
+      };
       save(record, true);
       select(record.id);
       return record;

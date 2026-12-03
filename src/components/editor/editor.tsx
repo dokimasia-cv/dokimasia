@@ -28,6 +28,9 @@ type Props = {
   /** Default to the values stored in the resume's meta. */
   region?: Region;
   docType?: DocType;
+  /** The uploaded PDF, if kept, and whether the content still matches it. */
+  original?: Blob;
+  unedited?: boolean;
 };
 
 function words(r: Resume): number {
@@ -44,7 +47,7 @@ const VIEWS = ["form", "preview"] as const;
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 // Loaded only on the edit tab, so react-pdf stays out of the grader bundle.
-export default function Editor({ resume: saved, onChange, result, region: regionProp, docType: docTypeProp }: Props) {
+export default function Editor({ resume: saved, onChange, result, region: regionProp, docType: docTypeProp, original, unedited }: Props) {
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState(0);
@@ -183,7 +186,12 @@ export default function Editor({ resume: saved, onChange, result, region: region
           </p>
           <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <span className={LABEL}>export</span>
-            <Button busy={exporting} onClick={exportPdf}>pdf</Button>
+            {original && (
+              <Button onClick={() => save(original, "pdf")} title={unedited ? "The PDF you uploaded, with its own formatting" : "The PDF you uploaded, without your edits since"}>
+                {unedited ? "original pdf" : "original (before edits)"}
+              </Button>
+            )}
+            <Button busy={exporting} onClick={exportPdf}>{original ? "template pdf" : "pdf"}</Button>
             <Button onClick={() => save(new Blob([toMarkdown(tidy(resume))], { type: "text/markdown" }), "md")}>markdown</Button>
             <Button onClick={() => save(new Blob([JSON.stringify(tidy(resume), null, 2)], { type: "application/json" }), "json")}>json</Button>
           </div>

@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { grade } from "../grade";
 import { toMarkdown } from "../render/markdown";
+import type { Resume } from "../resume/types";
 import { clamp, cleanRecord, cleanResume } from "./guard";
+import { contentKey } from "./original";
 
 test("clamp drops prototype keys and bounds depth, width and length", () => {
   const hostile = JSON.parse(`{"__proto__":{"polluted":1},"constructor":{"prototype":{"polluted":1}},"a":{"__proto__":{"x":1},"ok":1}}`);
@@ -51,4 +53,20 @@ test("cleanRecord rejects what is not a saved resume and repairs the rest", () =
   });
   const layout = { pages: 2, columns: false, contactInMargin: false, imageOnly: false, hasPhoto: true };
   expect(cleanRecord({ id: "a", name: "n", resume: { basics: {} }, layout, updatedAt: 5 })?.layout).toEqual(layout);
+});
+
+test("a stored original PDF is kept only when it is a PDF with its key", () => {
+  const base = { id: "a", resume: { basics: { name: "A" } } };
+  const pdf = new Blob(["%PDF-1.7"], { type: "application/pdf" });
+  expect(cleanRecord({ ...base, original: pdf, originalKey: "k" })?.original).toBe(pdf);
+  expect(cleanRecord({ ...base, original: pdf })?.original).toBeUndefined();
+  expect(cleanRecord({ ...base, original: new Blob(["<script>"], { type: "text/html" }), originalKey: "k" })?.original).toBeUndefined();
+  expect(cleanRecord({ ...base, original: "not a blob", originalKey: "k" })?.original).toBeUndefined();
+});
+
+test("contentKey ignores settings in meta but not content", () => {
+  const r = { basics: { name: "A" }, work: [{ name: "Acme" }] } as Resume;
+  const k = contentKey(r);
+  expect(contentKey({ ...r, meta: { dokimasia: { region: "uk" } } })).toBe(k);
+  expect(contentKey({ ...r, work: [{ name: "Acme Ltd" }] })).not.toBe(k);
 });

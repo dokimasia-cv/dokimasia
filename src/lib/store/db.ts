@@ -8,6 +8,10 @@ export type SavedResume = {
   resume: Resume;
   layout?: LayoutFacts;
   sourceFileName?: string;
+  /** The uploaded PDF, kept so an unedited resume downloads and grades as the original file. */
+  original?: Blob;
+  /** `contentKey` of the resume as parsed from `original`. Differs once the content is edited. */
+  originalKey?: string;
   updatedAt: number;
 };
 
