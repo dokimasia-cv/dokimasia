@@ -22,7 +22,7 @@ bun scripts/dump-pdf.ts resume.pdf          # raw text items
 bun scripts/dump-pdf.ts resume.pdf lines    # parsed lines with size, bold and cells
 bun scripts/dump-pdf.ts resume.pdf resume   # the JSON Resume it becomes
 bun scripts/dump-pdf.ts resume.pdf grade    # the full grade
-bun scripts/dump-pdf.ts resume.pdf summary  # scores only
+bun scripts/dump-pdf.ts resume.pdf summary  # one line: scores and what was parsed
 ```
 
 ## Before you open a PR
