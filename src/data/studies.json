@@ -752,6 +752,22 @@
     ]
   },
   {
+    "id": "quadlin2018",
+    "authors": [
+      "Quadlin, N."
+    ],
+    "year": 2018,
+    "title": "The Mark of a Woman's Record: Gender and Academic Performance in Hiring",
+    "venue": "American Sociological Review",
+    "doi": "10.1177/0003122418762291",
+    "population": "US entry-level openings, 2,106 applications to 1,053 jobs; GPA, gender and major varied",
+    "finding": "Higher GPA did not raise men's callbacks; women got the most callbacks at a moderate GPA, not a high one.",
+    "direction": "supports keeping GPA a small factor; no large bonus for a high GPA",
+    "rules": [
+      "gpa"
+    ]
+  },
+  {
     "id": "quillian2019",
     "authors": [
       "Quillian, L.",
