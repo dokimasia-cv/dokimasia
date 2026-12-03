@@ -11,6 +11,10 @@ updates:
       # react and react-dom must move together.
       react:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet. Drop this once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   # Keeps the commit-SHA pins in .github/workflows current (and their version comments).
   - package-ecosystem: github-actions
     directory: /
