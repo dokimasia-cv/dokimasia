@@ -1,0 +1,20 @@
+"use client";
+
+import "./globals.css";
+
+// A crash in the root layout itself. Kept plain: the layout's header and fonts are not available here.
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  const detail = error instanceof Error ? error.message : String(error);
+  return (
+    <html lang="en">
+      <body className="mx-auto max-w-prose space-y-3 p-8">
+        <h1 className="text-lg font-semibold">Dokimasia hit an error.</h1>
+        <p>Your saved resumes are still in this browser. Try again, or reload the page.</p>
+        <p className="break-words text-xs">{detail}</p>
+        <button type="button" className="border px-3 py-1" onClick={retry}>
+          try again
+        </button>
+      </body>
+    </html>
+  );
+}

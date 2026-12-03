@@ -9,6 +9,7 @@ import { Alert, Button, Field, FileButton, Input, LINK, Loading, MENU_ITEM, Menu
 import { grade, layoutFacts, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { REGIONS, isRegion } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
+import { parseIssues } from "@/lib/parse/issues";
 import { STAGES } from "@/lib/grade/stage";
 import type { DocType, Resume, Stage } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
@@ -64,6 +65,7 @@ export function App() {
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState<{ variant: string; check: SpellCheck } | null>(null);
+  const [spellFailed, setSpellFailed] = useState(false);
 
   const record = lib.current;
   const resume = record?.resume;
@@ -78,8 +80,12 @@ export function App() {
     if (!resume) return;
     let live = true;
     loadSpell(variant)
-      .then((check) => live && setLoaded({ variant, check }))
-      .catch(() => {});
+      .then((check) => {
+        if (!live) return;
+        setLoaded({ variant, check });
+        setSpellFailed(false);
+      })
+      .catch(() => live && setSpellFailed(true));
     return () => {
       live = false;
     };
@@ -111,6 +117,9 @@ export function App() {
   const layout = record?.layout ?? mine?.layout;
   const fromExport = !record?.layout;
   const exportFailed = fromExport && Boolean(mine?.failed);
+
+  // Only uploaded PDFs are checked: a JSON file or an edit is what the person wrote.
+  const issues = useMemo(() => (resume && record?.layout ? parseIssues(resume) : []), [resume, record?.layout]);
 
   const job = meta.job;
   const result = useMemo(
@@ -237,6 +246,21 @@ export function App() {
             )}
           </label>
           <Alert className="mt-3">{error}</Alert>
+      <Alert className="mt-3">
+        {lib.saveError && (
+          <>
+            Couldn&apos;t save to this browser, so recent changes may be lost when you close the tab. Download the JSON from the edit tab to keep them.
+          </>
+        )}
+      </Alert>
+      {issues.length > 0 && (
+        <div role="status" className="mt-3 border border-warn px-3 py-2">
+          <p>This PDF may not have been read correctly, so the scores may be off. Check it on the edit tab.</p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-muted">
+            {issues.map((i) => <li key={i}>{i}</li>)}
+          </ul>
+        </div>
+      )}
           <p className="mt-4 text-xs text-muted">no resume at hand?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button onClick={loadSample}>try a sample resume</Button>
@@ -324,6 +348,21 @@ export function App() {
       )}
       {busy && <Loading className="mt-3">reading file</Loading>}
       <Alert className="mt-3">{error}</Alert>
+      <Alert className="mt-3">
+        {lib.saveError && (
+          <>
+            Couldn&apos;t save to this browser, so recent changes may be lost when you close the tab. Download the JSON from the edit tab to keep them.
+          </>
+        )}
+      </Alert>
+      {issues.length > 0 && (
+        <div role="status" className="mt-3 border border-warn px-3 py-2">
+          <p>This PDF may not have been read correctly, so the scores may be off. Check it on the edit tab.</p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-muted">
+            {issues.map((i) => <li key={i}>{i}</li>)}
+          </ul>
+        </div>
+      )}
 
       <div className="sticky top-0 z-10 -mx-4 mt-5 flex items-center justify-between gap-4 border-b border-line bg-bg px-4 sm:mx-0 sm:px-0">
         <Tabs idBase="main" label="Resume tools" tabs={tabs} value={tab} onChange={setTab} className="-mb-px" />
@@ -365,7 +404,7 @@ export function App() {
                       </Select>
                     </Field>
                   </div>
-                  {!spell && <Loading className="mt-3 text-xs">loading spell check</Loading>}
+                  {!spell && (spellFailed ? <p className="mt-3 text-xs text-muted">Spell check didn&apos;t load, so spelling isn&apos;t graded.</p> : <Loading className="mt-3 text-xs">loading spell check</Loading>)}
                 </Panel>
               }
             />

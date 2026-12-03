@@ -12,12 +12,23 @@ function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
   return { score: Math.max(0, Math.min(100, Math.round(sum))), findings: scaled };
 }
 
-export function grade(resume: Resume, opts: GradeOptions): GradeResult {
+export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeResult {
   const ctx = buildContext(resume, opts);
   const by: Record<ScoreKey | "flag", Finding[]> = { ats: [], professionalism: [], personality: [], hirability: [], larp: [], flag: [] };
-  for (const r of RULES) {
+  for (const r of rules) {
     if (r.meta.score === "ats" && !ctx.layout) continue;
-    by[r.meta.score].push(...r.run(ctx));
+    // One broken check must not take down the grade: skip it and say so.
+    try {
+      by[r.meta.score].push(...r.run(ctx));
+    } catch {
+      by.flag.push({ id: "check-failed", delta: 0, message: `A check failed to run and was skipped: ${r.meta.title}.`, evidence: r.meta.id });
+    }
+  }
+  let match: GradeResult["match"];
+  try {
+    match = opts.job ? matchScore(ctx, opts.job) : undefined;
+  } catch {
+    by.flag.push({ id: "check-failed", delta: 0, message: "The job match failed to run and was skipped." });
   }
   return {
     stage: ctx.stage,
@@ -26,7 +37,7 @@ export function grade(resume: Resume, opts: GradeOptions): GradeResult {
     personality: total("personality", by.personality, 100 / personalityCeiling(opts.docType, ctx.stage)),
     hirability: total("hirability", by.hirability),
     larp: total("larp", by.larp),
-    match: opts.job ? matchScore(ctx, opts.job) : undefined,
+    match,
     flags: by.flag.map((f) => ({ ...f, delta: 0 })),
   };
 }

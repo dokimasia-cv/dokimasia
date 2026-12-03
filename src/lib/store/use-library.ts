@@ -31,6 +31,8 @@ export function useLibrary() {
   const [items, setItems] = useState<SavedResume[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // Set when the browser refused a write (storage full, private mode): edits since then live only in memory.
+  const [saveError, setSaveError] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pending = useRef<SavedResume | null>(null);
 
@@ -39,7 +41,10 @@ export function useLibrary() {
     clearTimeout(timer.current);
     const record = pending.current;
     pending.current = null;
-    if (record) putResume(record).catch(() => {});
+    if (record)
+      putResume(record)
+        .then(() => setSaveError(false))
+        .catch(() => setSaveError(true));
   }, []);
 
   // A tab that is closed or hidden inside the pause must not lose the last edit.
@@ -64,7 +69,7 @@ export function useLibrary() {
         const saved = readCurrent();
         setCurrentId(all.some((r) => r.id === saved) ? saved : (all[0]?.id ?? null));
       })
-      .catch(() => {})
+      .catch(() => setSaveError(true))
       .finally(() => setReady(true));
   }, []);
 
@@ -114,7 +119,7 @@ export function useLibrary() {
         clearTimeout(timer.current);
         pending.current = null;
       }
-      deleteResume(id).catch(() => {});
+      deleteResume(id).catch(() => setSaveError(true));
       setItems((prev) => {
         const next = prev.filter((r) => r.id !== id);
         if (id === currentId) select(next[0]?.id ?? null);
@@ -124,5 +129,5 @@ export function useLibrary() {
     [currentId, select],
   );
 
-  return { items, current, ready, select, create, update, remove };
+  return { items, current, ready, saveError, select, create, update, remove };
 }

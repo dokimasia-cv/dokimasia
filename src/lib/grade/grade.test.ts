@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Resume } from "../resume/types";
-import { grade } from "./index";
+import { grade, RULES } from "./index";
 import type { GradeOptions, LayoutFacts } from "./types";
 
 const US: GradeOptions = { region: "us", docType: "resume", now: 2026 };
@@ -126,4 +126,11 @@ test("personality reaches 100 on a flawless resume and a flawless CV, and its po
   }
   const weak = grade(base({ basics: { name: "Jane Doe", email: "jane.doe@gmail.com" } }), US).personality;
   expect(weak.score).toBeLessThan(60);
+});
+
+test("a check that throws is skipped and flagged; the rest of the grade still runs", () => {
+  const broken = { ...RULES[0], meta: { ...RULES[0].meta, score: "professionalism" as const }, run: () => { throw new Error("boom"); } };
+  const r = grade(base(), US, [broken, ...RULES.slice(1)]);
+  expect(r.flags.some((f) => f.id === "check-failed" && f.message.includes(RULES[0].meta.title))).toBe(true);
+  expect(r.professionalism.score).toBeGreaterThan(0);
 });
