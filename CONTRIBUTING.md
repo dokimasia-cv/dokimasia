@@ -15,6 +15,16 @@ bun dev
 
 The site runs at http://localhost:3000. The portfolio check and AI review stay off unless you run your own Worker; see [worker/README.md](worker/README.md).
 
+To see how the parser and grader read a PDF without the browser:
+
+```sh
+bun scripts/dump-pdf.ts resume.pdf          # raw text items
+bun scripts/dump-pdf.ts resume.pdf lines    # parsed lines with size, bold and cells
+bun scripts/dump-pdf.ts resume.pdf resume   # the JSON Resume it becomes
+bun scripts/dump-pdf.ts resume.pdf grade    # the full grade
+bun scripts/dump-pdf.ts resume.pdf summary  # scores only
+```
+
 ## Before you open a PR
 
 ```sh
