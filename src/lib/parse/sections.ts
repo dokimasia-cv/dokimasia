@@ -15,12 +15,12 @@ export type SectionName =
   | "other";
 
 const NAMES: [SectionName, string[]][] = [
-  ["summary", ["summary", "profile", "about", "about me", "professional summary", "objective", "bio"]],
-  ["work", ["experience", "work experience", "professional experience", "career", "employment", "work history", "employment history", "relevant experience", "technical experience", "research experience", "industry experience", "internships"]],
+  ["summary", ["summary", "profile", "about", "about me", "professional summary", "objective", "bio", "background", "background information", "personal statement", "personal profile"]],
+  ["work", ["experience", "work experience", "professional experience", "career", "employment", "work history", "employment history", "relevant experience", "technical experience", "research experience", "industry experience", "internships", "prior experience", "previous experience", "earlier experience", "earlier roles"]],
   ["education", ["education", "academics", "academic background"]],
   ["skills", ["skills", "technical skills", "technologies", "tech stack", "core skills", "competencies", "tools", "programming skills", "skills & tools", "technical proficiencies", "languages and technologies", "skills summary"]],
   ["projects", ["projects", "select projects", "selected projects", "personal projects", "side projects", "open source", "portfolio", "technical projects", "academic projects"]],
-  ["certificates", ["certifications", "certificates", "licenses", "licenses & certifications"]],
+  ["certificates", ["certifications", "certificates", "certification", "licenses", "licenses & certifications", "certifications & training", "certification training", "certifications training", "certifications and training"]],
   ["awards", ["awards", "honors", "achievements", "honors & awards", "awards & honors", "honors and awards", "awards and honors"]],
   ["languages", ["languages", "spoken languages"]],
   ["interests", ["interests", "hobbies"]],
@@ -43,17 +43,31 @@ function normalise(text: string): string {
 // "Selected Honors", "Relevant Coursework": a qualifier in front of a known name.
 const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|other|recent)\s+/i;
 
+// "Software Development Skills", "Additional/Infrastructure Skills": a short heading ending in "skills".
+const SKILLS_TAIL = /^[\p{L}/&+ -]{0,40}\bskills$/iu;
+
 function lookup(text: string): SectionName | undefined {
-  return LOOKUP.get(normalise(text)) ?? LOOKUP.get(normalise(text.trim().replace(QUALIFIER, "")));
+  const t = text.trim();
+  return LOOKUP.get(normalise(t)) ?? LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ?? (SKILLS_TAIL.test(t) ? "skills" : undefined);
 }
+
+const styled = (text: string, bold: boolean, size: number, bodySize: number) => {
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  const upper = letters.length > 0 && letters === letters.toUpperCase();
+  return bold || upper || size > bodySize + 0.5;
+};
 
 export function headingName(line: Line, bodySize: number): SectionName | null {
   if (line.cells.length !== 1) return null;
   const name = lookup(line.text);
-  if (!name) return null;
-  const letters = line.text.replace(/[^A-Za-z]/g, "");
-  const upper = letters.length > 0 && letters === letters.toUpperCase();
-  return line.bold || upper || line.size > bodySize + 0.5 ? name : null;
+  return name && styled(line.text, line.bold, line.size, bodySize) ? name : null;
+}
+
+// Two headings side by side ("Certification ║ Education"): each names a column of the rows below.
+function headingPair(line: Line, bodySize: number): [SectionName, SectionName] | null {
+  if (line.cells.length !== 2) return null;
+  const names = line.cells.map((c) => (styled(c.text, c.bold, c.size, bodySize) ? lookup(c.text) : undefined));
+  return names[0] && names[1] ? [names[0], names[1]] : null;
 }
 
 // Most common size, weighted by text length.
@@ -71,13 +85,34 @@ export type Sections = { header: Line[]; sections: { name: SectionName; lines: L
 export function splitSections(lines: Line[]): Sections {
   const size = bodySize(lines);
   const out: Sections = { header: [], sections: [] };
+  // Set while under a pair of headings: cells left of `at` go to `left`, the rest to `right`.
+  let split: { left: Line[]; right: Line[]; at: number } | undefined;
   for (const line of lines) {
     const name = headingName(line, size);
-    if (name) out.sections.push({ name, lines: [] });
-    else if (out.sections.length) out.sections[out.sections.length - 1].lines.push(line);
+    const pair = name ? null : headingPair(line, size);
+    if (name) {
+      out.sections.push({ name, lines: [] });
+      split = undefined;
+    } else if (pair) {
+      const left = { name: pair[0], lines: [] as Line[] };
+      const right = { name: pair[1], lines: [] as Line[] };
+      out.sections.push(left, right);
+      split = { left: left.lines, right: right.lines, at: (line.cells[0].x + line.cells[1].x) / 2 };
+    } else if (split) {
+      const at = split.at;
+      const left = line.cells.filter((c) => c.x < at);
+      const right = line.cells.filter((c) => c.x >= at);
+      if (left.length) split.left.push(part(line, left));
+      if (right.length) split.right.push(part(line, right));
+    } else if (out.sections.length) out.sections[out.sections.length - 1].lines.push(line);
     else out.header.push(line);
   }
   return out;
+}
+
+function part(line: Line, cells: Line["cells"]): Line {
+  if (cells.length === line.cells.length) return line;
+  return { ...line, cells, text: cells.map((c) => c.text).join(" "), x: cells[0].x, size: Math.max(...cells.map((c) => c.size)), bold: cells.every((c) => c.bold) };
 }
 
 export function isKnownHeading(text: string): boolean {

@@ -1,7 +1,7 @@
 import { liftEmphasis } from "../render/emphasis";
 import type { PdfDoc } from "../pdf/types";
 import type { Education, Project, Resume, SectionKey, Skill, Volunteer, Work } from "../resume/types";
-import { parseDateRange, type DateRange } from "./dates";
+import { parseDateRange, withoutDates, type DateRange } from "./dates";
 import { splitColumns } from "./columns";
 import { toLines, type Line } from "./lines";
 import { bodySize, splitSections } from "./sections";
@@ -34,16 +34,18 @@ function basicsFrom(header: Line[], resume: Resume, size: number) {
   const basics = resume.basics;
   if (!header.length) return;
   const nameLine = header.reduce((a, b) => (b.size > a.size ? b : a));
-  basics.name = clean(nameLine.cells[0].text);
+  // The name is the largest cell on that line: it can sit right of a contact cell ("Telephone: ... | Name").
+  const nameIndex = nameLine.cells.reduce((best, c, i) => (c.size > nameLine.cells[best].size ? i : best), 0);
+  basics.name = clean(nameLine.cells[nameIndex].text);
 
   const summary: string[] = [];
   for (const full of header) {
     // The name line can carry contact cells too (sb2nov: "Name | Email: ...").
-    const line = full === nameLine ? { ...full, cells: full.cells.slice(1) } : full;
+    const line = full === nameLine ? { ...full, cells: full.cells.filter((_, i) => i !== nameIndex) } : full;
     if (!line.cells.length) continue;
     const parts = line.cells
       .flatMap((c) => c.text.split(/\s+[|•·]\s+|\s{2,}/))
-      .map((p) => clean(p).replace(/^(?:e-?mail|mobile|phone|tel|cell|web(?:site)?|portfolio)\s*:\s*/i, ""))
+      .map((p) => clean(p).replace(/^(?:e-?mail|mobile|phone|tel(?:ephone)?|cell|web(?:site)?|portfolio)\s*:\s*/i, ""))
       .filter(Boolean);
     const contact = parts.some((p) => EMAIL.test(p) || urlOf(p) || PHONE.test(p));
     if (contact) {
@@ -64,9 +66,12 @@ function basicsFrom(header: Line[], resume: Resume, size: number) {
         else basics.location ??= { address: p };
       }
     } else if (!basics.label && line.size >= size && summary.length === 0) {
-      const [label, ...after] = line.cells[0].text.split(/\s+·\s+/);
+      // The title can be any cell ("24 High St, Town | Senior Engineer"): prefer the one that reads like a job.
+      const roleAt = line.cells.findIndex((c) => ROLE.test(c.text));
+      const at = roleAt > 0 && !ROLE.test(line.cells[0].text) ? roleAt : 0;
+      const [label, ...after] = line.cells[at].text.split(/\s+·\s+/);
       basics.label = clean(label);
-      const rest = [...after, ...line.cells.slice(1).map((c) => c.text)].map(clean).filter(Boolean);
+      const rest = [...after, ...line.cells.filter((_, i) => i !== at).map((c) => c.text)].map(clean).filter(Boolean);
       if (rest.length) basics.location ??= { address: rest.join(", ") };
     } else {
       summary.push(line.text);
@@ -85,11 +90,14 @@ function isSubheading(line: Line): boolean {
 const LOCATION = /^(?:remote|hybrid|\p{Lu}[\p{L} .'-]+,\s*(?:\p{Lu}{2}|\p{Lu}[\p{L}.]+(?: \p{Lu}\p{Ll}+)*))$/u;
 const DURATION = /^\d+\s+(?:years?|yrs?|months?|mos?)(?:\s+\d+\s+(?:months?|mos?))?$/i;
 const DEGREE_PREFIX = /^(PhD|Ph\.D\.|MSc|MS|M\.S\.|MBA|MA|BSc|BS|B\.S\.|BA|BEng|MEng|AS|AA)\s+(.+)$/;
-const ROLE = /\b(?:engineer|developer|intern|assistant|specialist|manager|analyst|lead|consultant|founder|co-founder|designer|scientist|researcher|director|associate|architect|administrator|technician|cto|ceo|officer|contractor|programmer|tutor|teacher|volunteer|fellow)\b/i;
+const ROLE = /\b(?:engineer|developer|intern|apprentice|trainee|assistant|specialist|manager|analyst|lead|consultant|founder|co-founder|designer|scientist|researcher|director|associate|architect|administrator|technician|cto|ceo|officer|contractor|programmer|tutor|teacher|volunteer|fellow)\b/i;
+// "Tech Utilised: ...", "Stack: ...": a labelled line inside an entry, not a new entry.
+const LABELLED = /^[\p{L} /&]{2,25}:\s/u;
 const INSTITUTION = /\b(?:university|college|school|institute|academy|polytechnic|centre|center)\b/i;
 
 // date: a range found on a bullet line (RenderCV puts dates beside the first bullet).
-type Entry = { heads: Line[]; body: Line[]; date?: DateRange };
+// sameEmployer: a "- Title dates" line under an entry, a later role at the same employer.
+type Entry = { heads: Line[]; body: Line[]; date?: DateRange; sameEmployer?: boolean };
 
 const endsInLocation = (l: Line) => l.cells.length >= 2 && LOCATION.test(clean(l.cells[l.cells.length - 1].text));
 
@@ -102,8 +110,7 @@ function headFields(entry: Entry) {
     const d = dateCell(line);
     if (d && !range) range = d.range;
     line.cells.forEach((c, i) => {
-      if (d && i === d.index) return;
-      const t = clean(c.text);
+      const t = clean(d && i === d.index ? withoutDates(c.text.replace(BULLET, "")) : c.text);
       if (!t) return;
       if (LOCATION.test(t) && i > 0 && i === line.cells.length - 1) location ??= t;
       else fields.push(t);
@@ -133,6 +140,11 @@ function entries(lines: Line[]): Entry[] {
     }
     // sb2nov-style headers start with a bullet but end in a location: still a header.
     if (BULLET.test(line.text) && !endsInLocation(line)) {
+      const own = dateCell(line);
+      if (own?.range.start && last?.heads.some((h) => dateCell(h)) && ROLE.test(line.text) && line.text.length < 90) {
+        out.push({ heads: [line], body: [], sameEmployer: true });
+        continue;
+      }
       // Dates beside a bullet belong to the entry, not a new one.
       const d = dateCell(line);
       if (last && d && !last.date && !last.heads.some((h) => dateCell(h))) last.date = d.range;
@@ -140,10 +152,17 @@ function entries(lines: Line[]): Entry[] {
       else out.push({ heads: [line], body: [] });
       continue;
     }
+    // Company, title and dates each on their own line: the dates close the head, not open a new entry.
+    const d = line.cells.length === 1 ? dateCell(line) : null;
+    if (d && withoutDates(line.text).length <= 30 && last && !last.date && !last.heads.some((h) => dateCell(h)) && last.body.length <= 1 && last.body.every((l) => !BULLET.test(l.text) && l.text.length < 60)) {
+      last.heads.push(...last.body, line);
+      last.body = [];
+      continue;
+    }
     const starts =
       dateCell(line) ||
       endsInLocation(line) ||
-      (line.bold && !isSubheading(line) && line.cells[0].text.length < 80 && (!last || last.body.length > 0 || last.heads.length > 1));
+      (line.bold && !isSubheading(line) && !LABELLED.test(line.text) && line.cells[0].text.length < 80 && (!last || last.body.length > 0 || last.heads.length > 1));
     if (starts) out.push({ heads: [line], body: [] });
     else if (last) last.body.push(line);
     else out.push({ heads: [line], body: [] });
@@ -190,6 +209,12 @@ function splitRole(text: string): [string, string | undefined] {
     if (ROLE.test(c[2]) && !ROLE.test(c[1])) return [c[2].trim(), c[1].trim()];
     if (ROLE.test(c[1]) && !ROLE.test(c[2])) return [c[1].trim(), c[2].trim()];
   }
+  // "Acme Ltd- Software Engineer" or "Engineer - Acme".
+  const d = text.match(/^(.+?)\s*[-–—]\s+(.+)$/);
+  if (d) {
+    if (ROLE.test(d[2]) && !ROLE.test(d[1])) return [d[2].trim(), d[1].trim()];
+    if (ROLE.test(d[1]) && !ROLE.test(d[2])) return [d[1].trim(), d[2].trim()];
+  }
   return [text, undefined];
 }
 
@@ -200,6 +225,13 @@ function workFrom(lines: Line[]): Work[] {
   let parent: { work: Work; x: number } | undefined;
   for (const entry of entries(lines)) {
     const work = workEntry(entry);
+    if (entry.sameEmployer && out.length) {
+      const prev = out[out.length - 1];
+      work.position = [work.position, work.name].filter(Boolean).join(" ");
+      work.name = prev.name;
+      out.push(work);
+      continue;
+    }
     const x = entry.heads[0].x;
     if (Object.keys(work).length <= 1) {
       const host = out[out.length - 1];
@@ -222,7 +254,8 @@ function workFrom(lines: Line[]): Work[] {
 
 function workEntry(entry: Entry): Work {
   const { body } = entry;
-  const { range, location, fields } = headFields(entry);
+  const { range, fields } = headFields(entry);
+  let { location } = headFields(entry);
   const work: Work = {};
   const [a, b] = splitRole(fields[0] ?? "");
   if (b) {
@@ -236,6 +269,12 @@ function workEntry(entry: Entry): Work {
   } else {
     work.name = a;
   }
+  // "Nexus AI – San Francisco, CA": a trailing location after a dash.
+  const tail = work.name?.match(/^(.+?)\s+[–—-]\s+(.+)$/);
+  if (tail && LOCATION.test(tail[2])) {
+    work.name = tail[1];
+    location ??= tail[2];
+  }
   if (location) work.location = location;
   if (range) {
     work.startDate = range.start;
@@ -248,7 +287,29 @@ function workEntry(entry: Entry): Work {
   return work;
 }
 
+// Undated blocks that each end in a bold institution ("Completed / BSc - Digital Solutions / **BPP**").
+const STATUS = /^(?:partially\s+)?(?:completed|achieved|ongoing|in progress)\b\s*/i;
+function closedBlocks(lines: Line[]): Education[] | null {
+  if (lines.some((l) => dateCell(l)) || !lines.length || !lines[lines.length - 1].bold) return null;
+  const out: Education[] = [];
+  let block: string[] = [];
+  for (const l of lines) {
+    if (!l.bold) {
+      block.push(clean(l.text));
+      continue;
+    }
+    const notes = block.map((t) => t.replace(STATUS, "").replace(/^\(.*\)$/, "").trim()).filter(Boolean);
+    const edu: Education = { institution: clean(l.text) };
+    if (notes[0]) edu.studyType = notes[0];
+    out.push(edu);
+    block = [];
+  }
+  return out;
+}
+
 function educationFrom(lines: Line[]): Education[] {
+  const blocks = closedBlocks(lines);
+  if (blocks) return blocks;
   return entries(lines).map((entry) => {
     const { range, fields } = headFields(entry);
     // "PhD Princeton University" -> "PhD", "Princeton University".
@@ -282,13 +343,26 @@ function educationFrom(lines: Line[]): Education[] {
   });
 }
 
+// "-React, Next.js" under "• Frontend": dash lines are the items of the bullet above.
+const DASH_ITEM = /^\s*[-–]\s*/;
+const keyword = (k: string) => clean(k.replace(DASH_ITEM, "").replace(/\s+etc\.?$/i, ""));
+
 function skillsFrom(lines: Line[]): Skill[] {
   const out: Skill[] = [];
-  for (const line of lines) {
+  for (const [i, line] of lines.entries()) {
     let name: string | undefined;
     let items: string[];
     const colon = line.text.match(/^([^:|]{2,30}):\s*(.+)$/);
-    if (colon) {
+    const label = /^[•●▪◦‣]\s*/.test(line.text) && DASH_ITEM.test(lines[i + 1]?.text ?? "");
+    if (label) {
+      out.push({ name: clean(line.text.replace(BULLET, "")), keywords: [] });
+      continue;
+    } else if (DASH_ITEM.test(line.text) && out.length) {
+      items = line.text.replace(DASH_ITEM, "").split(/\s*[,|•·;]\s*/);
+    } else if (/^\(.*\)$/.test(line.text.trim())) {
+      // A wrapped parenthetical ("(Chrome Extensions)") belongs to the item above.
+      continue;
+    } else if (colon) {
       name = colon[1].trim();
       items = colon[2].split(/\s*[,|•·;]\s*/);
     } else if (line.cells.length > 2 && line.cells[0].bold) {
@@ -297,13 +371,13 @@ function skillsFrom(lines: Line[]): Skill[] {
     } else {
       items = line.text.split(/\s*[,|•·;]\s*/);
     }
-    const keywords = items.map(clean).filter((k) => k && k.length < 40);
+    const keywords = items.map(keyword).filter((k) => k && k.length < 40);
     if (!keywords.length) continue;
     const prev = out[out.length - 1];
     if (!name && prev) prev.keywords!.push(...keywords);
     else out.push({ name, keywords });
   }
-  return out;
+  return out.filter((g) => g.keywords?.length || g.name);
 }
 
 const LIST_LINE = /^[\w.+#/ -]{1,25}(?:,\s*[\w.+#/ -]{1,25}){2,}$/;
@@ -336,6 +410,22 @@ function projectsFrom(lines: Line[]): Project[] {
     if (!project.url && urls[0]) project.url = urls[0];
     return project;
   });
+}
+
+// With bullets, each bullet is a certificate and the lines under it add its date.
+function certificatesFrom(lines: Line[]): { name: string; date?: string }[] {
+  if (!lines.some((l) => BULLET.test(l.text))) return lines.map((l) => ({ name: clean(l.cells[0].text) })).filter((c) => c.name);
+  const out: { name: string; date?: string }[] = [];
+  for (const l of lines) {
+    if (BULLET.test(l.text)) out.push({ name: clean(l.text.replace(BULLET, "")) });
+    else {
+      const last = out[out.length - 1];
+      const date = l.text.match(/\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{4}-\d{2}\b|\b\d{1,2}\/\d{4}\b/)?.[0];
+      const range = date ? parseDateRange(date) : null;
+      if (last && range?.start && !last.date) last.date = range.start;
+    }
+  }
+  return out;
 }
 
 export function pdfToResume(doc: PdfDoc): Resume {
@@ -377,7 +467,7 @@ export function linesToResume(lines: Line[]): Resume {
         resume.languages = body.flatMap((l) => l.text.split(/\s*[,|•·]\s*/)).filter(Boolean).map((language) => ({ language }));
         break;
       case "certificates":
-        resume.certificates = body.map((l) => ({ name: l.cells[0].text }));
+        (resume.certificates ??= []).push(...certificatesFrom(body));
         break;
       case "awards":
         resume.awards = body.map((l) => ({ title: l.cells[0].text }));

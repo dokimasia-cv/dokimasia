@@ -2,7 +2,7 @@ export type DateRange = { start?: string; end?: string; current: boolean };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MONTH = `(?:${MONTHS.join("|")})[a-z]*\\.?`;
-const POINT = `(?:\\d{4}-\\d{2}|\\d{1,2}/\\d{4}|${MONTH}\\s+\\d{4}|\\d{4})`;
+const POINT = `(?:\\d{4}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}/\\d{4}|${MONTH}\\s+\\d{4}|\\d{4})`;
 const OPEN = "(?:present|current|now|ongoing|today)";
 const RANGE = new RegExp(`(${POINT})\\s*(?:[-–—]|to)\\s*(${POINT}|${OPEN})`, "i");
 // "Mar. 2010 Aug. 2017": two month-year points with no separator (Awesome-CV).
@@ -13,6 +13,12 @@ function toIso(s: string): string {
   const t = s.trim().toLowerCase();
   let m = t.match(/^(\d{4})-(\d{2})$/);
   if (m) return `${m[1]}-${m[2]}`;
+  // 26/08/2025: day first (UK, EU) unless only month-first can be valid (08/26/2025).
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    const month = Number(m[2]) > 12 ? m[1] : m[2];
+    return `${m[3]}-${month.padStart(2, "0")}`;
+  }
   m = t.match(/^(\d{1,2})\/(\d{4})$/);
   if (m) return `${m[2]}-${m[1].padStart(2, "0")}`;
   m = t.match(/^([a-z]+)\.?\s+(\d{4})$/);
@@ -38,4 +44,10 @@ export function parseDateRange(s: string): DateRange | null {
 export function yearOf(iso?: string): number | undefined {
   const y = iso ? Number(iso.slice(0, 4)) : NaN;
   return Number.isFinite(y) ? y : undefined;
+}
+
+// The text around a date range, for one-line entries ("Acme- Engineer 01/2022-06/2022 (note)").
+export function withoutDates(s: string): string {
+  const r = s.match(RANGE) ?? s.match(BARE);
+  return r ? (s.slice(0, r.index) + " " + s.slice((r.index ?? 0) + r[0].length)).replace(/\s+/g, " ").trim() : s;
 }
