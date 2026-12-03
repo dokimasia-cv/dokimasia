@@ -7,6 +7,8 @@ export type PdfItem = {
   w: number;
   size: number;
   bold: boolean;
+  /** Font name as the PDF gives it, e.g. "BCDEEE+Calibri-Bold". */
+  font?: string;
   page: number;
 };
 

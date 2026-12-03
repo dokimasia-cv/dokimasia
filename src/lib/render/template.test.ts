@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Resume } from "../resume/types";
 import { sectionOrder } from "../resume/validate";
+import { fontFamily } from "./from-pdf";
 import { parseTemplate, PRESETS, presetsFor, templateHash, templateMeta, templateOf } from "./template";
 
 test("every preset passes its own validation", () => {
@@ -51,4 +52,12 @@ test("the academic CV leads with education unless the person set an order", () =
   expect(sectionOrder(cv)[0]).toBe("education");
   cv.meta!.dokimasia!.sectionOrder = ["work"];
   expect(sectionOrder(cv)[0]).toBe("work");
+});
+
+test("upload fonts map to the nearest standard family", () => {
+  expect(fontFamily("UJPAAF+CMBX12")).toBe("times");
+  expect(fontFamily("XCharter-Roman")).toBe("times");
+  expect(fontFamily("ABCDEF+Calibri")).toBe("helvetica");
+  expect(fontFamily("Courier-Bold")).toBe("courier");
+  expect(fontFamily("CMSY10")).toBe("helvetica");
 });

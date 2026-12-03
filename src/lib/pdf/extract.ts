@@ -104,6 +104,7 @@ async function read(pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promi
         w: raw.width,
         size: Math.hypot(a, b),
         bold: BOLD.test(fontName),
+        font: fontName.slice(0, 80),
         page: p,
       });
     }

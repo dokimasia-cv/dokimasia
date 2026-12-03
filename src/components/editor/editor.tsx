@@ -11,7 +11,8 @@ import { wordCount } from "@/lib/grade/text";
 import { download, slug } from "@/lib/render/download";
 import { toMarkdown } from "@/lib/render/markdown";
 import { ResumePdf } from "@/lib/render/pdf";
-import { PRESETS, presetsFor, templateMeta, templateOf } from "@/lib/render/template";
+import { PRESETS, presetsFor, templateMeta, templateOf, type Template } from "@/lib/render/template";
+import { TemplatePanel } from "./template-panel";
 import type { DocType, Region, Resume } from "@/lib/resume/types";
 import { countUnder, HelpContext, indexFindings, type EditorHelp } from "./context";
 import { FixPanel } from "./fix-panel";
@@ -140,10 +141,12 @@ export default function Editor({ resume: saved, onChange, result, region: region
   }
 
   const template = templateOf(resume);
-  async function pickTemplate(id: string) {
-    if (!Object.hasOwn(PRESETS, id)) return;
-    const ref = await templateMeta(PRESETS[id]);
+  async function applyTemplate(t: Template) {
+    const ref = await templateMeta(t);
     update((r) => ({ ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, template: ref } } }), true);
+  }
+  function pickTemplate(id: string) {
+    if (Object.hasOwn(PRESETS, id)) void applyTemplate(PRESETS[id]);
   }
 
   const name = slug(resume.basics.name);
@@ -195,7 +198,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
           </p>
           <label className="flex items-center gap-2 sm:ml-auto">
             <span className={LABEL}>{docType === "cv" ? "cv template" : "resume template"}</span>
-            <Select value={template.id} onChange={(e) => void pickTemplate(e.target.value)}>
+            <Select value={template.id} onChange={(e) => pickTemplate(e.target.value)}>
               {template.id === "custom" && <option value="custom">{template.name}</option>}
               {presetsFor(docType).map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
@@ -214,6 +217,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
             <Button onClick={() => save(new Blob([JSON.stringify(tidy(resume), null, 2)], { type: "application/json" }), "json")}>json</Button>
           </div>
         </div>
+        <TemplatePanel template={template} docType={docType} original={original} onChange={(t) => void applyTemplate(t)} />
         <p role="status" className="sr-only">{said}</p>
         <Alert className="mt-3">{error}</Alert>
 
