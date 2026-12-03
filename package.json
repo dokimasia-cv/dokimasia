@@ -24,19 +24,19 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/bun": "^1.4.5",
     "@types/mdx": "^2.0.14",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/nspell": "^2.1.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dictionary-en": "^4.0.0",
     "dictionary-en-gb": "^3.0.0",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tailwindcss": "4.3.5",
+    "typescript": "^7"
   },
   "packageManager": "bun@1.4.2",
   "ignoreScripts": [
