@@ -44,7 +44,7 @@ function takeaway(result: GradeResult) {
   return rows;
 }
 
-export function Scores({ result }: { result: GradeResult }) {
+export function Scores({ result, fromExport }: { result: GradeResult; fromExport?: boolean }) {
   const summary = takeaway(result);
   return (
     <div>
@@ -59,7 +59,7 @@ export function Scores({ result }: { result: GradeResult }) {
                 <dt className="min-w-0">
                   {label}
                   <span className="block text-xs text-muted">
-                    {s ? hint : "needs a pdf upload"}
+                    {!s ? "reading the exported pdf" : key === "ats" && fromExport ? "graded on the exported pdf; upload yours to check it" : hint}
                   </span>
                 </dt>
                 <dd className="flex shrink-0 items-baseline gap-2">

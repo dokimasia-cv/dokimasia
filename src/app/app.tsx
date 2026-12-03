@@ -85,10 +85,32 @@ export function App() {
     };
   }, [resume, variant]);
 
+  // No uploaded PDF: grade the layout of the PDF the editor exports, refreshed after a pause in editing.
+  const [exported, setExported] = useState<{ resume: Resume; layout: LayoutFacts } | null>(null);
+  useEffect(() => {
+    if (!resume || record?.layout) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      try {
+        const [{ exportLayout }, { tidy }] = await Promise.all([import("@/lib/pdf/export-layout"), import("@/components/editor/form")]);
+        const layout = await exportLayout(tidy(resume));
+        if (live) setExported({ resume, layout });
+      } catch {
+        // The ATS score stays n/a.
+      }
+    }, 600);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [resume, record?.layout]);
+  const layout = record?.layout ?? (exported && resume ? exported.layout : undefined);
+  const fromExport = !record?.layout;
+
   const job = meta.job;
   const result = useMemo(
-    () => (resume ? grade(resume, { region, docType, stage, layout: record?.layout, spell, job }) : null),
-    [resume, region, docType, stage, record?.layout, spell, job],
+    () => (resume ? grade(resume, { region, docType, stage, layout, spell, job }) : null),
+    [resume, region, docType, stage, layout, spell, job],
   );
 
   const setResume = (next: Resume) => lib.update({ resume: next });
@@ -307,6 +329,7 @@ export function App() {
         {tab === "grade" && (
           <TabPanel idBase="main" id="grade">
             <GradeView
+              fromExport={fromExport}
               onEdit={() => setTab("edit")}
               resume={resume}
               result={result}

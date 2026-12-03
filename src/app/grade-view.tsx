@@ -15,7 +15,7 @@ import { parseResumeJson } from "@/lib/resume/validate";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({ resume, result, onChange, controls, onEdit }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void }) {
+export function GradeView({ resume, result, onChange, controls, onEdit, fromExport }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void; /** The ATS layout checks ran on Dokimasia's own PDF export. */ fromExport?: boolean }) {
   const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
@@ -58,7 +58,7 @@ export function GradeView({ resume, result, onChange, controls, onEdit }: { resu
     <div className="grid gap-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <div className="space-y-8 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
         <Panel title="scores">
-          <Scores result={result} />
+          <Scores result={result} fromExport={fromExport} />
         </Panel>
         {controls}
       </div>
