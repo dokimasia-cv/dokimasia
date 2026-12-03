@@ -1,6 +1,6 @@
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { DocType } from "../resume/types";
-import { parseTemplate, PRESETS, type FontId, type Template } from "./template";
+import { parseTemplate, PRESETS, type FontId, type Template } from "@dokimasia/render";
 
 // A custom template that comes close to an uploaded PDF: page size, margins, body
 // size, font family, header alignment and spacing. Colours, borders, columns and

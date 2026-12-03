@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import type { DocType } from "@/lib/resume/types";
-import { FONTS, parseTemplate, type Template } from "@/lib/render/template";
+import { FONTS, parseTemplate, type Template } from "@dokimasia/render";
 
 type Props = {
   template: Template;

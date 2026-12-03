@@ -5,6 +5,7 @@
     "": {
       "name": "dokimasia",
       "dependencies": {
+        "@dokimasia/render": "^0.1.0",
         "@mdx-js/loader": "^3.1.1",
         "@next/mdx": "16.5.0",
         "@react-pdf/renderer": "^4.9.2",
@@ -74,6 +75,8 @@
     "@cacheable/memory": ["@cacheable/memory@2.2.0", "", { "dependencies": { "@cacheable/utils": "^2.5.0", "@keyv/bigmap": "^1.3.1", "hookified": "^1.15.1", "keyv": "^5.6.0" } }, "sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ=="],
 
     "@cacheable/utils": ["@cacheable/utils@2.5.0", "", { "dependencies": { "hashery": "^1.5.1", "keyv": "^5.6.0" } }, "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA=="],
+
+    "@dokimasia/render": ["@dokimasia/render@0.1.0", "", { "peerDependencies": { "@react-pdf/renderer": "^4.3.0", "react": "^18.2.0 || ^19.0.0" } }, "sha512-lmPeHZOot7opgfFW8S24tjbJ7YVwqr3TNppOhQe9mxlmBmFMGNbtohnQv5iCSeQbf46o5k0KuS51XDyC5kcw0A=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 

@@ -4,7 +4,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { extractWith } from "../src/lib/pdf/extract";
 import { pdfToResume } from "../src/lib/parse/to-resume";
-import { ResumePdf } from "../src/lib/render/pdf";
+import { ResumePdf } from "@dokimasia/render";
 import type { Resume } from "../src/lib/resume/types";
 
 const [input, out] = process.argv.slice(2);

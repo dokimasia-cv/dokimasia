@@ -117,7 +117,7 @@ export type Resume = {
       /** Target job for the match score: a snapshot listing or a pasted description. */
       job?: import("../jobs/types").JobTarget;
       /** The look the PDF export uses. Custom templates carry their spec; the hash says if two exports match. */
-      template?: import("../render/template").TemplateRef;
+      template?: import("@dokimasia/render").TemplateRef;
     };
     [key: string]: unknown;
   };

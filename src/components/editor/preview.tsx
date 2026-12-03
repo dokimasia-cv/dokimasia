@@ -4,7 +4,7 @@ import { pdf } from "@react-pdf/renderer";
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/panel";
 import { Alert, Loading, Skeleton, Spinner, cx } from "@/components/ui";
-import { ResumePdf } from "@/lib/render/pdf";
+import { ResumePdf } from "@dokimasia/render";
 import type { Resume } from "@/lib/resume/types";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
