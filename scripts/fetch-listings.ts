@@ -2,7 +2,7 @@
 // and each company's stack (skills named across all its engineering posts) into
 // scripts/data/stacks.json for fetch-companies.ts. Keyless read endpoints meant for career pages.
 // Run: bun scripts/fetch-listings.ts && bun scripts/fetch-companies.ts
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extractRequirements, htmlToText } from "../src/lib/jobs/extract";
 import type { JobListing } from "../src/lib/jobs/types";
 import { safeHref } from "../src/lib/portfolio/url";
@@ -95,13 +95,19 @@ for (const [slug, company] of LEVER) {
 
 // A skill counts toward a company's stack once it is named in 2+ posts, or in any post when there are few.
 mkdirSync("scripts/data", { recursive: true });
-const stackOut = Object.fromEntries(
-  [...stacks].map(([company, { posts, skills }]) => [
-    company,
-    { posts, fetchedAt, skills: [...skills].filter(([, n]) => n >= Math.min(2, posts)).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, posts: n })) },
-  ]),
-);
-writeFileSync("scripts/data/stacks.json", `${JSON.stringify(stackOut, null, 1)}\n`);
+// A board that failed this run keeps its last stack (with its own fetchedAt) instead of dropping out.
+const STACKS = "scripts/data/stacks.json";
+const previous: Record<string, unknown> = existsSync(STACKS) ? JSON.parse(readFileSync(STACKS, "utf8")) : {};
+const stackOut = {
+  ...previous,
+  ...Object.fromEntries(
+    [...stacks].map(([company, { posts, skills }]) => [
+      company,
+      { posts, fetchedAt, skills: [...skills].filter(([, n]) => n >= Math.min(2, posts)).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, posts: n })) },
+    ]),
+  ),
+};
+writeFileSync(STACKS, `${JSON.stringify(stackOut, null, 1)}\n`);
 
 writeFileSync("public/data/listings.json", `${JSON.stringify(out)}\n`);
 console.log(`${out.length} listings`);

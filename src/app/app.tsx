@@ -86,26 +86,31 @@ export function App() {
   }, [resume, variant]);
 
   // No uploaded PDF: grade the layout of the PDF the editor exports, refreshed after a pause in editing.
-  const [exported, setExported] = useState<{ resume: Resume; layout: LayoutFacts } | null>(null);
+  // Keyed by record id, so switching resumes never grades one with another's export.
+  const [exported, setExported] = useState<{ id: string; layout?: LayoutFacts; failed?: boolean } | null>(null);
+  const recordId = record?.id;
   useEffect(() => {
-    if (!resume || record?.layout) return;
+    if (!resume || !recordId || record?.layout) return;
     let live = true;
     const timer = setTimeout(async () => {
       try {
         const [{ exportLayout }, { tidy }] = await Promise.all([import("@/lib/pdf/export-layout"), import("@/components/editor/form")]);
         const layout = await exportLayout(tidy(resume));
-        if (live) setExported({ resume, layout });
+        if (live) setExported({ id: recordId, layout });
       } catch {
-        // The ATS score stays n/a.
+        // The ATS score stays n/a, and says why.
+        if (live) setExported({ id: recordId, failed: true });
       }
     }, 600);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [resume, record?.layout]);
-  const layout = record?.layout ?? (exported && resume ? exported.layout : undefined);
+  }, [resume, recordId, record?.layout]);
+  const mine = exported && exported.id === recordId ? exported : null;
+  const layout = record?.layout ?? mine?.layout;
   const fromExport = !record?.layout;
+  const exportFailed = fromExport && Boolean(mine?.failed);
 
   const job = meta.job;
   const result = useMemo(
@@ -330,6 +335,7 @@ export function App() {
           <TabPanel idBase="main" id="grade">
             <GradeView
               fromExport={fromExport}
+              exportFailed={exportFailed}
               onEdit={() => setTab("edit")}
               resume={resume}
               result={result}

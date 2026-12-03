@@ -35,7 +35,8 @@ export function parseJobFile(text: string): JobTarget {
   if (level) req.seniority = level;
 
   const loc = j.location && typeof j.location === "object" ? (j.location as Record<string, unknown>) : {};
-  const location = [str(loc.city), str(loc.region), str(loc.countryCode)].filter(Boolean).join(", ") || undefined;
+  // city/region/countryCode when given; else the free-text address, which toJobFile writes.
+  const location = [str(loc.city), str(loc.region), str(loc.countryCode)].filter(Boolean).join(", ") || str(loc.address) || undefined;
   return { title, company: str(j.company) || undefined, url: safeHref(str(j.url), ["https:"]), location, remote: str(j.remote) === "Full" ? true : undefined, req };
 }
 

@@ -6,8 +6,10 @@ import { STUDIES } from "@/data/studies";
 import { RULES } from "@/lib/grade";
 import { REGIONS } from "@/lib/grade/region";
 import { BASE } from "@/lib/grade/types";
-import { NAME, ORG_ID, REPO, ROUTES, SITE } from "@/lib/seo";
+import { NAME, ORG_ID, pageMeta, REPO, ROUTES, SITE } from "@/lib/seo";
 import { App } from "./app";
+
+export const metadata = pageMeta(ROUTES.home);
 
 const REGION_COUNT = Object.keys(REGIONS).length;
 const SCORES = SCORE_ROWS.filter((r) => r.key !== "match");
@@ -121,7 +123,7 @@ export default function Home() {
             ))}
           </dl>
           <p className="mt-4 max-w-prose leading-relaxed text-muted">
-            ATS is scored only for PDFs, since it checks the layout. Flags such as an employment gap are shown but never scored. The{" "}
+            ATS checks the layout: of your PDF when you upload one, otherwise of the PDF Dokimasia exports. Flags such as an employment gap are shown but never scored. The{" "}
             <Link className={LINK} href="/rules/">
               full rule list
             </Link>{" "}

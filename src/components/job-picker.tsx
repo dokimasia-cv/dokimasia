@@ -95,7 +95,8 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
     loadCompanies().then(setCompanies);
   }, []);
 
-  const choose = (job: JobTarget) => onChange(withCompany(job, companies));
+  // Waits for the company data (cached after the first load), so a quick pick still gets the stack.
+  const choose = async (job: JobTarget) => onChange(withCompany(job, await loadCompanies()));
   const onJobFile = async (file: File | undefined) => {
     if (!file) return;
     setFileError("");

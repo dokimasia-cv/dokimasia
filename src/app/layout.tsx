@@ -15,9 +15,14 @@ const geistMono = Geist_Mono({
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Site-wide defaults only. Each page sets its own title, description, canonical and share text through pageMeta.
+// No canonical here: a child page without its own (a 404, a custom brief) would inherit the home URL.
+const HOME = pageMeta(ROUTES.home);
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  ...pageMeta(ROUTES.home),
+  title: HOME.title,
+  description: HOME.description,
+  openGraph: HOME.openGraph,
+  twitter: HOME.twitter,
   applicationName: NAME,
   // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/postbuild.ts.
   referrer: "no-referrer",

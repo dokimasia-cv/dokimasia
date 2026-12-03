@@ -21,6 +21,10 @@ const RELATED: Record<string, [string, number][]> = {
   Deno: [["Node.js", 0.6], ["Bun", 0.6]],
 };
 
+const words = (s?: string) => (s ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// True when `needle` appears in `hay` as a run of whole words.
+const has = (hay: string[], needle: string[]) => needle.length > 0 && ` ${hay.join(" ")} `.includes(` ${needle.join(" ")} `);
+
 function f(id: string, delta: number, message: string, evidence?: string): Finding {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
 }
@@ -114,8 +118,15 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   if (req.degree === "required" && !(ctx.resume.education ?? []).some((e) => /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`))) {
     findings.push(f("degree", 0, "Listing asks for a degree; none found. Apply anyway if you have equivalent experience."));
   }
-  const where = [ctx.resume.basics.location?.city, ctx.resume.basics.location?.region].filter(Boolean).join(" ").toLowerCase();
-  if (job.location && !job.remote && !(where && job.location.toLowerCase().split(/[,;/]| or /).some((p) => p.trim() && where.includes(p.trim().split(" ")[0]))))
+  // Whole words only, so "CA" is not found inside "Chicago" and "San Francisco" is not "San Diego".
+  const city = words(ctx.resume.basics.location?.city);
+  const region = words(ctx.resume.basics.location?.region);
+  const where = [...city, ...region];
+  const local = (part: string) => {
+    const p = words(part);
+    return has(p, city) || has(p, region) || has(where, p);
+  };
+  if (job.location && !job.remote && !(where.length && job.location.split(/[,;/]| or /i).some(local)))
     findings.push(f("location", 0, `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`));
   if (job.employees && job.employees < SMALL)
     findings.push(f("company-size", 0, `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`));

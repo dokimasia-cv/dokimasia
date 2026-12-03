@@ -29,7 +29,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet && exit 0
-          branch="data/$(date -u +%Y-%m-%d)"
+          # Run id too, so a second run on the same day does not collide with the first branch.
+          branch="data/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"

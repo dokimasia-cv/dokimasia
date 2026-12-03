@@ -72,6 +72,7 @@ export default function Rules() {
                       {SCORE[r.meta.score]}
                       {points.length > 0 && <> · {points.map((p) => `${p.key} ${signed(p.points)}`).join(", ")}</>}
                       {REGIONAL.has(r.meta.id) && " · depends on region"}
+                      {r.meta.score === "personality" && points.length > 0 && " · raw points, scaled up in the grade so a flawless document reaches 100"}
                     </p>
                     {(studies.length > 0 || r.meta.source) && (
                       <p className="mt-1 text-xs text-muted">
