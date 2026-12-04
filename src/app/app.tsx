@@ -66,12 +66,29 @@ export function App() {
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<{ variant: string; check: SpellCheck } | null>(null);
   const [spellFailed, setSpellFailed] = useState(false);
 
   const record = lib.current;
   const resume = record?.resume;
   const meta = resume?.meta?.dokimasia ?? {};
+
+  // The link is built when the dialog opens: Safari only lets a click write to the
+  // clipboard if nothing was awaited first, and compressing is async.
+  useEffect(() => {
+    if (!sharing || !resume) return;
+    let live = true;
+    import("@/lib/share/link")
+      .then(async ({ encodeShare, MAX_SHARE_CHARS }) => {
+        const code = await encodeShare(resume);
+        if (live) setShareLink(code.length > MAX_SHARE_CHARS ? "" : `${window.location.origin}/view/#${code}`);
+      })
+      .catch(() => live && setShareLink(""));
+    return () => {
+      live = false;
+    };
+  }, [sharing, resume]);
   const region = isRegion(meta.region) ? meta.region : "us";
   const docType: DocType = meta.docType === "cv" ? "cv" : "resume";
   const stage = meta.stage && STAGE_KEYS.includes(meta.stage) ? meta.stage : undefined;
@@ -287,20 +304,23 @@ export function App() {
     lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout);
     toast(`duplicated as "${record.name} copy"`);
   };
-  const copyShare = async () => {
-    try {
-      const { encodeShare, MAX_SHARE_CHARS } = await import("@/lib/share/link");
-      const code = await encodeShare(record.resume);
-      if (code.length > MAX_SHARE_CHARS) {
-        toast("too long to share as a link: send the JSON instead");
-        return;
-      }
-      await navigator.clipboard.writeText(`${window.location.origin}/view/#${code}`);
-      setSharing(false);
-      toast("link copied");
-    } catch {
-      toast("couldn't copy the link");
-    }
+  const openShare = () => {
+    setShareLink(null);
+    setSharing(true);
+  };
+  const copyShare = () => {
+    if (!shareLink) return;
+    navigator.clipboard.writeText(shareLink).then(
+      () => {
+        setSharing(false);
+        toast("link copied");
+      },
+      () => {
+        const field = document.getElementById("share-link") as HTMLInputElement | null;
+        field?.select();
+        toast("couldn't copy: the link is selected, copy it by hand");
+      },
+    );
   };
   const remove = () => {
     lib.remove(record.id);
@@ -338,7 +358,7 @@ export function App() {
           <FileButton accept={ACCEPT} onFile={onFile} busy={busy}>upload</FileButton>
           <Button onClick={startBlank}>new</Button>
           <Button onClick={duplicate}>duplicate</Button>
-          <Button onClick={() => setSharing(true)} aria-expanded={sharing}>share</Button>
+          <Button onClick={openShare} aria-expanded={sharing}>share</Button>
           <Button onClick={() => setConfirmDelete(true)} aria-expanded={confirmDelete}>delete</Button>
         </div>
         <Menu label={<>actions <span aria-hidden="true">▾</span></>} className="md:hidden">
@@ -356,7 +376,7 @@ export function App() {
           </label>
           <button type="button" className={MENU_ITEM} data-menu-item onClick={startBlank}>new</button>
           <button type="button" className={MENU_ITEM} data-menu-item onClick={duplicate}>duplicate</button>
-          <button type="button" className={MENU_ITEM} data-menu-item onClick={() => setSharing(true)}>share</button>
+          <button type="button" className={MENU_ITEM} data-menu-item onClick={openShare}>share</button>
           <button type="button" className={cx(MENU_ITEM, "text-bad")} data-menu-item onClick={() => setConfirmDelete(true)}>delete</button>
         </Menu>
       </div>
@@ -378,8 +398,12 @@ export function App() {
             The link holds the whole resume, compressed after the <code>#</code>. That part of a link never reaches a server, so nothing is uploaded or stored.
             Anyone you give the link to can read the resume, the same as sending them the PDF.
           </p>
+          {shareLink === "" && <p className="basis-full text-sm">This resume is too long to share as a link. Send the JSON instead.</p>}
+          {shareLink && (
+            <input id="share-link" readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" className="basis-full min-w-0 border border-line bg-transparent px-2 py-1 font-mono text-xs" />
+          )}
           <div className="flex gap-2">
-            <Button autoFocus onClick={copyShare}>copy link</Button>
+            <Button autoFocus onClick={copyShare} disabled={!shareLink}>copy link</Button>
             <Button onClick={() => setSharing(false)}>cancel</Button>
           </div>
         </div>
