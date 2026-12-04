@@ -1,5 +1,6 @@
 import { atsRules } from "./ats";
 import { bulletRules } from "./bullets";
+import { certRules } from "./certs";
 import { consistencyRules } from "./consistency";
 import { contactRules } from "./contact";
 import { dateRules } from "./dates";
@@ -29,6 +30,7 @@ export const RULES: Rule[] = [
   ...tag("skills", skillRules),
   ...tag("structure", structureRules),
   ...tag("consistency", consistencyRules),
+  ...tag("certs", certRules),
   ...tag("honesty", larpRules),
   ...tag("honesty", flagRules, (id) => (id === "gap" ? "dates" : id === "scanned" ? "ats" : undefined)),
 ];

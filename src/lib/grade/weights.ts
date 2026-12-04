@@ -147,6 +147,13 @@ export const W = {
   "implausible-metric-cap": 8,
   "metric-reused": 2,
   "metric-reused-cap": 4,
+  // certs
+  "cert-expired": -2,
+  "cert-expired-cap": -4,
+  "cert-undated": -1,
+  "cert-undated-cap": -3,
+  "cert-in-progress": -1,
+  "cert-buried": 0,
 } as const;
 
 export type WeightId = keyof typeof W;
