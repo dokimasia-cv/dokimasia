@@ -1,3 +1,4 @@
+import { findCerts } from "../certs/match";
 import { SKILLS, mentions } from "../grade/skills";
 import type { JobRequirements, Seniority } from "./types";
 
@@ -74,6 +75,8 @@ export function extractRequirements(title: string, full: string): JobRequirement
   const required = hard.filter((s) => mentions(req, s.name)).map((s) => s.name);
   const preferred = hard.filter((s) => !required.includes(s.name) && mentions(pref, s.name)).map((s) => s.name);
 
+  const certReq = findCerts(req);
+  const certPref = findCerts(pref).filter((c) => !certReq.includes(c));
   const years = [...req.matchAll(/(\d{1,2})\+?\s*(?:-\s*\d+\s*)?years?/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n < 20);
   const degree = /\b(?:bachelor'?s|bs|b\.s\.|degree in|computer science degree)\b/i;
   return {
@@ -81,6 +84,7 @@ export function extractRequirements(title: string, full: string): JobRequirement
     preferred,
     years: years.length ? Math.min(...years) : undefined,
     seniority: seniorityOf(title),
+    ...((certReq.length || certPref.length) && { certs: { required: certReq, preferred: certPref } }),
     degree: degree.test(req) ? (/or equivalent/i.test(req) ? "preferred" : "required") : degree.test(pref) ? "preferred" : undefined,
   };
 }

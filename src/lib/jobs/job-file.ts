@@ -1,4 +1,5 @@
 // JSON Resume's job schema (jsonresume.org, MIT): read a job file into a JobTarget, and write one back.
+import { CERT } from "../certs";
 import { findSkill } from "../grade/skills";
 import { safeHref } from "../portfolio/url";
 import { extractRequirements } from "./extract";
@@ -53,7 +54,7 @@ export function toJobFile(t: JobTarget): object {
       ...(t.req.required.length ? [{ name: "Required", keywords: t.req.required }] : []),
       ...(t.req.preferred.length ? [{ name: "Nice to have", keywords: t.req.preferred }] : []),
     ],
-    qualifications: [t.req.years && `${t.req.years}+ years of experience`, t.req.degree && `Degree ${t.req.degree}`].filter(Boolean),
+    qualifications: [t.req.years && `${t.req.years}+ years of experience`, t.req.degree && `Degree ${t.req.degree}`, ...(t.req.certs?.required ?? []).map((id) => CERT.get(id)?.name), ...(t.req.certs?.preferred ?? []).map((id) => CERT.get(id) && `${CERT.get(id)!.name} preferred`)].filter(Boolean),
     meta: { generator: "dokimasia" },
   };
 }
