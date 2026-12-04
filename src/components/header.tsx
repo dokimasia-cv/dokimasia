@@ -7,6 +7,7 @@ import { ThemeToggle } from "./theme-toggle";
 const NAV = [
   { href: "/", label: "resume" },
   { href: "/oa/", label: "oa practice" },
+  { href: "/behavioral/", label: "behavioral" },
 ] as const;
 
 const ITEM = "inline-flex min-h-10 items-center px-2 text-muted transition-colors duration-100 hover:text-fg";

@@ -55,6 +55,7 @@ const FEATURES: { name: string; text: string; href?: string }[] = [
   { name: "job match", text: "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack." },
   { name: "portfolio", text: "Checks your site, your GitHub and your LinkedIn profile, and whether LinkedIn matches your resume." },
   { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
+  { name: "behavioral", text: "Practice \"tell me about a time\" questions with stories from your resume.", href: "/behavioral/" },
 ];
 
 export function App() {

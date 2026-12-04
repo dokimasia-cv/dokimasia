@@ -36,7 +36,7 @@ export function Segmented<T extends string>({ name, legend, options, value, onCh
         <label
           key={o}
           className={cx(
-            "-ml-px flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1 border px-3 transition-colors duration-100 first:ml-0 has-[:focus-visible]:z-[2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:min-h-8",
+            "-ml-px flex min-h-10 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-1 border px-3 transition-colors duration-100 first:ml-0 has-[:focus-visible]:z-[2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:min-h-8",
             value === o ? "z-[1] border-fg bg-fg text-bg" : "border-edge text-muted hover:border-fg hover:text-fg",
           )}
         >

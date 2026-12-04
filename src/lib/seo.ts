@@ -46,6 +46,13 @@ export const ROUTES = {
       "Practice for take-home assessments: commit to decisions, justify them, then see the trade-offs. Nothing leaves your browser.",
     source: "src/app/oa/page.tsx",
   },
+  behavioral: {
+    path: "behavioral/",
+    title: "Behavioral interview practice for developers · Dokimasia",
+    description:
+      "Practice \"tell me about a time\" questions from Meta, Amazon, Stripe and others. Build stories from your resume, time your answer, check it. Nothing is uploaded.",
+    source: "src/lib/behavioral/questions.ts",
+  },
   privacy: {
     path: "privacy/",
     title: "Privacy · Dokimasia",

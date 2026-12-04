@@ -20,6 +20,7 @@ Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume 
 - [Certifications](${url(ROUTES.certs.path)}): ${CERTS.length} certs with cost, renewal and where they are required
 - [Sources](${url(ROUTES.sources.path)}): the ${STUDIES.length} peer-reviewed hiring studies behind the weights
 - [Take-home practice](${url(ROUTES.oa.path)}): practice for take-home coding assessments
+- [Behavioral interview practice](${url(ROUTES.behavioral.path)}): "tell me about a time" questions, a story bank from your resume, and checks on each answer
 - [Privacy](${url(ROUTES.privacy.path)}): what is stored and where
 
 ## Code
