@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Resume } from "../resume/types";
-import { gradeLinkedIn } from "./grade-linkedin";
+import { gradeLinkedIn, sameCompany } from "./grade-linkedin";
 
 const NOW = new Date("2026-12-01");
 const ids = (p: Resume, r: Resume) => gradeLinkedIn(p, r, NOW).findings.map((f) => f.id);
@@ -44,4 +44,16 @@ describe("LinkedIn check", () => {
     };
     expect(ids(stale, { basics: {} })).toEqual(expect.arrayContaining(["short-headline", "default-url", "stale", "bare-roles", "no-about"]));
   });
+});
+
+test("company names match across case, parentheticals, domains and typos", () => {
+  expect(sameCompany("Cerberus (cps.sh)", "CERBERUS")).toBe(true);
+  expect(sameCompany("Example Holdings", "Example Holdings")).toBe(true);
+  expect(sameCompany("Threatnet", "threatnet")).toBe(true);
+  expect(sameCompany("Acme, Inc.", "acme.io")).toBe(false);
+  expect(sameCompany("Example Holdngs", "Example Holdings")).toBe(true);
+  expect(sameCompany("Stripe", "Shopify")).toBe(false);
+  const profileRoles: Resume = { basics: {}, work: [{ name: "CERBERUS", startDate: "2025-04" }, { name: "Example Holdings", startDate: "2024-03" }, { name: "threatnet", startDate: "2021-03", endDate: "2023-03" }] };
+  const resume: Resume = { basics: {}, work: [{ name: "Cerberus (cps.sh)", startDate: "2025-04" }, { name: "Example Holdings", startDate: "2024-03" }, { name: "Threatnet", startDate: "2021-03", endDate: "2023-03" }] };
+  expect(ids(profileRoles, resume)).not.toContain("missing-roles");
 });

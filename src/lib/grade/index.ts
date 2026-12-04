@@ -9,7 +9,11 @@ import { BASE, type Finding, type GradeOptions, type GradeResult, type Score, ty
 function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
   const scaled = scale === 1 ? findings : findings.map((f) => ({ ...f, delta: Math.round(f.delta * scale * 10) / 10 }));
   const sum = scaled.reduce((n, f) => n + f.delta, BASE[key] * scale);
-  return { score: Math.max(0, Math.min(100, Math.round(sum))), findings: scaled };
+  const score = Math.max(0, Math.min(100, Math.round(sum)));
+  // Points past the 0 to 100 range get their own line, so the list always adds up.
+  const over = Math.round((score - sum) * 10) / 10;
+  if (Math.abs(over) >= 0.5) scaled.push({ id: "capped", delta: over, message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.` });
+  return { score, findings: scaled };
 }
 
 export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeResult {

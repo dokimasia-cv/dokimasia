@@ -19,16 +19,26 @@ const MAIN_HEADINGS = ["Summary", "Experience", "Education", "Volunteer Experien
 // Company names (12pt) and role titles (11.5pt) differ by half a point.
 const near = (a: number, b: number) => Math.abs(a - b) < 0.2;
 
-// Items that share a baseline become one row, left to right.
+const ENTITY: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
+// LinkedIn writes some characters as HTML entities ("CS &amp; Math").
+const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITY[e]);
+
+// Items that share a baseline become one row, left to right. The sidebar and the main
+// column are read apart first: "Languages" in the sidebar can sit on the same baseline
+// as a company name in the main column.
 function rows(items: PdfItem[]): Row[] {
+  return [...rowsOf(items.filter((i) => i.x < SIDEBAR_MAX_X)), ...rowsOf(items.filter((i) => i.x >= SIDEBAR_MAX_X))];
+}
+
+function rowsOf(items: PdfItem[]): Row[] {
   const sorted = [...items].sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
   const out: Row[] = [];
   for (const i of sorted) {
     const last = out.at(-1);
     if (last && last.page === i.page && Math.abs(last.y - i.y) < 2) {
-      last.text = `${last.text} ${i.str}`.replace(/\s+/g, " ").trim();
+      last.text = decode(`${last.text} ${i.str}`.replace(/\s+/g, " ").trim());
       last.size = Math.max(last.size, i.size);
-    } else if (i.str.trim()) out.push({ text: i.str.trim(), size: i.size, x: i.x, y: i.y, page: i.page });
+    } else if (i.str.trim()) out.push({ text: decode(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
   return out.filter((r) => !FOOTER.test(r.text));
 }

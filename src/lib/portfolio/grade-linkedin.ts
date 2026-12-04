@@ -4,17 +4,41 @@ import type { Resume, Work } from "../resume/types";
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const words = (s?: string) => (s ?? "").trim().split(/\s+/).filter(Boolean).length;
-const norm = (s?: string) => (s ?? "").toLowerCase().replace(/\b(inc|llc|ltd|gmbh|corp|co|limited)\b\.?/g, "").replace(/[^a-z0-9]+/g, "");
+const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+// "Cerberus (cps.sh)", "CERBERUS" and "Cerberus, Inc." are one company: drop case,
+// parentheticals, domains and legal suffixes.
+export const companyKey = (s?: string) =>
+  norm(
+    (s ?? "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\b(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b\S*/g, " ")
+      .replace(/\b(inc|llc|ltd|gmbh|corp|co|limited|plc|pty|bv|sa)\b\.?/g, " "),
+  );
+
+const bigrams = (s: string) => new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
+// Dice similarity of letter pairs, for typos and small spelling differences.
+function similar(a: string, b: string) {
+  const x = bigrams(a);
+  const y = bigrams(b);
+  if (!x.size || !y.size) return a === b;
+  let both = 0;
+  for (const g of x) if (y.has(g)) both++;
+  return (2 * both) / (x.size + y.size) >= 0.8;
+}
+
+export function sameCompany(a?: string, b?: string) {
+  const x = companyKey(a);
+  const y = companyKey(b);
+  if (!x || !y) return false;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  return x === y || (short.length >= 4 && long.includes(short)) || similar(x, y);
+}
 const months = (iso?: string) => (iso && /^\d{4}(-\d{2})?$/.test(iso) ? Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7) || 1) - 1 : undefined);
 
 // The role on the profile that matches a resume role: same company, closest start.
 function match(role: Work, profile: Work[]): Work | undefined {
-  const company = norm(role.name);
-  if (!company) return undefined;
-  const same = profile.filter((p) => {
-    const other = norm(p.name);
-    return other && (other === company || other.includes(company) || company.includes(other));
-  });
+  const same = profile.filter((p) => sameCompany(role.name, p.name));
   const start = months(role.startDate);
   return same.sort((a, b) => Math.abs((months(a.startDate) ?? 0) - (start ?? 0)) - Math.abs((months(b.startDate) ?? 0) - (start ?? 0)))[0];
 }
@@ -83,5 +107,7 @@ export function gradeLinkedIn(profile: Resume, resume: Resume, now = new Date())
   const where = (basics.location?.address ?? "").toLowerCase();
   if (city && where && !where.includes(city)) add("location-mismatch", -2, "Your resume and LinkedIn give different locations.", `${resume.basics.location?.city} vs ${basics.location?.address}`);
 
-  return { score: clamp(50 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
+  const sum = 50 + out.reduce((s, x) => s + x.delta, 0);
+  if (clamp(sum) !== sum) add("capped", clamp(sum) - sum, `Capped at ${clamp(sum)}: the points above add up to ${sum}.`);
+  return { score: clamp(sum), findings: out };
 }

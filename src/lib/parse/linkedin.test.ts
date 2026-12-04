@@ -94,3 +94,70 @@ describe("LinkedIn profile export", () => {
     ]);
   });
 });
+
+// Laid out like a real export (coordinates copied, text made up): the sidebar's
+// "Languages" heading sits on the same baseline as the first company name.
+const SHARED_BASELINE: PdfDoc = {
+  pages: 2,
+  pageWidth: 612,
+  pageHeight: 792,
+  images: [],
+  items: [
+    S(54, 13, "Contact"),
+    S(74, 10.5, "sam@example.dev"),
+    S(98, 11, "www.linkedin.com/in/samexample"),
+    S(113, 11, "(LinkedIn)"),
+    S(126, 11, "example.dev"),
+    at(1, 57, 126, 11, "(Personal)"),
+    S(161, 13, "Top Skills"),
+    S(180, 10.5, "Linux"),
+    S(198, 10.5, "PostgreSQL"),
+    S(250, 13, "Languages"),
+    S(270, 10.5, "English"),
+    at(1, 59, 270, 10.5, "(Native or Bilingual)"),
+    M(66, 26, "Sam Example"),
+    M(87, 12, "Founder @ VAULTCO"),
+    M(102, 12, "Los Angeles Metropolitan Area"),
+    M(140, 15.75, "Summary"),
+    M(165, 12, "CS &amp; Math"),
+    M(219, 15.75, "Experience"),
+    M(250, 12, "VAULTCO"),
+    M(266, 11.5, "Co-Founder & CEO"),
+    M(280, 10.5, "April 2025 - Present"),
+    at(1, 319, 280, 10.5, "(1 year 9 months)"),
+    M(300, 10.5, "Copy protection for desktop apps."),
+    M(357, 12, "Example Holdings"),
+    M(373, 11.5, "Software Consultant"),
+    M(387, 10.5, "March 2024 - Present"),
+    M(408, 10.5, "Builds and hosting for 10+ clients."),
+    M(464, 12, "lowerco"),
+    M(480, 11.5, "Software Development Engineer"),
+    M(495, 10.5, "March 2021 - March 2023"),
+    M(509, 10.5, "United States"),
+    M(531, 10.5, "Built 20+ tools."),
+    M(569, 12, "SAMPLE INVESTMENTS LTD"),
+    M(585, 11.5, "Associate"),
+    M(600, 10.5, "September 2022 - February 2023"),
+    M(614, 10.5, "Naperville, Illinois, United States"),
+    M(636, 10.5, "Helped run a franchise."),
+    M(747, 15.75, "Education"),
+    ...footer(1),
+    M(55, 12, "Example College", 2),
+    M(73, 10.5, "Associate of Science - AS, Mathematics", 2),
+    at(2, 412, 73, 10.5, "· (2024 - 2027)"),
+    ...footer(2),
+  ],
+};
+
+test("sidebar and main column on one baseline stay apart", () => {
+  const r = readLinkedIn(SHARED_BASELINE);
+  expect(r.work!.map((w) => [w.name, w.position, w.startDate, w.endDate])).toEqual([
+    ["VAULTCO", "Co-Founder & CEO", "2025-04", undefined],
+    ["Example Holdings", "Software Consultant", "2024-03", undefined],
+    ["lowerco", "Software Development Engineer", "2021-03", "2023-03"],
+    ["SAMPLE INVESTMENTS LTD", "Associate", "2022-09", "2023-02"],
+  ]);
+  expect(r.skills!.map((s) => s.name)).toEqual(["Linux", "PostgreSQL"]);
+  expect(r.languages).toEqual([{ language: "English", fluency: "Native or Bilingual" }]);
+  expect(r.basics.summary).toBe("CS & Math");
+});
