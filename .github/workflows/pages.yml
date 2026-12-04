@@ -50,3 +50,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Tell Bing (and the IndexNow engines) about every sitemap URL. The key is public by design: public/a18584d4d034ad3d8be41ffd0e1f13e1.txt.
+      - name: Ping IndexNow
+        continue-on-error: true
+        run: |
+          urls=$(curl -fsS https://dokimasia.cc/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json' \
+            -d "{\"host\":\"dokimasia.cc\",\"key\":\"a18584d4d034ad3d8be41ffd0e1f13e1\",\"keyLocation\":\"https://dokimasia.cc/a18584d4d034ad3d8be41ffd0e1f13e1.txt\",\"urlList\":$urls}" -w '%{http_code}\n'
