@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { PdfDoc, PdfItem } from "../pdf/types";
-import { isLinkedIn, linkedInToResume } from "./linkedin";
+import { isLinkedIn, readLinkedIn } from "./linkedin";
 import { pdfToResume } from "./to-resume";
 
 // A made-up profile laid out the way LinkedIn's "Save to PDF" lays one out.
@@ -63,7 +63,7 @@ describe("LinkedIn profile export", () => {
   });
 
   test("header, contact and sidebar", () => {
-    const r = linkedInToResume(DOC);
+    const r = readLinkedIn(DOC);
     expect(r.basics.name).toBe("Ada Example");
     expect(r.basics.label).toBe("Backend engineer building payment systems | TypeScript, Postgres");
     expect(r.basics.location?.address).toBe("Berlin, Germany");
@@ -76,7 +76,7 @@ describe("LinkedIn profile export", () => {
   });
 
   test("several roles under one company, across a page break", () => {
-    const work = linkedInToResume(DOC).work!;
+    const work = readLinkedIn(DOC).work!;
     expect(work.map((w) => [w.name, w.position, w.startDate, w.endDate])).toEqual([
       ["Example Pay", "Senior Engineer", "2024-01", undefined],
       ["Example Pay", "Engineer", "2021-08", "2023-12"],

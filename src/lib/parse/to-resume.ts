@@ -3,7 +3,7 @@ import type { PdfDoc } from "../pdf/types";
 import type { Education, Project, Resume, SectionKey, Skill, Volunteer, Work } from "../resume/types";
 import { parseDateRange, withoutDates, type DateRange } from "./dates";
 import { splitColumns } from "./columns";
-import { isLinkedIn, linkedInToResume } from "./linkedin";
+import { isLinkedIn, readLinkedIn } from "./linkedin";
 import { toLines, type Line } from "./lines";
 import { bodySize, splitSections } from "./sections";
 
@@ -436,7 +436,7 @@ function certificatesFrom(lines: Line[]): { name: string; date?: string }[] {
 }
 
 export function pdfToResume(doc: PdfDoc): Resume {
-  if (isLinkedIn(doc)) return linkedInToResume(doc);
+  if (isLinkedIn(doc)) return readLinkedIn(doc);
   return linesToResume(splitColumns(doc).flatMap(toLines));
 }
 

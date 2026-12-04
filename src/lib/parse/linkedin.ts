@@ -168,7 +168,7 @@ function readContact(list: Row[], resume: Resume) {
   }
 }
 
-export function linkedInToResume(doc: PdfDoc): Resume {
+export function readLinkedIn(doc: PdfDoc): Resume {
   const all = rows(doc.items);
   const side = all.filter((r) => r.x < SIDEBAR_MAX_X);
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X);

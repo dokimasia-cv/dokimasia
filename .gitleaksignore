@@ -1,0 +1,4 @@
+# False positives: the linkedin-client-secret rule matched the 16-character name linkedInToResume (renamed in a later commit).
+5f90fd1c3fefb22921c244478866712f5ba8b592:src/components/portfolio.tsx:linkedin-client-secret:50
+5f90fd1c3fefb22921c244478866712f5ba8b592:src/lib/parse/to-resume.ts:linkedin-client-secret:6
+5f90fd1c3fefb22921c244478866712f5ba8b592:src/lib/parse/linkedin.test.ts:linkedin-client-secret:3

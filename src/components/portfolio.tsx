@@ -47,11 +47,11 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
     if (!file) return;
     setLi({ status: "busy" });
     try {
-      const [{ extractPdf, MAX_PDF_BYTES }, { isLinkedIn, linkedInToResume }] = await Promise.all([import("@/lib/pdf/extract"), import("@/lib/parse/linkedin")]);
+      const [{ extractPdf, MAX_PDF_BYTES }, { isLinkedIn, readLinkedIn }] = await Promise.all([import("@/lib/pdf/extract"), import("@/lib/parse/linkedin")]);
       if (file.size > MAX_PDF_BYTES) throw new Error(`That PDF is over ${MAX_PDF_BYTES / 1_000_000} MB.`);
       const doc = await extractPdf(await file.arrayBuffer());
       if (!isLinkedIn(doc)) throw new Error("That doesn't look like a LinkedIn profile export. Use Save to PDF on your profile.");
-      setLi({ status: "done", facts: linkedInToResume(doc) });
+      setLi({ status: "done", facts: readLinkedIn(doc) });
     } catch (e) {
       setLi({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
