@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Button, LINK, Loading, useToast } from "@/components/ui";
+import { grade, type LayoutFacts, type SpellCheck } from "@/lib/grade";
+import { REGIONS, isRegion } from "@/lib/grade/region";
+import { loadSpell } from "@/lib/grade/spell";
+import type { DocType, Resume } from "@/lib/resume/types";
+import { decodeShare } from "@/lib/share/link";
+import { useLibrary } from "@/lib/store/use-library";
+import { GradeView } from "../grade-view";
+
+// Grades a resume that arrived in the link's fragment. Fixes change this tab only;
+// nothing is saved unless the reader asks for a copy in their own library.
+export function SharedView() {
+  const lib = useLibrary();
+  const toast = useToast();
+  const [resume, setResume] = useState<Resume | null>(null);
+  const [error, setError] = useState("");
+  const [spell, setSpell] = useState<SpellCheck>();
+  const [layout, setLayout] = useState<{ facts?: LayoutFacts; failed?: boolean }>({});
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const read = () =>
+      decodeShare(window.location.hash).then((d) => {
+        if (d.ok) {
+          setResume(d.resume);
+          setError("");
+        } else setError(d.error);
+      });
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  const meta = resume?.meta?.dokimasia ?? {};
+  const region = isRegion(meta.region) ? meta.region : "us";
+  const docType: DocType = meta.docType === "cv" ? "cv" : "resume";
+  const variant = REGIONS[region].spelling;
+
+  useEffect(() => {
+    if (!resume) return;
+    let live = true;
+    loadSpell(variant).then((c) => live && setSpell(() => c)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [resume, variant]);
+
+  // The sender's PDF isn't in the link, so ATS is graded on Dokimasia's export, as in the app.
+  useEffect(() => {
+    if (!resume) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      try {
+        const [{ exportLayout }, { tidy }] = await Promise.all([import("@/lib/pdf/export-layout"), import("@/components/editor/form")]);
+        const facts = await exportLayout(tidy(resume));
+        if (live) setLayout({ facts });
+      } catch {
+        if (live) setLayout({ failed: true });
+      }
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [resume]);
+
+  const result = useMemo(
+    () => (resume ? grade(resume, { region, docType, stage: meta.stage, layout: layout.facts, spell, job: meta.job }) : null),
+    [resume, region, docType, meta.stage, meta.job, layout.facts, spell],
+  );
+
+  if (error)
+    return (
+      <div className="mt-6 max-w-prose space-y-3">
+        <Alert>{error}</Alert>
+        <p><Link className={LINK} href="/">grade your own resume</Link></p>
+      </div>
+    );
+  if (!resume || !result) return <Loading className="mt-6">reading the link</Loading>;
+
+  const keep = () => {
+    lib.create(structuredClone(resume), `${resume.basics.name || "shared"} (shared)`);
+    setSaved(true);
+    toast("saved a copy to this browser");
+  };
+
+  return (
+    <>
+      <div role="note" className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line px-3 py-2 text-sm">
+        <p className="min-w-0 flex-1 basis-72 text-muted">
+          This resume came inside the link and was never uploaded. Fixes here change this tab only.
+        </p>
+        {saved ? (
+          <Link className={LINK} href="/">open my library</Link>
+        ) : (
+          <Button onClick={keep} disabled={!lib.ready}>save a copy to edit it</Button>
+        )}
+      </div>
+      <GradeView resume={resume} result={result} onChange={setResume} fromExport exportFailed={layout.failed} />
+    </>
+  );
+}

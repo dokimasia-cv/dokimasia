@@ -65,6 +65,7 @@ export function App() {
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [loaded, setLoaded] = useState<{ variant: string; check: SpellCheck } | null>(null);
   const [spellFailed, setSpellFailed] = useState(false);
 
@@ -286,6 +287,21 @@ export function App() {
     lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout);
     toast(`duplicated as "${record.name} copy"`);
   };
+  const copyShare = async () => {
+    try {
+      const { encodeShare, MAX_SHARE_CHARS } = await import("@/lib/share/link");
+      const code = await encodeShare(record.resume);
+      if (code.length > MAX_SHARE_CHARS) {
+        toast("too long to share as a link: send the JSON instead");
+        return;
+      }
+      await navigator.clipboard.writeText(`${window.location.origin}/view/#${code}`);
+      setSharing(false);
+      toast("link copied");
+    } catch {
+      toast("couldn't copy the link");
+    }
+  };
   const remove = () => {
     lib.remove(record.id);
     setConfirmDelete(false);
@@ -322,6 +338,7 @@ export function App() {
           <FileButton accept={ACCEPT} onFile={onFile} busy={busy}>upload</FileButton>
           <Button onClick={startBlank}>new</Button>
           <Button onClick={duplicate}>duplicate</Button>
+          <Button onClick={() => setSharing(true)} aria-expanded={sharing}>share</Button>
           <Button onClick={() => setConfirmDelete(true)} aria-expanded={confirmDelete}>delete</Button>
         </div>
         <Menu label={<>actions <span aria-hidden="true">▾</span></>} className="md:hidden">
@@ -339,6 +356,7 @@ export function App() {
           </label>
           <button type="button" className={MENU_ITEM} data-menu-item onClick={startBlank}>new</button>
           <button type="button" className={MENU_ITEM} data-menu-item onClick={duplicate}>duplicate</button>
+          <button type="button" className={MENU_ITEM} data-menu-item onClick={() => setSharing(true)}>share</button>
           <button type="button" className={cx(MENU_ITEM, "text-bad")} data-menu-item onClick={() => setConfirmDelete(true)}>delete</button>
         </Menu>
       </div>
@@ -351,6 +369,18 @@ export function App() {
           <div className="flex gap-2">
             <Button variant="danger" autoFocus onClick={remove}>delete</Button>
             <Button onClick={() => setConfirmDelete(false)}>cancel</Button>
+          </div>
+        </div>
+      )}
+      {sharing && (
+        <div role="dialog" aria-label="Share a link" className="animate-enter mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line px-3 py-2">
+          <p className="min-w-0 flex-1 basis-56 break-words text-sm">
+            The link holds the whole resume, compressed after the <code>#</code>. That part of a link never reaches a server, so nothing is uploaded or stored.
+            Anyone you give the link to can read the resume, the same as sending them the PDF.
+          </p>
+          <div className="flex gap-2">
+            <Button autoFocus onClick={copyShare}>copy link</Button>
+            <Button onClick={() => setSharing(false)}>cancel</Button>
           </div>
         </div>
       )}
