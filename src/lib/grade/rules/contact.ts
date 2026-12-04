@@ -78,6 +78,9 @@ export const contactRules = [
     const bad =
       /[a-z]/i.test(phone.replace(/\b(?:ext|x)\.?\s*\d+$/i, "")) || digits.length < 7 || digits.length > 15 ||
       (na && !phone.startsWith("+") && !(digits.length === 10 || (digits.length === 11 && digits[0] === "1")));
+    // "07700 900482": a valid number at home, but a US or Canadian employer can't dial it without the country code.
+    const national = na && !phone.startsWith("+") && digits[0] === "0" && digits.length >= 9 && digits.length <= 11;
+    if (national) return [finding("phone-format", W["phone-format"], `This number is written for dialling inside its own country. For jobs in ${c.region.label}, add + and the country code and drop the leading 0${digits.startsWith("07") && digits.length === 11 ? `: +44 ${phone.replace(/^0/, "")} for a UK mobile` : ""}.`, phone, { paths: ["basics.phone"] })];
     return bad ? [finding("phone-format", W["phone-format"], na ? "Phone number does not look dialable. Use 10 digits, or + and the country code." : "Phone number does not look dialable. Use + and the country code.", phone, { paths: ["basics.phone"] })] : [];
   }),
   rule({ id: "links", score: "professionalism", title: "Links that work", why: "A recruiter clicks at most once. A broken, duplicated or insecure link wastes that click." }, (c) => {

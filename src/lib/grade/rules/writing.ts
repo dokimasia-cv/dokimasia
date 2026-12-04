@@ -24,7 +24,8 @@ const TECH_WORDS = new Set(
     "realtime opensource inbox upvote dropdown autocomplete deduplication dedupe linter linting transpiler " +
     "transpile minified hotfix hotfixes subdomain subdomains changelog stakeholder stakeholders roadmap analytics " +
     "observability scalability uptime downtime failover rollout rollouts walkthrough workflow workflows dashboard " +
-    "dashboards ecommerce scalable natively lossy lossless intrinsics classloader classloaders lifecycle frameworks blockchain chatbot chatbots livestream timestamp timestamps")
+    "dashboards ecommerce scalable natively lossy lossless intrinsics classloader classloaders lifecycle frameworks blockchain chatbot chatbots livestream timestamp timestamps " +
+    "steganographic steganography cryptographic obfuscation obfuscator deobfuscation decompiler disassembler fuzzing fuzzer exploitability")
     .split(" "),
 );
 
@@ -32,6 +33,18 @@ const TECH_WORDS = new Set(
 function spellable(word: string): boolean {
   return word.length >= 4 && /^[a-z']+$/.test(word) && !TECH_WORDS.has(word) && !findSkill(word);
 }
+
+// The other English spelling is not a typo ("specialising" in a US check, "math" in a UK one).
+// The spelling-variant rule deals with mixing them.
+const VARIANTS: [RegExp, string][] = [
+  [/is(e|es|ed|ing|ation|ations)$/, "iz$1"], [/iz(e|es|ed|ing|ation|ations)$/, "is$1"],
+  [/ys(e|es|ed|ing)$/, "yz$1"], [/yz(e|es|ed|ing)$/, "ys$1"],
+  [/our(s|ed|ing|ite|ites|able)?$/, "or$1"], [/or(s|ed|ing|ite|ites|able)?$/, "our$1"],
+  [/tre(s)?$/, "ter$1"], [/ter(s)?$/, "tre$1"], [/ogue(s)?$/, "og$1"], [/og(s)?$/, "ogue$1"],
+  [/ll(ed|ing|er|ers)$/, "l$1"], [/([^l])l(ed|ing|er|ers)$/, "$1ll$2"],
+  [/ence$/, "ense"], [/ense$/, "ence"], [/^maths$/, "math"], [/^math$/, "maths"],
+];
+const otherVariant = (w: string, ok: (w: string) => boolean) => VARIANTS.some(([re, to]) => re.test(w) && ok(w.replace(re, to)));
 
 export const writingRules = [
   rule({ id: "first-person", score: "professionalism", title: "No I/me/my", why: "Resume bullets start with the verb; pronouns waste the first word.", source: SRC }, (c) => {
@@ -74,7 +87,7 @@ export const writingRules = [
       for (let i = 3; i <= w.length - 3; i++) if (c.spell!(w.slice(0, i)) && c.spell!(w.slice(i))) return true;
       return false;
     };
-    const typos = [...new Set(words)].filter((w) => spellable(w) && !c.spell!(w) && !joined(w));
+    const typos = [...new Set(words)].filter((w) => spellable(w) && !c.spell!(w) && !joined(w) && !otherVariant(w, c.spell!));
     if (!typos.length) return [];
     return [finding("typo", Math.max(typos.length * W.typo, W["typo-cap"]), `${typos.length} possible typos.`, typos.slice(0, 12).join(", "))];
   }),

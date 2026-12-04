@@ -1,7 +1,8 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import { parseDateRange } from "./dates";
-import { pdfToResume } from "./to-resume";
+import { isKnownHeading } from "./sections";
+import { joinWrapped, pdfToResume } from "./to-resume";
 
 function item(str: string, x: number, y: number, size = 11, bold = false): PdfItem {
   return { str, x, y, w: str.length * size * 0.5, size, bold, page: 1 };
@@ -74,4 +75,16 @@ test("stacked company, title and dates make one job; one-line and same-employer 
     ["Bankco Ltd", "Software Engineering Apprentice", "2019-09", "2022-01"],
   ]);
   expect(resume.work?.[0].highlights?.length).toBeGreaterThan(0);
+});
+
+describe("headings and wrapped words (Dec 2026)", () => {
+  test("student sections and joined names are known headings", () => {
+    for (const h of ["LEADERSHIP & ACTIVITIES", "Student Organizations", "Community Service", "Extracurriculars", "Education and qualifications", "Clubs and Societies"]) expect(isKnownHeading(h)).toBe(true);
+    expect(isKnownHeading("Leadership & Lunch")).toBe(false);
+  });
+  test("a word split at the line end is rejoined", () => {
+    expect(joinWrapped(["experience in backend engi-", "neering and cloud"])).toBe("experience in backend engineering and cloud");
+    expect(joinWrapped(["worked with", "Go."])).toBe("worked with Go.");
+    expect(joinWrapped(["Python -", "and Go"])).toBe("Python - and Go");
+  });
 });

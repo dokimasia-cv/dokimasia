@@ -17,17 +17,18 @@ export type SectionName =
 const NAMES: [SectionName, string[]][] = [
   ["summary", ["summary", "profile", "about", "about me", "professional summary", "objective", "bio", "background", "background information", "personal statement", "personal profile"]],
   ["work", ["experience", "work experience", "professional experience", "career", "employment", "work history", "employment history", "relevant experience", "technical experience", "research experience", "industry experience", "internships", "prior experience", "previous experience", "earlier experience", "earlier roles"]],
-  ["education", ["education", "academics", "academic background"]],
+  ["education", ["education", "academics", "academic background", "qualifications", "academic qualifications", "education and training"]],
   ["skills", ["skills", "technical skills", "technologies", "tech stack", "core skills", "competencies", "tools", "programming skills", "skills & tools", "technical proficiencies", "languages and technologies", "skills summary"]],
   ["projects", ["projects", "select projects", "selected projects", "personal projects", "side projects", "open source", "portfolio", "technical projects", "academic projects"]],
   ["certificates", ["certifications", "certificates", "certification", "licenses", "licenses & certifications", "certifications & training", "certification training", "certifications training", "certifications and training"]],
   ["awards", ["awards", "honors", "achievements", "honors & awards", "awards & honors", "honors and awards", "awards and honors"]],
   ["languages", ["languages", "spoken languages"]],
   ["interests", ["interests", "hobbies"]],
-  ["volunteer", ["volunteer", "volunteering", "volunteer experience"]],
+  // Student activities fit JSON Resume's volunteer entries: an organisation, a role, dates, bullets.
+  ["volunteer", ["volunteer", "volunteering", "volunteer experience", "volunteer work", "leadership", "leadership experience", "activities", "extracurricular activities", "extracurriculars", "extra-curricular activities", "student activities", "student organizations", "student organisations", "student involvement", "campus involvement", "involvement", "community service", "community involvement", "service", "clubs", "societies", "clubs and societies", "positions of responsibility"]],
   ["publications", ["publications", "papers", "research"]],
   // Known headings the model has no place for. Their lines are dropped, not glued onto the section above.
-  ["other", ["coursework", "relevant coursework", "courses", "leadership", "leadership experience", "activities", "extracurricular activities", "extracurriculars", "references", "additional information", "talks", "presentations", "patents", "teaching", "teaching experience", "committees", "writing", "service", "memberships", "affiliations", "training"]],
+  ["other", ["coursework", "relevant coursework", "courses", "references", "additional information", "talks", "presentations", "patents", "teaching", "teaching experience", "committees", "writing", "memberships", "affiliations", "training"]],
 ];
 
 
@@ -46,9 +47,20 @@ const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|o
 // "Software Development Skills", "Additional/Infrastructure Skills": a short heading ending in "skills".
 const SKILLS_TAIL = /^[\p{L}/&+ -]{0,40}\bskills$/iu;
 
+function single(t: string): SectionName | undefined {
+  return LOOKUP.get(normalise(t)) ?? LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ?? (SKILLS_TAIL.test(t) ? "skills" : undefined);
+}
+
+// "Leadership & Activities", "Education and Qualifications": two known names joined.
+// Filed under the first one.
 function lookup(text: string): SectionName | undefined {
   const t = text.trim();
-  return LOOKUP.get(normalise(t)) ?? LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ?? (SKILLS_TAIL.test(t) ? "skills" : undefined);
+  const found = single(t);
+  if (found) return found;
+  const parts = t.split(/\s*(?:&|\+|\/|,|\band\b)\s*/i).filter(Boolean);
+  if (parts.length < 2 || parts.length > 3) return undefined;
+  const names = parts.map(single);
+  return names.every(Boolean) ? names[0] : undefined;
 }
 
 const styled = (text: string, bold: boolean, size: number, bodySize: number) => {

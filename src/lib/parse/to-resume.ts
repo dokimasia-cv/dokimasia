@@ -77,7 +77,7 @@ function basicsFrom(header: Line[], resume: Resume, size: number) {
       summary.push(line.text);
     }
   }
-  if (summary.length) basics.summary = summary.join(" ");
+  if (summary.length) basics.summary = joinWrapped(summary);
 }
 
 // Groups lines into entries. An entry starts at a line with a date range,
@@ -170,6 +170,12 @@ function entries(lines: Line[]): Entry[] {
   return out;
 }
 
+// Joins wrapped lines. A word split at the line end ("engi-" / "neering") is put back
+// together; "large-" / "scale" becomes "largescale", which the spelling check reads as two words.
+export function joinWrapped(lines: string[]): string {
+  return lines.reduce((out, l) => (!out ? l : /\p{Ll}-$/u.test(out) && /^\p{Ll}/u.test(l) ? out.slice(0, -1) + l : `${out} ${l}`), "");
+}
+
 // Body lines become a summary (prose before the first bullet) and highlights.
 function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls: string[] } {
   const summary: string[] = [];
@@ -191,12 +197,12 @@ function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls:
       highlights.push(rich.replace(BULLET, ""));
       inBullet = true;
     } else if (inBullet) {
-      highlights[highlights.length - 1] += ` ${rich}`;
+      highlights[highlights.length - 1] = joinWrapped([highlights[highlights.length - 1], rich]);
     } else {
       summary.push(rich);
     }
   }
-  return { summary: summary.join(" ") || undefined, highlights, urls };
+  return { summary: joinWrapped(summary) || undefined, highlights, urls };
 }
 
 // Returns [position, company] when one field holds both.
@@ -443,7 +449,7 @@ export function linesToResume(lines: Line[]): Resume {
     if (!body.length) continue;
     switch (name) {
       case "summary":
-        resume.basics.summary = [resume.basics.summary, body.map((l) => l.text).join(" ")].filter(Boolean).join(" ");
+        resume.basics.summary = [resume.basics.summary, joinWrapped(body.map((l) => l.text))].filter(Boolean).join(" ");
         break;
       case "work":
         (resume.work ??= []).push(...workFrom(body));
