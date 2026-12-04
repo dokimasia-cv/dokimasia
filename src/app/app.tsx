@@ -53,7 +53,7 @@ const FEATURES: { name: string; text: string; href?: string }[] = [
   { name: "edit", text: "A form editor with a live PDF preview." },
   { name: "export", text: "PDF, Markdown or JSON Resume." },
   { name: "job match", text: "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack." },
-  { name: "portfolio", text: "Checks your site and your GitHub profile." },
+  { name: "portfolio", text: "Checks your site, your GitHub and your LinkedIn profile, and whether LinkedIn matches your resume." },
   { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
 ];
 
@@ -250,7 +250,7 @@ export function App() {
                 <span aria-hidden="true" className="text-lg text-muted">↓</span>
                 <span>drop your resume here</span>
                 <span className="text-muted">or click to choose a file</span>
-                <span className="mt-2 text-xs text-muted">.pdf or .json (JSON Resume)</span>
+                <span className="mt-2 text-xs text-muted">.pdf, a LinkedIn profile PDF, or .json (JSON Resume)</span>
               </>
             )}
           </label>

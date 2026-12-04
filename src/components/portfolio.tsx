@@ -4,13 +4,16 @@ import { useState } from "react";
 import type { Score } from "@/lib/grade/types";
 import { PROXY, fetchGithub, fetchSite, githubLogin } from "@/lib/portfolio/fetch";
 import { gradeGithub, label, ownRepos } from "@/lib/portfolio/grade-github";
+import { gradeLinkedIn } from "@/lib/portfolio/grade-linkedin";
 import { gradeSite } from "@/lib/portfolio/grade-site";
 import type { GithubFacts, SiteFacts } from "@/lib/portfolio/types";
 import type { Resume } from "@/lib/resume/types";
 import { FindingList } from "./findings";
 import { Panel } from "./panel";
 import { rate } from "./scores";
-import { Alert, Badge, Button, Empty, Field, HINT, Input, LINK, Meter } from "./ui";
+import { Alert, Badge, Button, Empty, Field, FileButton, HINT, Input, LINK, Meter } from "./ui";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 type State<T> = { status: "idle" } | { status: "busy" } | { status: "error"; error: string } | { status: "done"; facts: T };
 
@@ -37,6 +40,22 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
   const [orgs, setOrgs] = useState(savedOrgs.join(", "));
   const [site, setSite] = useState<State<SiteFacts>>({ status: "idle" });
   const [gh, setGh] = useState<State<GithubFacts>>({ status: "idle" });
+  const [li, setLi] = useState<State<Resume>>({ status: "idle" });
+
+  // Read in the browser like any upload; the profile is not saved.
+  async function checkLinkedIn(file: File | undefined) {
+    if (!file) return;
+    setLi({ status: "busy" });
+    try {
+      const [{ extractPdf, MAX_PDF_BYTES }, { isLinkedIn, linkedInToResume }] = await Promise.all([import("@/lib/pdf/extract"), import("@/lib/parse/linkedin")]);
+      if (file.size > MAX_PDF_BYTES) throw new Error(`That PDF is over ${MAX_PDF_BYTES / 1_000_000} MB.`);
+      const doc = await extractPdf(await file.arrayBuffer());
+      if (!isLinkedIn(doc)) throw new Error("That doesn't look like a LinkedIn profile export. Use Save to PDF on your profile.");
+      setLi({ status: "done", facts: linkedInToResume(doc) });
+    } catch (e) {
+      setLi({ status: "error", error: e instanceof Error ? e.message : String(e) });
+    }
+  }
 
   async function checkSite() {
     setSite({ status: "busy" });
@@ -112,6 +131,28 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+      </Panel>
+
+      <Panel title="linkedin">
+        <div className="flex flex-wrap items-center gap-2">
+          <FileButton accept=".pdf,application/pdf" onFile={checkLinkedIn} busy={li.status === "busy"} variant="primary">
+            {li.status === "busy" ? "reading" : "check linkedin pdf"}
+          </FileButton>
+        </div>
+        <p className={`${HINT} mt-2 max-w-prose`}>
+          LinkedIn has no public API for this, so use its own export: on a computer, open your profile, click Resources (or More), then Save to PDF. The file is
+          read in this browser and not kept. It is checked on its own and against this resume, since recruiters open both.
+        </p>
+        {li.status === "error" && <Alert className="mt-3">{li.error}</Alert>}
+        {li.status === "done" && (
+          <div className="animate-enter mt-5 space-y-3 border-t border-line pt-4">
+            <ScoreLine label="linkedin" score={gradeLinkedIn(li.facts, resume)} />
+            <p className="text-xs text-muted">
+              {li.facts.basics.name} · {plural((li.facts.work ?? []).length, "role")} · {plural((li.facts.education ?? []).length, "school")}
+            </p>
+            <FindingList findings={gradeLinkedIn(li.facts, resume).findings} />
           </div>
         )}
       </Panel>

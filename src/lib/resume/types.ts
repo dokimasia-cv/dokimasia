@@ -108,6 +108,8 @@ export type Resume = {
       region?: Region;
       stage?: Stage;
       hasPhoto?: boolean;
+      /** Where the resume came from, when that changes how it is read ("linkedin": a LinkedIn profile export). */
+      source?: "linkedin";
       /** Order the sections appear in. Missing sections follow in the default order. */
       sectionOrder?: SectionKey[];
       /** Keywords rendered bold wherever they appear in prose. */
