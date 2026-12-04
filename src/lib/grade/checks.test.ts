@@ -296,3 +296,17 @@ describe("certs", () => {
     expect(find(r, "cert-buried", { ...US, stage: "experienced" })).toBeUndefined();
   });
 });
+
+describe("parsing and spelling fixes (Dec 2026)", () => {
+  test("a UK national number on a US resume gets +44 advice; abroad it passes", () => {
+    const r = resume({ basics: { name: "Jane", phone: "07700 900482" } });
+    expect(find(r, "phone-format")?.message).toContain("+44 7700 900482");
+    expect(find(r, "phone-format", { ...US, region: "uk" })).toBeUndefined();
+  });
+  test("the other English spelling is not a typo; a real typo still is", () => {
+    const dict = new Set(["taught", "math", "specializing", "students"]);
+    const spell = (w: string) => dict.has(w);
+    expect(find(resume({ work: [job(["taught maths to specialising students"])] }), "typo", { ...US, spell })).toBeUndefined();
+    expect(find(resume({ work: [job(["taught math to studnets"])] }), "typo", { ...US, spell })?.evidence).toBe("studnets");
+  });
+});
