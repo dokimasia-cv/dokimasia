@@ -46,7 +46,11 @@ export function resumeCerts(r: Resume): CertHit[] {
     ...(r.skills ?? []).flatMap((s) => [s.name, ...(s.keywords ?? [])]),
     ...(r.education ?? []).flatMap((e) => [e.area, e.studyType]),
   ].filter(Boolean).join("\n");
-  for (const id of findCerts(prose)) if (!seen.has(id)) hits.push({ id, from: "prose" }), seen.add(id);
+  for (const id of findCerts(prose)) {
+    if (seen.has(id)) continue;
+    hits.push({ id, from: "prose" });
+    seen.add(id);
+  }
   return hits;
 }
 

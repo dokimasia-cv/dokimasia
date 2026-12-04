@@ -9,6 +9,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p>Your resume stays in this browser. Open source, <a className="underline-offset-4 hover:underline" href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT</a>.</p>
         <nav aria-label="Footer" className="-mx-2 flex">
+          <Link className={LINK} href="/certs/">certs</Link>
           <Link className={LINK} href="/sources/">sources</Link>
           <Link className={LINK} href="/privacy/">privacy</Link>
           <Link className={LINK} href="/terms/">terms</Link>
