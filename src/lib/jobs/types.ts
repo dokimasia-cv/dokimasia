@@ -9,6 +9,8 @@ export type JobRequirements = {
   years?: number;
   seniority?: Seniority;
   degree?: "required" | "preferred";
+  /** Cert ids (src/lib/certs) named in the requirements and nice-to-have parts. */
+  certs?: { required: string[]; preferred: string[] };
 };
 
 export type JobListing = {

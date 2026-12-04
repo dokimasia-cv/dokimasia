@@ -13,6 +13,7 @@ export const GROUPS: [RuleGroup, string][] = [
   ["skills", "skills"],
   ["structure", "structure and sections"],
   ["consistency", "consistency"],
+  ["certs", "certifications"],
   ["summary", "summary and identity"],
   ["region", "region norms"],
   ["honesty", "honesty"],

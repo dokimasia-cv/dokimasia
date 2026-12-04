@@ -976,5 +976,45 @@
       "passive",
       "bullet-length"
     ]
+  },
+  {
+    "id": "deming2016value",
+    "authors": [
+      "Deming, D. J.",
+      "Yuchtman, N.",
+      "Abulafi, A.",
+      "Goldin, C.",
+      "Katz, L. F."
+    ],
+    "year": 2016,
+    "title": "The Value of Postsecondary Credentials in the Labor Market: An Experimental Study",
+    "venue": "American Economic Review, 106(3), 778-806",
+    "doi": "10.1257/aer.20141757",
+    "population": "10,492 fictitious resumes sent to US job postings in five metro areas",
+    "finding": "For-profit credentials drew fewer callbacks than public ones, except for health jobs that require an occupational licence, where the gap disappeared.",
+    "direction": "supports treating a required licence as a gate and putting it where a screener sees it",
+    "rules": [
+      "cert-buried"
+    ]
+  },
+  {
+    "id": "carranza2022job",
+    "authors": [
+      "Carranza, E.",
+      "Garlick, R.",
+      "Orkin, K.",
+      "Rankin, N."
+    ],
+    "year": 2022,
+    "title": "Job Search and Hiring with Limited Information about Workseekers' Skills",
+    "venue": "American Economic Review, 112(11), 3547-3583",
+    "doi": "10.1257/aer.20200961",
+    "population": "6,891 young job seekers in Johannesburg, South Africa",
+    "finding": "Skill certificates that employers could see raised employment from 31% to 36%. Certificates only the job seeker saw had no effect.",
+    "direction": "supports showing who issued a credential and when, so an employer can check it",
+    "rules": [
+      "cert-undated",
+      "cert-expired"
+    ]
   }
 ]

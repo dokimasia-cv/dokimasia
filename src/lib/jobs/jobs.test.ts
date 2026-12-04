@@ -115,3 +115,36 @@ describe("job files", () => {
     expect(parseJobFile(JSON.stringify({ title: "T", url: "javascript:alert(1)" })).url).toBeUndefined();
   });
 });
+
+describe("certs in job match", () => {
+  const JD_CERT = `Requirements
+- 2+ years in a SOC
+- CompTIA Security+ required
+- Splunk
+Nice to have
+- CISSP`;
+  const req = extractRequirements("Security Analyst", JD_CERT);
+  const job = { title: "Security Analyst", req };
+  const base: Resume = { basics: { name: "A" }, work: [{ name: "X", position: "Analyst", startDate: "2022-01", highlights: ["Triaged alerts in Splunk"] }] };
+  const match = (r: Resume) => grade(r, { region: "us", docType: "resume", now: 2026, job }).match!;
+
+  test("reads required and preferred certs", () => {
+    expect(req.certs).toEqual({ required: ["comptia-security-plus"], preferred: ["cissp"] });
+  });
+  test("a missing required cert is a flagged gap at the top", () => {
+    const m = match(base);
+    expect(m.findings[0].id).toBe("cert-required");
+    expect(m.findings[0].message).toContain("DoD 8140");
+  });
+  test("holding it, or an equivalent, closes the gap", () => {
+    const own = match({ ...base, certificates: [{ name: "CompTIA Security+", date: "2024-01" }] });
+    const alt = match({ ...base, certificates: [{ name: "CompTIA CySA+", date: "2024-01" }] });
+    expect(own.findings.some((f) => f.id === "cert-required")).toBe(false);
+    expect(alt.findings.some((f) => f.id === "cert-required")).toBe(false);
+    expect(alt.findings.find((f) => f.id === "required-skills")?.message).toBe(own.findings.find((f) => f.id === "required-skills")?.message);
+    expect(own.score).toBeGreaterThan(match(base).score);
+  });
+  test("a cert the listing doesn't name changes nothing", () => {
+    expect(match({ ...base, certificates: [{ name: "AWS Certified Cloud Practitioner", date: "2024-01" }] }).score).toBe(match(base).score);
+  });
+});

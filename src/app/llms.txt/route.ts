@@ -1,3 +1,4 @@
+import { CERTS } from "@/lib/certs";
 import { STUDIES } from "@/data/studies";
 import { RULES } from "@/lib/grade";
 import { REGIONS } from "@/lib/grade/region";
@@ -16,6 +17,7 @@ Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume 
 ## Pages
 
 - [Rules](${url(ROUTES.rules.path)}): every rule, what it checks, its points and its sources
+- [Certifications](${url(ROUTES.certs.path)}): ${CERTS.length} certs with cost, renewal and where they are required
 - [Sources](${url(ROUTES.sources.path)}): the ${STUDIES.length} peer-reviewed hiring studies behind the weights
 - [Take-home practice](${url(ROUTES.oa.path)}): practice for take-home coding assessments
 - [Privacy](${url(ROUTES.privacy.path)}): what is stored and where

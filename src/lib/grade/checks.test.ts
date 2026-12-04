@@ -270,3 +270,29 @@ describe("balance", () => {
     expect(all(r).map((f) => f.id).filter((id) => added.includes(id))).toEqual([]);
   });
 });
+
+describe("certs", () => {
+  const cert = (name: string, date?: string, issuer = "CompTIA") => ({ name, issuer, date });
+  test("lapsed cert is flagged; renewed, never-expiring or current ones aren't", () => {
+    expect(find(resume({ certificates: [cert("CompTIA Security+", "2021-03")] }), "cert-expired")?.paths).toEqual(["certificates[0]"]);
+    expect(find(resume({ certificates: [cert("CompTIA Security+", "2021-03 (renewed 2024)")] }), "cert-expired")).toBeUndefined();
+    expect(find(resume({ certificates: [cert("CompTIA Security+", "2024-03")] }), "cert-expired")).toBeUndefined();
+    expect(find(resume({ certificates: [cert("Certified Internal Auditor", "2015", "IIA")] }), "cert-expired")).toBeUndefined();
+  });
+  test("missing issuer or date", () => {
+    expect(find(resume({ certificates: [{ name: "CompTIA Security+" }] }), "cert-undated")).toBeDefined();
+    expect(find(resume({ certificates: [cert("CompTIA Security+", "2025-01")] }), "cert-undated")).toBeUndefined();
+  });
+  test("in progress needs a date", () => {
+    expect(find(resume({ certificates: [{ name: "CKA (in progress)" }] }), "cert-in-progress")).toBeDefined();
+    expect(find(resume({ certificates: [{ name: "CKA (in progress)", date: "2027-02" }] }), "cert-in-progress")).toBeUndefined();
+    expect(find(resume({ certificates: [{ name: "CKA (in progress)" }] }), "cert-undated")).toBeUndefined();
+  });
+  test("required cert low on an early-career resume", () => {
+    const r = resume({ work: [job(["Ran the help desk"])], education: [{ institution: "MSJC" }], skills: [{ name: "Linux" }], certificates: [cert("CompTIA Security+", "2025-01")] });
+    const early = { ...US, stage: "early" as const };
+    expect(find(r, "cert-buried", early)).toBeDefined();
+    expect(find({ ...r, meta: { dokimasia: { sectionOrder: ["certificates", "work"] } } }, "cert-buried", early)).toBeUndefined();
+    expect(find(r, "cert-buried", { ...US, stage: "experienced" })).toBeUndefined();
+  });
+});

@@ -25,6 +25,13 @@ export const ROUTES = {
       "The full list of rules Dokimasia grades a resume with: what each checks, why, how many points it is worth, and the studies behind it.",
     source: "src/lib/grade/weights.ts",
   },
+  certs: {
+    path: "certs/",
+    title: "Which certifications matter for a job, with costs · Dokimasia",
+    description:
+      "170 certifications with exam cost, renewal and where a law or contract requires them, checked against issuer pages. Certs matter when the job asks for them.",
+    source: "src/lib/certs/data.json",
+  },
   sources: {
     path: "sources/",
     title: "Research behind the resume rules · Dokimasia",

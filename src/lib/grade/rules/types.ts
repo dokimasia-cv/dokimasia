@@ -1,7 +1,7 @@
 import type { GradeContext } from "../context";
 import type { Finding, ScoreKey } from "../types";
 
-export type RuleGroup = "ats" | "contact" | "dates" | "bullets" | "skills" | "structure" | "consistency" | "honesty" | "summary" | "region";
+export type RuleGroup = "ats" | "contact" | "dates" | "bullets" | "skills" | "structure" | "consistency" | "honesty" | "summary" | "region" | "certs";
 
 export type RuleMeta = {
   id: string;

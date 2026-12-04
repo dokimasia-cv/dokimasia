@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CERT } from "@/lib/certs";
 import { findCompany, type Company } from "@/lib/jobs/company";
 import { extractRequirements } from "@/lib/jobs/extract";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
@@ -136,6 +137,15 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
               {value.req.required.length ? value.req.required.map((k) => <Badge key={k} className="text-fg">{k}</Badge>) : <span className="text-muted">none named</span>}
             </dd>
           </div>
+          {value.req.certs && (
+            <div>
+              <dt className="text-xs text-muted">certifications</dt>
+              <dd className="mt-1 flex flex-wrap gap-1.5">
+                {value.req.certs.required.map((id) => <Badge key={id} className="text-fg">{CERT.get(id)?.name ?? id}</Badge>)}
+                {value.req.certs.preferred.map((id) => <Badge key={id}>{CERT.get(id)?.name ?? id} (nice to have)</Badge>)}
+              </dd>
+            </div>
+          )}
           {value.req.preferred.length > 0 && (
             <div>
               <dt className="text-xs text-muted">nice to have</dt>

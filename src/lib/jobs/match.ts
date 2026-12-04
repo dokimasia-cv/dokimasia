@@ -1,3 +1,4 @@
+import { CERT, resumeCerts, satisfies } from "../certs";
 import type { GradeContext } from "../grade/context";
 import { mentions } from "../grade/skills";
 import type { Finding, Score } from "../grade/types";
@@ -60,8 +61,27 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   };
   const note = (skills: string[]) => skills.map((s) => (via.has(s) ? `${s} (via ${via.get(s)})` : s)).join(", ");
 
-  if (req.required.length) {
-    const scored = req.required.map((s) => ({ s, c: credit(s) }));
+  // Certs: listed under certificates earns full credit, named only in prose 60%,
+  // like skills. A cert that stands in for the asked one counts, with a note.
+  const held = new Map(resumeCerts(ctx.resume).map((h) => [h.id, h.from === "section" ? 1 : 0.6]));
+  const certName = (id: string) => CERT.get(id)?.name ?? id;
+  const certCredit = (id: string) => {
+    let best = 0;
+    for (const alt of satisfies(id)) {
+      const c = held.get(alt) ?? 0;
+      if (c > best) {
+        best = c;
+        if (alt === id) via.delete(certName(id));
+        else via.set(certName(id), certName(alt));
+      }
+    }
+    return best;
+  };
+  const certReq = req.certs?.required ?? [];
+  const certPref = req.certs?.preferred ?? [];
+
+  if (req.required.length || certReq.length) {
+    const scored = [...req.required.map((s) => ({ s, c: credit(s) })), ...certReq.map((id) => ({ s: certName(id), c: certCredit(id) }))];
     const ratio = scored.reduce((n, x) => n + x.c, 0) / scored.length;
     const missing = scored.filter((x) => x.c === 0).map((x) => x.s);
     const listOnly = scored.filter((x) => x.c > 0 && x.c < 1).map((x) => x.s);
@@ -69,15 +89,16 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
       weight: WEIGHTS.required,
       ratio,
       finding: (pts) =>
-        f("required-skills", pts, `${scored.length - missing.length} of ${scored.length} required skills.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`, missing.length ? `missing: ${missing.join(", ")}` : undefined),
+        f("required-skills", pts, `${scored.length - missing.length} of ${scored.length} required ${certReq.length ? "skills and certs" : "skills"}.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`, missing.length ? `missing: ${missing.join(", ")}` : undefined),
     });
   }
-  if (req.preferred.length) {
-    const found = req.preferred.filter((s) => credit(s) > 0);
+  if (req.preferred.length || certPref.length) {
+    const wanted = [...req.preferred, ...certPref.map(certName)];
+    const found = [...req.preferred.filter((s) => credit(s) > 0), ...certPref.filter((id) => certCredit(id) > 0).map(certName)];
     parts.push({
       weight: WEIGHTS.preferred,
-      ratio: found.length / req.preferred.length,
-      finding: (pts) => f("preferred-skills", pts, `${found.length} of ${req.preferred.length} nice-to-have skills.`, req.preferred.filter((s) => !found.includes(s)).join(", ") || undefined),
+      ratio: found.length / wanted.length,
+      finding: (pts) => f("preferred-skills", pts, `${found.length} of ${wanted.length} nice-to-have ${certPref.length ? "skills and certs" : "skills"}.`, wanted.filter((s) => !found.includes(s)).join(", ") || undefined),
     });
   }
 
@@ -130,6 +151,14 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     findings.push(f("location", 0, `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`));
   if (job.employees && job.employees < SMALL)
     findings.push(f("company-size", 0, `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`));
+  // A missing required cert can rule an application out (a licence, DoD 8140), so it leads.
+  const gaps = certReq.filter((id) => certCredit(id) === 0);
+  if (gaps.length) {
+    const law = gaps.map((id) => CERT.get(id)?.required?.by).filter(Boolean);
+    findings.unshift(
+      f("cert-required", 0, `The listing requires ${gaps.map(certName).join(", ")}, and your resume doesn't show ${gaps.length > 1 ? "them" : "it"}.${law.length ? ` Required by ${[...new Set(law)].join("; ")}.` : ""} If you hold ${gaps.length > 1 ? "them" : "it"}, list ${gaps.length > 1 ? "them" : "it"} under certifications with the date.`),
+    );
+  }
   const score = Math.round(findings.reduce((n, x) => n + x.delta, 0));
   return { score: Math.max(0, Math.min(100, score)), findings };
 }
