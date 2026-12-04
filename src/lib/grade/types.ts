@@ -11,7 +11,8 @@ export type Finding = {
   /** Id of a mechanical fix in src/lib/edit/fixes that resolves it. */
   fix?: string;
 };
-export type Score = { score: number; findings: Finding[] };
+// `start` is the score before any finding: the base, stretched when the score is scaled.
+export type Score = { score: number; findings: Finding[]; start?: number };
 
 export type LayoutFacts = {
   pages: number;

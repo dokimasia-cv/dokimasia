@@ -58,7 +58,7 @@ export const contactRules = [
   rule({ id: "contact", score: "professionalism", title: "Contact details", why: "Recruiters need a way to reach you and somewhere to look." }, (c) => {
     const b = c.resume.basics;
     const out = [];
-    if (b.phone) out.push(finding("phone", W.phone, "Phone number listed."));
+    if (b.phone) out.push(finding("phone", W.phone, "Phone number listed. Not scored: email is enough for a first reply."));
     if (b.location?.city || b.location?.address || b.location?.countryCode) out.push(finding("location", W.location, "Location listed."));
     if (b.url) out.push(finding("website", W.website, "Personal website listed.", b.url));
     const profiles = (b.profiles ?? []).filter((p) => /github|linkedin|gitlab/i.test(`${p.network} ${p.url}`));

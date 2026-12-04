@@ -21,9 +21,10 @@ export const W = {
   "email-legacy": -5,
   "email-own-domain": 10,
   "email-matches-site": 5,
-  phone: 3,
-  // professionalism base 60 + every contact win (31) + this = 100
-  clean: 9,
+  // Not scored: email is enough for a first reply, and a public copy is safer without a number.
+  phone: 0,
+  // professionalism base 60 + every contact win (28) + this = 100
+  clean: 12,
   location: 3,
   website: 4,
   profile: 3,

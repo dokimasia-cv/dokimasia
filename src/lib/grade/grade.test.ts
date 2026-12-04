@@ -138,11 +138,10 @@ test("a check that throws is skipped and flagged; the rest of the grade still ru
 test("every point a score gains or loses is a listed line, capping included", () => {
   const strong = base({ basics: { ...base().basics, url: "https://jane.dev", summary: "x" } });
   for (const r of [grade(base(), { ...US, layout: LAYOUT }), grade(strong, { ...US, layout: LAYOUT }), grade({ basics: {} }, US)]) {
-    for (const key of ["ats", "professionalism", "hirability", "larp"] as const) {
+    for (const key of ["ats", "professionalism", "personality", "hirability", "larp"] as const) {
       const s = r[key];
       if (!s) continue;
-      const start = { ats: 100, professionalism: 60, hirability: 40, larp: 0 }[key];
-      expect(Math.round(start + s.findings.reduce((n, f) => n + f.delta, 0))).toBe(s.score);
+      expect(Math.round(s.start! + s.findings.reduce((n, f) => n + f.delta, 0))).toBe(s.score);
     }
   }
 });

@@ -1,6 +1,6 @@
 import { yearOf } from "../../parse/dates";
 import { ACTION_VERBS, allWork, leadVerb, METHOD, MONEY, QUANTIFIED, SCALE, WEAK_OPENER } from "../text";
-import { W } from "../weights";
+import { W } from "../weights"; import { BASE } from "../types";
 import { capped, finding, rule } from "./types";
 
 const BOCK = "Laszlo Bock, XYZ formula (2014)";
@@ -97,3 +97,8 @@ export const impactRules = [
     c.stage === "experienced" && !SCOPE.test(c.body) ? [finding("scope-missing", W["scope-missing"], "No scope language for 8+ years: team size, what you owned, who you led.")] : []),
 ];
 
+// The most hirability points a resume can earn, so a resume that earns them all scores 100.
+// Soft skills and scope add on top and are not needed to reach it.
+export function hirabilityCeiling(early: boolean): number {
+  return BASE.hirability + W["quantified-cap"] + W["real-figures-cap"] * (early ? W["early-multiplier"] : 1) + W["action-verbs"] + W["live-links"] + W["hard-skill-cap"];
+}

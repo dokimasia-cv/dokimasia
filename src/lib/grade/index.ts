@@ -2,6 +2,7 @@ import type { Resume } from "../resume/types";
 import { matchScore } from "../jobs/match";
 import { buildContext } from "./context";
 import { RULES } from "./rules";
+import { hirabilityCeiling } from "./rules/impact";
 import { personalityCeiling } from "./rules/summary";
 import { BASE, type Finding, type GradeOptions, type GradeResult, type Score, type ScoreKey } from "./types";
 import { W } from "./weights";
@@ -9,13 +10,14 @@ import { W } from "./weights";
 // `scale` stretches the base and every finding alike, so the points shown still add up to the score.
 function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
   const scaled = scale === 1 ? findings : findings.map((f) => ({ ...f, delta: Math.round(f.delta * scale * 10) / 10 }));
-  const sum = scaled.reduce((n, f) => n + f.delta, BASE[key] * scale);
+  const start = Math.round(BASE[key] * scale * 10) / 10;
+  const sum = scaled.reduce((n, f) => n + f.delta, start);
   const score = Math.max(0, Math.min(100, Math.round(sum)));
   // Points past the 0 to 100 range get their own line, so the list always adds up.
   // Only a real clamp, not rounding (96.5 shown as 97).
   const over = Math.round((score - Math.round(sum)) * 10) / 10;
   if (over !== 0) scaled.push({ id: "capped", delta: over, message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.` });
-  return { score, findings: scaled };
+  return { score, findings: scaled, start };
 }
 
 export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeResult {
@@ -44,7 +46,7 @@ export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     ats: ctx.layout ? total("ats", by.ats) : undefined,
     professionalism: total("professionalism", by.professionalism),
     personality: total("personality", by.personality, 100 / personalityCeiling(opts.docType, ctx.stage)),
-    hirability: total("hirability", by.hirability),
+    hirability: total("hirability", by.hirability, 100 / hirabilityCeiling(ctx.early)),
     larp: total("larp", by.larp),
     match,
     flags: by.flag.map((f) => ({ ...f, delta: 0 })),

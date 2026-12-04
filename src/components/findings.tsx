@@ -74,7 +74,7 @@ export function Findings({ result, onFix, onJump }: { result: GradeResult } & Ac
             <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-3 sm:min-h-8">
               <h3 className="font-semibold">{g}</h3>
               <span className="tabular-nums text-muted">{s.score}</span>
-              <span className="text-xs text-muted">starts at {Math.round(s.score - s.findings.reduce((n, f) => n + f.delta, 0))}</span>
+              <span className="text-xs text-muted">starts at {Math.round(s.start ?? s.score - s.findings.reduce((n, f) => n + f.delta, 0))}</span>
               <span className="ml-auto text-xs text-muted">
                 {issues} {issues === 1 ? "issue" : "issues"} · {wins} {wins === 1 ? "win" : "wins"}
                 {g === "larp" && " · added points are bad"}
