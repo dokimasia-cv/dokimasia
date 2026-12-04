@@ -4,6 +4,7 @@ import { buildContext } from "./context";
 import { RULES } from "./rules";
 import { personalityCeiling } from "./rules/summary";
 import { BASE, type Finding, type GradeOptions, type GradeResult, type Score, type ScoreKey } from "./types";
+import { W } from "./weights";
 
 // `scale` stretches the base and every finding alike, so the points shown still add up to the score.
 function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
@@ -11,8 +12,9 @@ function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
   const sum = scaled.reduce((n, f) => n + f.delta, BASE[key] * scale);
   const score = Math.max(0, Math.min(100, Math.round(sum)));
   // Points past the 0 to 100 range get their own line, so the list always adds up.
-  const over = Math.round((score - sum) * 10) / 10;
-  if (Math.abs(over) >= 0.5) scaled.push({ id: "capped", delta: over, message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.` });
+  // Only a real clamp, not rounding (96.5 shown as 97).
+  const over = Math.round((score - Math.round(sum)) * 10) / 10;
+  if (over !== 0) scaled.push({ id: "capped", delta: over, message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.` });
   return { score, findings: scaled };
 }
 
@@ -28,6 +30,9 @@ export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeR
       by.flag.push({ id: "check-failed", delta: 0, message: `A check failed to run and was skipped: ${r.meta.title}.`, evidence: r.meta.id });
     }
   }
+  // Most writing checks only take points away, so a clean resume needs a win for being clean
+  // or it can never reach 100.
+  if (!by.professionalism.some((f) => f.delta < 0)) by.professionalism.push({ id: "clean", delta: W.clean, message: "No writing or format slips found." });
   let match: GradeResult["match"];
   try {
     match = opts.job ? matchScore(ctx, opts.job) : undefined;

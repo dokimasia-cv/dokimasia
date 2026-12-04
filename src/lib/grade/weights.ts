@@ -22,6 +22,8 @@ export const W = {
   "email-own-domain": 10,
   "email-matches-site": 5,
   phone: 3,
+  // professionalism base 60 + every contact win (31) + this = 100
+  clean: 9,
   location: 3,
   website: 4,
   profile: 3,

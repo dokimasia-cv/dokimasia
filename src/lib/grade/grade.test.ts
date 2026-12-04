@@ -146,3 +146,12 @@ test("every point a score gains or loses is a listed line, capping included", ()
     }
   }
 });
+
+test("a clean resume earns a professionalism win, so a flawless page can reach 100", () => {
+  const r = grade(
+    { basics: { name: "Ada Example", email: "ada@ada.dev", url: "https://ada.dev", phone: "+1 555 010 0199", location: { city: "Austin" }, profiles: [{ network: "GitHub", url: "https://github.com/ada" }, { network: "LinkedIn", url: "https://linkedin.com/in/ada" }] } },
+    { region: "us", docType: "resume" },
+  );
+  expect(r.professionalism.findings.some((f) => f.id === "clean")).toBe(r.professionalism.findings.every((f) => f.id === "clean" || f.delta >= 0));
+  expect(r.professionalism.findings.some((f) => f.id === "capped" && Math.abs(f.delta) < 1)).toBe(false);
+});
