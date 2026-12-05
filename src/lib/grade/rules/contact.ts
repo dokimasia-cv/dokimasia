@@ -7,7 +7,7 @@ const LEGACY = ["hotmail.com", "aol.com", "yahoo.com", "ymail.com", "msn.com", "
 const JOKE = /xx|sniper|lover|cutie|gamer|420|69|princess|baby|sexy|killer|thug|swag|lol|boss|king|queen|\d{4,}/i;
 export const EMAIL_OK = /^[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 export const URL_OK = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i;
-const STREET = /\b\d{1,5}[a-z]?\s+(?:[\w.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl|terrace|strasse|straße|gatan|rue)\b|\b(?:apt|apartment|unit|suite|flat|p\.?o\.? box)\.?\s*#?\d/i;
+export const STREET = /\b\d{1,5}[a-z]?\s+(?:[\w.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl|terrace|strasse|straße|gatan|rue)\b|\b(?:apt|apartment|unit|suite|flat|p\.?o\.? box)\.?\s*#?\d/i;
 const PLACEHOLDER = /yourname|your-name|example\.com|link here|username|\[link\]|lorem/i;
 
 function domainOf(url?: string): string | undefined {

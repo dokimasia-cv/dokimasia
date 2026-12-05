@@ -9,6 +9,7 @@ import { grade, type GradeResult } from "@/lib/grade";
 import { REGIONS, isRegion, maxPages } from "@/lib/grade/region";
 import { wordCount } from "@/lib/grade/text";
 import { download, slug } from "@/lib/render/download";
+import { publicCopy } from "@/lib/edit/public-copy";
 import { toMarkdown } from "@/lib/render/markdown";
 import { ResumePdf } from "@dokimasia/render";
 import { PRESETS, presetsFor, templateMeta, templateOf, type Template } from "@dokimasia/render";
@@ -54,6 +55,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
   const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState(0);
   const [view, setView] = useState<(typeof VIEWS)[number]>("form");
+  const [isPublic, setPublic] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [said, setSaid] = useState("");
@@ -150,8 +152,10 @@ export default function Editor({ resume: saved, onChange, result, region: region
   }
 
   const name = slug(resume.basics.name);
+  // What every export writes: the tidied resume, minus phone and street address for a public copy.
+  const out = () => (isPublic ? publicCopy(tidy(resume)) : tidy(resume));
   const save = (data: Blob, ext: string) => {
-    const file = `${name}_${docType === "cv" ? "cv" : "resume"}.${ext}`;
+    const file = `${name}_${docType === "cv" ? "cv" : "resume"}${isPublic ? "_public" : ""}.${ext}`;
     download(data, file);
     toast(`saved ${file}`);
   };
@@ -159,7 +163,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
     setExporting(true);
     setError("");
     try {
-      save(await pdf(<ResumePdf resume={tidy(resume)} />).toBlob(), "pdf");
+      save(await pdf(<ResumePdf resume={out()} />).toBlob(), "pdf");
     } catch (e) {
       setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -207,14 +211,18 @@ export default function Editor({ resume: saved, onChange, result, region: region
           </label>
           <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2">
             <span className={LABEL}>export</span>
-            {original && (
+            {original && !isPublic && (
               <Button onClick={() => save(original, "pdf")} title={unedited ? "The PDF you uploaded, with its own formatting" : "The PDF you uploaded, without your edits since"}>
                 {unedited ? "original pdf" : "original (before edits)"}
               </Button>
             )}
-            <Button busy={exporting} onClick={exportPdf}>{original ? "template pdf" : "pdf"}</Button>
-            <Button onClick={() => save(new Blob([toMarkdown(tidy(resume))], { type: "text/markdown" }), "md")}>markdown</Button>
-            <Button onClick={() => save(new Blob([JSON.stringify(tidy(resume), null, 2)], { type: "application/json" }), "json")}>json</Button>
+            <Button busy={exporting} onClick={exportPdf}>{original && !isPublic ? "template pdf" : "pdf"}</Button>
+            <Button onClick={() => save(new Blob([toMarkdown(out())], { type: "text/markdown" }), "md")}>markdown</Button>
+            <Button onClick={() => save(new Blob([JSON.stringify(out(), null, 2)], { type: "application/json" }), "json")}>json</Button>
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-xs sm:min-h-0" title="Leaves out your phone number and street address, for a copy you post where anyone can read it">
+              <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
+              public copy <span className="text-muted">(no phone or street)</span>
+            </label>
           </div>
         </div>
         <TemplatePanel template={template} docType={docType} original={original} onChange={(t) => void applyTemplate(t)} />
