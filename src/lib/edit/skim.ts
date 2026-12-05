@@ -1,0 +1,39 @@
+import { showRange } from "../render/dates";
+import type { Resume } from "../resume/types";
+
+// What a recruiter takes in on a first skim. Ladders' 2018 eye-tracking study found
+// about 7.4 seconds per resume, spent on the name, current and previous titles and
+// companies with their dates, and education. Everything else is what that skim skips.
+export type Skim = {
+  name?: string;
+  roles: { title: string; company?: string; dates: string }[];
+  education?: string;
+  skipped: { bullets: number; summary: boolean; skills: number; projects: number };
+  gaps: string[];
+};
+
+export function skim(r: Resume): Skim {
+  const work = r.work ?? [];
+  const roles = work.slice(0, 2).map((w) => ({ title: w.position ?? "", company: w.name, dates: showRange(w.startDate, w.endDate) }));
+  const gaps: string[] = [];
+  if (!r.basics.name) gaps.push("No name at the top.");
+  if (!work.length) gaps.push("No job titles to read. The skim lands on projects or education instead.");
+  roles.forEach((x, i) => {
+    const which = i === 0 ? "current" : "previous";
+    if (!x.title) gaps.push(`The ${which} role has no title.`);
+    if (!x.dates) gaps.push(`The ${which} role has no dates.`);
+  });
+  const e = r.education?.[0];
+  return {
+    name: r.basics.name,
+    roles,
+    education: e ? [e.studyType, e.area, e.institution].filter(Boolean).join(", ") : undefined,
+    skipped: {
+      bullets: work.reduce((n, w) => n + (w.highlights?.length ?? 0), 0),
+      summary: !!r.basics.summary,
+      skills: (r.skills ?? []).reduce((n, s) => n + (s.keywords?.length ?? 0) + (s.name ? 1 : 0), 0),
+      projects: r.projects?.length ?? 0,
+    },
+    gaps,
+  };
+}

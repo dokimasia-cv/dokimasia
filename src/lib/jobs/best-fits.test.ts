@@ -11,3 +11,11 @@ test("ranks listings (skipping ones that name under two skills) by match and nam
   expect(fits[0].missing).toEqual([]);
   expect(fits[1].missing).toEqual(["Rust"]);
 });
+
+test("a high score still says what it lacks", () => {
+  const resume = { basics: { name: "Jane" }, work: [{ name: "Co", position: "Engineer", startDate: "2023-01", highlights: ["Built services in Go and PostgreSQL"] }] };
+  const l: JobListing = { id: "x", company: "Acme", title: "Engineer", source: "greenhouse", req: { required: ["Go", "PostgreSQL"], preferred: ["Kafka"], years: 6 } };
+  const [fit] = bestFits(resume, { region: "us", docType: "resume", today: "2026-12" }, [l]);
+  expect(fit.gaps).toContain("nice-to-have Kafka");
+  expect(fit.gaps.some((g) => g.startsWith("6+ years asked"))).toBe(true);
+});

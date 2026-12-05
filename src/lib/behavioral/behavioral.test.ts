@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { checkAnswer } from "./check";
 import { QUESTIONS, THEMES, type Level, type ThemeId } from "./questions";
-import { storyIdeas, themesOf } from "./stories";
+import { splitBullet, storyIdeas, themesOf } from "./stories";
 
 const pad = (s: string, words: number) => `${s} ${Array.from({ length: words }, () => "then").join(" ")}`;
 const ids = (text: string, theme: ThemeId = "impact", level: Level = "mid") => checkAnswer(text, { theme, level }).findings.map((f) => f.id);
@@ -58,4 +58,10 @@ describe("questions and story ideas", () => {
     expect(ideas.map((i) => i.bullet)).toEqual(["Cut deploy time by 60% by automating the release", "Fixed a bug in the login page"]);
     expect(ideas[0].title).toBe("Engineer at Example Pay");
   });
+});
+
+test("a bullet splits into what was done and what came of it", () => {
+  expect(splitBullet("Cut deploy time from 40 to 8 minutes by moving CI to a build cache")).toEqual({ action: "moving CI to a build cache", result: "Cut deploy time from 40 to 8 minutes" });
+  expect(splitBullet("Rewrote the billing job, saving $40k a year")).toEqual({ action: "Rewrote the billing job", result: "saving $40k a year" });
+  expect(splitBullet("Owned the payments service")).toEqual({ action: "", result: "Owned the payments service" });
 });

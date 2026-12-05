@@ -58,14 +58,30 @@ export function storyIdeas(resume: Resume, max = 8): StoryIdea[] {
     .map(({ title, bullet, themes }) => ({ title, bullet, themes }));
 }
 
+// "Cut deploys from 40 to 8 minutes by moving CI to a build cache" -> what was done
+// and what came of it. Splits at the first "by / resulting in / leading to / saving..."
+// when one side carries a number; otherwise the whole bullet is the result.
+const SPLIT = /,?\s+(?:by|through|via|resulting in|leading to|which|saving|cutting|reducing|increasing|so that)\s+/i;
+export function splitBullet(bullet: string): { action: string; result: string } {
+  const m = bullet.match(SPLIT);
+  if (!m || m.index === undefined) return { action: "", result: bullet };
+  const head = bullet.slice(0, m.index).trim();
+  const tail = bullet.slice(m.index + m[0].length).trim();
+  const joiner = m[0].trim().replace(/^,\s*/, "").toLowerCase();
+  // "Built X by doing Y": the method (Y) is the action, the outcome (X) the result.
+  if (joiner === "by" || joiner === "through" || joiner === "via") return { action: tail, result: head };
+  return { action: head, result: `${joiner} ${tail}` };
+}
+
 export function newStory(idea?: StoryIdea): Story {
+  const split = idea ? splitBullet(idea.bullet) : { action: "", result: "" };
   return {
     id: crypto.randomUUID(),
     title: idea ? idea.title : "new story",
     situation: "",
     task: "",
-    action: "",
-    result: idea?.bullet ?? "",
+    action: split.action,
+    result: split.result,
     learning: "",
     themes: idea?.themes.slice(0, 3) ?? [],
     updatedAt: Date.now(),

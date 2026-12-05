@@ -212,16 +212,14 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             <div>
               <p className="text-xs text-muted">best fits for this resume, out of {listings.length}</p>
               <ul className="mt-g2 divide-y divide-line border border-line">
-                {fits.map(({ listing: l, score, missing }) => (
+                {fits.map(({ listing: l, score, gaps }) => (
                   <li key={l.id}>
                     <button type="button" className="grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] gap-x-g3 px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => pick(l)}>
                       <span className="text-right tabular-nums">{score}</span>
                       <span className="min-w-0">
                         <span className="block">{l.title}</span>
-                        <span className="block text-xs text-muted">
-                          {l.company}{l.location ? ` · ${l.location}` : ""}
-                          {missing.length > 0 && ` · missing ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? ` +${missing.length - 4}` : ""}`}
-                        </span>
+                        <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>
+                        {gaps.length > 0 && <span className="mt-g1 block text-xs">{gaps.join(" · ")}</span>}
                       </span>
                     </button>
                   </li>

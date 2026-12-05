@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { requestJump } from "@/components/editor/jump";
 import { Findings, Flags } from "@/components/findings";
 import { PathTo100 } from "@/components/path";
+import { SkimView } from "@/components/skim";
 import { AtsView } from "@/components/ats-view";
 import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
@@ -94,6 +95,10 @@ export function GradeView({ resume, result, docType = "resume", original, onChan
         {/* Reference material, closed until asked for. */}
         <Panel title="more">
           <details className="border-b border-line pb-g3">
+            <summary className="disclosure flex min-h-10 items-center sm:min-h-8">what a recruiter sees in 7 seconds</summary>
+            <div className="mt-g3"><SkimView resume={resume} /></div>
+          </details>
+          <details className="border-b border-line py-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">what an ats sees</summary>
             <div className="mt-g3"><AtsView key={original ? "pdf" : "none"} resume={resume} original={original} /></div>
           </details>
