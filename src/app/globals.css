@@ -173,6 +173,8 @@ details[open] > summary.disclosure::before {
 }
 [data-has-resume] .intro h1 {
   font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  max-width: none;
   font-weight: 400;
   color: var(--color-muted);
   margin-bottom: 1rem;

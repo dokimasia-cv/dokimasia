@@ -91,15 +91,18 @@ export function GradeView({ resume, result, docType = "resume", original, onChan
         <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
           <Flags flags={result.flags} onJump={jump} />
         </Panel>
-        <Panel title="what an ats sees">
-          <AtsView key={original ? "pdf" : "none"} resume={resume} original={original} />
-        </Panel>
-        <Panel title="rules">
-          <HowWeGrade />
-        </Panel>
-        <Panel title="parsed json resume">
-          <details>
-            <summary className="disclosure flex min-h-10 items-center sm:min-h-0">what the grader read ({json.split("\n").length} lines)</summary>
+        {/* Reference material, closed until asked for. */}
+        <Panel title="more">
+          <details className="border-b border-line pb-g3">
+            <summary className="disclosure flex min-h-10 items-center sm:min-h-8">what an ats sees</summary>
+            <div className="mt-g3"><AtsView key={original ? "pdf" : "none"} resume={resume} original={original} /></div>
+          </details>
+          <details className="border-b border-line py-g3">
+            <summary className="disclosure flex min-h-10 items-center sm:min-h-8">how it grades</summary>
+            <div className="mt-g3"><HowWeGrade /></div>
+          </details>
+          <details className="pt-g3">
+            <summary className="disclosure flex min-h-10 items-center sm:min-h-8">parsed json resume ({json.split("\n").length} lines)</summary>
             <p className={cx(HINT, "mt-g3")}>Fix anything the parser got wrong, then regrade. The edit tab does the same with a form.</p>
             <Textarea
               aria-label="Parsed JSON Resume"

@@ -7,10 +7,12 @@ import { BUTTON_SMALL as SMALL } from "./ui";
 export function PathTo100({ result, docType, onFix, onJump }: { result: GradeResult; docType: DocType; onFix?: (f: Finding) => void; onJump?: (f: Finding) => void }) {
   const paths = pathTo100(result, docType);
   if (paths.every((p) => p.score === p.target)) return <p className="text-good">Every score is at its best.</p>;
+  // Only the first unfinished score starts open, so the panel reads as one next step.
+  const first = paths.find((p) => p.score !== p.target)?.key;
   return (
     <div className="space-y-g2">
       {paths.map((p) => (
-        <details key={p.key} open={p.score !== p.target} className="border-t border-line pt-g2 first:border-t-0 first:pt-0">
+        <details key={p.key} open={p.key === first} className="border-t border-line pt-g2 first:border-t-0 first:pt-0">
           <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
             <h3 className="font-semibold">{p.key}</h3>
             <span className="tabular-nums text-muted">
