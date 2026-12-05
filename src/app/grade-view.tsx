@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { requestJump } from "@/components/editor/jump";
 import { Findings, Flags } from "@/components/findings";
+import { PathTo100 } from "@/components/path";
 import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
 import { Scores } from "@/components/scores";
@@ -10,12 +11,12 @@ import { Alert, Button, HINT, Textarea, cx, useToast } from "@/components/ui";
 import { applyFixes } from "@/lib/edit/fixes";
 import type { Finding, GradeResult } from "@/lib/grade";
 import { download, slug } from "@/lib/render/download";
-import type { Resume } from "@/lib/resume/types";
+import type { DocType, Resume } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({ resume, result, onChange, controls, onEdit, fromExport, exportFailed }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void; /** The ATS layout checks ran on Dokimasia's own PDF export. */ fromExport?: boolean; /** The export could not be rendered or read, so ATS stays n/a. */ exportFailed?: boolean }) {
+export function GradeView({ resume, result, docType = "resume", onChange, controls, onEdit, fromExport, exportFailed }: { resume: Resume; docType?: DocType; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void; /** The ATS layout checks ran on Dokimasia's own PDF export. */ fromExport?: boolean; /** The export could not be rendered or read, so ATS stays n/a. */ exportFailed?: boolean }) {
   const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
@@ -64,6 +65,9 @@ export function GradeView({ resume, result, onChange, controls, onEdit, fromExpo
       </div>
 
       <div className="min-w-0 space-y-8 lg:pt-3">
+        <Panel title="path to 100">
+          <PathTo100 result={result} docType={docType} onFix={fix} onJump={jump} />
+        </Panel>
         <Panel title="findings">
           <div role="group" aria-label="Show findings" className="mb-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-xs">
             <span className="mr-2 text-muted">show</span>

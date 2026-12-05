@@ -43,6 +43,7 @@ export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeR
   }
   return {
     stage: ctx.stage,
+    early: ctx.early,
     ats: ctx.layout ? total("ats", by.ats) : undefined,
     professionalism: total("professionalism", by.professionalism),
     personality: total("personality", by.personality, 100 / personalityCeiling(opts.docType, ctx.stage)),

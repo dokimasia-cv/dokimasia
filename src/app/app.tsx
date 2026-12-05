@@ -441,6 +441,7 @@ export function App() {
               onEdit={() => setTab("edit")}
               resume={resume}
               result={result}
+              docType={docType}
               onChange={setResume}
               controls={
                 <Panel title="graded as">

@@ -49,6 +49,8 @@ export type ScoreKey = "ats" | "professionalism" | "personality" | "hirability" 
 
 export type GradeResult = {
   stage: Stage;
+  /** Early career: real figures count for more. */
+  early?: boolean;
   ats?: Score;
   professionalism: Score;
   personality: Score;
