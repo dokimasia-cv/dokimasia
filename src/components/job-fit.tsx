@@ -40,13 +40,14 @@ export function FitBreakdown({ score, findings }: { score: number; findings: Fin
 export type SkillState = "have" | "partly" | "missing";
 
 // A skill the job names, marked by what the resume shows.
-export function SkillChip({ name, state }: { name: string; state: SkillState }) {
+export function SkillChip({ name, state, via }: { name: string; state: SkillState; via?: string }) {
   const look = { have: "border-good text-good", partly: "border-warn text-warn", missing: "border-bad/60 text-muted line-through decoration-bad/60" }[state];
-  const said = { have: "on your resume", partly: "only in your skills list", missing: "not on your resume" }[state];
+  const said = via ? `counted through ${via}` : { have: "on your resume", partly: "only in your skills list", missing: "not on your resume" }[state];
   return (
     <span title={said} className={cx("inline-flex items-center gap-g1 whitespace-nowrap border px-g2 text-xs leading-6", look)}>
       <span aria-hidden="true">{state === "have" ? "✓" : state === "partly" ? "~" : "×"}</span>
       {name}
+      {via && <span className="text-muted">via {via}</span>}
       <span className="sr-only">, {said}</span>
     </span>
   );

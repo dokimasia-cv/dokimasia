@@ -5,10 +5,9 @@ import { CERT } from "@/lib/certs";
 import { findCompany, type Company } from "@/lib/jobs/company";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { extractRequirements } from "@/lib/jobs/extract";
-import { experienceYears, matchScore } from "@/lib/jobs/match";
+import { experienceYears, matchScore, skillCredit } from "@/lib/jobs/match";
 import { buildContext } from "@/lib/grade/context";
 import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
-import { mentions } from "@/lib/grade/skills";
 import type { GradeOptions } from "@/lib/grade/types";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
 import type { JobListing, JobTarget } from "@/lib/jobs/types";
@@ -140,7 +139,13 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
   const mine = experienceYears(resume, new Date().getFullYear());
   const ctx = value ? buildContext(resume, opts) : undefined;
   const fit = ctx && value ? matchScore(ctx, value) : undefined;
-  const state = (k: string): SkillState => (!ctx ? "missing" : mentions(ctx.body, k) ? "have" : mentions(ctx.skills.terms.join("\n"), k) ? "partly" : "missing");
+  // Same credit the match score gives, so the marks and the score agree (Bun counts toward Node.js).
+  const credit = (k: string) => (ctx ? skillCredit(ctx, k) : { credit: 0, inBody: false });
+  const state = (k: string): SkillState => {
+    const c = credit(k);
+    return c.inBody ? "have" : c.credit > 0 ? "partly" : "missing";
+  };
+  const viaOf = (k: string) => credit(k).via;
 
   const q = query.trim().toLowerCase();
   const shown = q ? listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60) : [];
@@ -172,7 +177,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
           <div>
             <dt className="text-xs text-muted">required</dt>
             <dd className="mt-g2 flex flex-wrap gap-g2">
-              {value.req.required.length ? value.req.required.map((k) => <SkillChip key={k} name={k} state={state(k)} />) : <span className="text-muted">none named</span>}
+              {value.req.required.length ? value.req.required.map((k) => <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />) : <span className="text-muted">none named</span>}
             </dd>
           </div>
           {value.req.certs && (
@@ -188,7 +193,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             <div>
               <dt className="text-xs text-muted">nice to have</dt>
               <dd className="mt-g2 flex flex-wrap gap-g2">
-                {value.req.preferred.map((k) => <SkillChip key={k} name={k} state={state(k)} />)}
+                {value.req.preferred.map((k) => <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />)}
               </dd>
             </div>
           )}

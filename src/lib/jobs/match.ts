@@ -46,24 +46,28 @@ export function experienceYears(resume: GradeContext["resume"], nowYear: number)
   return starts.length ? Math.max(0, nowYear - Math.min(...starts)) : 0;
 }
 
+// How much of a skill the resume shows: 1 in experience, 0.6 only in the skills list,
+// or part credit through a close relative (`via`), whichever is most.
+export function skillCredit(ctx: GradeContext, skill: string): { credit: number; inBody: boolean; via?: string } {
+  const listed = ctx.skills.terms.join("\n");
+  const direct = (s: string) => (mentions(ctx.body, s) ? 1 : mentions(listed, s) ? 0.6 : 0);
+  let best = { credit: direct(skill), inBody: mentions(ctx.body, skill), via: undefined as string | undefined };
+  for (const [other, factor] of RELATED[skill] ?? []) {
+    const c = direct(other) * factor;
+    if (c > best.credit) best = { credit: c, inBody: false, via: other };
+  }
+  return best;
+}
+
 export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   const { req } = job;
-  const listed = ctx.skills.terms.join("\n");
   const parts: { weight: number; ratio: number; finding: (pts: number) => Finding }[] = [];
 
-  // Skills shown in experience earn full credit; skills only in the list earn 60%.
-  const direct = (skill: string) => (mentions(ctx.body, skill) ? 1 : mentions(listed, skill) ? 0.6 : 0);
   const via = new Map<string, string>();
   const credit = (skill: string) => {
-    let best = direct(skill);
-    for (const [other, factor] of RELATED[skill] ?? []) {
-      const c = direct(other) * factor;
-      if (c > best) {
-        best = c;
-        via.set(skill, other);
-      }
-    }
-    return best;
+    const c = skillCredit(ctx, skill);
+    if (c.via) via.set(skill, c.via);
+    return c.credit;
   };
   const note = (skills: string[]) => skills.map((s) => (via.has(s) ? `${s} (via ${via.get(s)})` : s)).join(", ");
 

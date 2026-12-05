@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { buildContext } from "../grade/context";
+import { skillCredit } from "./match";
 import type { JobListing } from "./types";
 import { bestFits } from "./best-fits";
 
@@ -17,4 +19,9 @@ test("a high score still says what it lacks", () => {
   const l: JobListing = { id: "x", company: "Acme", title: "Engineer", source: "greenhouse", req: { required: ["Go", "PostgreSQL"], preferred: ["Kafka"], years: 6 } };
   const [fit] = bestFits(resume, { region: "us", docType: "resume", today: "2026-12" }, [l]);
   expect(fit.gaps).toContain("nice-to-have Kafka");
+});
+
+test("a related skill counts, and says through what", () => {
+  const ctx = buildContext({ basics: {}, work: [{ name: "Co", position: "Engineer", highlights: ["Built the API on Bun"] }] }, { region: "us", docType: "resume" });
+  expect(skillCredit(ctx, "Node.js")).toEqual({ credit: 0.8, inBody: false, via: "Bun" });
 });
