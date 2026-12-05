@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { grade, type GradeOptions, type GradeResult } from "@/lib/grade";
 import { compareGrades, lineDiff } from "@/lib/edit/diff";
 import { toMarkdown } from "@/lib/render/markdown";
@@ -16,13 +16,14 @@ export function Compare({ current, items, result, opts }: { current: SavedResume
   const other = others.find((r) => r.id === otherId) ?? others[0];
   const [changedOnly, setChangedOnly] = useState(true);
 
-  const view = useMemo(() => {
+  // The React compiler memoizes this.
+  const view = (() => {
     if (!other) return null;
     // Graded with this resume's settings, so only the content differs.
     const before = grade(other.resume, opts);
     const lines = lineDiff(toMarkdown(other.resume).split("\n").filter((l) => l.trim()), toMarkdown(current.resume).split("\n").filter((l) => l.trim()));
     return { scores: compareGrades(before, result), lines };
-  }, [other, current.resume, opts, result]);
+  })();
 
   if (!other || !view) return <p className="text-muted">Save a second resume to compare. &quot;duplicate&quot; makes a copy to change and compare against.</p>;
   const changes = view.lines.filter((l) => l.op !== "same").length;

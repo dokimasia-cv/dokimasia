@@ -39,6 +39,13 @@ export const ROUTES = {
       "The peer-reviewed hiring studies behind Dokimasia's grading weights: what each found, who was studied, and which rules it backs.",
     source: "src/data/studies.json",
   },
+  ats: {
+    path: "ats/",
+    title: "What an ATS does with your resume, and which ones employers use · Dokimasia",
+    description:
+      "How applicant tracking systems like Workday, Greenhouse and Lever read a resume, whether they reject it on their own, and where parsing goes wrong. With sources.",
+    source: "src/app/ats/page.tsx",
+  },
   oa: {
     path: "oa/",
     title: "Take-home assessment practice · Dokimasia",
