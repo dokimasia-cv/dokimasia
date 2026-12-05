@@ -40,6 +40,12 @@ function candidateLevel(ctx: GradeContext, years: number): Seniority {
 
 // Fit against one job, 0..100. Components a listing does not state are left out
 // and the rest are scaled up, so a listing with no years still scores out of 100.
+// Years since the earliest dated job: the same rough count a recruiter makes.
+export function experienceYears(resume: GradeContext["resume"], nowYear: number): number {
+  const starts = (resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4))).filter((y) => y > 1900);
+  return starts.length ? Math.max(0, nowYear - Math.min(...starts)) : 0;
+}
+
 export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   const { req } = job;
   const listed = ctx.skills.terms.join("\n");
@@ -113,8 +119,7 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     });
   }
 
-  const starts = (ctx.resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4))).filter((y) => y > 1900);
-  const years = starts.length ? ctx.now - Math.min(...starts) : 0;
+  const years = experienceYears(ctx.resume, ctx.now);
   if (req.years) {
     parts.push({
       weight: WEIGHTS.years,

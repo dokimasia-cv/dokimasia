@@ -17,5 +17,4 @@ test("a high score still says what it lacks", () => {
   const l: JobListing = { id: "x", company: "Acme", title: "Engineer", source: "greenhouse", req: { required: ["Go", "PostgreSQL"], preferred: ["Kafka"], years: 6 } };
   const [fit] = bestFits(resume, { region: "us", docType: "resume", today: "2026-12" }, [l]);
   expect(fit.gaps).toContain("nice-to-have Kafka");
-  expect(fit.gaps.some((g) => g.startsWith("6+ years asked"))).toBe(true);
 });

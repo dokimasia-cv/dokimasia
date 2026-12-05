@@ -5,6 +5,7 @@ import { CERT } from "@/lib/certs";
 import { findCompany, type Company } from "@/lib/jobs/company";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { extractRequirements } from "@/lib/jobs/extract";
+import { experienceYears } from "@/lib/jobs/match";
 import type { GradeOptions } from "@/lib/grade/types";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
 import type { JobListing, JobTarget } from "@/lib/jobs/types";
@@ -62,9 +63,9 @@ function CompanyCard({ company }: { company: Company }) {
       {facts.length > 0 && <p className="mt-g1 text-muted">{facts.join(" · ")}</p>}
       {company.technologies.length > 0 ? (
         <>
-          <p className="mt-g3 text-xs text-muted">named most in its {company.meta.stackPosts} engineering posts</p>
+          <p className="mt-g3 text-xs text-muted">tools named most in its {company.meta.stackPosts} engineering posts, with how many posts name each</p>
           <p className="mt-g1 flex flex-wrap gap-g2">
-            {company.technologies.slice(0, 10).map((t) => <Badge key={t.name}>{t.name} <span className="tabular-nums text-muted">{t.posts}</span></Badge>)}
+            {company.technologies.slice(0, 10).map((t) => <Badge key={t.name} title={`named in ${t.posts} of its ${company.meta.stackPosts} engineering posts`}>{t.name} <span className="tabular-nums text-muted">{t.posts}/{company.meta.stackPosts}</span></Badge>)}
           </p>
         </>
       ) : (
@@ -119,6 +120,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
     }
   };
   const company = value ? findCompany(companies, value.company) : undefined;
+  const mine = experienceYears(resume, new Date().getFullYear());
 
   const q = query.trim().toLowerCase();
   const shown = q ? listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60) : [];
@@ -168,7 +170,12 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
           {(value.req.years || value.req.seniority) && (
             <div>
               <dt className="text-xs text-muted">level</dt>
-              <dd className="mt-g1">{[value.req.years && `${value.req.years}+ years`, value.req.seniority].filter(Boolean).join(" · ")}</dd>
+              <dd className="mt-g1">
+                {[value.req.years && `${value.req.years}+ years asked`, value.req.seniority].filter(Boolean).join(" · ")}
+                <span className={cx("block text-xs", value.req.years && mine < value.req.years ? "text-bad" : "text-muted")}>
+                  your resume shows about {mine} {mine === 1 ? "year" : "years"}, counted from your first dated job
+                </span>
+              </dd>
             </div>
           )}
         </dl>
@@ -218,7 +225,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
                       <span className="text-right tabular-nums">{score}</span>
                       <span className="min-w-0">
                         <span className="block">{l.title}</span>
-                        <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>
+                        <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}{l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}</span>
                         {gaps.length > 0 && <span className="mt-g1 block text-xs">{gaps.join(" · ")}</span>}
                       </span>
                     </button>
@@ -237,7 +244,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
                     onClick={() => pick(l)}
                   >
                     <span className="block">{l.title}</span>
-                    <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>
+                    <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}{l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}</span>
                   </button>
                 </li>
               ))}

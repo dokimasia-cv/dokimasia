@@ -5,7 +5,7 @@ import type { Resume } from "../resume/types";
 import { matchScore } from "./match";
 import type { JobListing } from "./types";
 
-/** `gaps`: what keeps the score under 100, shortest first: required skills, nice-to-haves, years, level. */
+/** `gaps`: what keeps the score under 100, shortest first: required skills, nice-to-haves, level. */
 export type Fit = { listing: JobListing; score: number; missing: string[]; gaps: string[] };
 
 function gapsOf(findings: { id: string; message: string; evidence?: string }[], missing: string[]): string[] {
@@ -16,9 +16,7 @@ function gapsOf(findings: { id: string; message: string; evidence?: string }[], 
   if (partly) out.push(`only in your skills list: ${partly}`);
   const pref = findings.find((f) => f.id === "preferred-skills")?.evidence;
   if (pref) out.push(`nice-to-have ${pref}`);
-  const years = findings.find((f) => f.id === "years");
-  const m = years?.message.match(/About (\d+) years .* vs (\d+)\+/);
-  if (m && Number(m[1]) < Number(m[2])) out.push(`${m[2]}+ years asked, ${m[1]} shown`);
+  // Years are shown on every row next to the company, so they are not repeated here.
   const level = findings.find((f) => f.id === "level" && f.message.startsWith("This is a"));
   if (level) out.push(level.message.replace(/^This is a (\w+) role; your experience reads as (\w+)\.$/, "$1 role, you read as $2"));
   return out;
