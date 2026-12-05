@@ -12,15 +12,25 @@ const GREENHOUSE: [string, string][] = [
   ["datadog", "Datadog"], ["gitlab", "GitLab"], ["duolingo", "Duolingo"], ["reddit", "Reddit"], ["dropbox", "Dropbox"],
   ["anthropic", "Anthropic"], ["scaleai", "Scale AI"], ["databricks", "Databricks"], ["airbnb", "Airbnb"], ["pinterest", "Pinterest"],
   ["instacart", "Instacart"], ["robinhood", "Robinhood"], ["coinbase", "Coinbase"], ["lyft", "Lyft"],
+  ["airtable", "Airtable"], ["asana", "Asana"], ["brex", "Brex"], ["chime", "Chime"], ["cockroachlabs", "Cockroach Labs"],
+  ["elastic", "Elastic"], ["faire", "Faire"], ["flexport", "Flexport"], ["gusto", "Gusto"], ["intercom", "Intercom"],
+  ["lattice", "Lattice"], ["mongodb", "MongoDB"], ["mercury", "Mercury"], ["nuro", "Nuro"], ["okta", "Okta"],
+  ["pagerduty", "PagerDuty"], ["samsara", "Samsara"], ["squarespace", "Squarespace"], ["toast", "Toast"], ["twilio", "Twilio"],
+  ["zscaler", "Zscaler"], ["affirm", "Affirm"], ["carta", "Carta"], ["checkr", "Checkr"], ["gemini", "Gemini"],
+  ["netlify", "Netlify"], ["planetscale", "PlanetScale"], ["tailscale", "Tailscale"], ["fivetran", "Fivetran"], ["sigmacomputing", "Sigma Computing"],
+  ["mixpanel", "Mixpanel"], ["block", "Block"], ["roblox", "Roblox"], ["nextdoor", "Nextdoor"], ["peloton", "Peloton"],
 ];
 const ASHBY: [string, string][] = [
   ["linear", "Linear"], ["supabase", "Supabase"], ["ramp", "Ramp"], ["notion", "Notion"], ["vanta", "Vanta"], ["replit", "Replit"],
   ["openai", "OpenAI"], ["cohere", "Cohere"], ["perplexity", "Perplexity"], ["elevenlabs", "ElevenLabs"], ["runway", "Runway"],
+  ["posthog", "PostHog"], ["modal", "Modal"], ["baseten", "Baseten"], ["clerk", "Clerk"], ["resend", "Resend"], ["neon", "Neon"],
+  ["railway", "Railway"], ["zapier", "Zapier"], ["harvey", "Harvey"], ["pinecone", "Pinecone"], ["weaviate", "Weaviate"],
+  ["langchain", "LangChain"], ["sierra", "Sierra"], ["decagon", "Decagon"], ["hex", "Hex"], ["airbyte", "Airbyte"], ["warp", "Warp"], ["mintlify", "Mintlify"],
 ];
 const LEVER: [string, string][] = [["palantir", "Palantir"], ["spotify", "Spotify"]];
 const ENG = /\b(?:software|frontend|front-end|backend|back-end|full[- ]?stack|product engineer|engineer|developer|sre|site reliability|platform)\b/i;
 const NOT_ENG = /\b(?:manager|director|recruit|sales|solutions|support|account|designer|head of|vp|counsel|marketing|analyst|partner|customer|success|security engineer|hardware|mechanical|electrical|relations|it operations|forward[- ]deployed)\b/i;
-const PER_COMPANY = 3;
+const PER_COMPANY = 12;
 const fetchedAt = new Date().toISOString().slice(0, 10);
 
 function pick<T extends { title: string }>(jobs: T[]): T[] {

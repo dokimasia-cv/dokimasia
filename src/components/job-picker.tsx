@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CERT } from "@/lib/certs";
 import { findCompany, type Company } from "@/lib/jobs/company";
+import { bestFits } from "@/lib/jobs/best-fits";
 import { extractRequirements } from "@/lib/jobs/extract";
+import type { GradeOptions } from "@/lib/grade/types";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
 import type { JobListing, JobTarget } from "@/lib/jobs/types";
 import { download } from "@/lib/render/download";
@@ -75,7 +77,15 @@ function CompanyCard({ company }: { company: Company }) {
   );
 }
 
-export function JobPicker({ value, onChange }: { value?: Target; onChange: (job: Target | undefined) => void }) {
+type Props = {
+  value?: Target;
+  onChange: (job: Target | undefined) => void;
+  /** The open resume and how it is graded, to rank the listings by fit. */
+  resume: Resume;
+  opts: Omit<GradeOptions, "job">;
+};
+
+export function JobPicker({ value, onChange, resume, opts }: Props) {
   const [listings, setListings] = useState<JobListing[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [query, setQuery] = useState("");
@@ -110,10 +120,11 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
   };
   const company = value ? findCompany(companies, value.company) : undefined;
 
-  const shown = useMemo(() => {
-    const q = query.toLowerCase();
-    return listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60);
-  }, [listings, query]);
+  const q = query.trim().toLowerCase();
+  const shown = q ? listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60) : [];
+  // Ranked only when no search is typed and no job is set: the list a person sees first.
+  const fits = !q && !value && listings.length ? bestFits(resume, opts, listings) : [];
+  const pick = (l: JobListing) => choose({ id: l.id, title: l.title, company: l.company, url: l.url, location: l.location, remote: l.remote, req: l.req });
 
   if (value) {
     return (
@@ -175,7 +186,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
 
   return (
     <div className="space-y-g4">
-      <p className={HINT}>Choose a job to add a match score to the grade tab.</p>
+      <p className={HINT}>Pick one of your best fits, or search for a specific job to tailor toward. It adds a match score to the grade tab.</p>
       <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-g2">
         {MODES.map((m) => (
           <button
@@ -192,11 +203,32 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
       {mode === "pick" ? (
         <>
           <Field label={status === "ready" ? `search ${listings.length} listings` : "search listings"}>
-            <Input type="search" placeholder="company, title or location" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <Input type="search" placeholder="or search: company, title or location" value={query} onChange={(e) => setQuery(e.target.value)} />
           </Field>
           {status === "loading" && <Loading>loading listings</Loading>}
           {status === "failed" && <Empty>Could not load the listings. Paste a job description instead.</Empty>}
-          {status === "ready" && shown.length === 0 && <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>}
+          {status === "ready" && q && shown.length === 0 && <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>}
+          {fits.length > 0 && (
+            <div>
+              <p className="text-xs text-muted">best fits for this resume, out of {listings.length}</p>
+              <ul className="mt-g2 divide-y divide-line border border-line">
+                {fits.map(({ listing: l, score, missing }) => (
+                  <li key={l.id}>
+                    <button type="button" className="grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] gap-x-g3 px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => pick(l)}>
+                      <span className="text-right tabular-nums">{score}</span>
+                      <span className="min-w-0">
+                        <span className="block">{l.title}</span>
+                        <span className="block text-xs text-muted">
+                          {l.company}{l.location ? ` · ${l.location}` : ""}
+                          {missing.length > 0 && ` · missing ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? ` +${missing.length - 4}` : ""}`}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {shown.length > 0 && (
             <ul className="max-h-96 divide-y divide-line overflow-y-auto border border-line">
               {shown.map((l) => (
@@ -204,7 +236,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
                   <button
                     type="button"
                     className="block min-h-10 w-full cursor-pointer px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
-                    onClick={() => choose({ id: l.id, title: l.title, company: l.company, url: l.url, location: l.location, remote: l.remote, req: l.req })}
+                    onClick={() => pick(l)}
                   >
                     <span className="block">{l.title}</span>
                     <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}</span>

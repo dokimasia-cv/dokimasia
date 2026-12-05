@@ -485,7 +485,7 @@ export function App() {
         {tab === "job" && (
           <TabPanel idBase="main" id="job" className="max-w-3xl">
             <Panel title="target job">
-              <JobPicker value={job} onChange={(next) => setMeta({ job: next })} />
+              <JobPicker value={job} onChange={(next) => setMeta({ job: next })} resume={resume} opts={{ region, docType, stage, layout, spell }} />
             </Panel>
           </TabPanel>
         )}
