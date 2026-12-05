@@ -108,6 +108,31 @@ export function TemplatePanel({ template: t, docType, original, onChange }: Prop
             <option value="left">left</option>
           </Select>
         </Field>
+        <Field label="name size">
+          <Select value={t.nameSize ?? "normal"} onChange={(e) => set({ nameSize: e.target.value as NonNullable<Template["nameSize"]> })}>
+            <option value="normal">normal</option>
+            <option value="large">large</option>
+          </Select>
+        </Field>
+        <Field label="dates">
+          <Select value={t.dates ?? "right"} onChange={(e) => set({ dates: e.target.value as NonNullable<Template["dates"]> })}>
+            <option value="right">right of the title</option>
+            <option value="below">below the title</option>
+          </Select>
+        </Field>
+        <Field label="bullets">
+          <Select value={t.bullet ?? "dot"} onChange={(e) => set({ bullet: e.target.value as NonNullable<Template["bullet"]> })}>
+            <option value="dot">• dot</option>
+            <option value="dash">– dash</option>
+            <option value="arrow">› arrow</option>
+          </Select>
+        </Field>
+        <Field label="skills">
+          <Select value={t.skills ?? "lines"} onChange={(e) => set({ skills: e.target.value as NonNullable<Template["skills"]> })}>
+            <option value="lines">one group per line</option>
+            <option value="inline">one paragraph</option>
+          </Select>
+        </Field>
       </div>
     </details>
   );
