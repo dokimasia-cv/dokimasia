@@ -57,27 +57,27 @@ export function GradeView({ resume, result, docType = "resume", original, onChan
   const fileName = `${slug(resume.basics.name)}_resume.json`;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
-      <div className="space-y-8 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+    <div className="grid gap-g5 lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <div className="space-y-g5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
         <Panel title="scores">
           <Scores result={result} fromExport={fromExport} exportFailed={exportFailed} />
         </Panel>
         {controls}
       </div>
 
-      <div className="min-w-0 space-y-8 lg:pt-3">
+      <div className="min-w-0 space-y-g5 lg:pt-g3">
         <Panel title="path to 100">
           <PathTo100 result={result} docType={docType} onFix={fix} onJump={jump} />
         </Panel>
         <Panel title="findings">
-          <div role="group" aria-label="Show findings" className="mb-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-xs">
-            <span className="mr-2 text-muted">show</span>
+          <div role="group" aria-label="Show findings" className="mb-g4 flex flex-wrap items-center gap-x-g1 gap-y-g2 text-xs">
+            <span className="mr-g2 text-muted">show</span>
             {SHOW.map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-pressed={show === s}
-                className={cx("min-h-10 cursor-pointer border px-3 sm:min-h-7", show === s ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
+                className={cx("min-h-10 cursor-pointer border px-g3 sm:min-h-7", show === s ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
                 onClick={() => setShow(s)}
               >
                 {s}
@@ -100,16 +100,16 @@ export function GradeView({ resume, result, docType = "resume", original, onChan
         <Panel title="parsed json resume">
           <details>
             <summary className="disclosure flex min-h-10 items-center sm:min-h-0">what the grader read ({json.split("\n").length} lines)</summary>
-            <p className={cx(HINT, "mt-3")}>Fix anything the parser got wrong, then regrade. The edit tab does the same with a form.</p>
+            <p className={cx(HINT, "mt-g3")}>Fix anything the parser got wrong, then regrade. The edit tab does the same with a form.</p>
             <Textarea
               aria-label="Parsed JSON Resume"
-              className="mt-3 h-80 text-xs! leading-normal!"
+              className="mt-g3 h-80 text-xs! leading-normal!"
               spellCheck={false}
               value={json}
               onChange={(e) => setJson(e.target.value)}
             />
-            <Alert className="mt-2">{error}</Alert>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <Alert className="mt-g2">{error}</Alert>
+            <div className="mt-g3 flex flex-wrap gap-g2">
               <Button onClick={regrade}>regrade</Button>
               <Button
                 onClick={() => {

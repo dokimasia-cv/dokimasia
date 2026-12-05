@@ -27,7 +27,7 @@ export function PasteImport({ onImport, open = false }: { onImport: (resume: Res
   return (
     <details open={open}>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-8">paste resume text</summary>
-      <div className="mt-2 flex flex-col gap-2">
+      <div className="mt-g2 flex flex-col gap-g2">
         <label htmlFor={id} className={cx(HINT)}>
           Headings on their own lines, one bullet per line, dates at the end of the title line. Check the result afterwards: plain text has no layout to go on.
         </label>

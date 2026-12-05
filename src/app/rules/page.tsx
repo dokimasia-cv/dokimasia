@@ -39,16 +39,16 @@ export default function Rules() {
     <>
       <JsonLd data={LD} />
       <h1 className="text-xl font-semibold tracking-tight">Resume rules</h1>
-      <p className="mt-3 leading-relaxed">
+      <p className="mt-g3 leading-relaxed">
         These are the {RULES.length} rules Dokimasia grades a resume with, read from the same code that does the grading. Each one says what it checks, why,
         which score it moves and by how many points. Where a study backs a rule, it links to the <Link href="/sources/" className="underline underline-offset-2">sources</Link>.
       </p>
-      <p className="mt-2 text-xs text-muted">
+      <p className="mt-g2 text-xs text-muted">
         Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time>
       </p>
-      <nav aria-label="Topics" className="mt-6 flex flex-wrap gap-2 text-xs">
+      <nav aria-label="Topics" className="mt-g5 flex flex-wrap gap-g2 text-xs">
         {GROUPS.map(([g, label]) => (
-          <a key={g} href={`#${g}`} className="border border-line px-2 py-1 hover:text-fg">
+          <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
             {label} <span className="tabular-nums text-muted">{RULES.filter((r) => r.meta.group === g).length}</span>
           </a>
         ))}
@@ -57,25 +57,25 @@ export default function Rules() {
         const rules = RULES.filter((r) => r.meta.group === g);
         if (!rules.length) return null;
         return (
-          <section key={g} id={g} className="mt-10 scroll-mt-6">
-            <h2 className="border-t border-line pt-4 text-base font-semibold">{label}</h2>
+          <section key={g} id={g} className="mt-g6 scroll-mt-g5">
+            <h2 className="border-t border-line pt-g4 text-base font-semibold">{label}</h2>
             <GuideLinks group={g} />
-            <ol className="mt-4 divide-y divide-line">
+            <ol className="mt-g4 divide-y divide-line">
               {rules.map((r) => {
                 const points = POINTS.get(r.meta.id) ?? [];
                 const studies = studiesFor(r.meta.id);
                 return (
-                  <li key={r.meta.id} id={r.meta.id} className="scroll-mt-6 py-4 first:pt-0 target:bg-surface">
+                  <li key={r.meta.id} id={r.meta.id} className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface">
                     <h3 className="font-medium leading-snug">{r.meta.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed">{r.meta.why}</p>
-                    <p className="mt-2 text-xs text-muted">
+                    <p className="mt-g1 text-sm leading-relaxed">{r.meta.why}</p>
+                    <p className="mt-g2 text-xs text-muted">
                       {SCORE[r.meta.score]}
                       {points.length > 0 && <> · {points.map((p) => `${p.key} ${signed(p.points)}`).join(", ")}</>}
                       {REGIONAL.has(r.meta.id) && " · depends on region"}
                       {r.meta.score === "personality" && points.length > 0 && " · raw points, scaled up in the grade so a flawless document reaches 100"}
                     </p>
                     {(studies.length > 0 || r.meta.source) && (
-                      <p className="mt-1 text-xs text-muted">
+                      <p className="mt-g1 text-xs text-muted">
                         Source: {r.meta.source}
                         {r.meta.source && studies.length > 0 && "; "}
                         {studies.map((s, i) => (

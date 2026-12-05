@@ -23,8 +23,8 @@ export function Behavioral() {
   return (
     <div>
       <Segmented name="view" legend="View" options={VIEWS} value={view} onChange={setView} className="max-w-sm" />
-      {data.error && <Alert className="mt-4">Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is kept once this tab closes.</Alert>}
-      <div className="mt-6">{view === "practice" ? <Practice data={data} /> : <Stories data={data} />}</div>
+      {data.error && <Alert className="mt-g4">Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is kept once this tab closes.</Alert>}
+      <div className="mt-g5">{view === "practice" ? <Practice data={data} /> : <Stories data={data} />}</div>
     </div>
   );
 }
@@ -75,9 +75,9 @@ function Practice({ data }: { data: Data }) {
   const src = question ? sourceOf(question.source) : null;
 
   return (
-    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-g3">
           <Segmented name="level" legend="Level you are interviewing for" options={LEVELS} value={level} onChange={(l) => { setLevel(l); reset(); }} className="min-w-0 basis-full sm:basis-auto" />
           <Field label="theme" className="w-44">
             <Select value={theme} onChange={(e) => { setTheme(e.target.value as ThemeId | "any"); reset(); }}>
@@ -90,36 +90,36 @@ function Practice({ data }: { data: Data }) {
 
         {question && t && (
           <>
-            <p className="mt-8 text-lg leading-snug sm:text-xl" aria-live="polite">{question.text}</p>
-            <p className="mt-2 text-xs text-muted">
+            <p className="mt-g5 text-lg leading-snug sm:text-xl" aria-live="polite">{question.text}</p>
+            <p className="mt-g2 text-xs text-muted">
               {t.name}
               {question.askedBy.length > 0 && <> · reported at {question.askedBy.join(", ")}</>}
               {src && <> · <a className={LINK} href={src.url} target="_blank" rel="noreferrer">{src.by}</a></>}
             </p>
 
             {matching.length > 0 && !text && (
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              <div className="mt-g4 flex flex-wrap items-center gap-g2 text-sm">
                 <span className="text-muted">start from a story:</span>
                 {matching.map((s) => <Button key={s.id} variant="ghost" onClick={() => setText(draftFrom(s))}>{s.title}</Button>)}
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-g4 flex flex-wrap items-center gap-g3">
               <Button onClick={() => setRunning((r) => !r)}>{running ? "pause" : seconds ? "resume" : "start timer"}</Button>
               <span className={cx("tabular-nums", seconds > 180 ? "text-bad" : seconds >= 120 ? "text-good" : "text-muted")} role="timer" aria-label="time talking">{clock(seconds)}</span>
               <span className={HINT}>Say it out loud first, then type what you said. Aim for two to three minutes.</span>
             </div>
 
-            <Field label="your answer" className="mt-4" hint={`${words} words · about ${clock(Math.round((words / WPM) * 60))} spoken at ${WPM} words a minute`}>
+            <Field label="your answer" className="mt-g4" hint={`${words} words · about ${clock(Math.round((words / WPM) * 60))} spoken at ${WPM} words a minute`}>
               <Textarea rows={12} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} placeholder="What happened, what you were on the hook for, what you did, how it ended, what you do differently now." />
             </Field>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-g3 flex gap-g2">
               <Button variant="primary" onClick={check} disabled={words < 20}>check answer</Button>
               {text && <Button variant="ghost" onClick={reset}>clear</Button>}
             </div>
 
             {result && (
-              <div ref={resultRef} tabIndex={-1} className="mt-8 space-y-6 outline-none">
+              <div ref={resultRef} tabIndex={-1} className="mt-g5 space-y-g5 outline-none">
                 <ScoreLine label="answer" score={result.score} hint="from the checks below; the interviewer's follow-ups matter more" />
                 <FindingList findings={result.findings} />
                 <Panel title="what they listen for">
@@ -127,21 +127,21 @@ function Practice({ data }: { data: Data }) {
                 </Panel>
                 <Panel title="now answer these out loud">
                   <p className={HINT}>Most of a behavioral round is follow-ups. Meta spends 35 minutes on 5 or 6 questions.</p>
-                  <ol className="mt-3 list-decimal space-y-1.5 pl-5">{t.followUps.map((f) => <li key={f}>{f}</li>)}</ol>
+                  <ol className="mt-g3 list-decimal space-y-g2 pl-g4">{t.followUps.map((f) => <li key={f}>{f}</li>)}</ol>
                 </Panel>
               </div>
             )}
           </>
         )}
-        {!question && <Empty className="mt-8">No question fits that level and theme. Pick another theme.</Empty>}
+        {!question && <Empty className="mt-g5">No question fits that level and theme. Pick another theme.</Empty>}
       </div>
 
-      <aside className="min-w-0 space-y-6 self-start">
+      <aside className="min-w-0 space-y-g5 self-start">
         <Panel title="past answers" aside={past.length || undefined}>
           {past.length ? (
-            <ul className="space-y-2">
+            <ul className="space-y-g2">
               {past.map((a) => (
-                <li key={a.id} className="flex items-center gap-2">
+                <li key={a.id} className="flex items-center gap-g2">
                   <span className="tabular-nums">{a.score}</span>
                   <span className="min-w-0 flex-1 truncate text-xs text-muted">{new Date(a.at).toLocaleDateString()} · {a.level}{a.seconds ? ` · ${clock(a.seconds)}` : ""}</span>
                   <Button variant="ghost" onClick={() => { setText(a.text); setResult(null); }}>load</Button>
@@ -162,18 +162,18 @@ function Practice({ data }: { data: Data }) {
 function Coverage({ stories }: { stories: Story[] }) {
   return (
     <Panel title="story coverage" aside={stories.length || undefined}>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+      <ul className="grid grid-cols-2 gap-x-g4 gap-y-g1">
         {THEMES.map((t) => {
           const n = stories.filter((s) => s.themes.includes(t.id)).length;
           return (
-            <li key={t.id} className="flex justify-between gap-2">
+            <li key={t.id} className="flex justify-between gap-g2">
               <span className={n ? "" : "text-muted"}>{t.name}</span>
               <Badge tone={n ? "good" : "warn"}>{n || "none"}</Badge>
             </li>
           );
         })}
       </ul>
-      <p className={cx(HINT, "mt-3")}>A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets the number.</p>
+      <p className={cx(HINT, "mt-g3")}>A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets the number.</p>
     </Panel>
   );
 }
@@ -192,20 +192,20 @@ function Stories({ data }: { data: Data }) {
   };
 
   return (
-    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div className="min-w-0 space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="min-w-0 space-y-g4">
+        <div className="flex flex-wrap items-center gap-g3">
           <Button variant="primary" onClick={() => add(newStory())}>new story</Button>
           <span className={HINT}>Write each story once in parts. Practice pulls them in as a starting draft.</span>
         </div>
         {data.ready && !data.stories.length && <Empty>No stories yet. Start from a resume bullet on the right, or a blank one.</Empty>}
         {data.stories.map((s) => (
           <details key={s.id} open={open === s.id} onToggle={(e) => e.currentTarget.open && setOpen(s.id)} className="border border-line">
-            <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2">
+            <summary className="flex cursor-pointer flex-wrap items-center gap-g2 px-g3 py-g2">
               <span className="min-w-0 flex-1 font-medium">{s.title || "untitled"}</span>
               {s.themes.map((t) => <Badge key={t}>{themeOf(t).name}</Badge>)}
             </summary>
-            <div className="space-y-4 border-t border-line px-3 py-4">
+            <div className="space-y-g4 border-t border-line px-g3 py-g4">
               <Field label="title">
                 <Input value={s.title} onChange={(e) => data.saveStory({ ...s, title: e.target.value, updatedAt: Date.now() })} />
               </Field>
@@ -216,7 +216,7 @@ function Stories({ data }: { data: Data }) {
               ))}
               <fieldset>
                 <legend className="text-xs text-muted">questions it answers</legend>
-                <div className="mt-1 grid grid-cols-2 sm:grid-cols-3">
+                <div className="mt-g1 grid grid-cols-2 sm:grid-cols-3">
                   {THEMES.map((t) => (
                     <Check key={t.id} checked={s.themes.includes(t.id)} onChange={(on) => data.saveStory({ ...s, themes: on ? [...s.themes, t.id] : s.themes.filter((x) => x !== t.id), updatedAt: Date.now() })}>
                       {t.name}
@@ -235,7 +235,7 @@ function Stories({ data }: { data: Data }) {
           </details>
         ))}
       </div>
-      <aside className="min-w-0 space-y-6 self-start">
+      <aside className="min-w-0 space-y-g5 self-start">
         <Coverage stories={data.stories} />
         <Panel title="ideas from your resume">
           {!lib.ready ? null : !resume ? (
@@ -243,12 +243,12 @@ function Stories({ data }: { data: Data }) {
               <Link className={LINK} href="/">Open a resume</Link> and its strongest bullets show up here as story starters.
             </p>
           ) : ideas.length ? (
-            <ul className="space-y-3">
+            <ul className="space-y-g3">
               {ideas.map((i) => (
                 <li key={i.bullet}>
                   <p className="text-xs text-muted">{i.title}</p>
                   <p className="break-words">{i.bullet}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-1">
+                  <div className="mt-g1 flex flex-wrap items-center gap-g1">
                     {i.themes.slice(0, 3).map((t) => <Badge key={t}>{themeOf(t).name}</Badge>)}
                     <Button variant="ghost" className="ml-auto" disabled={used.has(i.bullet)} onClick={() => add(newStory(i))}>{used.has(i.bullet) ? "added" : "add"}</Button>
                   </div>

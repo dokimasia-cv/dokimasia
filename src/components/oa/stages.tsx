@@ -20,15 +20,15 @@ const REGION = "animate-enter";
 export function BriefStage({ brief }: StageProps) {
   const custom = brief.id === CUSTOM_ID;
   return (
-    <div className="space-y-6">
-      <div className={cx("grid items-start gap-8", !custom && "lg:grid-cols-[minmax(0,1fr)_21rem]")}>
+    <div className="space-y-g5">
+      <div className={cx("grid items-start gap-g5", !custom && "lg:grid-cols-[minmax(0,1fr)_21rem]")}>
         <Panel title="the brief">
-          <div className="max-w-prose space-y-6 leading-relaxed">
+          <div className="max-w-prose space-y-g5 leading-relaxed">
             {brief.sections.map((s) => (
               <section key={s.heading}>
                 <h3 className="font-semibold">{s.heading}</h3>
-                {s.body && <p className="mt-2 whitespace-pre-wrap break-words">{s.body}</p>}
-                {s.items && <Bullets className="mt-2" items={s.items} />}
+                {s.body && <p className="mt-g2 whitespace-pre-wrap break-words">{s.body}</p>}
+                {s.items && <Bullets className="mt-g2" items={s.items} />}
               </section>
             ))}
             {brief.links?.map((l) => (
@@ -43,7 +43,7 @@ export function BriefStage({ brief }: StageProps) {
           </div>
         </Panel>
         {!custom && (
-          <div className="space-y-8">
+          <div className="space-y-g5">
             <Panel title="constraints">
               <Bullets items={[`time limit: ${brief.timeLabel}`, ...brief.stack]} />
             </Panel>
@@ -70,12 +70,12 @@ export function ClarifyStage({ brief, attempt, update }: StageProps) {
   const spotted = brief.ambiguities.filter((a) => attempt.spotted[a.id]).length;
   const region = useRevealFocus<HTMLDivElement>(open);
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="max-w-3xl space-y-g5">
       <Panel title="your assumptions">
         <Field label="what the brief leaves open, one gap per line, with what you would assume or ask">
           <Textarea rows={10} value={attempt.assumptions} aria-describedby="oa-assumptions-count" onChange={(e) => update({ assumptions: e.target.value })} placeholder={"- the brief does not say whether ...\n  I would assume ... and state it in the README"} />
         </Field>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
           {!open && <Button variant="primary" disabled={written < MIN_LINES} onClick={() => update({ assumptionsRevealed: true })}>reveal our list</Button>}
           <p id="oa-assumptions-count" className="text-xs tabular-nums text-muted">
             {plural(written, "line")} written{!open && ` · ${written < MIN_LINES ? `${MIN_LINES - written} more to unlock` : "ready to reveal"}`}
@@ -87,20 +87,20 @@ export function ClarifyStage({ brief, attempt, update }: StageProps) {
         {open ? (
           <div ref={region} tabIndex={-1} className={REGION}>
             <RevealedMark>Tick the ones you had listed yourself.</RevealedMark>
-            <ul className="mt-4 divide-y divide-line">
+            <ul className="mt-g4 divide-y divide-line">
               {brief.ambiguities.map((a) => (
-                <li key={a.id} className="py-4 first:pt-0 last:pb-0">
+                <li key={a.id} className="py-g4 first:pt-0 last:pb-0">
                   <Check checked={!!attempt.spotted[a.id]} onChange={(v) => update({ spotted: { ...attempt.spotted, [a.id]: v } })}>{a.question}</Check>
-                  <dl className="ml-7 mt-2 grid max-w-prose gap-x-4 gap-y-1 sm:grid-cols-[16ch_minmax(0,1fr)]">
+                  <dl className="ml-g5 mt-g2 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[16ch_minmax(0,1fr)]">
                     <dt className={LABEL}>why it matters</dt>
                     <dd>{a.why}</dd>
-                    <dt className={cx(LABEL, "mt-2 sm:mt-0")}>strong candidate</dt>
+                    <dt className={cx(LABEL, "mt-g2 sm:mt-0")}>strong candidate</dt>
                     <dd>{a.strong}</dd>
                   </dl>
                 </li>
               ))}
             </ul>
-            <p className={cx(HINT, "mt-5 border-t border-line pt-4")}>In a real assessment: ask the questions you can, early and in one message. For the rest, write the assumption in the README. An unstated assumption looks like a misread brief.</p>
+            <p className={cx(HINT, "mt-g4 border-t border-line pt-g4")}>In a real assessment: ask the questions you can, early and in one message. For the rest, write the assumption in the README. An unstated assumption looks like a misread brief.</p>
           </div>
         ) : (
           <Locked>
@@ -136,10 +136,10 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
   const meter = (cls: string) => <Meter className={cls} value={Math.min(totals.must, totals.budget)} max={totals.budget || 1} tone={totals.over ? "bad" : "good"} label="Must hours against the budget" />;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="min-w-0 lg:pt-3">
+    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 lg:pt-g3">
         <Panel title="scope against the clock" className="pb-0! sm:pb-0!">
-          <div className="max-w-prose space-y-2">
+          <div className="max-w-prose space-y-g2">
             {brief.scopeNote && <p>{brief.scopeNote}</p>}
             <p className="text-muted">
               Sort every feature into must, should or cut, with one line on why. Every cut needs a reason: that line goes in your README.
@@ -148,19 +148,19 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
           </div>
 
           {brief.scope.length > 0 ? (
-            <ul className="mt-4 divide-y divide-line border-t border-line">
+            <ul className="mt-g4 divide-y divide-line border-t border-line">
               {brief.scope.map((s, i) => {
                 const choice = attempt.scope[s.id];
                 const same = choice?.tier === s.tier;
                 const name = s.feature || `feature ${i + 1}`;
                 const needsWhy = choice?.tier === "cut" && !choice.why.trim();
                 return (
-                  <li key={s.id} className="space-y-2 py-4">
-                    <div className="grid items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_15rem]">
+                  <li key={s.id} className="space-y-g2 py-g4">
+                    <div className="grid items-center gap-x-g4 gap-y-g2 sm:grid-cols-[minmax(0,1fr)_15rem]">
                       {isCustom ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-g2">
                           <Input aria-label={`Feature ${i + 1}`} placeholder="feature the brief asks for" value={s.feature} onChange={(e) => setFeature(s.id, { feature: e.target.value })} />
-                          <label className="flex shrink-0 items-center gap-1">
+                          <label className="flex shrink-0 items-center gap-g1">
                             <Input aria-label={`Hours for ${name}`} type="number" inputMode="decimal" min={0} step={0.25} className="w-16! tabular-nums" value={s.hours} onChange={(e) => setFeature(s.id, { hours: Math.max(0, Number(e.target.value) || 0) })} />
                             <span className="text-muted">h</span>
                           </label>
@@ -172,7 +172,7 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
                       )}
                       <Segmented name={`tier-${s.id}`} legend={`Tier for ${name}`} options={TIERS} value={choice?.tier} onChange={(tier) => setChoice(s.id, { tier })} />
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-g2">
                       <Input aria-label={`Why, for ${name}`} aria-required={choice?.tier === "cut"} aria-invalid={needsWhy || undefined} className={cx(needsWhy && "border-warn!")} placeholder={choice?.tier === "cut" ? "why cut it (required)" : "one line: why"} value={choice?.why ?? ""} onChange={(e) => setChoice(s.id, { why: e.target.value })} />
                       {isCustom && (
                         <Button variant="ghost" className="shrink-0" aria-label={`Remove ${name}`} onClick={() => update({ customScope: attempt.customScope.filter((f) => f.id !== s.id) })}>
@@ -181,13 +181,13 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
                       )}
                     </div>
                     {revealed && (
-                      <p className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-3 pt-1">
+                      <p className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-g3 pt-g1">
                         <span>
                           <Badge tone={same ? "good" : "warn"}>{same ? "same" : "differs"}</Badge>
                         </span>
                         <span className="max-w-prose">
                           our take: <span className="font-semibold">{s.tier}</span>
-                          <span className="mt-0.5 block border-l border-edge pl-2 text-xs text-muted">{s.why}</span>
+                          <span className="mt-0.5 block border-l border-edge pl-g2 text-xs text-muted">{s.why}</span>
                         </span>
                       </p>
                     )}
@@ -196,17 +196,17 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
               })}
             </ul>
           ) : (
-            <p className="mt-4 border-t border-line py-4 text-muted">No features yet. Add the first one the brief asks for.</p>
+            <p className="mt-g4 border-t border-line py-g4 text-muted">No features yet. Add the first one the brief asks for.</p>
           )}
 
           {isCustom && (
-            <div className="border-t border-line py-4">
+            <div className="border-t border-line py-g4">
               <Button onClick={addFeature}>add feature</Button>
             </div>
           )}
 
           {/* Small screens: pinned to the bottom of the screen while the list is longer than it. Large ones use the side panel. */}
-          <div className="sticky bottom-0 z-[5] -mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-edge bg-bg px-4 py-2 text-xs tabular-nums sm:-mx-5 sm:px-5 lg:hidden" role="status" aria-label="Scope totals">
+          <div className="sticky bottom-0 z-[5] -mx-g4 flex flex-wrap items-center gap-x-g4 gap-y-g1 border-t border-edge bg-bg px-g4 py-g2 text-xs tabular-nums sm:-mx-g4 sm:px-g4 lg:hidden" role="status" aria-label="Scope totals">
             {budget}
             {meter("hidden w-28! sm:block")}
             <span className="hidden text-muted min-[420px]:inline">should {hours(totals.should)}</span>
@@ -217,12 +217,12 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
         </Panel>
       </div>
 
-      <div className="min-w-0 space-y-8 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+      <div className="min-w-0 space-y-g5 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
         <Panel title="budget" className="hidden lg:block">
           <div aria-live="polite">
-            <p className="flex flex-wrap items-center justify-between gap-2 tabular-nums">{budget}</p>
-            {meter("mt-2")}
-            <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line pt-3 tabular-nums">
+            <p className="flex flex-wrap items-center justify-between gap-g2 tabular-nums">{budget}</p>
+            {meter("mt-g2")}
+            <dl className="mt-g4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-g4 gap-y-g1 border-t border-line pt-g3 tabular-nums">
               <dt className="text-muted">should</dt>
               <dd className="text-right">{hours(totals.should)}</dd>
               <dt className="text-muted">cut</dt>
@@ -242,10 +242,10 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
                 <RevealedMark>Each row now shows our tier and the reason.</RevealedMark>
                 {diff.length ? (
                   <>
-                    <p className="mt-3 max-w-prose">
+                    <p className="mt-g3 max-w-prose">
                       {diff.length} of {brief.scope.length} differ, largest effort first. A difference is not a mistake if your reason holds up. Could you defend each one to a reviewer?
                     </p>
-                    <ul className="mt-4 space-y-3 border-t border-line pt-3 text-xs">
+                    <ul className="mt-g4 space-y-g3 border-t border-line pt-g3 text-xs">
                       {diff.map((d) => (
                         <li key={d.item.id}>
                           <span className="text-muted">
@@ -254,20 +254,20 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
                           <span className="block max-w-prose break-words">
                             {d.item.feature} <span className="whitespace-nowrap tabular-nums text-muted">~{hours(d.item.hours)}</span>
                           </span>
-                          {attempt.scope[d.item.id]?.why.trim() && <span className="mt-0.5 block break-words border-l border-edge pl-2 text-muted">you: {attempt.scope[d.item.id].why}</span>}
+                          {attempt.scope[d.item.id]?.why.trim() && <span className="mt-0.5 block break-words border-l border-edge pl-g2 text-muted">you: {attempt.scope[d.item.id].why}</span>}
                         </li>
                       ))}
                     </ul>
                   </>
                 ) : (
-                  <p className="mt-3">Your split matches ours on every item.</p>
+                  <p className="mt-g3">Your split matches ours on every item.</p>
                 )}
-                {totals.over > 0 && <p className="mt-4 max-w-prose text-bad">Your musts are {hours(totals.over)} over the budget. Something has to move to should or cut before you start.</p>}
+                {totals.over > 0 && <p className="mt-g4 max-w-prose text-bad">Your musts are {hours(totals.over)} over the budget. Something has to move to should or cut before you start.</p>}
               </div>
             ) : (
               <>
                 <Locked>Our tier and reason for each of the {brief.scope.length} features, and where your split differs. Sort every feature and give each cut a reason first.</Locked>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
                   <Button variant="primary" disabled={!ready} onClick={() => update({ scopeRevealed: true })}>reveal our take</Button>
                   <p className="text-xs text-muted" aria-live="polite">
                     {ready ? "ready to reveal" : unsorted ? `${unsorted} left to sort` : `${cutsNoWhy} ${cutsNoWhy === 1 ? "cut needs" : "cuts need"} a reason`}
@@ -290,7 +290,7 @@ function DecisionCard({ d, index, total, answer, onChange }: { d: Decision; inde
     <Panel title={`decision ${index + 1} of ${total}`} aside={answer.revealed ? "committed" : undefined}>
       <fieldset>
         <legend className="max-w-prose font-semibold">{d.question}</legend>
-        <div className="mt-3 space-y-2">
+        <div className="mt-g3 space-y-g2">
           {d.options.map((o) => (
             <RadioRow key={o.id} name={`pick-${d.id}`} checked={answer.pick === o.id} disabled={answer.revealed} onChange={() => onChange({ ...answer, pick: o.id })}>
               {o.label}
@@ -299,10 +299,10 @@ function DecisionCard({ d, index, total, answer, onChange }: { d: Decision; inde
         </div>
       </fieldset>
 
-      <Field label="why this one, for this brief and this time limit?" className="mt-4">
+      <Field label="why this one, for this brief and this time limit?" className="mt-g4">
         <Textarea rows={4} value={answer.why} aria-describedby={countId} onChange={(e) => onChange({ ...answer, why: e.target.value })} />
       </Field>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
         {!answer.revealed && <Button variant="primary" disabled={!canReveal(answer.pick, answer.why)} onClick={() => onChange({ ...answer, revealed: true })}>commit and reveal trade-offs</Button>}
         <p id={countId} className="text-xs tabular-nums text-muted">
           {answer.revealed ? (
@@ -318,21 +318,21 @@ function DecisionCard({ d, index, total, answer, onChange }: { d: Decision; inde
       </div>
 
       {answer.revealed ? (
-        <div ref={region} tabIndex={-1} className={cx(REGION, "mt-5 border-t border-line pt-4")}>
+        <div ref={region} tabIndex={-1} className={cx(REGION, "mt-g4 border-t border-line pt-g4")}>
           <RevealedMark>No option is simply correct. Each fits some constraints and costs something.</RevealedMark>
-          <div className="mt-4 space-y-5">
+          <div className="mt-g4 space-y-g4">
             {d.options.map((o) => {
               const mine = answer.pick === o.id;
               return (
-                <section key={o.id} className={cx("border-l-2 pl-3", mine ? "border-fg" : "border-line")}>
-                  <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <section key={o.id} className={cx("border-l-2 pl-g3", mine ? "border-fg" : "border-line")}>
+                  <h3 className="flex flex-wrap items-center gap-x-g2 gap-y-g1">
                     <span className={cx("min-w-0", mine && "font-semibold")}>{o.label}</span>
                     {mine && <Badge>your pick</Badge>}
                   </h3>
-                  <dl className="mt-2 grid max-w-prose gap-x-4 gap-y-1 sm:grid-cols-[10ch_minmax(0,1fr)]">
+                  <dl className="mt-g2 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[10ch_minmax(0,1fr)]">
                     {(["when", "cost", "signals", "edge"] as const).map((k) => (
                       <div key={k} className="contents">
-                        <dt className={cx(LABEL, "mt-1 sm:mt-0")}>{k === "when" ? "fits when" : k === "edge" ? "edge case" : k}</dt>
+                        <dt className={cx(LABEL, "mt-g1 sm:mt-0")}>{k === "when" ? "fits when" : k === "edge" ? "edge case" : k}</dt>
                         <dd>{o[k]}</dd>
                       </div>
                     ))}
@@ -341,13 +341,13 @@ function DecisionCard({ d, index, total, answer, onChange }: { d: Decision; inde
               );
             })}
           </div>
-          <Field label="follow-up an interviewer would ask" className="mt-5 border-t border-line pt-4">
+          <Field label="follow-up an interviewer would ask" className="mt-g4 border-t border-line pt-g4">
             <span className="max-w-prose">{d.followUp}</span>
             <Textarea rows={4} value={answer.followUp} onChange={(e) => onChange({ ...answer, followUp: e.target.value })} />
           </Field>
         </div>
       ) : (
-        <Locked className="mt-4">Trade-offs for all {d.options.length} options, and the follow-up an interviewer would ask.</Locked>
+        <Locked className="mt-g4">Trade-offs for all {d.options.length} options, and the follow-up an interviewer would ask.</Locked>
       )}
     </Panel>
   );
@@ -358,7 +358,7 @@ const EMPTY: DecisionAnswer = { why: "", revealed: false, followUp: "" };
 // "3 of 8 committed" with a meter, shared by the decisions and explain steps.
 export function Tally({ done, total, word, className }: { done: number; total: number; word: string; className?: string }) {
   return (
-    <div className={cx("flex items-center gap-3", className)}>
+    <div className={cx("flex items-center gap-g3", className)}>
       <p className="shrink-0 tabular-nums text-muted" aria-live="polite">
         {done} of {total} {word}
       </p>
@@ -371,17 +371,17 @@ export function Tally({ done, total, word, className }: { done: number; total: n
 export function Cards({ title, word, items, children }: { title: string; word: string; items: { id: string; text: string; done: boolean }[]; children: ReactNode }) {
   const done = items.filter((i) => i.done).length;
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="min-w-0 space-y-8 lg:pt-3">
+    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 space-y-g5 lg:pt-g3">
         <Tally className="lg:hidden" done={done} total={items.length} word={word} />
         {children}
       </div>
-      <div className="hidden lg:sticky lg:top-14 lg:block lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-3">
+      <div className="hidden lg:sticky lg:top-14 lg:block lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
         <Panel title={title}>
           <Tally done={done} total={items.length} word={word} />
-          <ol className="mt-4 space-y-2 border-t border-line pt-3 text-xs">
+          <ol className="mt-g4 space-y-g2 border-t border-line pt-g3 text-xs">
             {items.map((item, i) => (
-              <li key={item.id} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-2">
+              <li key={item.id} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g2">
                 <span className={cx("tabular-nums", item.done ? "text-good" : "text-muted")} aria-hidden="true">{item.done ? "✓" : i + 1}</span>
                 <a className={cx("underline-offset-2 hover:underline", item.done && "text-muted")} href={`#${item.id}`}>
                   {item.text}

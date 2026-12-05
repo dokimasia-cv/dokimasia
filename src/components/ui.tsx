@@ -11,19 +11,19 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 // Class-name constants, for places that need the look on their own element.
 // Controls are 40px tall on touch screens and 32px from the sm breakpoint.
 const CONTROL = "min-h-10 sm:min-h-8";
-export const BUTTON = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border border-edge bg-bg px-3 text-sm text-fg transition-colors duration-100 hover:border-fg hover:bg-surface active:bg-line disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45`;
-export const BUTTON_PRIMARY = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border border-fg bg-fg px-3 text-sm text-bg transition-opacity duration-100 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45`;
-export const BUTTON_GHOST = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border border-transparent px-2 text-sm text-muted transition-colors duration-100 hover:border-line hover:text-fg disabled:cursor-not-allowed disabled:opacity-45`;
-export const BUTTON_DANGER = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border border-bad bg-bg px-3 text-sm text-bad transition-colors duration-100 hover:bg-bad hover:text-bg disabled:cursor-not-allowed disabled:opacity-45`;
-export const BUTTON_SMALL = "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-1 whitespace-nowrap border border-edge bg-bg px-2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
+export const BUTTON = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-edge bg-bg px-g3 text-sm text-fg transition-colors duration-100 hover:border-fg hover:bg-surface active:bg-line disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45`;
+export const BUTTON_PRIMARY = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-fg bg-fg px-g3 text-sm text-bg transition-opacity duration-100 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45`;
+export const BUTTON_GHOST = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-transparent px-g2 text-sm text-muted transition-colors duration-100 hover:border-line hover:text-fg disabled:cursor-not-allowed disabled:opacity-45`;
+export const BUTTON_DANGER = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-bad bg-bg px-g3 text-sm text-bad transition-colors duration-100 hover:bg-bad hover:text-bg disabled:cursor-not-allowed disabled:opacity-45`;
+export const BUTTON_SMALL = "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-g1 whitespace-nowrap border border-edge bg-bg px-g2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
 // 16px text on touch screens stops iOS zooming into focused fields.
-export const INPUT = `${CONTROL} w-full min-w-0 border border-edge bg-field px-2 text-base text-fg placeholder:text-muted hover:border-fg sm:text-sm`;
-export const SELECT = `${CONTROL} min-w-0 max-w-full cursor-pointer border border-edge bg-field px-2 text-base text-fg hover:border-fg sm:text-sm`;
-export const TEXTAREA = "w-full min-w-0 border border-edge bg-field p-2 text-base leading-relaxed text-fg placeholder:text-muted hover:border-fg sm:text-sm";
+export const INPUT = `${CONTROL} w-full min-w-0 border border-edge bg-field px-g2 text-base text-fg placeholder:text-muted hover:border-fg sm:text-sm`;
+export const SELECT = `${CONTROL} min-w-0 max-w-full cursor-pointer border border-edge bg-field px-g2 text-base text-fg hover:border-fg sm:text-sm`;
+export const TEXTAREA = "w-full min-w-0 border border-edge bg-field p-g2 text-base leading-relaxed text-fg placeholder:text-muted hover:border-fg sm:text-sm";
 export const LABEL = "text-xs text-muted";
 export const HINT = "max-w-prose text-xs text-muted";
 export const LINK = "text-accent underline decoration-1 underline-offset-2 hover:decoration-2";
-export const ERROR = "border border-bad bg-bad/10 px-3 py-2 text-bad";
+export const ERROR = "border border-bad bg-bad/10 px-g3 py-g2 text-bad";
 
 type Variant = "default" | "primary" | "ghost" | "danger" | "small";
 const VARIANTS: Record<Variant, string> = { default: BUTTON, primary: BUTTON_PRIMARY, ghost: BUTTON_GHOST, danger: BUTTON_DANGER, small: BUTTON_SMALL };
@@ -73,7 +73,7 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
 // Visible label above one control. Wraps it, so no ids are needed.
 export function Field({ label, hint, className, children }: { label: string; hint?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <label className={cx("flex min-w-0 flex-col gap-1", className)}>
+    <label className={cx("flex min-w-0 flex-col gap-g1", className)}>
       <span className={LABEL}>{label}</span>
       {children}
       {hint && <span className={HINT}>{hint}</span>}
@@ -91,7 +91,7 @@ export function toneClass(tone: Tone): string {
 
 // Small bordered label. The text carries the meaning; colour only backs it up.
 export function Badge({ tone = "muted", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
-  return <span className={cx("inline-flex items-center whitespace-nowrap border px-1.5 text-xs leading-5", TONE_TEXT[tone], TONE_BORDER[tone], className)}>{children}</span>;
+  return <span className={cx("inline-flex items-center whitespace-nowrap border px-g2 text-xs leading-5", TONE_TEXT[tone], TONE_BORDER[tone], className)}>{children}</span>;
 }
 
 // Thin segmented bar for a 0 to 100 value.
@@ -106,7 +106,7 @@ export function Meter({ value, max = 100, tone = "muted", label, className }: { 
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-g2">
       <span className="spinner" aria-hidden="true" />
       {label}
     </span>
@@ -129,7 +129,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function Alert({ children, className }: { children: ReactNode; className?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className={cx(ERROR, "flex gap-2", className)}>
+    <p role="alert" className={cx(ERROR, "flex gap-g2", className)}>
       <span aria-hidden="true">✕</span>
       <span className="min-w-0 break-words">{children}</span>
     </p>
@@ -170,7 +170,7 @@ export function Tabs<T extends string>({ idBase, label, tabs, value, onChange, c
             tabIndex={on ? 0 : -1}
             className={cx(
               "shrink-0 cursor-pointer whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2",
-              size === "md" ? "min-h-10 px-2 sm:px-4" : "min-h-10 px-3 text-xs sm:min-h-8",
+              size === "md" ? "min-h-10 px-g2 sm:px-g4" : "min-h-10 px-g3 text-xs sm:min-h-8",
               on ? "bg-fg text-bg" : "text-muted hover:bg-surface hover:text-fg",
             )}
             onClick={() => onChange(t.id)}
@@ -207,9 +207,9 @@ export function Menu({ label, className, children }: { label: ReactNode; classNa
       }}
     >
       <summary className={cx(BUTTON, "list-none [&::-webkit-details-marker]:hidden")}>{label}</summary>
-      <div className="absolute right-0 z-20 mt-1 flex w-48 flex-col border border-edge bg-bg p-1 shadow-[4px_4px_0_0_var(--line)]">{children}</div>
+      <div className="absolute right-0 z-20 mt-g1 flex w-48 flex-col border border-edge bg-bg p-g1 shadow-[4px_4px_0_0_var(--line)]">{children}</div>
     </details>
   );
 }
 
-export const MENU_ITEM = "flex min-h-10 w-full cursor-pointer items-center gap-2 px-3 text-left text-sm hover:bg-surface disabled:opacity-45";
+export const MENU_ITEM = "flex min-h-10 w-full cursor-pointer items-center gap-g2 px-g3 text-left text-sm hover:bg-surface disabled:opacity-45";

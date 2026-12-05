@@ -95,7 +95,7 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
   return (
     <div
       ref={root}
-      className="min-w-0 space-y-2 sm:col-span-2"
+      className="min-w-0 space-y-g2 sm:col-span-2"
       role="group"
       aria-label={`${label}, ${what}`}
       data-path={path}
@@ -104,21 +104,21 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
       onClick={(e) => heat(e.target)}
       onFocus={(e) => !pressed.current && heat(e.target)}
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-baseline justify-between gap-g3">
         <span className={LABEL}>{label}</span>
         {list.length > 0 && <span className="hidden text-xs text-muted sm:inline">enter adds a bullet · alt + ↑ ↓ moves it</span>}
       </div>
       <Notes path={path} />
       {list.length > 0 && (
-        <ol className="space-y-3">
+        <ol className="space-y-g3">
           {list.map((text, i) => {
             const h = bulletHints(text, { current });
             const n = i + 1;
             const name = `bullet ${n} of ${list.length}, ${what}`;
             const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
             return (
-              <li key={i} data-row={i} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-2">
-                <span aria-hidden="true" className="pt-2 text-right text-xs tabular-nums text-muted">{n}</span>
+              <li key={i} data-row={i} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g2">
+                <span aria-hidden="true" className="pt-g2 text-right text-xs tabular-nums text-muted">{n}</span>
                 <div className="min-w-0">
                   <Textarea
                     aria-label={name}
@@ -131,8 +131,8 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
                     onKeyDown={(e) => onKeyDown(e, i)}
                     onPaste={(e) => onPaste(e, i)}
                   />
-                  <div className="flex flex-wrap items-start justify-end gap-x-2">
-                    <p className="min-w-0 flex-1 basis-full pt-1 text-xs text-muted sm:basis-0">
+                  <div className="flex flex-wrap items-start justify-end gap-x-g2">
+                    <p className="min-w-0 flex-1 basis-full pt-g1 text-xs text-muted sm:basis-0">
                       {text.trim() ? (
                         <>
                           <span className="whitespace-nowrap tabular-nums">{h.words} {h.words === 1 ? "word" : "words"}</span>
@@ -154,15 +154,15 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
                   </div>
                   {/* Coaching shows for the row in use only, so a page of bullets stays quiet. */}
                   {hot === i && text.trim() && (h.weak || (!h.metric && h.words >= WORDS_MIN) || (h.metric && !h.method)) && (
-                    <div className="mt-1 space-y-1 border-l border-edge pl-2 text-xs text-muted">
+                    <div className="mt-g1 space-y-g1 border-l border-edge pl-g2 text-xs text-muted">
                       {!h.metric && h.words >= WORDS_MIN && <p>Try: accomplished X, measured by Y, by doing Z.</p>}
                       {h.metric && !h.method && <p>It has a number. Say how: by doing what, or using what.</p>}
                       {h.weak && (
                         <details>
                           <summary className="disclosure flex min-h-10 items-center sm:min-h-6">swap &quot;{h.weak.trim().toLowerCase()}&quot; for a verb</summary>
-                          <div className="mt-1 space-y-1">
+                          <div className="mt-g1 space-y-g1">
                             {VERB_GROUPS.map((g) => (
-                              <div key={g.intent} className="flex flex-wrap items-center gap-1">
+                              <div key={g.intent} className="flex flex-wrap items-center gap-g1">
                                 <span className="w-[13ch] shrink-0">{g.intent}</span>
                                 {g.verbs.map((v) => (
                                   <Button key={v} variant="small" onClick={() => commit(list.map((x, j) => (j === i ? swapOpener(x, v) : x)), { index: i, caret: v.length })}>{v.toLowerCase()}</Button>
@@ -175,7 +175,7 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
                       )}
                     </div>
                   )}
-                  <Notes path={`${path}[${i}]`} skip={LOCAL} className="mt-1" />
+                  <Notes path={`${path}[${i}]`} skip={LOCAL} className="mt-g1" />
                 </div>
               </li>
             );

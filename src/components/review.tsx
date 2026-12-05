@@ -115,36 +115,36 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-g5">
       <Panel title="ai review">
         <p className="max-w-prose">One pass by an AI model over your resume: rewrites for weak bullets, questions that would let you add numbers, things to cut, and a headline.</p>
-        <div className="mt-4 max-w-prose border border-warn p-3 text-xs leading-relaxed">
+        <div className="mt-g4 max-w-prose border border-warn p-g3 text-xs leading-relaxed">
           <p className="text-warn">
             <span aria-hidden="true">[!] </span>This is the one feature where resume text leaves your browser.
           </p>
-          <p className="mt-1.5">
+          <p className="mt-g2">
             Sent to our Cloudflare Worker and Cloudflare Workers AI: your headline, work and projects (including their links), schools and degrees, skills,
             awards, and this page&apos;s grading findings. <b>Not sent:</b> your name, email, phone, location, website or profiles. We do not store it. Limit: 5
             reviews a day.
           </p>
         </div>
-        <div ref={box} className="mt-4 min-h-[65px]" />
-        <Button variant="primary" className="mt-2" disabled={!token} busy={busy} onClick={send}>
+        <div ref={box} className="mt-g4 min-h-[65px]" />
+        <Button variant="primary" className="mt-g2" disabled={!token} busy={busy} onClick={send}>
           {busy ? "reviewing (up to a minute)" : "send for review"}
         </Button>
-        {!token && !busy && !error && <p className={`${HINT} mt-2`}>Waiting for the verification check above.</p>}
-        <Alert className="mt-3">{error}</Alert>
+        {!token && !busy && !error && <p className={`${HINT} mt-g2`}>Waiting for the verification check above.</p>}
+        <Alert className="mt-g3">{error}</Alert>
       </Panel>
 
       {review && (
-        <div className="animate-enter space-y-8">
+        <div className="animate-enter space-y-g5">
           {review.headline && (
             <Panel title="headline">
               <p className="max-w-prose text-base">{review.headline.suggestion}</p>
-              <p className={`${HINT} mt-1`}>{review.headline.why}</p>
+              <p className={`${HINT} mt-g1`}>{review.headline.why}</p>
               <Button
                 variant="small"
-                className="mt-3"
+                className="mt-g3"
                 disabled={resume.basics.label === review.headline.suggestion}
                 onClick={() => onChange({ ...resume, basics: { ...resume.basics, label: review.headline!.suggestion } })}
               >
@@ -156,17 +156,17 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
             {review.bullets.length ? (
               <ul className="divide-y divide-line">
                 {review.bullets.map((b, i) => (
-                  <li key={i} className="max-w-prose py-4 first:pt-0 last:pb-0">
+                  <li key={i} className="max-w-prose py-g4 first:pt-0 last:pb-0">
                     <p className="grid grid-cols-[2ch_minmax(0,1fr)] text-muted">
                       <span aria-hidden="true">−</span>
                       <span className="line-through decoration-edge"><span className="sr-only">Before: </span>{b.original}</span>
                     </p>
-                    <p className="mt-1 grid grid-cols-[2ch_minmax(0,1fr)]">
+                    <p className="mt-g1 grid grid-cols-[2ch_minmax(0,1fr)]">
                       <span aria-hidden="true" className="text-good">+</span>
                       <span><span className="sr-only">After: </span>{b.rewrite}</span>
                     </p>
-                    <p className="mt-1.5 pl-[2ch] text-xs text-muted">{b.why}</p>
-                    <Button variant="small" className="ml-[2ch] mt-2" disabled={applied.has(i)} onClick={() => apply(i, b.original, b.rewrite)}>
+                    <p className="mt-g2 pl-[2ch] text-xs text-muted">{b.why}</p>
+                    <Button variant="small" className="ml-[2ch] mt-g2" disabled={applied.has(i)} onClick={() => apply(i, b.original, b.rewrite)}>
                       {applied.has(i) ? "applied ✓" : "apply"}
                     </Button>
                   </li>
@@ -178,7 +178,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
           </Panel>
           {!!review.questions.length && (
             <Panel title="questions to answer">
-              <ul className="max-w-prose list-['?_'] space-y-1.5 pl-[2ch] marker:text-muted">
+              <ul className="max-w-prose list-['?_'] space-y-g2 pl-[2ch] marker:text-muted">
                 {review.questions.map((q, i) => (
                   <li key={i}>{q}</li>
                 ))}
@@ -187,7 +187,7 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
           )}
           {!!review.cuts.length && (
             <Panel title="consider cutting">
-              <ul className="max-w-prose space-y-3">
+              <ul className="max-w-prose space-y-g3">
                 {review.cuts.map((c, i) => (
                   <li key={i}>
                     <p>{c.text}</p>

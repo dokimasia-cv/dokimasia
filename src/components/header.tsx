@@ -10,19 +10,19 @@ const NAV = [
   { href: "/behavioral/", label: "behavioral" },
 ] as const;
 
-const ITEM = "inline-flex min-h-10 items-center px-2 text-muted transition-colors duration-100 hover:text-fg";
+const ITEM = "inline-flex min-h-10 items-center px-g2 text-muted transition-colors duration-100 hover:text-fg";
 
 export function Header() {
   const path = usePathname() ?? "/";
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:gap-x-6">
-        <Link href="/" className="-ml-2 inline-flex min-h-12 items-center px-2 font-semibold tracking-tight">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-g4 px-g4 sm:gap-x-g5">
+        <Link href="/" className="-ml-g2 inline-flex min-h-12 items-center px-g2 font-semibold tracking-tight">
           <span aria-hidden="true" className="mr-[1ch] font-normal text-muted">┌</span>
           dokimasia
         </Link>
-        <nav aria-label="Primary" className="order-last -ml-2 -mt-1 flex w-full sm:order-none sm:ml-0 sm:mt-0 sm:w-auto">
+        <nav aria-label="Primary" className="order-last -ml-g2 -mt-g1 flex w-full sm:order-none sm:ml-0 sm:mt-0 sm:w-auto">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -34,7 +34,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="-mr-2 ml-auto flex items-center">
+        <div className="-mr-g2 ml-auto flex items-center">
           <ThemeToggle className={`${ITEM} cursor-pointer gap-[1ch]`} />
           <a className={ITEM} href="https://github.com/dokimasia-cv/dokimasia" target="_blank" rel="noreferrer">
             source<span aria-hidden="true">&nbsp;↗</span>

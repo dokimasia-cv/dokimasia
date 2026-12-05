@@ -43,17 +43,17 @@ export function TemplatePanel({ template: t, docType, original, onChange }: Prop
   }
 
   return (
-    <details className="mt-3 border border-line p-3">
+    <details className="mt-g3 border border-line p-g3">
       <summary className="cursor-pointer text-sm">customize template</summary>
-      <p className="mt-2 max-w-prose text-xs text-muted">
+      <p className="mt-g2 max-w-prose text-xs text-muted">
         Changes make a custom template, saved inside this {docType === "cv" ? "CV" : "resume"} so it exports the same anywhere.
         {original && " \"Start from my upload\" copies the page size, margins, font size and family, and header alignment of the PDF you uploaded. Colours, borders and columns don't carry over."}
       </p>
       {original && (
-        <Button className="mt-2" busy={busy} onClick={() => void fromUpload()}>start from my upload</Button>
+        <Button className="mt-g2" busy={busy} onClick={() => void fromUpload()}>start from my upload</Button>
       )}
-      <Alert className="mt-2">{error}</Alert>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <Alert className="mt-g2">{error}</Alert>
+      <div className="mt-g3 grid grid-cols-2 gap-g3 sm:grid-cols-4">
         <Field label="body font">
           <Select value={t.font.body} onChange={(e) => set({ font: { ...t.font, body: e.target.value as Template["font"]["body"] } })}>
             {Object.entries(FONT_NAMES).map(([id, n]) => <option key={id} value={id}>{n}</option>)}

@@ -7,11 +7,11 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   const detail = error instanceof Error ? error.message : String(error);
   return (
     <html lang="en">
-      <body className="mx-auto max-w-prose space-y-3 p-8">
+      <body className="mx-auto max-w-prose space-y-g3 p-g5">
         <h1 className="text-lg font-semibold">Dokimasia hit an error.</h1>
         <p>Your saved resumes are still in this browser. Try again, or reload the page.</p>
         <p className="break-words text-xs">{detail}</p>
-        <button type="button" className="border px-3 py-1" onClick={retry}>
+        <button type="button" className="border px-g3 py-g1" onClick={retry}>
           try again
         </button>
       </body>

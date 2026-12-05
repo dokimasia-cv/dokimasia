@@ -29,7 +29,7 @@ export function Compare({ current, items, result, opts }: { current: SavedResume
   const changes = view.lines.filter((l) => l.op !== "same").length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-g5">
       <Field label={`compare "${current.name}" with`} className="max-w-sm">
         <Select value={other.id} onChange={(e) => setOtherId(e.target.value)}>
           {others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -37,19 +37,19 @@ export function Compare({ current, items, result, opts }: { current: SavedResume
       </Field>
       <Panel title="scores">
         <p className={HINT}>Both graded with this resume&apos;s region, type, stage and target job. ATS is left out: it depends on each PDF&apos;s layout.</p>
-        <div className="mt-3 space-y-3">
+        <div className="mt-g3 space-y-g3">
           {view.scores.map((s) => {
             const d = s.after - s.before;
             const better = s.key === "larp" ? d < 0 : d > 0;
             return (
-              <div key={s.key} className="border-t border-line pt-2 first:border-t-0">
-                <p className="flex flex-wrap gap-x-3">
+              <div key={s.key} className="border-t border-line pt-g2 first:border-t-0">
+                <p className="flex flex-wrap gap-x-g3">
                   <span className="font-semibold">{s.key}</span>
                   <span className="tabular-nums text-muted">{s.before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {s.after}</span>
                   {d !== 0 && <span className={cx("tabular-nums", better ? "text-good" : "text-bad")}>{d > 0 ? "+" : "−"}{Math.abs(d)}</span>}
                 </p>
                 {(s.gained.length > 0 || s.lost.length > 0) && (
-                  <ul className="mt-1 space-y-0.5 text-sm">
+                  <ul className="mt-g1 space-y-0.5 text-sm">
                     {s.gained.map((m, i) => <li key={`g${i}`}><span className="text-muted">new: </span>{m}</li>)}
                     {s.lost.map((m, i) => <li key={`l${i}`} className="text-muted">gone: {m}</li>)}
                   </ul>
@@ -60,11 +60,11 @@ export function Compare({ current, items, result, opts }: { current: SavedResume
         </div>
       </Panel>
       <Panel title="text" aside={<span className="tabular-nums">{changes} {changes === 1 ? "line" : "lines"} changed</span>}>
-        <label className="flex items-center gap-2 text-xs">
+        <label className="flex items-center gap-g2 text-xs">
           <input type="checkbox" checked={changedOnly} onChange={(e) => setChangedOnly(e.target.checked)} />
           changed lines only
         </label>
-        <pre className="mt-2 max-h-[32rem] overflow-auto border border-line p-2 text-xs leading-normal whitespace-pre-wrap">
+        <pre className="mt-g2 max-h-[32rem] overflow-auto border border-line p-g2 text-xs leading-normal whitespace-pre-wrap">
           {view.lines
             .filter((l) => !changedOnly || l.op !== "same")
             .map((l, i) => (

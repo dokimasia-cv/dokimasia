@@ -42,57 +42,57 @@ export default function Ats() {
     <>
       <JsonLd data={LD} />
       <h1 className="text-xl font-semibold tracking-tight">What an applicant tracking system does with your resume</h1>
-      <p className="mt-2 text-xs text-muted">Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>
+      <p className="mt-g2 text-xs text-muted">Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>
 
-      <p className="mt-4 leading-relaxed">
+      <p className="mt-g4 leading-relaxed">
         An applicant tracking system (ATS) is the database a company keeps applications in. It reads your file into fields (name, email, each job&apos;s title, company and dates), stores the text so recruiters can search it, and moves you through stages. A person decides who gets a call.
       </p>
 
-      <h2 className="mt-10 text-lg font-semibold">Does an ATS reject resumes on its own?</h2>
-      <p className="mt-3 leading-relaxed">
+      <h2 className="mt-g6 text-lg font-semibold">Does an ATS reject resumes on its own?</h2>
+      <p className="mt-g3 leading-relaxed">
         Mostly no. The &quot;75% of resumes are rejected by ATS&quot; figure traces back to an unsourced 2012 sales pitch. In a 2025 interview study of 25 US recruiters, 23 said their system never rejects a resume by itself; two used strict match thresholds. The study was run by a resume-builder company and is small, so read it as a sign, not a census.
       </p>
-      <p className="mt-3 leading-relaxed">What does filter people out automatically:</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
+      <p className="mt-g3 leading-relaxed">What does filter people out automatically:</p>
+      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
         <li><strong>Knockout questions.</strong> &quot;Are you authorized to work in the US?&quot;, &quot;Do you have a bachelor&apos;s degree?&quot; A wrong answer can end the application.</li>
         <li><strong>Volume.</strong> An entry-level posting can get hundreds of applications in days. Recruiters read the first ones and the ones a search turns up. Applying early matters.</li>
         <li><strong>Search.</strong> Recruiters search the stored text for skills and titles. A skill spelled differently, or text the parser dropped, never matches.</li>
       </ul>
 
-      <h2 className="mt-10 text-lg font-semibold">Where parsing goes wrong</h2>
-      <p className="mt-3 leading-relaxed">
+      <h2 className="mt-g6 text-lg font-semibold">Where parsing goes wrong</h2>
+      <p className="mt-g3 leading-relaxed">
         Most systems hand your file to a parser, often a licensed one such as Textkernel (which bought Sovren), Daxtra, RChilli or HireAbility. Which employer uses which parser is rarely public. The failures are the same everywhere:
       </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
+      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
         <li>Two columns read straight across, so lines from each side mix.</li>
         <li>Contact details in a header, footer or text box get skipped.</li>
         <li>Text inside images, icons for email and phone, and skill bars carry no words.</li>
         <li>Unusual section names (&quot;Where I&apos;ve been&quot;) are not recognized as Experience.</li>
         <li>Dates in odd formats leave job dates blank.</li>
       </ul>
-      <p className="mt-3 leading-relaxed">
+      <p className="mt-g3 leading-relaxed">
         The <Link href="/" className={A}>grader</Link>&apos;s &quot;what an ats sees&quot; panel shows the form filled from your file and, for a PDF, the text in the order it is read, with dropped lines struck through.
       </p>
 
-      <h2 className="mt-10 text-lg font-semibold">The systems you will meet</h2>
-      <p className="mt-3 leading-relaxed">
+      <h2 className="mt-g6 text-lg font-semibold">The systems you will meet</h2>
+      <p className="mt-g3 leading-relaxed">
         Jobscan checked Fortune 500 career pages in 2025: about 98% use an ATS, Workday at roughly 39% and SuccessFactors at 13%. Across 13,000 companies of all sizes, Greenhouse led at 19%, then Workday 17.5%, Lever 15.6% and iCIMS 14.4%.
       </p>
-      <dl className="mt-4 border-t border-line">
+      <dl className="mt-g4 border-t border-line">
         {SYSTEMS.map((s) => (
-          <div key={s.name} className="border-b border-line py-3">
+          <div key={s.name} className="border-b border-line py-g3">
             <dt className="font-semibold">{s.name}</dt>
-            <dd className="mt-1 text-sm leading-relaxed">{s.who}</dd>
-            <dd className="mt-1 text-sm leading-relaxed text-muted">Applying: {s.apply}</dd>
+            <dd className="mt-g1 text-sm leading-relaxed">{s.who}</dd>
+            <dd className="mt-g1 text-sm leading-relaxed text-muted">Applying: {s.apply}</dd>
           </div>
         ))}
       </dl>
 
-      <h2 className="mt-10 text-lg font-semibold">In Dokimasia&apos;s job snapshot</h2>
-      <p className="mt-3 leading-relaxed">
+      <h2 className="mt-g6 text-lg font-semibold">In Dokimasia&apos;s job snapshot</h2>
+      <p className="mt-g3 leading-relaxed">
         The listings on the job tab come from public job-board APIs{SNAPSHOT ? `, fetched ${SNAPSHOT}` : ""}. These tech companies post through:
       </p>
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-g2 space-y-g1">
         {BOARDS.map(([board, companies]) => (
           <li key={board}>
             <span className="font-semibold capitalize">{board}</span> <span className="tabular-nums text-muted">{companies.size}</span>
@@ -100,10 +100,10 @@ export default function Ats() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted">A small, hand-picked list of tech employers, so it says nothing about market share.</p>
+      <p className="mt-g3 text-xs text-muted">A small, hand-picked list of tech employers, so it says nothing about market share.</p>
 
-      <h2 className="mt-10 text-lg font-semibold">What to do</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
+      <h2 className="mt-g6 text-lg font-semibold">What to do</h2>
+      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
         <li>One column, real text, standard section names, contact details in the body.</li>
         <li>Use the job&apos;s own words for skills you have, spelled the way it spells them.</li>
         <li>After uploading to a Workday-style form, read every field it filled.</li>
@@ -111,8 +111,8 @@ export default function Ats() {
         <li>Apply in the first few days a posting is up.</li>
       </ul>
 
-      <h2 className="mt-10 text-lg font-semibold">Sources</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+      <h2 className="mt-g6 text-lg font-semibold">Sources</h2>
+      <ul className="mt-g2 list-disc space-y-g1 pl-g4 text-sm">
         <li><a className={A} href="https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/" target="_blank" rel="noreferrer">Jobscan, Fortune 500 ATS usage report</a></li>
         <li><a className={A} href="https://enhancv.com/blog/does-ats-reject-resumes/" target="_blank" rel="noreferrer">Enhancv, interviews with 25 US recruiters on ATS rejection</a></li>
         <li><a className={A} href="https://textkernel.com/sovren" target="_blank" rel="noreferrer">Textkernel on Sovren</a></li>

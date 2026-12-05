@@ -75,12 +75,12 @@ export function SharedView() {
 
   if (error)
     return (
-      <div className="mt-6 max-w-prose space-y-3">
+      <div className="mt-g5 max-w-prose space-y-g3">
         <Alert>{error}</Alert>
         <p><Link className={LINK} href="/">grade your own resume</Link></p>
       </div>
     );
-  if (!resume || !result) return <Loading className="mt-6">reading the link</Loading>;
+  if (!resume || !result) return <Loading className="mt-g5">reading the link</Loading>;
 
   const keep = () => {
     lib.create(structuredClone(resume), `${resume.basics.name || "shared"} (shared)`);
@@ -90,7 +90,7 @@ export function SharedView() {
 
   return (
     <>
-      <div role="note" className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line px-3 py-2 text-sm">
+      <div role="note" className="mt-g4 mb-g5 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-line px-g3 py-g2 text-sm">
         <p className="min-w-0 flex-1 basis-72 text-muted">
           This resume came inside the link and was never uploaded. Fixes here change this tab only.
         </p>

@@ -48,21 +48,21 @@ export function Scores({ result, fromExport, exportFailed }: { result: GradeResu
   const summary = takeaway(result);
   return (
     <div>
-      <dl className="space-y-4">
+      <dl className="space-y-g4">
         {SCORE_ROWS.map(({ key, label, hint }) => {
           const s = result[key];
           if (key === "match" && !s) return null;
           const r = s ? rate(key, s.score) : null;
           return (
             <div key={key}>
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex items-baseline justify-between gap-g3">
                 <dt className="min-w-0">
                   {label}
                   <span className="block text-xs text-muted">
                     {!s ? (exportFailed ? "could not read the exported pdf; upload yours" : "reading the exported pdf") : key === "ats" && fromExport ? "graded on the exported pdf; upload yours to check it" : hint}
                   </span>
                 </dt>
-                <dd className="flex shrink-0 items-baseline gap-2">
+                <dd className="flex shrink-0 items-baseline gap-g2">
                   {s && r ? (
                     <>
                       <span className="text-lg font-semibold tabular-nums">{s.score}</span>
@@ -73,15 +73,15 @@ export function Scores({ result, fromExport, exportFailed }: { result: GradeResu
                   )}
                 </dd>
               </div>
-              {s && r && <Meter className="mt-1.5" value={s.score} tone={r.tone} label={`${label} score`} />}
+              {s && r && <Meter className="mt-g2" value={s.score} tone={r.tone} label={`${label} score`} />}
             </div>
           );
         })}
       </dl>
       {summary.length > 0 && (
-        <dl className="mt-5 space-y-1.5 border-t border-line pt-4 text-xs">
+        <dl className="mt-g4 space-y-g2 border-t border-line pt-g4 text-xs">
           {summary.map((row) => (
-            <div key={row.label} className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-2">
+            <div key={row.label} className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-g2">
               <dt className="text-muted">{row.label}</dt>
               <dd className="break-words">
                 {row.delta && <span className={cx("mr-[1ch] tabular-nums", toneClass(row.tone))}>{row.delta}</span>}

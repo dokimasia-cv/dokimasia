@@ -42,7 +42,7 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
   return (
     <Panel title="submission check">
       <form
-        className="flex flex-wrap items-end gap-2"
+        className="flex flex-wrap items-end gap-g2"
         onSubmit={(e) => {
           e.preventDefault();
           run();
@@ -53,16 +53,16 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
         </Field>
         <Button type="submit" disabled={!url.trim()} busy={busy}>{busy ? "checking" : saved ? "check again" : "check repo"}</Button>
       </form>
-      <p className={cx(HINT, "mt-2")}>Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.</p>
-      <Alert className="mt-3">{error}</Alert>
-      {busy && <Loading className="mt-3">reading the repository</Loading>}
+      <p className={cx(HINT, "mt-g2")}>Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.</p>
+      <Alert className="mt-g3">{error}</Alert>
+      {busy && <Loading className="mt-g3">reading the repository</Loading>}
       {saved && !busy && (
-        <div className="mt-5 border-t border-line pt-4">
+        <div className="mt-g4 border-t border-line pt-g4">
           <div className="max-w-sm">
             <ScoreLine label="repo" score={score} hint={`${issues} ${issues === 1 ? "issue" : "issues"} · ${wins} ${wins === 1 ? "win" : "wins"}`} />
           </div>
-          <p className="mt-3 break-words text-xs text-muted">{saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}</p>
-          <div className="mt-3">
+          <p className="mt-g3 break-words text-xs text-muted">{saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}</p>
+          <div className="mt-g3">
             <FindingList findings={saved.findings} />
           </div>
         </div>

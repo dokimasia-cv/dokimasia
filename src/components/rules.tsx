@@ -23,7 +23,7 @@ export function HowWeGrade() {
   return (
     <details>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-0">how we grade ({RULES.length} rules)</summary>
-      <div className="mt-4 space-y-6">
+      <div className="mt-g4 space-y-g5">
         <p className="text-xs text-muted">
           Points per rule and the studies behind them are on the <Link href="/rules/" className="underline underline-offset-2">rule list</Link>.
         </p>
@@ -32,21 +32,21 @@ export function HowWeGrade() {
           if (!rules.length) return null;
           return (
             <div key={group}>
-              <h3 className="flex items-baseline gap-3 border-b border-line pb-1 font-semibold">
+              <h3 className="flex items-baseline gap-g3 border-b border-line pb-g1 font-semibold">
                 {label}
                 <span className="text-xs font-normal tabular-nums text-muted">{rules.length}</span>
               </h3>
               <GuideLinks group={group} />
-              <ul className="mt-2 space-y-2.5">
+              <ul className="mt-g2 space-y-g3">
                 {rules.map((r) => (
                   <li key={r.meta.id} className="max-w-prose">
                     {r.meta.title}
-                    <span className="ml-2 text-xs text-muted">{r.meta.score === "flag" ? "flag, never scored" : r.meta.score}</span>
+                    <span className="ml-g2 text-xs text-muted">{r.meta.score === "flag" ? "flag, never scored" : r.meta.score}</span>
                     <span className="mt-0.5 block text-xs text-muted">
                       {r.meta.why}
                       {r.meta.source && ` (${r.meta.source})`}
                       {studiesFor(r.meta.id).map((st) => (
-                        <Link key={st.id} href={`/sources/#${st.id}`} className="ml-1 underline underline-offset-2">
+                        <Link key={st.id} href={`/sources/#${st.id}`} className="ml-g1 underline underline-offset-2">
                           {cite(st)}
                         </Link>
                       ))}

@@ -27,7 +27,7 @@ export function IconButton({ label, off, onClick, children, act }: { label: stri
 // A problem with what was typed, found by the field itself. Same line shape as a finding, with "!" for the mark.
 function Problem({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-2 text-xs text-warn">
+    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-xs text-warn">
       <span aria-hidden="true" className="text-right">!</span>
       <span>{children}</span>
     </p>
@@ -41,18 +41,18 @@ export function Notes({ path, skip, focus = path, className }: { path: string; s
   const notes = help.at(path).filter((n) => !skip?.has(n.f.id));
   if (!notes.length) return null;
   return (
-    <ul className={cx("space-y-1 text-xs", className)} aria-label="findings">
+    <ul className={cx("space-y-g1 text-xs", className)} aria-label="findings">
       {notes.map(({ f, mark, tone, label }, i) => {
         const fix = f.fix ? getFix(f.fix) : undefined;
         return (
-          <li key={`${f.id}-${i}`} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-2">
+          <li key={`${f.id}-${i}`} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
             <span className={cx("text-right tabular-nums", TONE[tone])}><span aria-hidden="true">{mark}</span><span className="sr-only">{label}:</span></span>
             <span className="min-w-0">
               <span className="block text-muted">{f.message}</span>
               {fix && (
                 <Button
                   variant="small"
-                  className="mt-1 whitespace-normal! text-left"
+                  className="mt-g1 whitespace-normal! text-left"
                   onClick={() => {
                     help.fix(fix.id, f.paths);
                     focusSoon([`[data-path="${focus}"]`]);
@@ -89,7 +89,7 @@ export function Text({ label, value, onChange, wide, path, check, type, autoComp
   // The grader says the same thing a moment later, with a fix button. Then its line stands in for this one.
   const problem = value && check && !help.at(path).some((n) => SAME.has(n.f.id)) ? check(value) : undefined;
   return (
-    <div className={cx("flex min-w-0 flex-col gap-1", wide && WIDE)}>
+    <div className={cx("flex min-w-0 flex-col gap-g1", wide && WIDE)}>
       <label htmlFor={id} className={LABEL}>{label}</label>
       <Input id={id} data-path={path} type={type} inputMode={type === "url" ? "url" : undefined} autoComplete={autoComplete} placeholder={placeholder} value={value ?? ""} aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-p` : undefined} onChange={(e) => onChange(e.target.value || undefined)} />
       {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
@@ -112,7 +112,7 @@ export function DateField({ label, value, onChange, path, open }: { label: strin
     setDraft(null);
   };
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-g1">
       <label htmlFor={id} className={LABEL}>{label}</label>
       <Input
         id={id}
@@ -137,7 +137,7 @@ export function DateField({ label, value, onChange, path, open }: { label: strin
 export function Area({ label, value, onChange, rows = 3, path }: { label: string; value?: string; onChange: (v: string | undefined) => void; rows?: number; path: string }) {
   const id = useId();
   return (
-    <div className={cx("flex min-w-0 flex-col gap-1", WIDE)}>
+    <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
       <label htmlFor={id} className={LABEL}>{label}</label>
       <Textarea id={id} data-path={path} rows={rows} style={{ fieldSizing: "content" } as React.CSSProperties} className="max-h-60 resize-none" value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
       <Notes path={path} />
@@ -149,7 +149,7 @@ export function Area({ label, value, onChange, rows = 3, path }: { label: string
 export function List({ label, value, onChange, path }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void; path: string }) {
   const id = useId();
   return (
-    <div className={cx("flex min-w-0 flex-col gap-1", WIDE)}>
+    <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
       <label htmlFor={id} className={LABEL}>{label} <span aria-hidden="true">·</span> comma separated</label>
       <Input
         id={id}
@@ -219,8 +219,8 @@ function RowInner<T>({ item, index, count, path, noun, setList, label, sub, Body
   const what = `${noun} ${index + 1}${name ? `, ${name}` : ""}`;
   return (
     <li className="min-w-0 border border-line" data-path={path}>
-      <div className={cx("flex items-center gap-1 pr-1", open && "bg-surface")}>
-        <button type="button" data-focus aria-expanded={open} aria-controls={id} className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => setOpen(!open)}>
+      <div className={cx("flex items-center gap-g1 pr-g1", open && "bg-surface")}>
+        <button type="button" data-focus aria-expanded={open} aria-controls={id} className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-g2 px-g2 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => setOpen(!open)}>
           <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">{open ? "-" : "+"}</span>
           <span className="min-w-0 flex-1">
             <span className={cx("block truncate", !name && "text-muted")}>{name || `new ${noun}`}</span>
@@ -236,7 +236,7 @@ function RowInner<T>({ item, index, count, path, noun, setList, label, sub, Body
         )}
       </div>
       {open && (
-        <div id={id} role="group" aria-label={what} className="animate-enter grid gap-x-3 gap-y-3 border-t border-line p-3 sm:grid-cols-2">
+        <div id={id} role="group" aria-label={what} className="animate-enter grid gap-x-g3 gap-y-g3 border-t border-line p-g3 sm:grid-cols-2">
           <Notes path={path} className={WIDE} />
           <Body item={item} path={path} put={put} what={what} />
           <div className={cx("flex justify-end", WIDE)}>
@@ -281,10 +281,10 @@ function EntriesInner<T>({ title, noun, path, items, setList, label, sub, Body, 
     toast(`removed ${name || noun}. undo brings it back`);
   }, [setList, path, noun, toast]);
   const body = (
-    <div data-path={path} className="min-w-0 space-y-2">
+    <div data-path={path} className="min-w-0 space-y-g2">
       <Notes path={path} />
       {list.length > 0 ? (
-        <ol className="space-y-2">
+        <ol className="space-y-g2">
           {list.map((item, i) => (
             <Row key={keys[i]} item={item} index={i} count={list.length} path={`${path}[${i}]`} noun={noun} setList={setList} label={label} sub={sub} Body={Body} onRemove={remove} />
           ))}
@@ -295,7 +295,7 @@ function EntriesInner<T>({ title, noun, path, items, setList, label, sub, Body, 
   );
   if (nested) {
     return (
-      <div className={cx("min-w-0 space-y-2 border-t border-line pt-3", WIDE)}>
+      <div className={cx("min-w-0 space-y-g2 border-t border-line pt-g3", WIDE)}>
         <h3 className={LABEL}>{title}</h3>
         {body}
       </div>

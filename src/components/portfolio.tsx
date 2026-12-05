@@ -21,13 +21,13 @@ function ScoreLine({ label, score }: { label: string; score: Score }) {
   const r = rate(label, score.score);
   return (
     <div className="max-w-sm">
-      <p className="flex items-baseline gap-2">
+      <p className="flex items-baseline gap-g2">
         <span className="mr-auto">{label}</span>
         <span className="text-lg font-semibold tabular-nums">{score.score}</span>
         <span className="text-muted">/100</span>
         <Badge tone={r.tone} className="min-w-[6ch] justify-center">{r.word}</Badge>
       </p>
-      <Meter className="mt-1.5" value={score.score} tone={r.tone} label={`${label} score`} />
+      <Meter className="mt-g2" value={score.score} tone={r.tone} label={`${label} score`} />
     </div>
   );
 }
@@ -78,22 +78,22 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-g5">
       <Panel title="portfolio site">
         {!PROXY ? (
           <Empty className="max-w-prose">The site check is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
         ) : (
           <>
-            <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); checkSite(); }}>
+            <form className="flex flex-wrap items-end gap-g2" onSubmit={(e) => { e.preventDefault(); checkSite(); }}>
               <Field label="portfolio url" className="flex-1 basis-56">
                 <Input placeholder="yoursite.com" inputMode="url" autoCapitalize="none" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} />
               </Field>
               <Button type="submit" variant="primary" disabled={!siteUrl.trim()} busy={site.status === "busy"}>{site.status === "busy" ? "checking" : "check site"}</Button>
             </form>
-            <p className={`${HINT} mt-2`}>The site address goes to our Cloudflare Worker, which loads the page and returns facts about it. Your resume stays in the browser.</p>
-            {site.status === "error" && <Alert className="mt-3">{site.error}</Alert>}
+            <p className={`${HINT} mt-g2`}>The site address goes to our Cloudflare Worker, which loads the page and returns facts about it. Your resume stays in the browser.</p>
+            {site.status === "error" && <Alert className="mt-g3">{site.error}</Alert>}
             {site.status === "done" && (
-              <div className="animate-enter mt-5 space-y-3 border-t border-line pt-4">
+              <div className="animate-enter mt-g4 space-y-g3 border-t border-line pt-g4">
                 <ScoreLine label="site" score={gradeSite(site.facts, resume)} />
                 <p className="break-words text-xs text-muted">{site.facts.url} · {site.facts.status} · {site.facts.ms} ms · {Math.round(site.facts.bytes / 1000)} KB HTML</p>
                 <FindingList findings={gradeSite(site.facts, resume).findings} />
@@ -104,7 +104,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
       </Panel>
 
       <Panel title="github">
-        <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); checkGithub(); }}>
+        <form className="flex flex-wrap items-end gap-g2" onSubmit={(e) => { e.preventDefault(); checkGithub(); }}>
           <Field label="github username" className="flex-1 basis-56">
             <Input placeholder="username or github.com/username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={login} onChange={(e) => setLogin(e.target.value)} />
           </Field>
@@ -113,17 +113,17 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
           </Field>
           <Button type="submit" variant="primary" disabled={!login.trim()} busy={gh.status === "busy"}>{gh.status === "busy" ? "checking" : "check github"}</Button>
         </form>
-        <p className={`${HINT} mt-2`}>Calls the public GitHub API straight from your browser, about 9 requests plus one per org. GitHub allows 60 an hour without a token. Public org memberships are added on their own; list private ones yourself.</p>
-        {gh.status === "error" && <Alert className="mt-3">{gh.error}</Alert>}
+        <p className={`${HINT} mt-g2`}>Calls the public GitHub API straight from your browser, about 9 requests plus one per org. GitHub allows 60 an hour without a token. Public org memberships are added on their own; list private ones yourself.</p>
+        {gh.status === "error" && <Alert className="mt-g3">{gh.error}</Alert>}
         {gh.status === "done" && (
-          <div className="animate-enter mt-5 space-y-3 border-t border-line pt-4">
+          <div className="animate-enter mt-g4 space-y-g3 border-t border-line pt-g4">
             <ScoreLine label="github" score={gradeGithub(gh.facts, resume)} />
             <p className="text-xs text-muted">
               {gh.facts.user.public_repos} public repos · {ownRepos(gh.facts).length} yours or your orgs&apos;{gh.facts.orgs.length ? ` (${gh.facts.orgs.join(", ")})` : ""} · {gh.facts.user.followers} followers
             </p>
             <FindingList findings={gradeGithub(gh.facts, resume).findings} />
-            <h3 className="pt-2 text-xs text-muted">top repos</h3>
-            <ul className="space-y-1.5 text-xs">
+            <h3 className="pt-g2 text-xs text-muted">top repos</h3>
+            <ul className="space-y-g2 text-xs">
               {ownRepos(gh.facts).slice(0, 6).map((r) => (
                 <li key={r.html_url} className="max-w-prose break-words">
                   <a className={LINK} href={r.html_url} target="_blank" rel="noreferrer">{label(r, gh.facts.user.login)}</a>
@@ -136,18 +136,18 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
       </Panel>
 
       <Panel title="linkedin">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-g2">
           <FileButton accept=".pdf,application/pdf" onFile={checkLinkedIn} busy={li.status === "busy"} variant="primary">
             {li.status === "busy" ? "reading" : "check linkedin pdf"}
           </FileButton>
         </div>
-        <p className={`${HINT} mt-2 max-w-prose`}>
+        <p className={`${HINT} mt-g2 max-w-prose`}>
           LinkedIn has no public API for this, so use its own export: on a computer, open your profile, click Resources (or More), then Save to PDF. The file is
           read in this browser and not kept. It is checked on its own and against this resume, since recruiters open both.
         </p>
-        {li.status === "error" && <Alert className="mt-3">{li.error}</Alert>}
+        {li.status === "error" && <Alert className="mt-g3">{li.error}</Alert>}
         {li.status === "done" && (
-          <div className="animate-enter mt-5 space-y-3 border-t border-line pt-4">
+          <div className="animate-enter mt-g4 space-y-g3 border-t border-line pt-g4">
             <ScoreLine label="linkedin" score={gradeLinkedIn(li.facts, resume)} />
             <p className="text-xs text-muted">
               {li.facts.basics.name} · {plural((li.facts.work ?? []).length, "role")} · {plural((li.facts.education ?? []).length, "school")}

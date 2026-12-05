@@ -27,9 +27,9 @@ export default function OaPage() {
   // Beside the intro on wide screens, after the briefs on narrow ones.
   const steps = (
     <Panel title="a session, step by step">
-      <ol className="space-y-2">
+      <ol className="space-y-g2">
         {STEPS.map((s, i) => (
-          <li key={s.name} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-3">
+          <li key={s.name} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g3">
             <span className="tabular-nums text-muted" aria-hidden="true">{i + 1}</span>
             <span>
               {s.name}
@@ -41,16 +41,16 @@ export default function OaPage() {
     </Panel>
   );
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pt-8">
-      <div className="grid gap-x-16 gap-y-8 py-4 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+    <main className="mx-auto max-w-6xl px-g4 pb-g5 pt-g5 sm:pt-g5">
+      <div className="grid gap-x-g7 gap-y-g5 py-g4 sm:py-g6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
         <div>
           <h1 className="max-w-[24ch] text-xl font-semibold tracking-tight sm:text-2xl">Practice for take-home assessments.</h1>
-          <p className="mt-4 max-w-prose leading-relaxed text-muted">
+          <p className="mt-g4 max-w-prose leading-relaxed text-muted">
             Pick a brief, or paste your own. You commit to your decisions in writing and justify them. Then the app shows the trade-offs and the questions an interviewer would ask next.
           </p>
-          <dl className="mt-6 max-w-prose border-t border-line">
+          <dl className="mt-g5 max-w-prose border-t border-line">
             {RULES.map((r) => (
-              <div key={r.name} className="grid gap-x-4 border-b border-line py-2.5 sm:grid-cols-[14ch_minmax(0,1fr)]">
+              <div key={r.name} className="grid gap-x-g4 border-b border-line py-g3 sm:grid-cols-[14ch_minmax(0,1fr)]">
                 <dt>{r.name}</dt>
                 <dd className="text-muted">{r.text}</dd>
               </div>
@@ -60,7 +60,7 @@ export default function OaPage() {
         <div className="hidden self-start lg:block">{steps}</div>
       </div>
       <BriefList />
-      <div className="mt-8 lg:hidden">{steps}</div>
+      <div className="mt-g5 lg:hidden">{steps}</div>
     </main>
   );
 }

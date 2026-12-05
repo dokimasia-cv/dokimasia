@@ -43,37 +43,37 @@ export default function Sources() {
     <>
       <JsonLd data={LD} />
       <h1 className="text-xl font-semibold tracking-tight">Sources</h1>
-      <p className="mt-3 leading-relaxed">
+      <p className="mt-g3 leading-relaxed">
         {STUDIES.length} peer-reviewed studies set the weights of the grading rules. Each DOI was checked. Most studies looked at entry-level
         clerical, sales or graduate jobs, not software roles, so every entry says who was studied.
         Each study lists the <Link href="/rules/" className="underline underline-offset-2">rules</Link> it backs.
       </p>
-      <p className="mt-2 text-xs text-muted">Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>
-      <nav aria-label="Topics" className="mt-6 flex flex-wrap gap-2 text-xs">
+      <p className="mt-g2 text-xs text-muted">Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>
+      <nav aria-label="Topics" className="mt-g5 flex flex-wrap gap-g2 text-xs">
         {groups.map(([g, label, list]) => (
-          <a key={g} href={`#${g}`} className="border border-line px-2 py-1 hover:text-fg">
+          <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
             {label} <span className="tabular-nums text-muted">{list.length}</span>
           </a>
         ))}
       </nav>
       {groups.map(([g, label, list]) => (
-        <section key={g} id={g} className="mt-10 scroll-mt-6">
-          <h2 className="border-t border-line pt-4 text-base font-semibold">{label}</h2>
-          <ol className="mt-4 divide-y divide-line">
+        <section key={g} id={g} className="mt-g6 scroll-mt-g5">
+          <h2 className="border-t border-line pt-g4 text-base font-semibold">{label}</h2>
+          <ol className="mt-g4 divide-y divide-line">
             {list.map((s) => (
-              <li key={s.id} id={s.id} className="scroll-mt-6 py-5 first:pt-0 target:bg-surface">
+              <li key={s.id} id={s.id} className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface">
                 <a href={`https://doi.org/${s.doi}`} target="_blank" rel="noreferrer" className="font-medium leading-snug underline-offset-2 hover:underline">
                   {s.title}
                 </a>
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-g1 text-xs text-muted">
                   {cite(s)} · <i>{s.venue}</i>
                 </p>
-                <p className="mt-2 text-sm leading-relaxed">{s.finding}</p>
-                <p className="mt-2 text-xs text-muted">Studied: {s.population}</p>
-                <ul className="mt-2 flex flex-wrap gap-1.5 text-xs" aria-label="Rules it backs">
+                <p className="mt-g2 text-sm leading-relaxed">{s.finding}</p>
+                <p className="mt-g2 text-xs text-muted">Studied: {s.population}</p>
+                <ul className="mt-g2 flex flex-wrap gap-g2 text-xs" aria-label="Rules it backs">
                   {s.rules.map((r) => (
                     <li key={r}>
-                      <Link href={`/rules/#${r}`} className="block border border-line px-1.5 py-0.5 hover:text-fg">
+                      <Link href={`/rules/#${r}`} className="block border border-line px-g2 py-0.5 hover:text-fg">
                         {titleOf.get(r) ?? r}
                       </Link>
                     </li>
@@ -84,7 +84,7 @@ export default function Sources() {
           </ol>
         </section>
       ))}
-      <p className="mt-12 text-xs text-muted">
+      <p className="mt-g6 text-xs text-muted">
         Rules with no study here rest on practitioner guides or parser behaviour; the <Link href="/rules/" className="underline">rule list</Link> names their source.
       </p>
     </>

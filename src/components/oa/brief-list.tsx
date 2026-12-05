@@ -81,9 +81,9 @@ export function BriefList() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-g5">
       <Panel title="briefs" aside={<span className="tabular-nums" aria-live="polite">{shown.length} of {BRIEFS.length}</span>}>
-        <div className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap">
+        <div className="grid grid-cols-2 items-end gap-x-g3 gap-y-g2 sm:flex sm:flex-wrap">
           <Field label="track" className="sm:w-40">
             <Select value={track} onChange={(e) => setTrack(e.target.value as Track | "all")}>
               <option value="all">all tracks</option>
@@ -110,26 +110,26 @@ export function BriefList() {
           {filtered && <Button variant="ghost" className="justify-self-start" onClick={clear}>clear filters</Button>}
         </div>
 
-        <ul className="mt-5 divide-y divide-line border-t border-line">
+        <ul className="mt-g4 divide-y divide-line border-t border-line">
           {shown.map((b) => (
-            <li key={b.id} className="relative -mx-4 px-4 py-4 transition-colors duration-100 hover:bg-surface sm:-mx-5 sm:px-5">
-              <div className="grid gap-x-8 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto]">
+            <li key={b.id} className="relative -mx-g4 px-g4 py-g4 transition-colors duration-100 hover:bg-surface sm:-mx-g4 sm:px-g4">
+              <div className="grid gap-x-g5 gap-y-g2 md:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                   <h3>
                     <Link className="font-semibold underline decoration-edge decoration-1 underline-offset-4 after:absolute after:inset-0 hover:decoration-fg" href={`/oa/${b.id}/`}>
                       {b.title}
                     </Link>
                   </h3>
-                  <p className="mt-1 max-w-prose text-muted">{b.summary}</p>
+                  <p className="mt-g1 max-w-prose text-muted">{b.summary}</p>
                 </div>
-                <div className="flex flex-wrap content-start items-center gap-1.5 text-xs md:max-w-64 md:justify-end">
+                <div className="flex flex-wrap content-start items-center gap-g2 text-xs md:max-w-64 md:justify-end">
                   <Badge>{b.track}</Badge>
                   <Badge>{b.level === "any" ? "any level" : b.level}</Badge>
                   <Badge className="max-w-full whitespace-normal!">{b.timeLabel}</Badge>
                   <span className="basis-full text-muted md:text-right">
                     {b.decisions.length} decisions · {b.ambiguities.length} open questions
                   </span>
-                  <span className="flex basis-full flex-wrap items-center gap-1.5 md:justify-end">
+                  <span className="flex basis-full flex-wrap items-center gap-g2 md:justify-end">
                     <BriefStatus attempts={byBrief.get(b.id) ?? []} />
                   </span>
                 </div>
@@ -137,7 +137,7 @@ export function BriefList() {
             </li>
           ))}
           {!shown.length && (
-            <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 text-muted">
+            <li className="flex flex-wrap items-center gap-x-g4 gap-y-g2 py-g4 text-muted">
               No brief matches these filters.
               <Button onClick={clear}>clear filters</Button>
             </li>
@@ -145,20 +145,20 @@ export function BriefList() {
         </ul>
       </Panel>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid gap-g5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Panel title="your own brief" className="self-start">
           <p className="max-w-prose">Got a take-home that is not listed? Paste the assignment text and run the same steps on it: your assumptions, a scope table you fill in, and decisions picked from the topics the text mentions.</p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-g4 flex flex-wrap items-center gap-x-g4 gap-y-g2">
             <Link className={BUTTON_PRIMARY} href={`/oa/${CUSTOM_ID}/`}>paste a brief</Link>
-            <span className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="flex flex-wrap items-center gap-g2 text-xs">
               <BriefStatus attempts={byBrief.get(CUSTOM_ID) ?? []} />
             </span>
           </div>
-          <p className={cx(HINT, "mt-3")}>Pasted text and everything you write stay in this browser.</p>
+          <p className={cx(HINT, "mt-g3")}>Pasted text and everything you write stay in this browser.</p>
         </Panel>
 
         <Panel title="past attempts" aside={attempts?.length ? <span className="tabular-nums">{attempts.length}</span> : undefined} className="self-start">
-          <Alert className="mb-3">{error}</Alert>
+          <Alert className="mb-g3">{error}</Alert>
           {attempts === null ? (
             <Loading>loading saved attempts</Loading>
           ) : (

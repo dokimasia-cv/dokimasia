@@ -57,6 +57,15 @@
   --text-2xl: 1.9375rem;
   --text-2xl--line-height: 2.25rem;
   --container-prose: 68ch;
+  /* Spacing: golden ratio steps, 4px times phi^n. Use these for padding, margin and gaps. */
+  --spacing-g1: 0.25rem;
+  --spacing-g2: 0.405rem;
+  --spacing-g3: 0.655rem;
+  --spacing-g4: 1.06rem;
+  --spacing-g5: 1.715rem;
+  --spacing-g6: 2.775rem;
+  --spacing-g7: 4.49rem;
+  --spacing-g8: 7.265rem;
   --animate-enter: enter 120ms ease-out both;
 }
 

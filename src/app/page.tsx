@@ -92,12 +92,12 @@ const LD = {
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pt-8">
+    <main className="mx-auto max-w-6xl px-g4 pb-g5 pt-g5 sm:pt-g5">
       <JsonLd data={LD} />
       {/* Server-rendered so search engines see what the page is. Collapses to the heading once a resume is open (globals.css). */}
       <header className="intro">
         <h1 className="max-w-[30ch] text-xl font-semibold tracking-tight sm:text-2xl">Free resume checker that runs in your browser</h1>
-        <p className="intro-more mt-4 max-w-prose leading-relaxed text-muted">
+        <p className="intro-more mt-g4 max-w-prose leading-relaxed text-muted">
           Dokimasia grades a PDF or JSON Resume against {RULES.length} public rules, adjusted for {REGION_COUNT} regions, then lets you fix it and export
           it. It gives five scores and shows the line behind every point. Your resume is not uploaded. The weights come from{" "}
           <Link className={LINK} href="/sources/">
@@ -109,20 +109,20 @@ export default function Home() {
 
       <App />
 
-      <div className="intro-more mt-16 grid gap-12 border-t border-line pt-8 lg:grid-cols-2">
+      <div className="intro-more mt-g7 grid gap-g6 border-t border-line pt-g5 lg:grid-cols-2">
         <section aria-labelledby="how">
           <h2 id="how" className="text-base font-semibold">
             How it grades
           </h2>
-          <dl className="mt-4 border-t border-line">
+          <dl className="mt-g4 border-t border-line">
             {SCORES.map((s) => (
-              <div key={s.key} className="grid grid-cols-[16ch_minmax(0,1fr)] gap-x-4 border-b border-line py-2.5">
+              <div key={s.key} className="grid grid-cols-[16ch_minmax(0,1fr)] gap-x-g4 border-b border-line py-g3">
                 <dt>{s.label}</dt>
                 <dd className="text-muted">{s.hint}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 max-w-prose leading-relaxed text-muted">
+          <p className="mt-g4 max-w-prose leading-relaxed text-muted">
             ATS checks the layout: of your PDF when you upload one, otherwise of the PDF Dokimasia exports. Flags such as an employment gap are shown but never scored. The{" "}
             <Link className={LINK} href="/rules/">
               full rule list
@@ -135,11 +135,11 @@ export default function Home() {
           <h2 id="faq" className="text-base font-semibold">
             Questions
           </h2>
-          <dl className="mt-4 space-y-5">
+          <dl className="mt-g4 space-y-g4">
             {FAQ.map((f) => (
               <div key={f.q}>
                 <dt className="font-medium">{f.q}</dt>
-                <dd className="mt-1 max-w-prose leading-relaxed text-muted">{f.a}</dd>
+                <dd className="mt-g1 max-w-prose leading-relaxed text-muted">{f.a}</dd>
               </div>
             ))}
           </dl>

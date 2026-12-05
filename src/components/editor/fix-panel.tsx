@@ -22,11 +22,11 @@ function Diff({ change }: { change: Change }) {
   return (
     <li className="min-w-0">
       <p className="text-muted">{describePath(change.path)}</p>
-      <p className="grid grid-cols-[2ch_minmax(0,1fr)] bg-bad/10 px-1 break-words">
+      <p className="grid grid-cols-[2ch_minmax(0,1fr)] bg-bad/10 px-g1 break-words">
         <span aria-hidden="true" className="text-bad">−</span>
         <del className="min-w-0 no-underline"><span className="sr-only">before: </span>{d.pre}<span className="bg-bad/25">{d.a}</span>{d.post}</del>
       </p>
-      <p className="grid grid-cols-[2ch_minmax(0,1fr)] bg-good/10 px-1 break-words">
+      <p className="grid grid-cols-[2ch_minmax(0,1fr)] bg-good/10 px-g1 break-words">
         <span aria-hidden="true" className="text-good">+</span>
         <ins className="min-w-0 no-underline"><span className="sr-only">after: </span>{change.after ? <>{d.pre}<span className="bg-good/25">{d.b}</span>{d.post}</> : <span className="text-muted">removed</span>}</ins>
       </p>
@@ -67,19 +67,19 @@ export function FixPanel({ resume, onApply }: { resume: Resume; onApply: (next: 
       >
         {open && (
           <>
-            <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
+            <div className="flex items-start justify-between gap-g4 border-b border-line px-g4 py-g3">
               <div>
                 <h2 id="fix-title" className="font-semibold">fix safe issues</h2>
-                <p className={cx(HINT, "mt-1")}>These change form only: dates, capitalisation, punctuation, order and links. No wording is added. Undo brings everything back.</p>
+                <p className={cx(HINT, "mt-g1")}>These change form only: dates, capitalisation, punctuation, order and links. No wording is added. Undo brings everything back.</p>
               </div>
               <Button variant="ghost" aria-label="close" onClick={() => dialog.current?.close()}><span aria-hidden="true">✕</span></Button>
             </div>
-            <div className="min-h-0 flex-auto space-y-4 overflow-y-auto px-4 py-3">
+            <div className="min-h-0 flex-auto space-y-g4 overflow-y-auto px-g4 py-g3">
               {groups.map(({ fix, changes }) => {
                 const on = !off.has(fix.id);
                 return (
                   <section key={fix.id} aria-label={fix.title}>
-                    <label className="flex min-h-10 cursor-pointer items-center gap-2 sm:min-h-8">
+                    <label className="flex min-h-10 cursor-pointer items-center gap-g2 sm:min-h-8">
                       <input
                         type="checkbox"
                         className="size-4 accent-fg"
@@ -94,14 +94,14 @@ export function FixPanel({ resume, onApply }: { resume: Resume; onApply: (next: 
                       <span className={cx("min-w-0 flex-1", !on && "text-muted line-through")}>{fix.title}</span>
                       <span className="shrink-0 text-xs tabular-nums text-muted">{changes.length} {changes.length === 1 ? "change" : "changes"}</span>
                     </label>
-                    <div className={cx("ml-6 text-xs", !on && "opacity-45")}>
-                      <ul className="space-y-2">
+                    <div className={cx("ml-g5 text-xs", !on && "opacity-45")}>
+                      <ul className="space-y-g2">
                         {changes.slice(0, SHOWN).map((c, i) => <Diff key={i} change={c} />)}
                       </ul>
                       {changes.length > SHOWN && (
-                        <details className="mt-2">
+                        <details className="mt-g2">
                           <summary className="disclosure flex min-h-10 items-center text-muted sm:min-h-6">{changes.length - SHOWN} more</summary>
-                          <ul className="mt-2 space-y-2">
+                          <ul className="mt-g2 space-y-g2">
                             {changes.slice(SHOWN).map((c, i) => <Diff key={i} change={c} />)}
                           </ul>
                         </details>
@@ -111,7 +111,7 @@ export function FixPanel({ resume, onApply }: { resume: Resume; onApply: (next: 
                 );
               })}
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3">
+            <div className="flex flex-wrap items-center justify-end gap-g2 border-t border-line px-g4 py-g3">
               <Button onClick={() => dialog.current?.close()}>cancel</Button>
               <Button
                 variant="primary"

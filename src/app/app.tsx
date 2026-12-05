@@ -218,7 +218,7 @@ export function App() {
 
   if (!lib.ready) {
     return (
-      <div className="space-y-4 py-8" aria-busy="true">
+      <div className="space-y-g4 py-g5" aria-busy="true">
         <Loading>loading saved resumes</Loading>
         <Skeleton className="h-10 max-w-xl" />
         <Skeleton className="h-40" />
@@ -228,17 +228,17 @@ export function App() {
 
   if (!record || !resume || !result) {
     return (
-      <div className="grid gap-x-16 gap-y-8 py-4 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+      <div className="grid gap-x-g7 gap-y-g5 py-g4 sm:py-g6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
         <div className="order-last lg:order-none lg:col-start-1">
           <dl className="max-w-prose border-t border-line">
             {FEATURES.map((f) => (
-              <div key={f.name} className="grid grid-cols-[11ch_minmax(0,1fr)] gap-x-4 border-b border-line py-2.5">
+              <div key={f.name} className="grid grid-cols-[11ch_minmax(0,1fr)] gap-x-g4 border-b border-line py-g3">
                 <dt>{f.href ? <Link className={LINK} href={f.href}>{f.name}</Link> : f.name}</dt>
                 <dd className="text-muted">{f.text}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 max-w-prose text-xs text-muted">
+          <p className="mt-g4 max-w-prose text-xs text-muted">
             One exception: the optional AI review sends resume text to a model, and says so before it sends anything. See <Link className={LINK} href="/privacy/">privacy</Link>.
           </p>
         </div>
@@ -246,7 +246,7 @@ export function App() {
         <Panel title="start" className="self-start lg:col-start-2 lg:row-start-1">
           <label
             className={cx(
-              "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed p-6 text-center transition-colors duration-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+              "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-g1 border border-dashed p-g5 text-center transition-colors duration-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
               drag ? "border-solid border-fg bg-surface" : "border-edge hover:border-fg hover:bg-surface",
             )}
             onDragOver={(e) => {
@@ -270,12 +270,12 @@ export function App() {
                 <span aria-hidden="true" className="text-lg text-muted">↓</span>
                 <span>drop your resume here</span>
                 <span className="text-muted">or click to choose a file</span>
-                <span className="mt-2 text-xs text-muted">.pdf, a LinkedIn profile PDF, or .json (JSON Resume)</span>
+                <span className="mt-g2 text-xs text-muted">.pdf, a LinkedIn profile PDF, or .json (JSON Resume)</span>
               </>
             )}
           </label>
-          <Alert className="mt-3">{error}</Alert>
-      <Alert className="mt-3">
+          <Alert className="mt-g3">{error}</Alert>
+      <Alert className="mt-g3">
         {lib.saveError && (
           <>
             Couldn&apos;t save to this browser, so recent changes may be lost when you close the tab. Download the JSON from the edit tab to keep them.
@@ -283,19 +283,19 @@ export function App() {
         )}
       </Alert>
       {issues.length > 0 && (
-        <div role="status" className="mt-3 border border-warn px-3 py-2">
+        <div role="status" className="mt-g3 border border-warn px-g3 py-g2">
           <p>This PDF may not have been read correctly, so the scores may be off. Check it on the edit tab.</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-muted">
+          <ul className="mt-g1 list-disc pl-g4 text-sm text-muted">
             {issues.map((i) => <li key={i}>{i}</li>)}
           </ul>
         </div>
       )}
-          <p className="mt-4 text-xs text-muted">no resume at hand?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <p className="mt-g4 text-xs text-muted">no resume at hand?</p>
+          <div className="mt-g2 flex flex-wrap gap-g2">
             <Button onClick={loadSample}>try a sample resume</Button>
             <Button onClick={startBlank}>start from scratch</Button>
           </div>
-          <div className="mt-4">
+          <div className="mt-g4">
             <PasteImport onImport={(r) => { lib.create(r, r.basics.name || "pasted"); setTab("grade"); }} />
           </div>
         </Panel>
@@ -346,7 +346,7 @@ export function App() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
         <Field label="resume" className="w-full sm:w-60">
           <Select value={record.id} onChange={(e) => lib.select(e.target.value)}>
             {lib.items.map((r) => (
@@ -357,7 +357,7 @@ export function App() {
         <Field label="name" className="flex-1 basis-40">
           <Input value={record.name} onChange={(e) => lib.update({ name: e.target.value })} />
         </Field>
-        <div className="hidden gap-2 md:flex">
+        <div className="hidden gap-g2 md:flex">
           <FileButton accept={ACCEPT} onFile={onFile} busy={busy}>upload</FileButton>
           <Button onClick={startBlank}>new</Button>
           <Button onClick={duplicate}>duplicate</Button>
@@ -385,35 +385,35 @@ export function App() {
       </div>
 
       {confirmDelete && (
-        <div role="alertdialog" aria-label="Confirm delete" className="animate-enter mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border border-bad px-3 py-2">
+        <div role="alertdialog" aria-label="Confirm delete" className="animate-enter mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-bad px-g3 py-g2">
           <p className="min-w-0 flex-1 basis-56 break-words">
             Delete &quot;{record.name}&quot; from this browser? This cannot be undone.
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-g2">
             <Button variant="danger" autoFocus onClick={remove}>delete</Button>
             <Button onClick={() => setConfirmDelete(false)}>cancel</Button>
           </div>
         </div>
       )}
       {sharing && (
-        <div role="dialog" aria-label="Share a link" className="animate-enter mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line px-3 py-2">
+        <div role="dialog" aria-label="Share a link" className="animate-enter mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-line px-g3 py-g2">
           <p className="min-w-0 flex-1 basis-56 break-words text-sm">
             The link holds the whole resume, compressed after the <code>#</code>. That part of a link never reaches a server, so nothing is uploaded or stored.
             Anyone you give the link to can read the resume, the same as sending them the PDF.
           </p>
           {shareLink === "" && <p className="basis-full text-sm">This resume is too long to share as a link. Send the JSON instead.</p>}
           {shareLink && (
-            <input id="share-link" readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" className="basis-full min-w-0 border border-line bg-transparent px-2 py-1 font-mono text-xs" />
+            <input id="share-link" readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" className="basis-full min-w-0 border border-line bg-transparent px-g2 py-g1 font-mono text-xs" />
           )}
-          <div className="flex gap-2">
+          <div className="flex gap-g2">
             <Button autoFocus onClick={copyShare} disabled={!shareLink}>copy link</Button>
             <Button onClick={() => setSharing(false)}>cancel</Button>
           </div>
         </div>
       )}
-      {busy && <Loading className="mt-3">reading file</Loading>}
-      <Alert className="mt-3">{error}</Alert>
-      <Alert className="mt-3">
+      {busy && <Loading className="mt-g3">reading file</Loading>}
+      <Alert className="mt-g3">{error}</Alert>
+      <Alert className="mt-g3">
         {lib.saveError && (
           <>
             Couldn&apos;t save to this browser, so recent changes may be lost when you close the tab. Download the JSON from the edit tab to keep them.
@@ -421,20 +421,20 @@ export function App() {
         )}
       </Alert>
       {issues.length > 0 && (
-        <div role="status" className="mt-3 border border-warn px-3 py-2">
+        <div role="status" className="mt-g3 border border-warn px-g3 py-g2">
           <p>This PDF may not have been read correctly, so the scores may be off. Check it on the edit tab.</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-muted">
+          <ul className="mt-g1 list-disc pl-g4 text-sm text-muted">
             {issues.map((i) => <li key={i}>{i}</li>)}
           </ul>
         </div>
       )}
 
-      <div className="sticky top-0 z-10 -mx-4 mt-5 flex items-center justify-between gap-4 border-b border-line bg-bg px-4 sm:mx-0 sm:px-0">
+      <div className="sticky top-0 z-10 -mx-g4 mt-g4 flex items-center justify-between gap-g4 border-b border-line bg-bg px-g4 sm:mx-0 sm:px-0">
         <Tabs idBase="main" label="Resume tools" tabs={tabs} value={tab} onChange={setTab} className="-mb-px" />
         <p className="hidden shrink-0 text-xs text-muted md:block">saved in this browser only</p>
       </div>
 
-      <div className="pt-8">
+      <div className="pt-g5">
         {tab === "grade" && (
           <TabPanel idBase="main" id="grade">
             <GradeView
@@ -448,7 +448,7 @@ export function App() {
               onChange={setResume}
               controls={
                 <Panel title="graded as">
-                  <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                  <div className="grid gap-g3 sm:grid-cols-3 lg:grid-cols-1">
                     <Field label="region">
                       <Select value={region} onChange={(e) => setMeta({ region: e.target.value })}>
                         {Object.entries(REGIONS).map(([key, r]) => (
@@ -471,7 +471,7 @@ export function App() {
                       </Select>
                     </Field>
                   </div>
-                  {!spell && (spellFailed ? <p className="mt-3 text-xs text-muted">Spell check didn&apos;t load, so spelling isn&apos;t graded.</p> : <Loading className="mt-3 text-xs">loading spell check</Loading>)}
+                  {!spell && (spellFailed ? <p className="mt-g3 text-xs text-muted">Spell check didn&apos;t load, so spelling isn&apos;t graded.</p> : <Loading className="mt-g3 text-xs">loading spell check</Loading>)}
                 </Panel>
               }
             />
@@ -505,7 +505,7 @@ export function App() {
           </TabPanel>
         )}
       </div>
-      <p className="mt-8 text-xs text-muted md:hidden">Saved in this browser only.</p>
+      <p className="mt-g5 text-xs text-muted md:hidden">Saved in this browser only.</p>
     </div>
   );
 }

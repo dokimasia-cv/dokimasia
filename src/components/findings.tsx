@@ -26,18 +26,18 @@ type Actions = {
 function Buttons({ f, onFix, onJump }: { f: Finding } & Actions) {
   if (!(f.fix && onFix) && !(f.path && onJump)) return null;
   return (
-    <span className="mt-1 flex gap-1">
+    <span className="mt-g1 flex gap-g1">
       {f.fix && onFix && <button type="button" className={SMALL} onClick={() => onFix(f)}>fix</button>}
       {f.path && onJump && <button type="button" className={SMALL} onClick={() => onJump(f)}>edit</button>}
     </span>
   );
 }
 
-const LIST = "mt-2 space-y-2";
-const ITEM = "grid grid-cols-[5ch_minmax(0,1fr)] gap-x-3";
+const LIST = "mt-g2 space-y-g2";
+const ITEM = "grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3";
 const MARK = "text-right tabular-nums";
 const BODY = "min-w-0 max-w-prose";
-const EVIDENCE = "mt-0.5 block break-words border-l border-edge pl-2 text-xs text-muted";
+const EVIDENCE = "mt-0.5 block break-words border-l border-edge pl-g2 text-xs text-muted";
 
 // One score's findings, biggest first.
 export function FindingList({ findings, group = "", className = "", onFix, onJump }: { findings: Finding[]; group?: string; className?: string } & Actions) {
@@ -63,15 +63,15 @@ export function FindingList({ findings, group = "", className = "", onFix, onJum
 
 export function Findings({ result, onFix, onJump }: { result: GradeResult } & Actions) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-g2">
       {GROUPS.map((g) => {
         const s = result[g];
         if (!s?.findings.length) return null;
         const issues = s.findings.filter((f) => sign(g, f).kind === "bad").length;
         const wins = s.findings.filter((f) => sign(g, f).kind === "good").length;
         return (
-          <details key={g} open className="border-t border-line pt-2 first:border-t-0 first:pt-0">
-            <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-3 sm:min-h-8">
+          <details key={g} open className="border-t border-line pt-g2 first:border-t-0 first:pt-0">
+            <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
               <h3 className="font-semibold">{g}</h3>
               <span className="tabular-nums text-muted">{s.score}</span>
               <span className="text-xs text-muted">starts at {Math.round(s.start ?? s.score - s.findings.reduce((n, f) => n + f.delta, 0))}</span>
@@ -80,7 +80,7 @@ export function Findings({ result, onFix, onJump }: { result: GradeResult } & Ac
                 {g === "larp" && " · added points are bad"}
               </span>
             </summary>
-            <FindingList findings={s.findings} group={g} className="pb-3" onFix={onFix} onJump={onJump} />
+            <FindingList findings={s.findings} group={g} className="pb-g3" onFix={onFix} onJump={onJump} />
           </details>
         );
       })}
@@ -92,9 +92,9 @@ export function Findings({ result, onFix, onJump }: { result: GradeResult } & Ac
 export function Flags({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "onJump">) {
   if (!flags.length) return <p className="text-muted">Nothing flagged.</p>;
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-g2">
       {flags.map((f, i) => (
-        <li key={`${f.id}-${i}`} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-3">
+        <li key={`${f.id}-${i}`} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
           <span className="text-right text-warn">
             <span aria-hidden="true">[!]</span>
             <span className="sr-only">Flag:</span>

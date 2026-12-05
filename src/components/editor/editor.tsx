@@ -178,8 +178,8 @@ export default function Editor({ resume: saved, onChange, result, region: region
   return (
     <HelpContext.Provider value={help}>
       <div ref={root} className="min-w-0" onKeyDown={onKeyDown}>
-        <div role="toolbar" aria-label="Editor" className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line pb-4">
-          <div className="flex gap-2">
+        <div role="toolbar" aria-label="Editor" className="flex flex-wrap items-center gap-x-g4 gap-y-g3 border-b border-line pb-g4">
+          <div className="flex gap-g2">
             <Button aria-disabled={!undoSteps || undefined} aria-keyshortcuts="Control+Z Meta+Z" title="Ctrl or Cmd + Z" onClick={() => step(true)}>undo</Button>
             <Button aria-disabled={!redoSteps || undefined} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title="Shift + Ctrl or Cmd + Z" onClick={() => step(false)}>redo</Button>
           </div>
@@ -190,7 +190,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
               toast(`applied ${n} ${n === 1 ? "fix" : "fixes"}. undo brings them back`);
             }}
           />
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+          <p className="flex flex-wrap items-center gap-x-g2 text-xs text-muted">
             <span className="tabular-nums">{count} {count === 1 ? "word" : "words"}</span>
             {pages > 0 && (
               <>
@@ -200,7 +200,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
               </>
             )}
           </p>
-          <label className="flex items-center gap-2 sm:ml-auto">
+          <label className="flex items-center gap-g2 sm:ml-auto">
             <span className={LABEL}>{docType === "cv" ? "cv template" : "resume template"}</span>
             <Select value={template.id} onChange={(e) => pickTemplate(e.target.value)}>
               {template.id === "custom" && <option value="custom">{template.name}</option>}
@@ -209,7 +209,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
               ))}
             </Select>
           </label>
-          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-g2">
             <span className={LABEL}>export</span>
             {original && !isPublic && (
               <Button onClick={() => save(original, "pdf")} title={unedited ? "The PDF you uploaded, with its own formatting" : "The PDF you uploaded, without your edits since"}>
@@ -219,7 +219,7 @@ export default function Editor({ resume: saved, onChange, result, region: region
             <Button busy={exporting} onClick={exportPdf}>{original && !isPublic ? "template pdf" : "pdf"}</Button>
             <Button onClick={() => save(new Blob([toMarkdown(out())], { type: "text/markdown" }), "md")}>markdown</Button>
             <Button onClick={() => save(new Blob([JSON.stringify(out(), null, 2)], { type: "application/json" }), "json")}>json</Button>
-            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-xs sm:min-h-0" title="Leaves out your phone number and street address, for a copy you post where anyone can read it">
+            <label className="flex min-h-10 cursor-pointer items-center gap-g2 text-xs sm:min-h-0" title="Leaves out your phone number and street address, for a copy you post where anyone can read it">
               <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
               public copy <span className="text-muted">(no phone or street)</span>
             </label>
@@ -227,22 +227,22 @@ export default function Editor({ resume: saved, onChange, result, region: region
         </div>
         <TemplatePanel template={template} docType={docType} original={original} onChange={(t) => void applyTemplate(t)} />
         <p role="status" className="sr-only">{said}</p>
-        <Alert className="mt-3">{error}</Alert>
+        <Alert className="mt-g3">{error}</Alert>
 
-        <div role="group" aria-label="Show" className="mt-4 flex text-xs lg:hidden">
+        <div role="group" aria-label="Show" className="mt-g4 flex text-xs lg:hidden">
           {VIEWS.map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} className={cx("min-h-10 flex-1 cursor-pointer border px-3", view === v ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")} onClick={() => setView(v)}>
+            <button key={v} type="button" aria-pressed={view === v} className={cx("min-h-10 flex-1 cursor-pointer border px-g3", view === v ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")} onClick={() => setView(v)}>
               {v}
             </button>
           ))}
         </div>
 
-        <div className="mt-6 grid min-w-0 gap-8 lg:mt-8 lg:grid-cols-2">
-          <div className={cx("min-w-0 space-y-8 lg:block", view !== "form" && "hidden")}>
+        <div className="mt-g5 grid min-w-0 gap-g5 lg:mt-g5 lg:grid-cols-2">
+          <div className={cx("min-w-0 space-y-g5 lg:block", view !== "form" && "hidden")}>
             {empty && (
               <Panel title="start">
                 <p className={HINT}>Fill in the form below, or paste the text of a resume you already have and fix up what the parser read.</p>
-                <div className="mt-2">
+                <div className="mt-g2">
                   <PasteImport
                     open
                     onImport={(next) => {

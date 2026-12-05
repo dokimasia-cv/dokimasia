@@ -64,14 +64,14 @@ export function Preview({ resume, onPages, className }: { /** Already tidied, as
       className={className}
       aside={done && (busy ? <Spinner label="updating" /> : <span className="tabular-nums">{done.pages} {done.pages === 1 ? "page" : "pages"}</span>)}
     >
-      <Alert className="mb-3">{error && `Could not draw the preview: ${error}`}</Alert>
+      <Alert className="mb-g3">{error && `Could not draw the preview: ${error}`}</Alert>
       {!done && !error && (
         <div>
-          <Loading className="mb-3">rendering preview</Loading>
+          <Loading className="mb-g3">rendering preview</Loading>
           <Skeleton className="aspect-[8.5/11] h-auto w-full" />
         </div>
       )}
-      <div ref={box} aria-busy={busy} className={cx("space-y-3 lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto", !done && "hidden")} />
+      <div ref={box} aria-busy={busy} className={cx("space-y-g3 lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto", !done && "hidden")} />
     </Panel>
   );
 }

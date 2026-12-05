@@ -48,27 +48,27 @@ function CompanyCard({ company }: { company: Company }) {
     company.stage === "public" && "S&P 500",
   ].filter(Boolean);
   return (
-    <div className="border-t border-line pt-4">
+    <div className="border-t border-line pt-g4">
       <p className="text-xs text-muted">company</p>
-      <p className="mt-1">
+      <p className="mt-g1">
         {safeHref(company.url) ? (
           <a className={LINK} href={safeHref(company.url)} target="_blank" rel="noopener noreferrer">{company.name} ↗</a>
         ) : (
           company.name
         )}
       </p>
-      {facts.length > 0 && <p className="mt-1 text-muted">{facts.join(" · ")}</p>}
+      {facts.length > 0 && <p className="mt-g1 text-muted">{facts.join(" · ")}</p>}
       {company.technologies.length > 0 ? (
         <>
-          <p className="mt-3 text-xs text-muted">named most in its {company.meta.stackPosts} engineering posts</p>
-          <p className="mt-1 flex flex-wrap gap-1.5">
+          <p className="mt-g3 text-xs text-muted">named most in its {company.meta.stackPosts} engineering posts</p>
+          <p className="mt-g1 flex flex-wrap gap-g2">
             {company.technologies.slice(0, 10).map((t) => <Badge key={t.name}>{t.name} <span className="tabular-nums text-muted">{t.posts}</span></Badge>)}
           </p>
         </>
       ) : (
-        <p className={cx(HINT, "mt-3")}>No public job board to read a stack from.</p>
+        <p className={cx(HINT, "mt-g3")}>No public job board to read a stack from.</p>
       )}
-      <p className={cx(HINT, "mt-3")}>
+      <p className={cx(HINT, "mt-g3")}>
         From <a className={LINK} href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> and the company&apos;s job posts, fetched {company.meta.fetchedAt}. Figures can be out of date.
       </p>
     </div>
@@ -117,7 +117,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
 
   if (value) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-g4">
         <div>
           <p className="text-base font-semibold">{value.title}</p>
           <p className="text-muted">
@@ -130,17 +130,17 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
             )}
           </p>
         </div>
-        <dl className="space-y-3 border-t border-line pt-4">
+        <dl className="space-y-g3 border-t border-line pt-g4">
           <div>
             <dt className="text-xs text-muted">required</dt>
-            <dd className="mt-1 flex flex-wrap gap-1.5">
+            <dd className="mt-g1 flex flex-wrap gap-g2">
               {value.req.required.length ? value.req.required.map((k) => <Badge key={k} className="text-fg">{k}</Badge>) : <span className="text-muted">none named</span>}
             </dd>
           </div>
           {value.req.certs && (
             <div>
               <dt className="text-xs text-muted">certifications</dt>
-              <dd className="mt-1 flex flex-wrap gap-1.5">
+              <dd className="mt-g1 flex flex-wrap gap-g2">
                 {value.req.certs.required.map((id) => <Badge key={id} className="text-fg">{CERT.get(id)?.name ?? id}</Badge>)}
                 {value.req.certs.preferred.map((id) => <Badge key={id}>{CERT.get(id)?.name ?? id} (nice to have)</Badge>)}
               </dd>
@@ -149,7 +149,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
           {value.req.preferred.length > 0 && (
             <div>
               <dt className="text-xs text-muted">nice to have</dt>
-              <dd className="mt-1 flex flex-wrap gap-1.5">
+              <dd className="mt-g1 flex flex-wrap gap-g2">
                 {value.req.preferred.map((k) => <Badge key={k}>{k}</Badge>)}
               </dd>
             </div>
@@ -157,13 +157,13 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
           {(value.req.years || value.req.seniority) && (
             <div>
               <dt className="text-xs text-muted">level</dt>
-              <dd className="mt-1">{[value.req.years && `${value.req.years}+ years`, value.req.seniority].filter(Boolean).join(" · ")}</dd>
+              <dd className="mt-g1">{[value.req.years && `${value.req.years}+ years`, value.req.seniority].filter(Boolean).join(" · ")}</dd>
             </div>
           )}
         </dl>
         {company && <CompanyCard company={company} />}
         <p className={HINT}>The match score and its findings are on the grade tab.</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-g2">
           <Button onClick={() => onChange(undefined)}>clear job</Button>
           <Button onClick={() => download(new Blob([JSON.stringify(toJobFile(value), null, 2)], { type: "application/json" }), `${value.title.replace(/[^\w-]+/g, "-").toLowerCase()}.job.json`)}>
             download job file
@@ -174,15 +174,15 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-g4">
       <p className={HINT}>Choose a job to add a match score to the grade tab.</p>
-      <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-g2">
         {MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             aria-pressed={mode === m.id}
-            className={cx("min-h-10 cursor-pointer border px-3 sm:min-h-8", mode === m.id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
+            className={cx("min-h-10 cursor-pointer border px-g3 sm:min-h-8", mode === m.id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
             onClick={() => setMode(m.id)}
           >
             {m.label}
@@ -203,7 +203,7 @@ export function JobPicker({ value, onChange }: { value?: Target; onChange: (job:
                 <li key={l.id}>
                   <button
                     type="button"
-                    className="block min-h-10 w-full cursor-pointer px-3 py-2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+                    className="block min-h-10 w-full cursor-pointer px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
                     onClick={() => choose({ id: l.id, title: l.title, company: l.company, url: l.url, location: l.location, remote: l.remote, req: l.req })}
                   >
                     <span className="block">{l.title}</span>

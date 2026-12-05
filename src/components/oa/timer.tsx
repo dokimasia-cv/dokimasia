@@ -28,7 +28,7 @@ export function Timer({ timer, limit, onChange, className }: { timer: TimerState
   const state = over ? "over by" : timer.running ? (low ? "low" : "left") : fresh ? "limit" : "paused";
 
   return (
-    <div role="group" aria-label="Timer" className={cx("flex items-center gap-2", className)}>
+    <div role="group" aria-label="Timer" className={cx("flex items-center gap-g2", className)}>
       <span className={cx(LABEL, "mr-auto md:mr-0", over ? "text-bad!" : low && "text-warn!")}>{state}</span>
       <span role="timer" aria-live="off" className={cx("text-base tabular-nums", over ? "text-bad" : low && "text-warn", !timer.running && !fresh && "text-muted")}>{formatClock(Math.abs(left))}</span>
       {/* The clock ticks every second, so screen readers get this coarse line instead. */}
@@ -70,16 +70,16 @@ export function Planner({ phases, timer, limit, onChange }: { phases: Phase[]; t
 
   return (
     <div>
-      <ol className="divide-y divide-line sm:divide-y-0 sm:space-y-2">
+      <ol className="divide-y divide-line sm:divide-y-0 sm:space-y-g2">
         {spans.map((s, i) => (
-          <li key={s.id} aria-current={i === active ? "step" : undefined} className="grid grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 py-3 first:pt-0 sm:grid-cols-[2ch_minmax(0,1fr)_7rem_13rem_auto] sm:py-0">
+          <li key={s.id} aria-current={i === active ? "step" : undefined} className="grid grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center gap-x-g2 gap-y-g2 py-g3 first:pt-0 sm:grid-cols-[2ch_minmax(0,1fr)_7rem_13rem_auto] sm:py-0">
             <span className={i === active ? "text-accent" : "text-muted"} aria-hidden="true">{i === active ? "▶" : "·"}</span>
             <Input aria-label={`Phase ${i + 1} name`} className="col-span-3 sm:col-span-1" value={s.name} onChange={(e) => set(s.id, { name: e.target.value })} />
             <span className="col-start-2 text-xs text-muted tabular-nums sm:order-last sm:col-start-auto">
               {formatOffset(s.startMin, limit)} → {formatOffset(s.endMin, limit)}
               {i === active && <span className="text-accent"> · now</span>}
             </span>
-            <label className="flex items-center gap-1 sm:col-start-3 sm:row-start-1">
+            <label className="flex items-center gap-g1 sm:col-start-3 sm:row-start-1">
               <Input aria-label={`Phase ${i + 1} share`} type="number" inputMode="numeric" min={0} max={999} className="w-16! tabular-nums" value={s.share} onChange={(e) => set(s.id, { share: Math.max(0, Number(e.target.value) || 0) })} />
               <span className="text-muted">%</span>
             </label>
@@ -89,8 +89,8 @@ export function Planner({ phases, timer, limit, onChange }: { phases: Phase[]; t
           </li>
         ))}
       </ol>
-      <Button className="mt-4" onClick={() => onChange([...phases, { id: crypto.randomUUID(), name: "new phase", share: 10 }])}>add phase</Button>
-      <p className={cx(HINT, "mt-3")}>Shares are relative: they are scaled to fill the limit. {isMultiDay(limit) ? "Offsets count from the moment you start the timer, in calendar time." : "Offsets are hours:minutes from the start."}</p>
+      <Button className="mt-g4" onClick={() => onChange([...phases, { id: crypto.randomUUID(), name: "new phase", share: 10 }])}>add phase</Button>
+      <p className={cx(HINT, "mt-g3")}>Shares are relative: they are scaled to fill the limit. {isMultiDay(limit) ? "Offsets count from the moment you start the timer, in calendar time." : "Offsets are hours:minutes from the start."}</p>
     </div>
   );
 }

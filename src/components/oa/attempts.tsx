@@ -17,7 +17,7 @@ export function AttemptStatus({ a }: { a: Attempt }) {
     <>
       <span className="text-muted">step {stage + 1} of {STAGES.length}: {STAGES[stage]}</span>
       {hasReview(a) ? (
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-g2">
           <span className="text-muted">readiness</span> <span className="tabular-nums">{a.readiness}</span>
           <Badge tone={rate("readiness", a.readiness).tone}>{rate("readiness", a.readiness).word}</Badge>
         </span>
@@ -39,24 +39,24 @@ export function AttemptList({ items, currentId, title, open, onDelete, empty = "
         const date = attemptDate(a);
         const name = title ? `${title(a)}, ${date}` : date;
         return (
-          <li key={a.id} className="py-2 first:pt-0 last:pb-0">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
+          <li key={a.id} className="py-g2 first:pt-0 last:pb-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-g4">
               <div className="min-w-0">
                 <p className="break-words">
                   {title && <span className="mr-[1ch]">{title(a)}</span>}
                   <span className="whitespace-nowrap tabular-nums text-muted">{date}</span>
                 </p>
-                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <p className="flex flex-wrap items-center gap-x-g4 gap-y-g1 text-xs">
                   <AttemptStatus a={a} />
                 </p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-g1">
                 {a.id === currentId ? <Badge>open now</Badge> : open(a, `Open attempt: ${name}`)}
                 <Button variant="ghost" data-delete={a.id} aria-expanded={confirm === a.id} aria-label={`Delete attempt: ${name}`} onClick={() => setConfirm(a.id)}>delete</Button>
               </div>
             </div>
             {confirm === a.id && (
-              <div className="mt-2">
+              <div className="mt-g2">
                 <Confirm
                   label="Confirm delete"
                   action="delete"

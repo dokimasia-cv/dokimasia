@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+    <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
       <h1 className="text-lg">shared resume</h1>
       <SharedView />
     </main>

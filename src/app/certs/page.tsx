@@ -53,22 +53,22 @@ export default function Certs() {
     <>
       <JsonLd data={LD} />
       <h1 className="text-xl font-semibold tracking-tight">Certifications</h1>
-      <p className="mt-3 leading-relaxed">
+      <p className="mt-g3 leading-relaxed">
         Most certs barely move hiring. They matter in three cases: a law or contract requires one, the posting names one, or you are early in your career with little else to show.
         In a trial with 6,891 job seekers, certificates employers could check raised employment from 31% to 36%. The average IT cert pay premium fell to 6.8% of base in 2025, its lowest in seven years.
       </p>
-      <p className="mt-2 leading-relaxed">
+      <p className="mt-g2 leading-relaxed">
         Dokimasia uses this list two ways. In job match, a cert the listing requires and your resume lacks is flagged first, and a cert the listing doesn&apos;t name adds nothing.
         In grading, a cert never earns points: the <Link href="/rules/#certs" className="underline underline-offset-2">cert rules</Link> only check that each one is current, dated and easy to find.
       </p>
-      <p className="mt-2 text-xs text-muted">
+      <p className="mt-g2 text-xs text-muted">
         {CERTS.length} certs, {REQUIRED} of them required by a law or contract for some jobs. Cost is the exam fee in US dollars from the issuer&apos;s page, checked{" "}
         <time dateTime={OLDEST}>{new Date(OLDEST).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time>. Prices change often; follow the link before you pay.
         {named.size > 0 && ` "Listings" is the share of the ${listings.length} tech job listings in our snapshot that name the cert, not a market figure.`}
       </p>
-      <nav aria-label="Fields" className="mt-6 flex flex-wrap gap-2 text-xs">
+      <nav aria-label="Fields" className="mt-g5 flex flex-wrap gap-g2 text-xs">
         {FIELDS.map(([f, label]) => (
-          <a key={f} href={`#${f}`} className="border border-line px-2 py-1 hover:text-fg">
+          <a key={f} href={`#${f}`} className="border border-line px-g2 py-g1 hover:text-fg">
             {label} <span className="tabular-nums text-muted">{CERTS.filter((c) => c.field === f).length}</span>
           </a>
         ))}
@@ -77,22 +77,22 @@ export default function Certs() {
         const certs = sorted(CERTS.filter((c) => c.field === f));
         if (!certs.length) return null;
         return (
-          <section key={f} id={f} className="mt-10 scroll-mt-6">
-            <h2 className="border-t border-line pt-4 text-base font-semibold">{label}</h2>
-            <ol className="mt-4 divide-y divide-line">
+          <section key={f} id={f} className="mt-g6 scroll-mt-g5">
+            <h2 className="border-t border-line pt-g4 text-base font-semibold">{label}</h2>
+            <ol className="mt-g4 divide-y divide-line">
               {certs.map((c) => (
-                <li key={c.id} id={c.id} className="scroll-mt-6 py-3 first:pt-0 target:bg-surface">
+                <li key={c.id} id={c.id} className="scroll-mt-g5 py-g3 first:pt-0 target:bg-surface">
                   <h3 className="font-medium leading-snug">
                     <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{c.name}</a>
-                    {c.signal === "required" && <span className="ml-2 border border-line px-1.5 py-0.5 text-xs font-normal">required for some jobs</span>}
+                    {c.signal === "required" && <span className="ml-g2 border border-line px-g2 py-0.5 text-xs font-normal">required for some jobs</span>}
                   </h3>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-g1 text-xs text-muted">
                     {c.issuer} · {c.level} · {usd(c.costUsd)} · {renew(c)}
                     {named.has(c.id) && ` · in ${Math.round(share(c.id) * 1000) / 10}% of listings`}
                     {!c.verified && " · price not confirmed on the issuer's page"}
                   </p>
                   {c.required && (
-                    <p className="mt-1 text-sm leading-relaxed">
+                    <p className="mt-g1 text-sm leading-relaxed">
                       Required by {c.required.by}.{c.required.note && ` ${c.required.note}`}{" "}
                       <a href={c.required.source} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline underline-offset-2">source</a>
                     </p>

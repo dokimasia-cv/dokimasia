@@ -17,32 +17,32 @@ const CHECKS = [
 
 export default function BehavioralPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pt-8">
-      <div className="py-4 sm:py-8">
+    <main className="mx-auto max-w-6xl px-g4 pb-g5 pt-g5 sm:pt-g5">
+      <div className="py-g4 sm:py-g5">
         <h1 className="max-w-[28ch] text-xl font-semibold tracking-tight sm:text-2xl">Practice for behavioral interviews.</h1>
-        <p className="mt-4 max-w-prose leading-relaxed text-muted">
+        <p className="mt-g4 max-w-prose leading-relaxed text-muted">
           &ldquo;Tell me about a time&hellip;&rdquo; questions as software companies ask them. Build a few stories from your resume once, answer out loud against a
           timer, then type it and check it. After the check you get the follow-ups an interviewer would ask. Practice with feedback raises scores in
           structured interviews. Nothing leaves your browser.
         </p>
       </div>
       <Behavioral />
-      <div className="mt-12 grid gap-8 lg:grid-cols-2">
+      <div className="mt-g6 grid gap-g5 lg:grid-cols-2">
         <Panel title="what the check looks at">
           <dl className="border-t border-line">
             {CHECKS.map((c) => (
-              <div key={c.name} className="grid gap-x-4 border-b border-line py-2 sm:grid-cols-[11ch_minmax(0,1fr)]">
+              <div key={c.name} className="grid gap-x-g4 border-b border-line py-g2 sm:grid-cols-[11ch_minmax(0,1fr)]">
                 <dt>{c.name}</dt>
                 <dd className="text-muted">{c.text}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 max-w-prose text-xs text-muted">
+          <p className="mt-g3 max-w-prose text-xs text-muted">
             Hedging and blame are flagged without points: no study sets a cut-off. The check reads words, not meaning, so a good score is a floor, not a pass.
           </p>
         </Panel>
         <Panel title="sources" aside={SOURCES.length}>
-          <ul className="space-y-3 text-sm">
+          <ul className="space-y-g3 text-sm">
             {SOURCES.map((s) => (
               <li key={s.id}>
                 <a className="underline underline-offset-2" href={s.url} target="_blank" rel="noreferrer">{s.title}</a>

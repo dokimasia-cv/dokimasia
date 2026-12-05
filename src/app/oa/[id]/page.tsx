@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function OaSessionPage({ params }: Props) {
   const { id } = await params;
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pt-8">
+    <main className="mx-auto max-w-6xl px-g4 pb-g5 pt-g5 sm:pt-g5">
       <Session briefId={id} />
     </main>
   );

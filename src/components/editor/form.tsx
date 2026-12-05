@@ -208,7 +208,7 @@ const BasicsFields = memo(function BasicsFields({ basics: b, emphasis, update }:
   return (
     <>
       <Panel title="contact">
-        <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2" data-path="basics">
+        <div className="grid gap-x-g3 gap-y-g3 sm:grid-cols-2" data-path="basics">
           <Text label="name" autoComplete="name" value={b.name} path="basics.name" onChange={(name) => setB({ name })} />
           <Text label="headline" value={b.label} path="basics.label" placeholder="Backend Engineer" onChange={(label) => setB({ label })} />
           <Text label="email" type="email" autoComplete="email" value={b.email} path="basics.email" check={checkEmail} onChange={(email) => setB({ email })} />
@@ -248,13 +248,13 @@ const SectionOrder = memo(function SectionOrder({ used, update }: { /** Sections
   };
   return (
     <Panel title="section order">
-      <div data-path="meta.dokimasia.sectionOrder" className="space-y-2">
+      <div data-path="meta.dokimasia.sectionOrder" className="space-y-g2">
         <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
         <Notes path="meta.dokimasia.sectionOrder" />
-        <ol className="flex flex-wrap gap-2">
+        <ol className="flex flex-wrap gap-g2">
           {shown.map((key, i) => (
-            <li key={key} data-order={key} className="flex items-center border border-line pl-2">
-              <span className="mr-1"><span className="tabular-nums text-muted">{i + 1}</span> {LABELS[key]}</span>
+            <li key={key} data-order={key} className="flex items-center border border-line pl-g2">
+              <span className="mr-g1"><span className="tabular-nums text-muted">{i + 1}</span> {LABELS[key]}</span>
               <IconButton act="up" label={`move ${LABELS[key]} earlier`} off={i === 0} onClick={() => move(key, -1)}>←</IconButton>
               <IconButton act="down" label={`move ${LABELS[key]} later`} off={i === shown.length - 1} onClick={() => move(key, 1)}>→</IconButton>
             </li>
@@ -272,7 +272,7 @@ const MoreSections = memo(function MoreSections({ unused, update }: { /** Space 
   return (
     <Panel title="more sections">
       <p className={LABEL}>Add one only if it earns the space.</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-g2 flex flex-wrap gap-g2">
         {keys.map((key) => (
           <Button
             key={key}
@@ -313,7 +313,7 @@ export function ResumeForm({ resume, update }: { resume: Resume; update: Update 
   const has = (k: SectionKey) => !!resume[k]?.length;
   const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-g5">
       <BasicsFields basics={resume.basics} emphasis={resume.meta?.dokimasia?.emphasis} update={update} />
       {[...CORE, ...shown.filter((k) => !CORE.includes(k))].map((k) => <Section key={k} id={k} resume={resume} update={update} />)}
       <MoreSections unused={SECTIONS.filter((k) => !shown.includes(k)).join(" ")} update={update} />
