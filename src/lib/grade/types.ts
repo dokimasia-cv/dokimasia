@@ -5,6 +5,8 @@ export type Finding = {
   delta: number;
   message: string;
   evidence?: string;
+  /** The most this finding could have earned, for findings that are a share of a total (job match parts). */
+  max?: number;
   /** Where in the resume it applies, e.g. "work[1].highlights[2]". First of `paths`. */
   path?: string;
   paths?: string[];

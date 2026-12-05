@@ -140,7 +140,7 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     return { score: 50, findings: [f("no-requirements", 0, "This listing names no tools, years or level we can check. Read it yourself.")] };
   }
   const total = parts.reduce((n, p) => n + p.weight, 0);
-  const findings = parts.map((p) => p.finding((p.weight / total) * 100 * p.ratio));
+  const findings: Finding[] = parts.map((p) => ({ ...p.finding((p.weight / total) * 100 * p.ratio), max: Math.round((p.weight / total) * 1000) / 10 }));
   if (req.degree === "required" && !(ctx.resume.education ?? []).some((e) => /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`))) {
     findings.push(f("degree", 0, "Listing asks for a degree; none found. Apply anyway if you have equivalent experience."));
   }

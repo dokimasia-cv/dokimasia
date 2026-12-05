@@ -5,7 +5,9 @@ import { CERT } from "@/lib/certs";
 import { findCompany, type Company } from "@/lib/jobs/company";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { extractRequirements } from "@/lib/jobs/extract";
-import { experienceYears } from "@/lib/jobs/match";
+import { experienceYears, matchScore } from "@/lib/jobs/match";
+import { buildContext } from "@/lib/grade/context";
+import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
 import { mentions } from "@/lib/grade/skills";
 import type { GradeOptions } from "@/lib/grade/types";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
@@ -43,7 +45,7 @@ function withCompany(job: JobTarget, companies: Company[]): JobTarget {
   return { ...job, stack: c.technologies.slice(0, 10).map((t) => t.name), employees: c.employees, employeesAsOf: c.employeesAsOf };
 }
 
-function CompanyCard({ company, resumeText }: { company: Company; resumeText: string }) {
+function CompanyCard({ company, state }: { company: Company; state: (skill: string) => SkillState }) {
   const facts = [
     company.industry,
     company.employees && `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
@@ -68,7 +70,7 @@ function CompanyCard({ company, resumeText }: { company: Company; resumeText: st
           <table className="mt-g2 w-full text-sm">
             <tbody>
               {company.technologies.slice(0, 10).map((t) => {
-                const have = mentions(resumeText, t.name);
+                const s = state(t.name);
                 return (
                   <tr key={t.name} className="border-b border-line last:border-b-0">
                     <td className="py-g1 pr-g3">{t.name}</td>
@@ -76,7 +78,7 @@ function CompanyCard({ company, resumeText }: { company: Company; resumeText: st
                       <span className="block h-1.5 bg-line"><span className="block h-full bg-muted" style={{ width: `${(t.posts / (company.meta.stackPosts || t.posts)) * 100}%` }} /></span>
                     </td>
                     <td className="whitespace-nowrap py-g1 pr-g3 text-xs tabular-nums text-muted">in {t.posts} of {company.meta.stackPosts} posts</td>
-                    <td className={cx("whitespace-nowrap py-g1 text-xs", have ? "text-good" : "text-muted")}>{have ? "on your resume" : "not on your resume"}</td>
+                    <td className={cx("whitespace-nowrap py-g1 text-xs", s === "have" ? "text-good" : s === "partly" ? "text-warn" : "text-muted")}>{s === "have" ? "in your experience" : s === "partly" ? "only in skills list" : "not on your resume"}</td>
                   </tr>
                 );
               })}
@@ -136,6 +138,9 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
   };
   const company = value ? findCompany(companies, value.company) : undefined;
   const mine = experienceYears(resume, new Date().getFullYear());
+  const ctx = value ? buildContext(resume, opts) : undefined;
+  const fit = ctx && value ? matchScore(ctx, value) : undefined;
+  const state = (k: string): SkillState => (!ctx ? "missing" : mentions(ctx.body, k) ? "have" : mentions(ctx.skills.terms.join("\n"), k) ? "partly" : "missing");
 
   const q = query.trim().toLowerCase();
   const shown = q ? listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60) : [];
@@ -158,11 +163,16 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             )}
           </p>
         </div>
+        {fit && fit.findings.some((f) => f.max) && (
+          <div className="border-t border-line pt-g4">
+            <FitBreakdown score={fit.score} findings={fit.findings} />
+          </div>
+        )}
         <dl className="space-y-g3 border-t border-line pt-g4">
           <div>
             <dt className="text-xs text-muted">required</dt>
-            <dd className="mt-g1 flex flex-wrap gap-g2">
-              {value.req.required.length ? value.req.required.map((k) => <Badge key={k} className="text-fg">{k}</Badge>) : <span className="text-muted">none named</span>}
+            <dd className="mt-g2 flex flex-wrap gap-g2">
+              {value.req.required.length ? value.req.required.map((k) => <SkillChip key={k} name={k} state={state(k)} />) : <span className="text-muted">none named</span>}
             </dd>
           </div>
           {value.req.certs && (
@@ -177,8 +187,8 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
           {value.req.preferred.length > 0 && (
             <div>
               <dt className="text-xs text-muted">nice to have</dt>
-              <dd className="mt-g1 flex flex-wrap gap-g2">
-                {value.req.preferred.map((k) => <Badge key={k}>{k}</Badge>)}
+              <dd className="mt-g2 flex flex-wrap gap-g2">
+                {value.req.preferred.map((k) => <SkillChip key={k} name={k} state={state(k)} />)}
               </dd>
             </div>
           )}
@@ -194,7 +204,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             </div>
           )}
         </dl>
-        {company && <CompanyCard company={company} resumeText={JSON.stringify(resume)} />}
+        {company && <CompanyCard company={company} state={state} />}
         <p className={HINT}>The match score and its findings are on the grade tab.</p>
         <div className="flex flex-wrap gap-g2">
           <Button onClick={() => onChange(undefined)}>clear job</Button>
