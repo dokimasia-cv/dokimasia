@@ -24,13 +24,14 @@ const loading = () => <Loading>loading</Loading>;
 const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false, loading });
 const JobPicker = dynamic(() => import("@/components/job-picker").then((m) => m.JobPicker), { ssr: false, loading });
 const Portfolio = dynamic(() => import("@/components/portfolio").then((m) => m.Portfolio), { ssr: false, loading });
+const Compare = dynamic(() => import("@/components/compare").then((m) => m.Compare), { ssr: false, loading });
 const Review = dynamic(() => import("@/components/review").then((m) => m.Review), { ssr: false, loading });
 
 const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 const ACCEPT = ".pdf,.json,application/pdf,application/json";
 
 // The open tab lives in the URL hash, so reload and back/forward keep it.
-const TABS = ["grade", "edit", "review", "job", "portfolio"] as const;
+const TABS = ["grade", "edit", "review", "job", "portfolio", "compare"] as const;
 type Tab = (typeof TABS)[number];
 let lastTab: Tab = "grade";
 function readTab(): Tab {
@@ -51,7 +52,8 @@ function setTab(tab: Tab) {
 const FEATURES: { name: string; text: string; href?: string }[] = [
   { name: "grade", text: "Five scores from a public rule list. Every point shows the line that earned or lost it." },
   { name: "edit", text: "A form editor with a live PDF preview." },
-  { name: "export", text: "PDF, Markdown or JSON Resume." },
+  { name: "export", text: "PDF, Markdown or JSON Resume, or a public copy without your phone or street address." },
+  { name: "compare", text: "Two versions side by side: every changed line and how each score moved." },
   { name: "job match", text: "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack." },
   { name: "portfolio", text: "Checks your site, your GitHub and your LinkedIn profile, and whether LinkedIn matches your resume." },
   { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
@@ -495,6 +497,11 @@ export function App() {
         {tab === "portfolio" && (
           <TabPanel idBase="main" id="portfolio" className="max-w-3xl">
             <Portfolio key={record.id} resume={resume} onChange={setResume} />
+          </TabPanel>
+        )}
+        {tab === "compare" && (
+          <TabPanel idBase="main" id="compare" className="max-w-4xl">
+            <Compare current={record} items={lib.items} result={result} opts={{ region, docType, stage, spell, job }} />
           </TabPanel>
         )}
       </div>
