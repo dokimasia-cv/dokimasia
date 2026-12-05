@@ -1,4 +1,4 @@
-// Dev helper: bun scripts/dump-pdf.ts <file.pdf> [lines|resume|grade|path]
+// Dev helper: bun scripts/dump-pdf.ts <file.pdf> [lines|resume|grade|path|ats]
 import { readFileSync } from "node:fs";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { extractWith } from "../src/lib/pdf/extract";

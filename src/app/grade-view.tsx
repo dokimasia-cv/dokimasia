@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { requestJump } from "@/components/editor/jump";
 import { Findings, Flags } from "@/components/findings";
 import { PathTo100 } from "@/components/path";
+import { AtsView } from "@/components/ats-view";
 import { Panel } from "@/components/panel";
 import { HowWeGrade } from "@/components/rules";
 import { Scores } from "@/components/scores";
@@ -16,7 +17,7 @@ import { parseResumeJson } from "@/lib/resume/validate";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({ resume, result, docType = "resume", onChange, controls, onEdit, fromExport, exportFailed }: { resume: Resume; docType?: DocType; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void; /** The ATS layout checks ran on Dokimasia's own PDF export. */ fromExport?: boolean; /** The export could not be rendered or read, so ATS stays n/a. */ exportFailed?: boolean }) {
+export function GradeView({ resume, result, docType = "resume", original, onChange, controls, onEdit, fromExport, exportFailed }: { resume: Resume; docType?: DocType; /** The uploaded PDF, if kept. */ original?: Blob; result: GradeResult; onChange: (r: Resume) => void; controls?: React.ReactNode; onEdit?: () => void; /** The ATS layout checks ran on Dokimasia's own PDF export. */ fromExport?: boolean; /** The export could not be rendered or read, so ATS stays n/a. */ exportFailed?: boolean }) {
   const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
@@ -89,6 +90,9 @@ export function GradeView({ resume, result, docType = "resume", onChange, contro
         </Panel>
         <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
           <Flags flags={result.flags} onJump={jump} />
+        </Panel>
+        <Panel title="what an ats sees">
+          <AtsView key={original ? "pdf" : "none"} resume={resume} original={original} />
         </Panel>
         <Panel title="rules">
           <HowWeGrade />

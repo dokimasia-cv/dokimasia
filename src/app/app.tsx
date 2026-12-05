@@ -442,6 +442,7 @@ export function App() {
               resume={resume}
               result={result}
               docType={docType}
+              original={unedited ? record.original : undefined}
               onChange={setResume}
               controls={
                 <Panel title="graded as">
