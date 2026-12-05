@@ -179,3 +179,34 @@ details[open] > summary.disclosure::before {
   color: var(--color-muted);
   margin-bottom: 1rem;
 }
+
+/* Square select (ui.tsx SELECT). The native arrow is turned off with appearance:
+   none and redrawn as a chevron from two gradients, so it looks the same in
+   Chrome, Firefox and Safari and follows the theme colour. */
+select.select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  line-height: normal;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.9rem) 50%,
+    calc(100% - 0.6rem) 50%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+select.select:hover {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fg) 50%),
+    linear-gradient(135deg, var(--fg) 50%, transparent 50%);
+}
+select.select::-ms-expand {
+  display: none;
+}
+select.select option {
+  background: var(--field);
+  color: var(--fg);
+}
