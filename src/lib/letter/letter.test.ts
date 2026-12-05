@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test";
+import type { JobTarget } from "../jobs/types";
+import type { Resume } from "../resume/types";
+import { draftLetter } from "./draft";
+import { gradeLetter } from "./grade";
+
+// Made-up person and job.
+const RESUME: Resume = {
+  basics: { name: "Ada Example", label: "Backend Engineer | Payments" },
+  work: [{ name: "Example Pay", position: "Engineer", startDate: "2021-01", highlights: ["Built the refunds API in TypeScript", "Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning"] }],
+  skills: [{ name: "Languages", keywords: ["TypeScript", "PostgreSQL"] }],
+};
+const JOB: JobTarget = { title: "Backend Engineer", company: "Acme", req: { required: ["TypeScript", "PostgreSQL", "Kubernetes"], preferred: [] } };
+const ids = (s: { findings: { id: string }[] }) => s.findings.map((f) => f.id);
+
+describe("draft", () => {
+  test("fills the slots from facts, proves skills the resume shows, leaves the rest blank", () => {
+    const d = draftLetter(RESUME, JOB, "Jane Doe");
+    expect(d.startsWith("Dear Jane Doe,")).toBe(true);
+    expect(d).toContain("Backend Engineer role at Acme");
+    expect(d).toContain("cut settlement time from 2 days to 4 hours");
+    expect(d).not.toContain("Kubernetes");
+    expect(d).toMatch(/\[One line on why/);
+    expect(d.trim().endsWith("Ada Example")).toBe(true);
+  });
+  test("no manager: greets the company team", () => {
+    expect(draftLetter(RESUME, JOB).startsWith("Hello Acme team,")).toBe(true);
+  });
+});
+
+describe("grade", () => {
+  test("a fresh draft is flagged for its blanks", () => {
+    expect(ids(gradeLetter(draftLetter(RESUME, JOB), RESUME, JOB))).toContain("blank");
+  });
+
+  test("good letter beats a generic one", () => {
+    const good = `Hello Acme team,\n\nI would like to apply for the Backend Engineer role at Acme. Your payouts product is the thing I want to work on next.\n\nAt Example Pay I cut settlement time from 2 days to 4 hours using PostgreSQL, and wrote the refunds service in TypeScript.\n\nCould we talk this week?\n\nThank you,\nAda`;
+    const bad = `To whom it may concern,\n\nI am writing to apply for this job. I am a passionate team player. I know Kubernetes and Rust.\n\nRegards`;
+    const g = gradeLetter(good, RESUME, JOB);
+    const b = gradeLetter(bad, RESUME, JOB);
+    expect(g.score).toBeGreaterThan(b.score + 30);
+    expect(ids(g)).toEqual(expect.arrayContaining(["company", "role", "skills", "numbers", "ask"]));
+    expect(ids(b)).toEqual(expect.arrayContaining(["no-company", "generic", "buzzwords", "unbacked", "no-numbers"]));
+    expect(b.findings.find((f) => f.id === "unbacked")?.evidence).toBe("Rust, Kubernetes");
+  });
+
+  test("pasting the resume is flagged", () => {
+    const pasted = "Built the refunds API in TypeScript. Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning.";
+    expect(ids(gradeLetter(pasted, RESUME, JOB))).toContain("copied");
+  });
+});

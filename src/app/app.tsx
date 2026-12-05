@@ -17,6 +17,7 @@ import { parseResumeJson } from "@/lib/resume/validate";
 import { SAMPLE_NAME, SAMPLE_RESUME } from "@/lib/sample";
 import { MAX_JSON_BYTES } from "@/lib/store/guard";
 import { useLibrary } from "@/lib/store/use-library";
+import { letterKey } from "@/lib/letter/key";
 import { GradeView } from "./grade-view";
 
 // Each tab's code loads the first time the tab is opened.
@@ -25,13 +26,14 @@ const Editor = dynamic(() => import("@/components/editor/editor"), { ssr: false,
 const JobPicker = dynamic(() => import("@/components/job-picker").then((m) => m.JobPicker), { ssr: false, loading });
 const Portfolio = dynamic(() => import("@/components/portfolio").then((m) => m.Portfolio), { ssr: false, loading });
 const Compare = dynamic(() => import("@/components/compare").then((m) => m.Compare), { ssr: false, loading });
+const Letter = dynamic(() => import("@/components/letter").then((m) => m.Letter), { ssr: false, loading });
 const Review = dynamic(() => import("@/components/review").then((m) => m.Review), { ssr: false, loading });
 
 const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 const ACCEPT = ".pdf,.json,application/pdf,application/json";
 
 // The open tab lives in the URL hash, so reload and back/forward keep it.
-const TABS = ["grade", "edit", "review", "job", "portfolio", "compare"] as const;
+const TABS = ["grade", "edit", "review", "job", "letter", "portfolio", "compare"] as const;
 type Tab = (typeof TABS)[number];
 let lastTab: Tab = "grade";
 function readTab(): Tab {
@@ -55,6 +57,7 @@ const FEATURES: { name: string; text: string; href?: string }[] = [
   { name: "export", text: "PDF, Markdown or JSON Resume, or a public copy without your phone or street address." },
   { name: "compare", text: "Two versions side by side: every changed line and how each score moved." },
   { name: "job match", text: "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack." },
+  { name: "cover letter", text: "A draft built only from your resume and the job, then checked: company named, skills backed up, no stock phrases." },
   { name: "portfolio", text: "Checks your site, your GitHub and your LinkedIn profile, and whether LinkedIn matches your resume." },
   { name: "oa practice", text: "Practice for online assessments.", href: "/oa/" },
   { name: "behavioral", text: "Practice \"tell me about a time\" questions with stories from your resume.", href: "/behavioral/" },
@@ -487,6 +490,19 @@ export function App() {
             <Panel title="target job">
               <JobPicker value={job} onChange={(next) => setMeta({ job: next })} resume={resume} opts={{ region, docType, stage, layout, spell }} />
             </Panel>
+          </TabPanel>
+        )}
+        {tab === "letter" && (
+          <TabPanel idBase="main" id="letter" className="max-w-5xl">
+            <Letter
+              key={record.id}
+              resume={resume}
+              job={job}
+              letter={job ? meta.letters?.[letterKey(job)] : undefined}
+              onChange={(next) => job && setMeta({ letters: { ...meta.letters, [letterKey(job)]: next } })}
+              spell={spell}
+              onPickJob={() => setTab("job")}
+            />
           </TabPanel>
         )}
         {tab === "review" && (

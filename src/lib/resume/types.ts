@@ -118,6 +118,8 @@ export type Resume = {
       githubOrgs?: string[];
       /** Target job for the match score: a snapshot listing or a pasted description. */
       job?: import("../jobs/types").JobTarget;
+      /** Cover letters, one per job (see src/lib/letter/key.ts). */
+      letters?: Record<string, { text: string; manager?: string }>;
       /** The look the PDF export uses. Custom templates carry their spec; the hash says if two exports match. */
       template?: import("@dokimasia/render").TemplateRef;
     };
