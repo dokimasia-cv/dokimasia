@@ -100,3 +100,16 @@ export function toMarkdown(r: Resume): string {
   for (const key of sectionOrder(r)) sections[key]();
   return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
+
+// For application forms that want a resume pasted into a text box: the markdown
+// export without its markup. Section headings go to capitals so they still stand out.
+export function toPlainText(r: Resume): string {
+  return toMarkdown(r)
+    .split("\n")
+    .map((line) => {
+      const h = line.match(/^(#{1,4}) (.*)$/);
+      const text = (h ? h[2] : line).replace(/\*\*(.+?)\*\*/g, "$1");
+      return h?.[1] === "##" ? text.toUpperCase() : text;
+    })
+    .join("\n");
+}

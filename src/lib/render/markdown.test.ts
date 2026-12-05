@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { toMarkdown } from "./markdown";
+import { toMarkdown, toPlainText } from "./markdown";
 
 test("markdown export has headings, ranges and bullets", () => {
   const md = toMarkdown({
@@ -31,4 +31,16 @@ test("sections print in the stored order, then the rest in the default order", (
   expect(md).toContain("- **Caching at Scale**, Example Conf (Sep 2024) · https://example.dev/talk");
   expect(md).toContain("English (Native), Spanish");
   expect(md).toContain("Chess (rapid)");
+});
+
+test("plain text drops the markup and capitalises section headings", () => {
+  const txt = toPlainText({
+    basics: { name: "Jane Doe", label: "Engineer" },
+    work: [{ name: "Acme", position: "Engineer", startDate: "2022-01", highlights: ["Shipped checkout"] }],
+    skills: [{ name: "Languages", keywords: ["Go"] }],
+  });
+  expect(txt).not.toMatch(/[#*]/);
+  expect(txt).toContain("Jane Doe\nEngineer");
+  expect(txt).toContain("EXPERIENCE\n\nEngineer, Acme");
+  expect(txt).toContain("- Languages: Go");
 });

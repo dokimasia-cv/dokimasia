@@ -10,7 +10,7 @@ import { REGIONS, isRegion, maxPages } from "@/lib/grade/region";
 import { wordCount } from "@/lib/grade/text";
 import { download, slug } from "@/lib/render/download";
 import { publicCopy } from "@/lib/edit/public-copy";
-import { toMarkdown } from "@/lib/render/markdown";
+import { toMarkdown, toPlainText } from "@/lib/render/markdown";
 import { ResumePdf } from "@dokimasia/render";
 import { PRESETS, presetsFor, templateMeta, templateOf, type Template } from "@dokimasia/render";
 import { TemplatePanel } from "./template-panel";
@@ -219,6 +219,17 @@ export default function Editor({ resume: saved, onChange, result, region: region
             <Button busy={exporting} onClick={exportPdf}>{original && !isPublic ? "template pdf" : "pdf"}</Button>
             <Button onClick={() => save(new Blob([toMarkdown(out())], { type: "text/markdown" }), "md")}>markdown</Button>
             <Button onClick={() => save(new Blob([JSON.stringify(out(), null, 2)], { type: "application/json" }), "json")}>json</Button>
+            <Button
+              title="Plain text with no markup, for application forms that ask you to paste your resume"
+              onClick={() =>
+                void navigator.clipboard.writeText(toPlainText(out())).then(
+                  () => toast("copied as plain text"),
+                  () => save(new Blob([toPlainText(out())], { type: "text/plain" }), "txt"),
+                )
+              }
+            >
+              copy text
+            </Button>
             <label className="flex min-h-10 cursor-pointer items-center gap-g2 text-xs sm:min-h-0" title="Leaves out your phone number and street address, for a copy you post where anyone can read it">
               <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
               public copy <span className="text-muted">(no phone or street)</span>
