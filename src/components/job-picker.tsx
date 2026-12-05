@@ -6,6 +6,7 @@ import { findCompany, type Company } from "@/lib/jobs/company";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { extractRequirements } from "@/lib/jobs/extract";
 import { experienceYears } from "@/lib/jobs/match";
+import { mentions } from "@/lib/grade/skills";
 import type { GradeOptions } from "@/lib/grade/types";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
 import type { JobListing, JobTarget } from "@/lib/jobs/types";
@@ -42,7 +43,7 @@ function withCompany(job: JobTarget, companies: Company[]): JobTarget {
   return { ...job, stack: c.technologies.slice(0, 10).map((t) => t.name), employees: c.employees, employeesAsOf: c.employeesAsOf };
 }
 
-function CompanyCard({ company }: { company: Company }) {
+function CompanyCard({ company, resumeText }: { company: Company; resumeText: string }) {
   const facts = [
     company.industry,
     company.employees && `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
@@ -63,10 +64,24 @@ function CompanyCard({ company }: { company: Company }) {
       {facts.length > 0 && <p className="mt-g1 text-muted">{facts.join(" · ")}</p>}
       {company.technologies.length > 0 ? (
         <>
-          <p className="mt-g3 text-xs text-muted">tools named most in its {company.meta.stackPosts} engineering posts, with how many posts name each</p>
-          <p className="mt-g1 flex flex-wrap gap-g2">
-            {company.technologies.slice(0, 10).map((t) => <Badge key={t.name} title={`named in ${t.posts} of its ${company.meta.stackPosts} engineering posts`}>{t.name} <span className="tabular-nums text-muted">{t.posts}/{company.meta.stackPosts}</span></Badge>)}
-          </p>
+          <p className="mt-g4 text-xs text-muted">what they build with, from their {company.meta.stackPosts} engineering job posts</p>
+          <table className="mt-g2 w-full text-sm">
+            <tbody>
+              {company.technologies.slice(0, 10).map((t) => {
+                const have = mentions(resumeText, t.name);
+                return (
+                  <tr key={t.name} className="border-b border-line last:border-b-0">
+                    <td className="py-g1 pr-g3">{t.name}</td>
+                    <td className="w-full py-g1 pr-g3" aria-hidden="true">
+                      <span className="block h-1.5 bg-line"><span className="block h-full bg-muted" style={{ width: `${(t.posts / (company.meta.stackPosts || t.posts)) * 100}%` }} /></span>
+                    </td>
+                    <td className="whitespace-nowrap py-g1 pr-g3 text-xs tabular-nums text-muted">in {t.posts} of {company.meta.stackPosts} posts</td>
+                    <td className={cx("whitespace-nowrap py-g1 text-xs", have ? "text-good" : "text-muted")}>{have ? "on your resume" : "not on your resume"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </>
       ) : (
         <p className={cx(HINT, "mt-g3")}>No public job board to read a stack from.</p>
@@ -179,7 +194,7 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             </div>
           )}
         </dl>
-        {company && <CompanyCard company={company} />}
+        {company && <CompanyCard company={company} resumeText={JSON.stringify(resume)} />}
         <p className={HINT}>The match score and its findings are on the grade tab.</p>
         <div className="flex flex-wrap gap-g2">
           <Button onClick={() => onChange(undefined)}>clear job</Button>
