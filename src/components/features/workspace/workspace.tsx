@@ -9,16 +9,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import {
-  Confirm,
-  Loading,
-  Panel,
-  Skeleton,
-  type TabItem,
-  TabPanel,
-  Tabs,
-  useToast,
-} from "@/components/ui";
+import { Confirm, Loading, Panel, type TabItem, TabPanel, Tabs, useToast } from "@/components/ui";
 import { WORKSPACE_TABS, type WorkspaceTab } from "@/const/workspace";
 import { useDocumentFlag } from "@/hooks/use-document-flag";
 import { useGrade } from "@/hooks/use-grade";
@@ -153,18 +144,10 @@ export const Workspace = () => {
 
   const notices = <Notices error={error} saveError={lib.saveError} issues={issues} />;
 
-  if (!lib.ready) {
-    return (
-      <div className="space-y-g4 py-g5" aria-busy="true">
-        <Loading>loading saved resumes</Loading>
-        <Skeleton className="h-10 max-w-xl" />
-        <Skeleton className="h-40" />
-      </div>
-    );
-  }
-
-  if (!record || !resume) {
-    return (
+  // Before saved resumes load (and in the server HTML) the start screen shows inert, so most
+  // visitors, who have none, see no layout shift when it becomes live.
+  if (!lib.ready || !record || !resume) {
+    const start = (
       <Start
         busy={busy}
         onFile={onFile}
@@ -182,6 +165,13 @@ export const Workspace = () => {
         }}
         notices={notices}
       />
+    );
+    return lib.ready ? (
+      start
+    ) : (
+      <div inert aria-busy="true">
+        {start}
+      </div>
     );
   }
   if (!result) return <Loading className="mt-g5">grading</Loading>;
