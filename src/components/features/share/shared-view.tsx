@@ -74,7 +74,7 @@ export const SharedView = () => {
       try {
         const [{ exportLayout }, { tidy }] = await Promise.all([
           import("@/lib/pdf/export-layout"),
-          import("@/components/features/editor/form"),
+          import("@/lib/edit/tidy"),
         ]);
         const facts = await exportLayout(tidy(resume));
         if (live) setLayout({ facts });

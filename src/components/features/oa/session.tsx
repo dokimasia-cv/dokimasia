@@ -37,9 +37,12 @@ import type { Attempt, Brief } from "@/lib/oa/types";
 import { STORAGE_ERROR, useAttempts } from "@/lib/oa/use-attempts";
 import { cx } from "@/lib/utils/cx";
 import { AttemptList } from "./attempts";
+import type { StageProps } from "./parts";
 import { StepHead } from "./parts";
-import { BriefStage, ClarifyStage, DecisionsStage, ScopeStage, type StageProps } from "./stages";
+import { BriefStage, ClarifyStage } from "./stages";
+import { DecisionsStage } from "./stages-decisions";
 import { BuildStage, ExplainStage, exportLog, ReviewStage } from "./stages-late";
+import { ScopeStage } from "./stages-scope";
 import { Timer } from "./timer";
 
 const VIEW: Record<Stage, (p: StageProps) => React.ReactNode> = {

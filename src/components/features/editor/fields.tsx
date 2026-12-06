@@ -1,36 +1,28 @@
 /**
  * @file src/components/features/editor/fields.tsx
  * @desc Form field building blocks: text, date, area and list inputs, the notes shown beside a
- *       field, and the add, move and remove logic for lists of entries.
+ *       field, and bind() to tie a field to one key of an entry.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
 "use client";
 
-import {
-  type ComponentType,
-  memo,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useState,
-} from "react";
-import { Badge, Button, Input, LABEL, Panel, Textarea, useToast } from "@/components/ui";
+import { type ReactNode, useId, useState } from "react";
+import { Button, Input, LABEL, Textarea } from "@/components/ui";
 import { readDate } from "@/lib/edit/dates";
 import { getFix } from "@/lib/edit/fixes";
 import { checkDate } from "@/lib/edit/validate";
 import { cx } from "@/lib/utils/cx";
 import { keyed } from "@/lib/utils/keys";
 import { useHelp } from "./context";
-import { focusSoon, jumpsInto, onJump } from "./jump";
+import { focusSoon } from "./jump";
 
 // Square icon button: quiet until hovered, 40px on touch screens. aria-disabled keeps focus where `disabled` drops it.
 export const ICON =
   "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center border border-transparent text-xs text-muted transition-colors duration-100 hover:border-edge hover:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-transparent aria-disabled:hover:text-muted sm:min-h-6 sm:min-w-6";
 const TONE = { good: "text-good", bad: "text-bad", warn: "text-warn", muted: "text-muted" };
-const WIDE = "sm:col-span-2";
+export const WIDE = "sm:col-span-2";
 // Grader findings that repeat what a field check (email, phone, link) already says.
 const SAME = new Set(["email-syntax", "phone-format", "url-http", "url-malformed"]);
 
@@ -332,260 +324,18 @@ export type BodyProps<T> = {
   what: string;
 };
 
-const NONE: never[] = [];
-let nextKey = 0;
-
 /**
- * Give React keys to a list whose items carry no id. An item keeps its key when it moves (same
- * object) and when it is edited in place (new object, same index), so an open entry stays open
- * through reorder, undo and fixes.
- * @param list - the current items
- * @returns one key per item, in order
+ * Bind one key of an entry to a field: its value, its path for notes and jumps, and a change
+ * handler that writes the key back. Spread the result onto Text, DateField, Area, List or Bullets.
+ * @param item - the entry being edited
+ * @param path - the entry's path, such as "work[0]"
+ * @param put - the entry's updater
+ * @returns a function from a key to that field's value, path and change handler
  */
-const useKeys = <T,>(list: T[]): string[] => {
-  const [prev, setPrev] = useState(() => ({ list, keys: list.map(() => `k${nextKey++}`) }));
-  if (prev.list === list) return prev.keys;
-  const known = new Map(prev.list.map((x, i) => [x, prev.keys[i]]));
-  const used = new Set<string>();
-  const keys = list.map((x) => {
-    const k = known.get(x);
-    if (!k || used.has(k)) return "";
-    used.add(k);
-    return k;
+export const bind =
+  <T,>(item: T, path: string, put: BodyProps<T>["put"]) =>
+  <K extends keyof T & string>(key: K) => ({
+    value: item[key],
+    path: `${path}.${key}`,
+    onChange: (value: T[K], step?: boolean) => put((x) => ({ ...x, [key]: value }), step),
   });
-  list.forEach((_, i) => {
-    if (keys[i]) return;
-    const k = prev.keys[i];
-    keys[i] = k && !used.has(k) ? k : `k${nextKey++}`;
-    used.add(keys[i]);
-  });
-  setPrev({ list, keys });
-  return keys;
-};
-
-type RowProps<T> = {
-  item: T;
-  index: number;
-  count: number;
-  path: string;
-  noun: string;
-  setList: SetList<T>;
-  label: (item: T) => string;
-  sub?: (item: T) => string;
-  Body: ComponentType<BodyProps<T>>;
-  onRemove: (index: number, name: string) => void;
-};
-
-/**
- * Renders one entry of a list as a collapsible row with move, remove and body controls.
- * @param props - the item, its index and count, path, list setter, label and sub text functions,
- *   body component and remove handler
- */
-const RowInner = <T,>({
-  item,
-  index,
-  count,
-  path,
-  noun,
-  setList,
-  label,
-  sub,
-  Body,
-  onRemove,
-}: RowProps<T>) => {
-  const help = useHelp();
-  const id = useId();
-  const name = label(item);
-  const detail = sub?.(item);
-  // Open state lives here so typing a title does not collapse the entry.
-  const [open, setOpen] = useState(() => !name || jumpsInto(path));
-  useEffect(() => onJump(() => jumpsInto(path) && setOpen(true)), [path]);
-  const put = useCallback(
-    (fn: (item: T) => T, step?: boolean) =>
-      setList((list) => list.map((x, j) => (j === index ? fn(x) : x)), step),
-    [index, setList],
-  );
-  const move = (d: number) => {
-    setList((list) => {
-      const next = [...list];
-      [next[index], next[index + d]] = [next[index + d], next[index]];
-      return next;
-    }, true);
-    focusSoon([
-      `[data-path="${path.replace(/\[\d+\]$/, `[${index + d}]`)}"] > div > [data-act="${d < 0 ? "up" : "down"}"]`,
-    ]);
-  };
-  const notes = help.under(path);
-  const what = `${noun} ${index + 1}${name ? `, ${name}` : ""}`;
-  return (
-    <li className="min-w-0 border border-line" data-path={path}>
-      <div className={cx("flex items-center gap-g1 pr-g1", open && "bg-surface")}>
-        <button
-          type="button"
-          data-focus
-          aria-expanded={open}
-          aria-controls={id}
-          className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-g2 px-g2 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
-          onClick={() => setOpen(!open)}
-        >
-          <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">
-            {open ? "-" : "+"}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className={cx("block truncate", !name && "text-muted")}>
-              {name || `new ${noun}`}
-            </span>
-            {detail && <span className="block truncate text-muted text-xs">{detail}</span>}
-          </span>
-          {notes > 0 && (
-            <Badge tone="warn" className="shrink-0">
-              {notes} {notes === 1 ? "note" : "notes"}
-            </Badge>
-          )}
-        </button>
-        {count > 1 && (
-          <>
-            <IconButton
-              act="up"
-              label={`move ${what} up`}
-              off={index === 0}
-              onClick={() => move(-1)}
-            >
-              ↑
-            </IconButton>
-            <IconButton
-              act="down"
-              label={`move ${what} down`}
-              off={index === count - 1}
-              onClick={() => move(1)}
-            >
-              ↓
-            </IconButton>
-          </>
-        )}
-      </div>
-      {open && (
-        <fieldset
-          id={id}
-          aria-label={what}
-          className="grid min-w-0 animate-enter gap-x-g3 gap-y-g3 border-line border-t p-g3 sm:grid-cols-2"
-        >
-          <Notes path={path} className={WIDE} />
-          <Body item={item} path={path} put={put} what={what} />
-          <div className={cx("flex justify-end", WIDE)}>
-            <Button
-              variant="ghost"
-              className="text-xs! hover:border-bad hover:text-bad"
-              onClick={() => onRemove(index, name)}
-            >
-              remove {noun}
-            </Button>
-          </div>
-        </fieldset>
-      )}
-    </li>
-  );
-};
-
-const Row = memo(RowInner) as typeof RowInner;
-
-type EntriesProps<T> = {
-  title: string;
-  /** Singular name for labels: "role", "project". */
-  noun: string;
-  /** Path of the list in the resume: "work", "work[0].engagements". */
-  path: string;
-  items?: T[];
-  setList: SetList<T>;
-  label: (item: T) => string;
-  /** Second line of a collapsed entry: dates, counts. */
-  sub?: (item: T) => string;
-  Body: ComponentType<BodyProps<T>>;
-  /** Sits inside an entry instead of in its own panel. */
-  nested?: boolean;
-};
-
-/**
- * Renders a section's list of entries with an add button, using RowInner for each. Wrapped in memo
- * as Entries below.
- * @param props - title, noun, path, items, list setter, label and sub text functions and the body
- *   component
- */
-const EntriesInner = <T,>({
-  title,
-  noun,
-  path,
-  items,
-  setList,
-  label,
-  sub,
-  Body,
-  nested,
-}: EntriesProps<T>) => {
-  const toast = useToast();
-  const list = items ?? (NONE as T[]);
-  const keys = useKeys(list);
-  const add = () => {
-    setList((l) => [...l, {} as T], true);
-    focusSoon([`[data-path="${path}[${list.length}]"] [role="group"] :is(input, textarea)`]);
-  };
-  const remove = useCallback(
-    (index: number, name: string) => {
-      setList((l) => l.filter((_, j) => j !== index), true);
-      // The entry that takes its place, the one before it, then the add button.
-      focusSoon([
-        `[data-path="${path}[${index}]"] [data-focus]`,
-        `[data-path="${path}[${index - 1}]"] [data-focus]`,
-        `[data-add="${path}"]`,
-      ]);
-      toast(`removed ${name || noun}. undo brings it back`);
-    },
-    [setList, path, noun, toast],
-  );
-  const body = (
-    <div data-path={path} className="min-w-0 space-y-g2">
-      <Notes path={path} />
-      {list.length > 0 ? (
-        <ol className="space-y-g2">
-          {list.map((item, i) => (
-            <Row
-              key={keys[i]}
-              item={item}
-              index={i}
-              count={list.length}
-              path={`${path}[${i}]`}
-              noun={noun}
-              setList={setList}
-              label={label}
-              sub={sub}
-              Body={Body}
-              onRemove={remove}
-            />
-          ))}
-        </ol>
-      ) : null}
-      <Button variant="small" data-add={path} data-focus className="sm:min-h-7!" onClick={add}>
-        + add {noun}
-      </Button>
-    </div>
-  );
-  if (nested) {
-    return (
-      <div className={cx("min-w-0 space-y-g2 border-line border-t pt-g3", WIDE)}>
-        <h3 className={LABEL}>{title}</h3>
-        {body}
-      </div>
-    );
-  }
-  return (
-    <Panel
-      title={title}
-      aside={list.length > 0 ? <span className="tabular-nums">{list.length}</span> : undefined}
-    >
-      {body}
-    </Panel>
-  );
-};
-
-// Memoised: a section re-renders only when its own list changes.
-export const Entries = memo(EntriesInner) as typeof EntriesInner;

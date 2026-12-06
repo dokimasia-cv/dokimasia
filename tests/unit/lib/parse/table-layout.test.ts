@@ -8,8 +8,9 @@
 
 import { describe, expect, test } from "vitest";
 import { parseDateRange } from "@/lib/parse/dates";
+import { joinWrapped } from "@/lib/parse/entries";
 import { isKnownHeading } from "@/lib/parse/sections";
-import { joinWrapped, pdfToResume } from "@/lib/parse/to-resume";
+import { pdfToResume } from "@/lib/parse/to-resume";
 import type { PdfItem } from "@/lib/pdf/types";
 
 /**

@@ -8,7 +8,23 @@
 // Pieces only the take-home pages use: the step heading and the locked and revealed marks.
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";
+import type { Attempt, Brief } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
+
+export type StageProps = {
+  brief: Brief;
+  attempt: Attempt;
+  update: (patch: Partial<Attempt>) => void;
+};
+
+/**
+ * Format a number of hours.
+ * @param n - hours
+ * @returns the number rounded to two places with "h"
+ */
+export const hours = (n: number) => `${+n.toFixed(2)} h`;
+// A reveal region: focusable so it can take focus when it opens, without a ring on mouse use.
+export const REGION = "animate-enter";
 
 /**
  * Renders the heading at the top of every step. The tab panel around it takes focus on a step

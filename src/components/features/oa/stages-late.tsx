@@ -25,9 +25,10 @@ import { gaps, readiness } from "@/lib/oa/score";
 import { type ExplainAnswer, type ExplainQuestion, RUBRIC_GROUPS } from "@/lib/oa/types";
 import { download, slug } from "@/lib/render/download";
 import { cx } from "@/lib/utils/cx";
+import type { StageProps } from "./parts";
 import { Locked, RevealedMark } from "./parts";
 import { RepoCheck } from "./repo-check";
-import { Cards, type StageProps } from "./stages";
+import { Cards } from "./stages-decisions";
 import { Planner } from "./timer";
 
 /**

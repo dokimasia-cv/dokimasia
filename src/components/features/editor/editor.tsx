@@ -29,6 +29,7 @@ import {
 import { Alert, Badge, Button, HINT, LABEL, Panel, Select, useToast } from "@/components/ui";
 import { applyFixes } from "@/lib/edit/fixes";
 import { publicCopy } from "@/lib/edit/public-copy";
+import { tidy } from "@/lib/edit/tidy";
 import { type GradeResult, grade } from "@/lib/grade";
 import { isRegion, maxPages, REGIONS } from "@/lib/grade/region";
 import { wordCount } from "@/lib/grade/text";
@@ -38,7 +39,7 @@ import type { DocType, Region, Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 import { countUnder, type EditorHelp, HelpContext, indexFindings } from "./context";
 import { FixPanel } from "./fix-panel";
-import { ResumeForm, tidy } from "./form";
+import { ResumeForm } from "./form";
 import { clearJump, focusPath, focusSoon, onJump, pendingJump } from "./jump";
 import { PasteImport } from "./paste-import";
 import { Preview } from "./preview";

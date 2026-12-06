@@ -39,7 +39,7 @@ export const useExportLayout = (
       try {
         const [{ exportLayout }, { tidy }] = await Promise.all([
           import("@/lib/pdf/export-layout"),
-          import("@/components/features/editor/form"),
+          import("@/lib/edit/tidy"),
         ]);
         const layout = await exportLayout(tidy(resume));
         if (live) setExported({ id: recordId, layout });
