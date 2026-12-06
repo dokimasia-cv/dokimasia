@@ -465,9 +465,3 @@ export const themeOf = (id: ThemeId) => {
   if (!theme) throw new Error(`unknown theme ${id}`);
   return theme;
 };
-/**
- * Look up a question by id.
- * @param id - question id
- * @returns the question, or undefined when none matches
- */
-export const findQuestion = (id: string) => QUESTIONS.find((x) => x.id === id);

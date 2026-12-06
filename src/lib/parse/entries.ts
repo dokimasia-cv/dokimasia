@@ -50,7 +50,7 @@ export const urlOf = (text: string): string | undefined => {
  * @param line - the line to test
  * @returns true for a subheading
  */
-export const isSubheading = (line: Line): boolean => {
+const isSubheading = (line: Line): boolean => {
   const letters = line.text.replace(/[^A-Za-z]/g, "");
   return (
     line.bold && line.cells.length === 1 && letters.length > 2 && letters === letters.toUpperCase()
@@ -65,7 +65,7 @@ export const DEGREE_PREFIX =
 export const ROLE =
   /\b(?:engineer|developer|intern|apprentice|trainee|assistant|specialist|manager|analyst|lead|consultant|founder|co-founder|designer|scientist|researcher|director|associate|architect|administrator|technician|cto|ceo|officer|contractor|programmer|tutor|teacher|volunteer|fellow)\b/i;
 // "Tech Utilised: ...", "Stack: ...": a labelled line inside an entry, not a new entry.
-export const LABELLED = /^[\p{L} /&]{2,25}:\s/u;
+const LABELLED = /^[\p{L} /&]{2,25}:\s/u;
 export const INSTITUTION =
   /\b(?:university|college|school|institute|academy|polytechnic|centre|center)\b/i;
 
@@ -78,7 +78,7 @@ export type Entry = { heads: Line[]; body: Line[]; date?: DateRange; sameEmploye
  * @param l - the line to test
  * @returns true when the last cell is a location
  */
-export const endsInLocation = (l: Line) =>
+const endsInLocation = (l: Line) =>
   l.cells.length >= 2 && LOCATION.test(clean(l.cells[l.cells.length - 1].text));
 
 /**

@@ -10,6 +10,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { norm as normText } from "../src/lib/review/apply";
 import { contactValues, LINK, leaks } from "../src/lib/review/contact";
 import type { ReviewResult } from "../src/lib/review/types";
 import { list, obj } from "../src/lib/utils/coerce";
@@ -18,7 +19,7 @@ import { readCapped } from "./guard";
 
 export { contactValues };
 
-export const MODEL = "@cf/openai/gpt-oss-120b";
+const MODEL = "@cf/openai/gpt-oss-120b";
 const MAX_BODY = 40_000;
 const PER_IP_DAY = 5;
 const GLOBAL_DAY = 200;
@@ -67,20 +68,12 @@ Return JSON only, matching the schema:
 - cuts: up to 5 things to remove or shorten (filler, buzzwords, duplicated skills, irrelevant roles), each copied exactly, with a one-sentence why.
 Write plainly. No buzzwords like spearheaded, leveraged, synergy, robust, seamless.`;
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: this pattern exists to strip control and invisible characters.
-const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g;
 /**
- * Strips control and invisible characters, folds dashes and quotes, collapses spaces.
- * @param s - any value; non-strings become ""
+ * Normalise a value from the request body: non-strings become "", then the shared text rules apply.
+ * @param s - any value
+ * @returns the normalised text
  */
-const norm = (s: unknown): string =>
-  (typeof s === "string" ? s : "")
-    .replace(CONTROL, "")
-    .replace(/[‐-―−]/g, "-")
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
+const norm = (s: unknown): string => normText(typeof s === "string" ? s : "");
 
 /**
  * Normalised and cut to `n` characters.

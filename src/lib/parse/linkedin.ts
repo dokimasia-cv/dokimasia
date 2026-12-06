@@ -9,6 +9,7 @@
 
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Education, Resume, Work } from "../resume/types";
+import { decodeEntities } from "../utils/html";
 import { parseDateRange } from "./dates";
 
 // LinkedIn's "Save to PDF" export has one fixed layout: a sidebar (contact, top skills,
@@ -40,22 +41,6 @@ const MAIN_HEADINGS = [
  */
 const near = (a: number, b: number) => Math.abs(a - b) < 0.2;
 
-const ENTITY: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  "#39": "'",
-};
-/**
- * Decode the few HTML entities LinkedIn writes into text, such as CS &amp; Math.
- * @param s - text with entities
- * @returns plain text
- */
-const decode = (s: string) =>
-  s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITY[e]);
-
 /**
  * Turn items that share a baseline into rows, left to right. The sidebar and main column are read apart first.
  * @param items - PDF text items
@@ -79,10 +64,10 @@ const rowsOf = (items: PdfItem[]): Row[] => {
   for (const i of sorted) {
     const last = out.at(-1);
     if (last && last.page === i.page && Math.abs(last.y - i.y) < 2) {
-      last.text = decode(`${last.text} ${i.str}`.replace(/\s+/g, " ").trim());
+      last.text = decodeEntities(`${last.text} ${i.str}`.replace(/\s+/g, " ").trim());
       last.size = Math.max(last.size, i.size);
     } else if (i.str.trim())
-      out.push({ text: decode(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
+      out.push({ text: decodeEntities(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
   return out.filter((r) => !FOOTER.test(r.text));
 };

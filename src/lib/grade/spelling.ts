@@ -30,7 +30,7 @@ const TECH_WORDS = new Set(
  * @param word - word to test
  * @returns true when it is safe to check
  */
-export const spellable = (word: string): boolean => {
+const spellable = (word: string): boolean => {
   return word.length >= 4 && /^[a-z']+$/.test(word) && !TECH_WORDS.has(word) && !findSkill(word);
 };
 

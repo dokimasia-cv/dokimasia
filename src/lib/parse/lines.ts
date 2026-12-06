@@ -27,7 +27,7 @@ export type Line = {
  * @param text - line text
  * @returns the text with spaced runs collapsed
  */
-export const collapseSpaced = (text: string): string => {
+const collapseSpaced = (text: string): string => {
   return text.replace(/\b(?:[A-Za-z] ){2,}[A-Za-z]\b/g, (m) => m.replace(/ /g, ""));
 };
 

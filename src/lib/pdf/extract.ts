@@ -35,7 +35,7 @@ type PdfJs = typeof import("pdfjs-dist");
 
 // Limits for an untrusted file. Pages past MAX_PAGES are counted but not read.
 export const MAX_PDF_BYTES = 20_000_000;
-export const MAX_PAGES = 30;
+const MAX_PAGES = 30;
 const MAX_ITEMS = 40_000;
 const MAX_STR = 2000;
 const MAX_IMAGE_PIXELS = 4096 * 4096;

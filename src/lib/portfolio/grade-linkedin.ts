@@ -29,7 +29,7 @@ const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
  * @param s - the company name
  * @returns the key
  */
-export const companyKey = (s?: string) =>
+const companyKey = (s?: string) =>
   norm(
     (s ?? "")
       .toLowerCase()

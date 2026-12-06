@@ -57,7 +57,7 @@ export const siteFacts = (raw: unknown): SiteFacts => {
  * @param raw - parsed JSON from GitHub
  * @returns the checked user
  */
-export const githubUser = (raw: unknown): GithubUser => {
+const githubUser = (raw: unknown): GithubUser => {
   const o = obj(raw);
   return {
     login: str(o.login, 100),

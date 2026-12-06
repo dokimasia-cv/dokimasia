@@ -9,6 +9,7 @@
 
 import { findCerts } from "../certs/match";
 import { mentions, SKILLS } from "../grade/skills";
+import { decodeEntities } from "../utils/html";
 import type { JobRequirements, Seniority } from "./types";
 
 const PREFERRED_HEAD =
@@ -21,30 +22,6 @@ const PREFERRED_LINE =
   /\b(?:nice to have|bonus|a plus|is a plus|preferred|ideally|familiarity with)\b/i;
 
 const MAX_TEXT = 60_000;
-
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  "#39": "'",
-  rsquo: "'",
-  lsquo: "'",
-  nbsp: " ",
-  mdash: "-",
-  ndash: "-",
-};
-
-/**
- * Decode the common HTML entities in one pass, so "&amp;lt;" becomes "&lt;" and not "<".
- * @param s - text with entities
- * @returns the decoded text
- */
-const decode = (s: string): string => {
-  return s
-    .replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e)
-    .replace(/\u00a0/g, " ");
-};
 
 /**
  * Remove tags until none are left, so a tag split by another cannot survive.
@@ -66,10 +43,10 @@ const stripTags = (s: string): string => {
  * @returns plain text with line breaks and "- " list markers
  */
 export const htmlToText = (html: string): string => {
-  const tagged = decode(html)
+  const tagged = decodeEntities(html)
     .replace(/<\s*(?:br|\/p|\/li|\/h\d|\/div)\s*\/?>/gi, "\n")
     .replace(/<li[^>]*>/gi, "\n- ");
-  return decode(stripTags(tagged))
+  return decodeEntities(stripTags(tagged))
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim();
@@ -80,7 +57,7 @@ export const htmlToText = (html: string): string => {
  * @param title - job title
  * @returns intern, junior, staff or senior, or undefined when the title says nothing
  */
-export const seniorityOf = (title: string): Seniority | undefined => {
+const seniorityOf = (title: string): Seniority | undefined => {
   if (/\bintern(?:ship)?\b/i.test(title)) return "intern";
   if (/\b(?:new grad|graduate|junior|jr\.?|entry|associate|early career|i)\b/i.test(title))
     return "junior";

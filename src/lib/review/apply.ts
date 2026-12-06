@@ -14,7 +14,7 @@ const CONTROL =
   /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g;
 
 /**
- * Normalise text the same way the Worker does before matching: strip control characters, unify dashes and quotes, collapse whitespace.
+ * Normalise text before matching; the Worker uses this too: strip control characters, unify dashes and quotes, collapse whitespace.
  * @param s - text to normalise
  * @returns the normalised text
  */

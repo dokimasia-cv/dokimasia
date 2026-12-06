@@ -11,7 +11,7 @@ import type { Brief, BriefSource, Decision, ExplainQuestion, RubricItem, Trap } 
 
 // Shared content. A brief adds its specifics on top of these.
 
-export const RUBRIC: RubricItem[] = [
+const RUBRIC: RubricItem[] = [
   {
     id: "g-core-flow",
     group: "correctness",
@@ -146,7 +146,7 @@ export const RUBRIC: RubricItem[] = [
   },
 ];
 
-export const EXPLAIN: ExplainQuestion[] = [
+const EXPLAIN: ExplainQuestion[] = [
   {
     id: "g-walk",
     question: "Walk me through what happens from the first user action to the result on screen.",

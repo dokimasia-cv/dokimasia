@@ -177,9 +177,9 @@ export const monthIndex = (iso?: string, end = false): number | undefined => {
 export const WEAK_OPENER =
   /^(?:responsible for|helped|help|worked on|assisted|involved in|tasked with|participated in|duties included|in charge of)\b/i;
 export const FIRST_PERSON = /\b(?:I|me|my|myself)\b/g;
-export const PASSIVE = /\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+(?:ed|en))\b/i;
+const PASSIVE = /\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+(?:ed|en))\b/i;
 // Participles that read as adjectives after "is/was".
-export const ADJECTIVE_PARTICIPLES = new Set([
+const ADJECTIVE_PARTICIPLES = new Set([
   "interested",
   "experienced",
   "skilled",

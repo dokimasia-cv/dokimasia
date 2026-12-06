@@ -267,7 +267,7 @@ const bareUrl = (url?: string) =>
     .replace(/^www\./, "")
     .replace(/\/+$/, "");
 
-export const FIXES: Fix[] = [
+const FIXES: Fix[] = [
   textFix(
     "clean-text",
     "remove hidden characters, ligatures, curly quotes and double spaces",

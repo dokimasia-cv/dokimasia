@@ -37,7 +37,7 @@ const NOT_GERUND = new Set([
   "everything",
 ]);
 // Words that take up room and say nothing. Kept narrow: "dynamic" and "dedicated" are real technical words.
-export const FILLER = [
+const FILLER = [
   "successfully",
   "utilized",
   "utilised",

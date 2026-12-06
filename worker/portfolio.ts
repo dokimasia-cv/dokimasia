@@ -40,7 +40,7 @@ export type Gate =
  * CORS headers.
  * @param origin - only ever one the gate has matched against the allowlist, or ""
  */
-export const cors = (origin: string): Record<string, string> => ({
+const cors = (origin: string): Record<string, string> => ({
   ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",

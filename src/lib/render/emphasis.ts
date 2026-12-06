@@ -27,7 +27,7 @@ export const emphasisTerms = (resume: Resume): string[] => {
  * @param terms - keywords to bold
  * @returns ordered segments
  */
-export const emphasize = (text: string, terms: string[]): Segment[] => {
+const emphasize = (text: string, terms: string[]): Segment[] => {
   const words = terms
     .map((t) => t.trim())
     .filter(Boolean)

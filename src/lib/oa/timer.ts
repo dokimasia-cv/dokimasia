@@ -10,7 +10,7 @@
 import type { Phase, TimerState } from "./types";
 
 /** Minutes; above this the timer is a day planner. */
-export const MULTI_DAY = 720;
+const MULTI_DAY = 720;
 
 /**
  * Say whether a limit is long enough that the timer acts as a day planner.

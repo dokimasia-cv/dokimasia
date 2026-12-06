@@ -20,7 +20,7 @@ export const PREFIX = `/${LOCALE}`;
  * @param href - a site path written without the locale
  * @returns the href the browser should follow
  */
-export const localize = (href: string): string =>
+const localize = (href: string): string =>
   href.startsWith("/") && !href.startsWith("//") ? `${PREFIX}${href}` : href;
 
 type LinkProps = Omit<ComponentProps<typeof NextLink>, "href"> & { href: string };

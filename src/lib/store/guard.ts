@@ -183,7 +183,7 @@ const keepOriginal = (o: Record<string, unknown>): boolean => {
   );
 };
 
-export const MAX_ORIGINAL_BYTES = 20_000_000;
+const MAX_ORIGINAL_BYTES = 20_000_000;
 
 /**
  * Check a stored record. IndexedDB is not trusted: other code on the origin, an old version or a damaged profile may have written it.

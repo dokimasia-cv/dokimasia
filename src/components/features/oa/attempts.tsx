@@ -18,7 +18,7 @@ import type { Attempt } from "@/lib/oa/types";
  * @param a - the attempt
  * @returns the date and time as text
  */
-export const attemptDate = (a: Attempt) =>
+const attemptDate = (a: Attempt) =>
   new Date(a.createdAt).toLocaleString(undefined, {
     year: "numeric",
     month: "short",

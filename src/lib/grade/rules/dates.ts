@@ -36,7 +36,7 @@ type Dated = {
  * @param c - grade context
  * @returns the dated entries in resume order
  */
-export const datedEntries = (c: GradeContext): Dated[] => {
+const datedEntries = (c: GradeContext): Dated[] => {
   const r = c.resume;
   const out: Dated[] = [];
   (r.work ?? []).forEach((w, i) => {

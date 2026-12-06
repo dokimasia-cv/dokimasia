@@ -19,7 +19,7 @@ import { useHelp } from "./context";
 import { focusSoon } from "./jump";
 
 // Square icon button: quiet until hovered, 40px on touch screens. aria-disabled keeps focus where `disabled` drops it.
-export const ICON =
+const ICON =
   "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center border border-transparent text-xs text-muted transition-colors duration-100 hover:border-edge hover:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-transparent aria-disabled:hover:text-muted sm:min-h-6 sm:min-w-6";
 const TONE = { good: "text-good", bad: "text-bad", warn: "text-warn", muted: "text-muted" };
 export const WIDE = "sm:col-span-2";
