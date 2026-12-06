@@ -1,6 +1,8 @@
 /**
  * @file vitest.config.ts
- * @desc Vitest config: node environment, the @/ path alias, v8 coverage over src/.
+ * @desc Vitest config: three projects over the tests/ tree (unit mirrors src/, worker, scripts),
+ *       the @/ path alias, v8 coverage over src/. Run under the Bun runtime (`bun --bun vitest`):
+ *       the worker tests need HTMLRewriter, which Node lacks.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
@@ -15,7 +17,11 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(root, "src") } },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "worker/**/*.test.ts", "scripts/**/*.test.ts"],
     coverage: { provider: "v8", include: ["src/**"], reporter: ["text", "html"] },
+    projects: [
+      { extends: true, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
+      { extends: true, test: { name: "worker", include: ["tests/worker/**/*.test.ts"] } },
+      { extends: true, test: { name: "scripts", include: ["tests/scripts/**/*.test.ts"] } },
+    ],
   },
 });

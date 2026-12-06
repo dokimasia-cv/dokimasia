@@ -42,7 +42,7 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 
 A rule is `rule(meta, run)` in `src/lib/grade/rules/`. `meta` has an `id`, the score it feeds (`ats`, `professionalism`, `personality`, `hirability`, `larp` or `flag`), a `title`, a plain-language `why`, and an optional `source`. Points come only from `W` in `weights.ts`; never hard-code a number in a rule.
 
-To change a weight, add or update the study in `src/data/studies.json` (DOI required, `rules` lists the ids it backs) and say in the PR which population it studied. Most hiring research covers entry-level clerical and sales jobs, not software roles, so note that when it applies. `src/data/studies.test.ts` checks every study has a DOI and names real rules.
+To change a weight, add or update the study in `src/data/studies.json` (DOI required, `rules` lists the ids it backs) and say in the PR which population it studied. Most hiring research covers entry-level clerical and sales jobs, not software roles, so note that when it applies. `tests/unit/data/studies.test.ts` checks every study has a DOI and names real rules.
 
 When grading output changes, run the samples in `fixtures/private/samples` (if you have them) with `bun scripts/dump-pdf.ts <pdf> summary` before and after, and report the difference.
 
@@ -61,6 +61,7 @@ When grading output changes, run the samples in `fixtures/private/samples` (if y
 - Icons are SVG files in `public/icons/`, drawn with `<Icon name>` (a CSS mask). No inline SVG, no icon library.
 - Comments say why, not what. Keep them short.
 - Test behaviour that can break: grading, parsing, guards, fixes. Don't test markup or styling.
+- Tests live in `tests/`: `tests/unit/` mirrors `src/` (`src/lib/grade/rules.ts` is tested in `tests/unit/lib/grade/rules.test.ts`), `tests/worker/` and `tests/scripts/` cover those folders. Import source through `@/`. `bun run test -- --project unit` runs one project.
 - User-facing text is plain and specific. No em dashes, no marketing words.
 
 ## Next.js
