@@ -13,7 +13,10 @@
       "!**/coverage",
       "!**/next-env.d.ts",
       "!public",
-      "!worker/.wrangler"
+      "!worker/.wrangler",
+      "!scripts/data",
+      "!src/lib/certs/data.json",
+      "!bench"
     ]
   },
   "formatter": {
