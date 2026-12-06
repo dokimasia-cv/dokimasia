@@ -15,6 +15,7 @@ import { type GradeOptions, type GradeResult, grade } from "@/lib/grade";
 import { toMarkdown } from "@/lib/render/markdown";
 import type { SavedResume } from "@/lib/store/db";
 import { cx } from "@/lib/utils/cx";
+import { keyed } from "@/lib/utils/keys";
 
 /**
  * Renders the comparison of the open resume against another saved one, picked from a list.
@@ -99,14 +100,14 @@ export const Compare = ({
                 </p>
                 {(s.gained.length > 0 || s.lost.length > 0) && (
                   <ul className="mt-g1 space-y-0.5 text-sm">
-                    {s.gained.map((m, i) => (
-                      <li key={`g${i}`}>
+                    {keyed(s.gained, (m) => m).map(({ key, item: m }) => (
+                      <li key={`g${key}`}>
                         <span className="text-muted">new: </span>
                         {m}
                       </li>
                     ))}
-                    {s.lost.map((m, i) => (
-                      <li key={`l${i}`} className="text-muted">
+                    {keyed(s.lost, (m) => m).map(({ key, item: m }) => (
+                      <li key={`l${key}`} className="text-muted">
                         gone: {m}
                       </li>
                     ))}
@@ -134,26 +135,25 @@ export const Compare = ({
           changed lines only
         </label>
         <pre className="mt-g2 max-h-[32rem] overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
-          {view.lines
-            .filter((l) => !changedOnly || l.op !== "same")
-            .map((l, i) => (
-              <span
-                key={i}
-                className={cx(
-                  "block",
-                  l.op === "add" && "text-good",
-                  l.op === "del" && "text-bad line-through",
-                )}
-              >
-                <span aria-hidden="true">
-                  {l.op === "add" ? "+ " : l.op === "del" ? "− " : "  "}
-                </span>
-                <span className="sr-only">
-                  {l.op === "add" ? "added: " : l.op === "del" ? "removed: " : ""}
-                </span>
-                {l.text}
+          {keyed(
+            view.lines.filter((l) => !changedOnly || l.op !== "same"),
+            (l) => `${l.op}:${l.text}`,
+          ).map(({ key, item: l }) => (
+            <span
+              key={key}
+              className={cx(
+                "block",
+                l.op === "add" && "text-good",
+                l.op === "del" && "text-bad line-through",
+              )}
+            >
+              <span aria-hidden="true">{l.op === "add" ? "+ " : l.op === "del" ? "− " : "  "}</span>
+              <span className="sr-only">
+                {l.op === "add" ? "added: " : l.op === "del" ? "removed: " : ""}
               </span>
-            ))}
+              {l.text}
+            </span>
+          ))}
         </pre>
       </Panel>
     </div>

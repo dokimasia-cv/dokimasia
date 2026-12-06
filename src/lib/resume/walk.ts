@@ -17,7 +17,7 @@ import type { Resume } from "./types";
  */
 export const mapStrings = (
   resume: Resume,
-  fn: (value: string, path: string) => string | void,
+  fn: (value: string, path: string) => string | undefined,
 ): Resume => {
   const walk = (v: unknown, path: string): unknown => {
     if (typeof v === "string") return fn(v, path) ?? v;

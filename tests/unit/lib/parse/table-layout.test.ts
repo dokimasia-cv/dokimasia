@@ -10,7 +10,7 @@ import { describe, expect, test } from "vitest";
 import { parseDateRange } from "@/lib/parse/dates";
 import { isKnownHeading } from "@/lib/parse/sections";
 import { joinWrapped, pdfToResume } from "@/lib/parse/to-resume";
-import type { PdfDoc, PdfItem } from "@/lib/pdf/types";
+import type { PdfItem } from "@/lib/pdf/types";
 
 /**
  * Build a PDF text item at a position, estimating its width at half the font size per character at size 11 by default.

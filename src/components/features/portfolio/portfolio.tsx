@@ -11,19 +11,7 @@
 import { useState } from "react";
 import { FindingList } from "@/components/features/grade/findings";
 import { ScoreLine } from "@/components/features/grade/score-line";
-import {
-  Alert,
-  Badge,
-  Button,
-  Empty,
-  Field,
-  FileButton,
-  HINT,
-  Input,
-  LINK,
-  Meter,
-  Panel,
-} from "@/components/ui";
+import { Alert, Button, Empty, Field, FileButton, HINT, Input, LINK, Panel } from "@/components/ui";
 import { fetchGithub, fetchSite, githubLogin, PROXY } from "@/lib/portfolio/fetch";
 import { gradeGithub, label, ownRepos } from "@/lib/portfolio/grade-github";
 import { gradeLinkedIn } from "@/lib/portfolio/grade-linkedin";

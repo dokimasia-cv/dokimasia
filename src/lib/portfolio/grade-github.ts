@@ -82,7 +82,7 @@ export const gradeGithub = (facts: GithubFacts, resume: Resume, now = Date.now()
     ?.replace(/^https?:\/\/(www\.)?/, "")
     .replace(/\/$/, "")
     .toLowerCase();
-  if (site && user.blog && user.blog.toLowerCase().includes(site))
+  if (site && user.blog?.toLowerCase().includes(site))
     add("blog", 3, "Profile links to the site on your resume.");
 
   const stars = own.reduce((s, r) => s + r.stargazers_count, 0);

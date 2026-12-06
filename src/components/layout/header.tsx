@@ -7,9 +7,9 @@
  */
 "use client";
 
-import { useTranslations } from "next-intl";
 import { PRIMARY_NAV } from "@/const/nav";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/use-pathname";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Shared look of header links and the toggle. */
@@ -26,10 +26,11 @@ const isActive = (path: string, href: string): boolean =>
 
 /**
  * Top bar on every page. The current tool is marked with aria-current. The pathname comes without the locale.
+ * @param props.nav - translated nav strings: `label` for the landmark and one per PRIMARY_NAV key
  */
-export const Header = () => {
-  const path = usePathname() ?? "/";
-  const t = useTranslations("nav");
+export const Header = ({ nav }: { nav: Record<string, string> }) => {
+  const path = usePathname();
+  const t = (k: string): string => nav[k] ?? k;
   return (
     <header className="border-line border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-g4 px-g4 sm:gap-x-g5">

@@ -12,12 +12,10 @@ import { Workspace } from "@/components/features/workspace/workspace";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK, TermList } from "@/components/ui";
 import { SCORE_ROWS } from "@/const/scores";
-import { NAME, REPO } from "@/const/site";
+import { NAME } from "@/const/site";
 import { STUDIES } from "@/data/studies";
 import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
-import { REGIONS } from "@/lib/grade/region";
-import { BASE } from "@/lib/grade/types";
 import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
 
 export const metadata = pageMeta(ROUTES.home);

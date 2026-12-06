@@ -49,6 +49,7 @@ type FieldProps = {
  * Visible label above one control. The label wraps the control, so no ids are needed.
  */
 export const Field = ({ label, hint, className, children }: FieldProps) => (
+  // biome-ignore lint/a11y/noLabelWithoutControl: the control arrives as children, which the rule cannot see.
   <label className={cx("flex min-w-0 flex-col gap-g1", className)}>
     <span className={LABEL}>{label}</span>
     {children}

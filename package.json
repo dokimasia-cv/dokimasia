@@ -2,6 +2,9 @@
   "name": "dokimasia",
   "version": "0.1.0",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "predev": "bun scripts/build/copy-assets.ts",
     "dev": "next dev",

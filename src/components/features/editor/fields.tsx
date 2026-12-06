@@ -22,6 +22,7 @@ import { readDate } from "@/lib/edit/dates";
 import { getFix } from "@/lib/edit/fixes";
 import { checkDate } from "@/lib/edit/validate";
 import { cx } from "@/lib/utils/cx";
+import { keyed } from "@/lib/utils/keys";
 import { useHelp } from "./context";
 import { focusSoon, jumpsInto, onJump } from "./jump";
 
@@ -104,10 +105,10 @@ export const Notes = ({
   if (!notes.length) return null;
   return (
     <ul className={cx("space-y-g1 text-xs", className)} aria-label="findings">
-      {notes.map(({ f, mark, tone, label }, i) => {
+      {keyed(notes, (n) => n.f.id).map(({ key, item: { f, mark, tone, label } }) => {
         const fix = f.fix ? getFix(f.fix) : undefined;
         return (
-          <li key={`${f.id}-${i}`} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
+          <li key={key} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
             <span className={cx("text-right tabular-nums", TONE[tone])}>
               <span aria-hidden="true">{mark}</span>
               <span className="sr-only">{label}:</span>
@@ -464,11 +465,10 @@ const RowInner = <T,>({
         )}
       </div>
       {open && (
-        <div
+        <fieldset
           id={id}
-          role="group"
           aria-label={what}
-          className="grid animate-enter gap-x-g3 gap-y-g3 border-line border-t p-g3 sm:grid-cols-2"
+          className="grid min-w-0 animate-enter gap-x-g3 gap-y-g3 border-line border-t p-g3 sm:grid-cols-2"
         >
           <Notes path={path} className={WIDE} />
           <Body item={item} path={path} put={put} what={what} />
@@ -481,7 +481,7 @@ const RowInner = <T,>({
               remove {noun}
             </Button>
           </div>
-        </div>
+        </fieldset>
       )}
     </li>
   );

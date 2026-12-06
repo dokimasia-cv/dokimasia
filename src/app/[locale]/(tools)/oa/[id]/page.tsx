@@ -49,11 +49,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 const OaSessionPage = async ({ params }: Props) => {
   const { id, locale } = await params;
   setRequestLocale(locale);
-  return (
-    <>
-      <Session briefId={id} />
-    </>
-  );
+  return <Session briefId={id} brief={findBrief(id)} />;
 };
 
 export default OaSessionPage;

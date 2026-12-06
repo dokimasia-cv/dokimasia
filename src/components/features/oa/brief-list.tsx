@@ -25,10 +25,16 @@ import {
 } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { STAGES } from "@/lib/oa/attempt";
-import { BRIEFS, findBrief } from "@/lib/oa/briefs";
 import { CUSTOM_ID } from "@/lib/oa/custom";
 import { deleteAttempt, listAttempts } from "@/lib/oa/store";
-import { type Attempt, LEVELS, type Level, TRACKS, type Track } from "@/lib/oa/types";
+import {
+  type Attempt,
+  type BriefCard,
+  LEVELS,
+  type Level,
+  TRACKS,
+  type Track,
+} from "@/lib/oa/types";
 import { STORAGE_ERROR, setCurrentAttempt } from "@/lib/oa/use-attempts";
 import { cx } from "@/lib/utils/cx";
 import { AttemptList } from "./attempts";
@@ -40,13 +46,6 @@ const TIMES = {
   multi: { label: "multi-day", test: (m: number) => m > 1440 },
 } as const;
 type TimeKey = keyof typeof TIMES;
-
-/**
- * Name an attempt by its custom title, its brief's title, or a placeholder when the brief is gone.
- * @param a - the attempt
- * @returns the title
- */
-const titleOf = (a: Attempt) => a.custom?.title ?? findBrief(a.briefId)?.title ?? "Removed brief";
 
 /**
  * Renders what the user has done on one brief: the best reviewed score, else how far the latest
@@ -78,8 +77,12 @@ const BriefStatus = ({ attempts }: { attempts: Attempt[] }) => {
 
 /**
  * Renders the briefs, the form for a custom one and the past attempts.
+ * @param props.briefs - the built-in briefs as cards
  */
-export const BriefList = () => {
+export const BriefList = ({ briefs }: { briefs: BriefCard[] }) => {
+  // Name an attempt by its custom title, its brief's title, or a placeholder when the brief is gone.
+  const titleOf = (a: Attempt) =>
+    a.custom?.title ?? briefs.find((b) => b.id === a.briefId)?.title ?? "Removed brief";
   const toast = useToast();
   const [track, setTrack] = useState<Track | "all">("all");
   const [level, setLevel] = useState<Level | "all">("all");
@@ -100,10 +103,10 @@ export const BriefList = () => {
     return map;
   }, [attempts]);
 
-  const tracks = TRACKS.filter((t) => BRIEFS.some((b) => b.track === t));
-  const levels = LEVELS.filter((l) => l !== "any" && BRIEFS.some((b) => b.level === l));
+  const tracks = TRACKS.filter((t) => briefs.some((b) => b.track === t));
+  const levels = LEVELS.filter((l) => l !== "any" && briefs.some((b) => b.level === l));
   // "any" level briefs match every level filter.
-  const shown = BRIEFS.filter(
+  const shown = briefs.filter(
     (b) =>
       (track === "all" || b.track === track) &&
       (level === "all" || b.level === level || b.level === "any") &&
@@ -131,7 +134,7 @@ export const BriefList = () => {
         title="briefs"
         aside={
           <span className="tabular-nums" aria-live="polite">
-            {shown.length} of {BRIEFS.length}
+            {shown.length} of {briefs.length}
           </span>
         }
       >
@@ -195,7 +198,7 @@ export const BriefList = () => {
                   <Badge>{b.level === "any" ? "any level" : b.level}</Badge>
                   <Badge className="whitespace-normal! max-w-full">{b.timeLabel}</Badge>
                   <span className="basis-full text-muted md:text-right">
-                    {b.decisions.length} decisions · {b.ambiguities.length} open questions
+                    {b.decisions} decisions · {b.ambiguities} open questions
                   </span>
                   <span className="flex basis-full flex-wrap items-center gap-g2 md:justify-end">
                     <BriefStatus attempts={byBrief.get(b.id) ?? []} />

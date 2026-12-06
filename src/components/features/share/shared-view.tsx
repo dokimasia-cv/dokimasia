@@ -7,16 +7,22 @@
  */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { GradeView } from "@/components/features/grade/grade-view";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { Alert, Button, LINK, Loading, useToast } from "@/components/ui";
+import { useGrade } from "@/hooks/use-grade";
 import { Link } from "@/i18n/navigation";
-import { grade, type LayoutFacts, type SpellCheck } from "@/lib/grade";
+import type { LayoutFacts, SpellCheck } from "@/lib/grade";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
 import type { DocType, Resume } from "@/lib/resume/types";
 import { decodeShare } from "@/lib/share/link";
 import { useLibrary } from "@/lib/store/use-library";
+
+/** Loaded on demand with the grader, behind the "reading the link" state. */
+const GradeView = dynamic(() =>
+  import("@/components/features/grade/grade-view").then((m) => m.GradeView),
+);
 
 /**
  * Renders the grade of a resume that arrived in the link's fragment. Fixes change this tab only,
@@ -82,20 +88,14 @@ export const SharedView = () => {
     };
   }, [resume]);
 
-  const result = useMemo(
-    () =>
-      resume
-        ? grade(resume, {
-            region,
-            docType,
-            stage: meta.stage,
-            layout: layout.facts,
-            spell,
-            job: meta.job,
-          })
-        : null,
-    [resume, region, docType, meta.stage, meta.job, layout.facts, spell],
-  );
+  const result = useGrade(resume, {
+    region,
+    docType,
+    stage: meta.stage,
+    layout: layout.facts,
+    spell,
+    job: meta.job,
+  });
 
   if (error)
     return (

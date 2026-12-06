@@ -75,7 +75,7 @@ export const Timer = ({
         : "paused";
 
   return (
-    <div role="group" aria-label="Timer" className={cx("flex items-center gap-g2", className)}>
+    <fieldset aria-label="Timer" className={cx("flex min-w-0 items-center gap-g2", className)}>
       <span className={cx(LABEL, "mr-auto md:mr-0", over ? "text-bad!" : low && "text-warn!")}>
         {state}
       </span>
@@ -120,7 +120,7 @@ export const Timer = ({
             reset
           </Button>
         ))}
-    </div>
+    </fieldset>
   );
 };
 

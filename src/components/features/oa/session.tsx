@@ -30,7 +30,6 @@ import {
 } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { newAttempt, STAGES, type Stage, touch } from "@/lib/oa/attempt";
-import { findBrief } from "@/lib/oa/briefs";
 import { buildCustomBrief, CUSTOM_ID, detectMinutes, detectTopics } from "@/lib/oa/custom";
 import { TOPIC_LABEL } from "@/lib/oa/pools";
 import { MIN_JUSTIFICATION } from "@/lib/oa/score";
@@ -216,13 +215,12 @@ const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
 
 /**
  * Renders a brief's session: step tabs, the active step, the timer and the attempts for this brief.
- * @param props - the brief id
+ * @param props - the brief id and, for a built-in brief, the brief itself (looked up on the server so the page ships only this one)
  */
-export const Session = ({ briefId }: { briefId: string }) => {
+export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Brief }) => {
   const lib = useAttempts(briefId);
   const toast = useToast();
   const isCustom = briefId === CUSTOM_ID;
-  const base = findBrief(briefId);
   const attempt = lib.current;
   const [showAttempts, setShowAttempts] = useState(false);
   const [pasting, setPasting] = useState(false);

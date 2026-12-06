@@ -6,7 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { Brief } from "../types";
+import type { Brief, BriefCard } from "../types";
 import { converter } from "./converter";
 import { discounts } from "./discounts";
 import { fxProxy } from "./fx-proxy";
@@ -39,3 +39,20 @@ export const BRIEFS: Brief[] = [
  * @returns the brief, or undefined when none matches
  */
 export const findBrief = (id: string) => BRIEFS.find((b) => b.id === id);
+
+/**
+ * Reduce a brief to what the list page shows.
+ * @param b - a built-in brief
+ * @returns its card
+ */
+export const cardOf = (b: Brief): BriefCard => ({
+  id: b.id,
+  title: b.title,
+  summary: b.summary,
+  track: b.track,
+  level: b.level,
+  timeLimit: b.timeLimit,
+  timeLabel: b.timeLabel,
+  decisions: b.decisions.length,
+  ambiguities: b.ambiguities.length,
+});

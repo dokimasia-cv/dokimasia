@@ -104,10 +104,8 @@ export const decisionLog = (brief: Brief, a: Attempt): string => {
     out.push("## Explain your code", "");
     for (const q of answered) out.push(`**${q.question}**`, "", quote(a.explain[q.id].answer), "");
   }
-  return (
-    out
-      .join("\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trimEnd() + "\n"
-  );
+  return `${out
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trimEnd()}\n`;
 };

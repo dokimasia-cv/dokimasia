@@ -67,18 +67,15 @@ export const liftEmphasis = (resume: Resume): Resume => {
   const found = new Set<string>(emphasisTerms(resume));
   const strip = (v: unknown): unknown => {
     if (typeof v === "string")
-      return v.replace(
-        /\*\*(.+?)\*\*/g,
-        (_, t: string) => (
-          found.add(
-            t
-              .trim()
-              .replace(/^[([]+|[)\]]+$/g, "")
-              .replace(/\s*[([][^)\]]*$/, ""),
-          ),
+      return v.replace(/\*\*(.+?)\*\*/g, (_, t: string) => {
+        found.add(
           t
-        ),
-      );
+            .trim()
+            .replace(/^[([]+|[)\]]+$/g, "")
+            .replace(/\s*[([][^)\]]*$/, ""),
+        );
+        return t;
+      });
     if (Array.isArray(v)) return v.map(strip);
     if (v && typeof v === "object")
       return Object.fromEntries(

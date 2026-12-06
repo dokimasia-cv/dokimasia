@@ -7,6 +7,7 @@
  */
 import { BUTTON_SMALL as SMALL } from "@/components/ui";
 import type { Finding, GradeResult } from "@/lib/grade";
+import { keyed } from "@/lib/utils/keys";
 
 const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", "larp"] as const;
 
@@ -81,10 +82,10 @@ export const FindingList = ({
   const sorted = [...findings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   return (
     <ul className={`${LIST} ${className}`}>
-      {sorted.map((f, i) => {
+      {keyed(sorted, (f) => f.id).map(({ key, item: f }) => {
         const { mark, cls, kind, label } = sign(group, f);
         return (
-          <li key={`${f.id}-${i}`} data-kind={kind} className={ITEM}>
+          <li key={key} data-kind={kind} className={ITEM}>
             <span className={`${MARK} ${cls}`}>
               <span aria-hidden="true">{mark}</span>
               <span className="sr-only">{label}</span>
@@ -149,8 +150,8 @@ export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "o
   if (!flags.length) return <p className="text-muted">Nothing flagged.</p>;
   return (
     <ul className="space-y-g2">
-      {flags.map((f, i) => (
-        <li key={`${f.id}-${i}`} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
+      {keyed(flags, (f) => f.id).map(({ key, item: f }) => (
+        <li key={key} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
           <span className="text-right text-warn">
             <span aria-hidden="true">[!]</span>
             <span className="sr-only">Flag:</span>

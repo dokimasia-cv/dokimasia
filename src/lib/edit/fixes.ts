@@ -327,7 +327,10 @@ export const FIXES: Fix[] = [
         if (!s.keywords) return s;
         const kept = s.keywords.filter((k) => {
           const id = k.trim().toLowerCase();
-          return !id || (seen.has(id) ? false : (seen.add(id), true));
+          if (!id) return true;
+          if (seen.has(id)) return false;
+          seen.add(id);
+          return true;
         });
         if (kept.length === s.keywords.length) return s;
         changes.push({
@@ -350,7 +353,10 @@ export const FIXES: Fix[] = [
       const profiles = resume.basics.profiles ?? [];
       const kept = profiles.filter((p) => {
         const id = bareUrl(p.url);
-        return !id || (seen.has(id) ? false : (seen.add(id), true));
+        if (!id) return true;
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
       });
       if (kept.length === profiles.length) return { resume, changes: [] };
       const gone = profiles

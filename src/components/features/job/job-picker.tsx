@@ -288,7 +288,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
             )}
           </p>
         </div>
-        {fit && fit.findings.some((f) => f.max) && (
+        {fit?.findings.some((f) => f.max) && (
           <div className="border-line border-t pt-g4">
             <FitBreakdown score={fit.score} findings={fit.findings} />
           </div>
@@ -376,7 +376,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
         Pick one of your best fits, or search for a specific job to tailor toward. It adds a match
         score to the grade tab.
       </p>
-      <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-g2">
+      <fieldset aria-label="How to choose a job" className="flex min-w-0 flex-wrap gap-g2">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -393,7 +393,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
             {m.label}
           </button>
         ))}
-      </div>
+      </fieldset>
       {mode === "pick" ? (
         <>
           <Field

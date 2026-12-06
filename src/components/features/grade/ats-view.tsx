@@ -13,6 +13,7 @@ import { Alert, Button, HINT } from "@/components/ui";
 import { atsFields, naiveOrder, type ReadLine, readingOrder } from "@/lib/parse/ats-view";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
+import { keyed } from "@/lib/utils/keys";
 
 /**
  * Renders the fields a tracking system would extract, the blanks it would be left with, and the
@@ -65,8 +66,8 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
           the form ({groups.length} sections)
         </summary>
         <div className="mt-g3 space-y-g4">
-          {groups.map((g, i) => (
-            <div key={i}>
+          {keyed(groups, (g) => g.title).map(({ key, item: g }) => (
+            <div key={key}>
               <h3 className="font-semibold text-xs">{g.title}</h3>
               <dl className="mt-g1 border-line border-t text-sm">
                 {g.fields.map((f) => (
@@ -98,10 +99,9 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
       <Alert>{error}</Alert>
       {read && (
         <div>
-          <div
-            role="group"
+          <fieldset
             aria-label="Reading order"
-            className="flex flex-wrap items-center gap-g1 text-xs"
+            className="flex min-w-0 flex-wrap items-center gap-g1 text-xs"
           >
             {[false, true].map((n) => (
               <button
@@ -119,7 +119,7 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
                 {n ? "straight across" : "column aware"}
               </button>
             ))}
-          </div>
+          </fieldset>
           <p className={cx(HINT, "mt-g2")}>
             {naive
               ? "A simple text extractor reads each line across the whole page. With two columns, their lines come out mixed together."
@@ -130,8 +130,8 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
           <pre className="mt-g2 max-h-96 overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
             {naive
               ? read.naive.join("\n")
-              : read.lines.map((l, i) => (
-                  <span key={i} className={cx("block", !l.kept && "text-bad line-through")}>
+              : keyed(read.lines, (l) => `${l.page}:${l.text}`).map(({ key, item: l }) => (
+                  <span key={key} className={cx("block", !l.kept && "text-bad line-through")}>
                     {l.text}
                     {!l.kept && <span className="sr-only"> (dropped)</span>}
                   </span>

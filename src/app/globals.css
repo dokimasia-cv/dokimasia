@@ -162,6 +162,7 @@ details[open] > summary.disclosure::before {
   display: none;
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion has to beat every component animation. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -176,6 +177,7 @@ details[open] > summary.disclosure::before {
     content: "…";
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion block ends. */
 
 /* Home intro (page.tsx): only the heading stays once a resume is open. */
 [data-has-resume] .intro-more {

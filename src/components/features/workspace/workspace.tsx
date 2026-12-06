@@ -8,8 +8,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
-import { GradeView } from "@/components/features/grade/grade-view";
+import { useMemo, useState } from "react";
 import {
   Confirm,
   Loading,
@@ -21,9 +20,8 @@ import {
   useToast,
 } from "@/components/ui";
 import { WORKSPACE_TABS, type WorkspaceTab } from "@/const/workspace";
-import { SAMPLE_NAME, SAMPLE_RESUME } from "@/data/sample-resume";
 import { useDocumentFlag } from "@/hooks/use-document-flag";
-import { grade } from "@/lib/grade";
+import { useGrade } from "@/hooks/use-grade";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { isStage } from "@/lib/grade/stage";
 import { letterKey } from "@/lib/letter/key";
@@ -47,6 +45,11 @@ import { setTab, useTab } from "./use-tab";
 const loading = () => <Loading>loading</Loading>;
 
 // Each tab's code loads the first time the tab is opened.
+/** Loaded on demand with the grader; an empty workspace shows only the start screen. */
+const GradeView = dynamic(() =>
+  import("@/components/features/grade/grade-view").then((m) => m.GradeView),
+);
+
 const Editor = dynamic(() => import("@/components/features/editor/editor"), {
   ssr: false,
   loading,
@@ -113,10 +116,7 @@ export const Workspace = () => {
   );
 
   const job = meta.job;
-  const result = useMemo(
-    () => (resume ? grade(resume, { region, docType, stage, layout, spell, job }) : null),
-    [resume, region, docType, stage, layout, spell, job],
-  );
+  const result = useGrade(resume, { region, docType, stage, layout, spell, job });
 
   // The server-rendered intro in page.tsx collapses to its heading while a resume is open.
   useDocumentFlag("data-has-resume", Boolean(resume));
@@ -163,17 +163,19 @@ export const Workspace = () => {
     );
   }
 
-  if (!record || !resume || !result) {
+  if (!record || !resume) {
     return (
       <Start
         busy={busy}
         onFile={onFile}
         onBlank={startBlank}
-        onSample={() => {
-          lib.create(structuredClone(SAMPLE_RESUME), SAMPLE_NAME);
-          setTab("grade");
-          toast("sample resume loaded");
-        }}
+        onSample={() =>
+          import("@/data/sample-resume").then(({ SAMPLE_NAME, SAMPLE_RESUME }) => {
+            lib.create(structuredClone(SAMPLE_RESUME), SAMPLE_NAME);
+            setTab("grade");
+            toast("sample resume loaded");
+          })
+        }
         onPaste={(r) => {
           lib.create(r, r.basics.name || "pasted");
           setTab("grade");
@@ -182,6 +184,7 @@ export const Workspace = () => {
       />
     );
   }
+  if (!result) return <Loading className="mt-g5">grading</Loading>;
 
   const duplicate = () => {
     lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout);

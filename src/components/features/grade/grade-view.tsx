@@ -111,10 +111,9 @@ export const GradeView = ({
           <PathTo100 result={result} docType={docType} onFix={fix} onJump={jump} />
         </Panel>
         <Panel title="findings">
-          <div
-            role="group"
+          <fieldset
             aria-label="Show findings"
-            className="mb-g4 flex flex-wrap items-center gap-x-g1 gap-y-g2 text-xs"
+            className="mb-g4 flex min-w-0 flex-wrap items-center gap-x-g1 gap-y-g2 text-xs"
           >
             <span className="mr-g2 text-muted">show</span>
             {SHOW.map((s) => (
@@ -133,7 +132,7 @@ export const GradeView = ({
                 {s}
               </button>
             ))}
-          </div>
+          </fieldset>
           <div data-show={show} ref={list} tabIndex={-1}>
             <Findings result={result} onFix={fix} onJump={jump} />
           </div>

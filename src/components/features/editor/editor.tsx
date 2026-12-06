@@ -262,6 +262,7 @@ const Editor = ({
 
   return (
     <HelpContext.Provider value={help}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: catches the editor shortcuts as they bubble up from the fields inside. */}
       <div ref={root} className="min-w-0" onKeyDown={onKeyDown}>
         <div
           role="toolbar"
@@ -320,7 +321,7 @@ const Editor = ({
               ))}
             </Select>
           </label>
-          <div role="group" aria-label="Export" className="flex flex-wrap items-center gap-g2">
+          <fieldset aria-label="Export" className="flex min-w-0 flex-wrap items-center gap-g2">
             <span className={LABEL}>export</span>
             {original && !isPublic && (
               <Button
@@ -374,7 +375,7 @@ const Editor = ({
               />
               public copy <span className="text-muted">(no phone or street)</span>
             </label>
-          </div>
+          </fieldset>
         </div>
         <TemplatePanel
           template={template}
@@ -387,7 +388,7 @@ const Editor = ({
         </p>
         <Alert className="mt-g3">{error}</Alert>
 
-        <div role="group" aria-label="Show" className="mt-g4 flex text-xs lg:hidden">
+        <fieldset aria-label="Show" className="mt-g4 flex min-w-0 text-xs lg:hidden">
           {VIEWS.map((v) => (
             <button
               key={v}
@@ -404,7 +405,7 @@ const Editor = ({
               {v}
             </button>
           ))}
-        </div>
+        </fieldset>
 
         <div className="mt-g5 grid min-w-0 gap-g5 lg:mt-g5 lg:grid-cols-2">
           <div className={cx("min-w-0 space-y-g5 lg:block", view !== "form" && "hidden")}>

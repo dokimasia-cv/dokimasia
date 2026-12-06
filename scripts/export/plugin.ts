@@ -77,7 +77,7 @@ for (const [k, r] of Object.entries(REGIONS))
   regions.push(
     `| \`${k}\` | ${r.label} | ${r.term} | ${r.photo.resume} / ${r.photo.cv} | ${r.personalDataHurts ? "yes" : "no"} | ${r.pages.early} / ${r.pages.experienced} / ${r.pages.cv} | ${r.dates} | en-${r.spelling.toUpperCase()} |`,
   );
-writeFileSync(join(dest, "references/regions.md"), regions.join("\n") + "\n");
+writeFileSync(join(dest, "references/regions.md"), `${regions.join("\n")}\n`);
 const research = [
   "# Research behind the grader",
   "",

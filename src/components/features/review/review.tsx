@@ -16,6 +16,7 @@ import type { Resume } from "@/lib/resume/types";
 import { applyRewrite } from "@/lib/review/apply";
 import { findingsForReview, parseReview, trimForReview } from "@/lib/review/parse";
 import type { ReviewResult } from "@/lib/review/types";
+import { keyed } from "@/lib/utils/keys";
 
 const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? "";
 
@@ -208,8 +209,8 @@ export const Review = ({
           >
             {review.bullets.length ? (
               <ul className="divide-y divide-line">
-                {review.bullets.map((b, i) => (
-                  <li key={i} className="max-w-prose py-g4 first:pt-0 last:pb-0">
+                {keyed(review.bullets, (b) => b.original).map(({ key, item: b, index: i }) => (
+                  <li key={key} className="max-w-prose py-g4 first:pt-0 last:pb-0">
                     <p className="grid grid-cols-[2ch_minmax(0,1fr)] text-muted">
                       <span aria-hidden="true">−</span>
                       <span className="line-through decoration-edge">
@@ -247,8 +248,8 @@ export const Review = ({
           {!!review.questions.length && (
             <Panel title="questions to answer">
               <ul className="max-w-prose list-['?_'] space-y-g2 pl-[2ch] marker:text-muted">
-                {review.questions.map((q, i) => (
-                  <li key={i}>{q}</li>
+                {keyed(review.questions, (q) => q).map(({ key, item: q }) => (
+                  <li key={key}>{q}</li>
                 ))}
               </ul>
             </Panel>
@@ -256,8 +257,8 @@ export const Review = ({
           {!!review.cuts.length && (
             <Panel title="consider cutting">
               <ul className="max-w-prose space-y-g3">
-                {review.cuts.map((c, i) => (
-                  <li key={i}>
+                {keyed(review.cuts, (c) => c.text).map(({ key, item: c }) => (
+                  <li key={key}>
                     <p>{c.text}</p>
                     <p className="text-muted text-xs">{c.why}</p>
                   </li>

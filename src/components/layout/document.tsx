@@ -6,10 +6,10 @@
  * @modified Sun Dec 6, 2026
  */
 import { Geist_Mono } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
+import { PRIMARY_NAV } from "@/const/nav";
 import { BASE_PATH, NAME, ORG_URL, REPO, SITE } from "@/const/site";
 import { routing } from "@/i18n/routing";
 import { ORG_ID, ROUTES, url } from "@/lib/seo/meta";
@@ -54,6 +54,10 @@ const SITE_LD = {
  */
 export const Document = async ({ locale, children }: { locale: string; children: ReactNode }) => {
   const t = await getTranslations("layout");
+  const tn = await getTranslations("nav");
+  const nav = Object.fromEntries(
+    ["label", ...PRIMARY_NAV.map((n) => n.key)].map((k) => [k, tn(k)]),
+  );
   return (
     // theme.js sets data-theme on <html> before hydration, hence the suppression.
     <html
@@ -61,6 +65,7 @@ export const Document = async ({ locale, children }: { locale: string; children:
       className={`${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      {/* biome-ignore lint/style/noHeadElement: the rule targets the pages router; an app router document renders its own head. */}
       <head>
         {/* Blocking on purpose: it picks light or dark before the first paint.
             An external file, so a CSP needs no inline-script allowance for it. */}
@@ -75,15 +80,13 @@ export const Document = async ({ locale, children }: { locale: string; children:
         >
           {t("skip")}
         </a>
-        <NextIntlClientProvider locale={locale}>
-          <ToastProvider>
-            <Header />
-            <div id="content" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </div>
-            <Footer />
-          </ToastProvider>
-        </NextIntlClientProvider>
+        <ToastProvider>
+          <Header nav={nav} />
+          <div id="content" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </div>
+          <Footer />
+        </ToastProvider>
       </body>
     </html>
   );

@@ -66,13 +66,16 @@
       },
       "suspicious": {
         "noAssignInExpressions": "off",
-        "noArrayIndexKey": "warn"
+        "noArrayIndexKey": "error"
       },
       "a11y": {
-        "useSemanticElements": "warn",
-        "noLabelWithoutControl": "warn",
-        "useKeyWithClickEvents": "warn",
-        "noStaticElementInteractions": "warn"
+        "useSemanticElements": "error",
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["Input", "Select", "Textarea"] }
+        },
+        "useKeyWithClickEvents": "error",
+        "noStaticElementInteractions": "error"
       },
       "style": {
         "noNonNullAssertion": "error"

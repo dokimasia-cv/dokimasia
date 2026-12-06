@@ -77,8 +77,6 @@ export const yearOf = (iso?: string): number | undefined => {
 export const withoutDates = (s: string): string => {
   const r = s.match(RANGE) ?? s.match(BARE);
   return r
-    ? (s.slice(0, r.index) + " " + s.slice((r.index ?? 0) + r[0].length))
-        .replace(/\s+/g, " ")
-        .trim()
+    ? `${s.slice(0, r.index)} ${s.slice((r.index ?? 0) + r[0].length)}`.replace(/\s+/g, " ").trim()
     : s;
 };

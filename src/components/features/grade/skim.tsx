@@ -7,6 +7,7 @@
  */
 import { skim } from "@/lib/edit/skim";
 import type { Resume } from "@/lib/resume/types";
+import { keyed } from "@/lib/utils/keys";
 
 /**
  * Renders the parts eye-tracking says get read, and a count of what gets passed over.
@@ -28,17 +29,19 @@ export const SkimView = ({ resume }: { resume: Resume }) => {
       </p>
       <div className="border border-line p-g4">
         <p className="font-semibold">{s.name || <span className="text-bad">no name</span>}</p>
-        {s.roles.map((r, i) => (
-          <p key={i} className="mt-g2 flex flex-wrap justify-between gap-x-g3">
-            <span>
-              {r.title || <span className="text-bad">no title</span>}
-              {r.company && <span className="text-muted">, {r.company}</span>}
-            </span>
-            <span className="text-muted tabular-nums">
-              {r.dates || <span className="text-bad">no dates</span>}
-            </span>
-          </p>
-        ))}
+        {keyed(s.roles, (r) => `${r.title}|${r.company ?? ""}|${r.dates}`).map(
+          ({ key, item: r }) => (
+            <p key={key} className="mt-g2 flex flex-wrap justify-between gap-x-g3">
+              <span>
+                {r.title || <span className="text-bad">no title</span>}
+                {r.company && <span className="text-muted">, {r.company}</span>}
+              </span>
+              <span className="text-muted tabular-nums">
+                {r.dates || <span className="text-bad">no dates</span>}
+              </span>
+            </p>
+          ),
+        )}
         {s.education && <p className="mt-g2 text-muted">{s.education}</p>}
       </div>
       {passed.length > 0 && (

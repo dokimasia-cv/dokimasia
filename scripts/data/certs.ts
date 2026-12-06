@@ -74,6 +74,6 @@ const out = seed.map((c) => {
 });
 writeFileSync(
   new URL("../../src/lib/certs/data.json", import.meta.url),
-  JSON.stringify(out, null, 1) + "\n",
+  `${JSON.stringify(out, null, 1)}\n`,
 );
 console.log(`${out.length} certs`);

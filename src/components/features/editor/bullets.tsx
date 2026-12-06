@@ -47,7 +47,7 @@ type Props = {
  */
 export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
   const list = value ?? [];
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLFieldSetElement>(null);
   const focus = useRef<Focus | null>(null);
   // The row whose coaching shows: the one last focused. It changes on key focus at once but on a click only when
   // the button comes up, so the lines do not move between pressing and letting go.
@@ -129,10 +129,10 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
   };
 
   return (
-    <div
+    // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users reach the same highlight through onFocus below.
+    <fieldset
       ref={root}
       className="min-w-0 space-y-g2 sm:col-span-2"
-      role="group"
       aria-label={`${label}, ${what}`}
       data-path={path}
       onPointerDown={() => {
@@ -161,6 +161,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
             const name = `bullet ${n} of ${list.length}, ${what}`;
             const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: rows are controlled inputs; a content key would remount the row on every keystroke.
               <li key={i} data-row={i} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g2">
                 <span
                   aria-hidden="true"
@@ -296,7 +297,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
       >
         + add bullet
       </Button>
-    </div>
+    </fieldset>
   );
 };
 

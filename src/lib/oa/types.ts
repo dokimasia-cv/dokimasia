@@ -125,6 +125,12 @@ export type BriefSource = Omit<Brief, "traps" | "rubric" | "explain"> & {
   explain?: ExplainQuestion[];
 };
 
+/** What the brief list shows of a brief, so the list page does not ship every brief in full. */
+export type BriefCard = Pick<
+  Brief,
+  "id" | "title" | "summary" | "track" | "level" | "timeLimit" | "timeLabel"
+> & { decisions: number; ambiguities: number };
+
 export type TimerState = { running: boolean; startedAt: number | null; elapsed: number };
 export type Phase = { id: string; name: string; share: number };
 

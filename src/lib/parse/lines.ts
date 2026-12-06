@@ -62,7 +62,7 @@ const buildCell = (items: PdfItem[]): Cell => {
       // Markers hug the words, never the spaces around them.
       const lead = str.slice(0, str.length - str.trimStart().length);
       rich =
-        (open ? rich.trimEnd() + "**" + rich.slice(rich.trimEnd().length) : rich) +
+        (open ? `${rich.trimEnd()}**${rich.slice(rich.trimEnd().length)}` : rich) +
         lead +
         (open ? "" : "**");
       rich += str.slice(lead.length);
@@ -72,7 +72,7 @@ const buildCell = (items: PdfItem[]): Cell => {
     chars += it.str.length;
     if (it.bold) boldChars += it.str.length;
   }
-  if (open) rich = rich.trimEnd() + "**";
+  if (open) rich = `${rich.trimEnd()}**`;
   const bold = boldChars / Math.max(chars, 1) > 0.6;
   const cell: Cell = {
     text: collapseSpaced(text.replace(/\s+/g, " ").trim()),

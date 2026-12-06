@@ -561,7 +561,7 @@ const projectsFrom = (lines: Line[]): Project[] => {
     // "Gitlytics | Python, Flask, React": name plus tech list.
     const [pname, ptech] = cells[0]?.split(/\s+\|\s+/) ?? [];
     const project: Project = { name: pname };
-    if (ptech && ptech.includes(",")) project.keywords = ptech.split(/,\s*/).map((k) => k.trim());
+    if (ptech?.includes(",")) project.keywords = ptech.split(/,\s*/).map((k) => k.trim());
     const url = cells.slice(1).map(urlOf).find(Boolean);
     if (url) project.url = url;
     else if (cells[1]) project.description = cells[1];

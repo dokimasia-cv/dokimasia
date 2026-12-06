@@ -184,11 +184,10 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
               if (!items.length) return null;
               const ticked = items.filter((r) => attempt.rubric[r.id]).length;
               return (
-                <div
+                <fieldset
                   key={g}
-                  role="group"
                   aria-labelledby={`rubric-${slug(g)}`}
-                  className="border-line border-t pt-g4 first:border-t-0 first:pt-0"
+                  className="min-w-0 border-line border-t pt-g4 first:border-t-0 first:pt-0"
                 >
                   <div className="mb-g2 flex items-baseline justify-between gap-g3">
                     <h3 id={`rubric-${slug(g)}`} className="font-semibold">
@@ -214,7 +213,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </fieldset>
               );
             })}
           </div>

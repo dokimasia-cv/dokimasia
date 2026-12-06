@@ -8,15 +8,15 @@
  */
 "use client";
 
-import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
+import messages from "../../../messages/en.json";
 
 /**
  * Error screen for a crash inside a page. Saved resumes live in IndexedDB, so nothing is lost by retrying.
  * @param props - the thrown error and a retry callback
  */
 const ErrorPage = ({ error, retry }: { error: unknown; retry: () => void }) => {
-  const t = useTranslations("error");
+  const t = (k: keyof typeof messages.error): string => messages.error[k];
   const detail = error instanceof Error ? error.message : String(error);
   return (
     <div role="alert" className="max-w-prose space-y-g3 py-g6">

@@ -168,7 +168,10 @@ export const skillRules = [
       const seen = new Set<string>();
       const dupes = terms(c).filter((t) => {
         const k = t.term.trim().toLowerCase();
-        return k && (seen.has(k) ? true : (seen.add(k), false));
+        if (!k) return false;
+        if (seen.has(k)) return true;
+        seen.add(k);
+        return false;
       });
       return dupes.length
         ? [

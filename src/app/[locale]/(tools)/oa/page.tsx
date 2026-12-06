@@ -13,6 +13,7 @@ import { SessionSteps } from "@/components/features/oa/session-steps";
 import { PageIntro } from "@/components/layout/page-intro";
 import { TermList } from "@/components/ui";
 import { OA_RULES } from "@/const/oa";
+import { BRIEFS, cardOf } from "@/lib/oa/briefs";
 import { pageMeta, ROUTES } from "@/lib/seo/meta";
 
 export const metadata: Metadata = pageMeta(ROUTES.oa);
@@ -40,7 +41,7 @@ const OaPage = async ({ params }: PageProps<"/[locale]/oa">) => {
           <SessionSteps />
         </div>
       </div>
-      <BriefList />
+      <BriefList briefs={BRIEFS.map(cardOf)} />
       <div className="mt-g5 lg:hidden">
         <SessionSteps />
       </div>

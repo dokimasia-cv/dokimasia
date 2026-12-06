@@ -9,6 +9,7 @@ import { BUTTON_SMALL as SMALL } from "@/components/ui";
 import type { Finding, GradeResult } from "@/lib/grade";
 import { pathTo100 } from "@/lib/grade/path";
 import type { DocType } from "@/lib/resume/types";
+import { keyed } from "@/lib/utils/keys";
 
 /**
  * Renders, per score, what it would take to reach 100 (or 0 for LARP), biggest gain first.
@@ -56,8 +57,8 @@ export const PathTo100 = ({
             </p>
           )}
           <ul className="mt-g2 space-y-g2 pb-g3">
-            {p.steps.map((s, i) => (
-              <li key={i} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
+            {keyed(p.steps, (s) => s.text).map(({ key, item: s }) => (
+              <li key={key} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
                 <span className="text-right text-good tabular-nums">
                   <span aria-hidden="true">+{s.gain}</span>
                   <span className="sr-only">up to {s.gain} points</span>

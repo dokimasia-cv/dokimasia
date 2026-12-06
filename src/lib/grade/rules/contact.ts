@@ -325,9 +325,12 @@ export const contactRules = [
         );
       const own = all.filter((l) => l.path.startsWith("basics"));
       const seen = new Map<string, Link>();
-      const dupes = own.filter((l) =>
-        seen.has(bare(l.url)) ? true : (seen.set(bare(l.url), l), false),
-      );
+      const dupes = own.filter((l) => {
+        const k = bare(l.url);
+        if (seen.has(k)) return true;
+        seen.set(k, l);
+        return false;
+      });
       if (dupes.length)
         out.push(
           finding(

@@ -14,8 +14,16 @@ import { applyFixes, type Change, previewFixes } from "@/lib/edit/fixes";
 import { describePath } from "@/lib/edit/paths";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
+import { keyed } from "@/lib/utils/keys";
 
 const SHOWN = 4;
+
+/**
+ * Identify a change by where it lands and what it replaces, for its list key.
+ * @param c - one previewed change
+ * @returns the key text
+ */
+const changeId = (c: Change): string => `${c.path}:${c.before}`;
 
 /**
  * Split a before and after pair into the shared start, the part that differs and the shared end.
@@ -116,6 +124,7 @@ export const FixPanel = ({
           "no safe fixes needed"
         )}
       </Button>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the click closes on the backdrop; Escape closes a modal dialog natively. */}
       <dialog
         ref={dialog}
         aria-labelledby="fix-title"
@@ -167,8 +176,8 @@ export const FixPanel = ({
                     </label>
                     <div className={cx("ml-g5 text-xs", !on && "opacity-45")}>
                       <ul className="space-y-g2">
-                        {changes.slice(0, SHOWN).map((c, i) => (
-                          <Diff key={i} change={c} />
+                        {keyed(changes.slice(0, SHOWN), changeId).map(({ key, item: c }) => (
+                          <Diff key={key} change={c} />
                         ))}
                       </ul>
                       {changes.length > SHOWN && (
@@ -177,8 +186,8 @@ export const FixPanel = ({
                             {changes.length - SHOWN} more
                           </summary>
                           <ul className="mt-g2 space-y-g2">
-                            {changes.slice(SHOWN).map((c, i) => (
-                              <Diff key={i} change={c} />
+                            {keyed(changes.slice(SHOWN), changeId).map(({ key, item: c }) => (
+                              <Diff key={key} change={c} />
                             ))}
                           </ul>
                         </details>
