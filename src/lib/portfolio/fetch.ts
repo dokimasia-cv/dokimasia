@@ -1,5 +1,5 @@
 import { num, obj, str, strs } from "@/lib/utils/coerce";
-import type { GithubFacts, GithubUser, Repo, SiteFacts } from "./types";
+import { type GithubFacts, type GithubUser, OG_KEYS, type Repo, type SiteFacts } from "./types";
 import { safeHref } from "./url";
 
 // Your own Worker (see worker/README.md). Empty means the portfolio site check
@@ -27,9 +27,7 @@ export function siteFacts(raw: unknown): SiteFacts {
     viewport: o.viewport === true,
     canonical: str(o.canonical, 500),
     og: Object.fromEntries(
-      ["title", "description", "image", "url", "type", "site_name"]
-        .filter((k) => typeof og[k] === "string")
-        .map((k) => [k, str(og[k], 500)]),
+      OG_KEYS.filter((k) => typeof og[k] === "string").map((k) => [k, str(og[k], 500)]),
     ),
     h1: strs(o.h1, 5, 200),
     h2: strs(o.h2, 20, 200),

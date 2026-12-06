@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 | `src/lib/jobs/` | Job listing parsing and resume-to-job matching. |
 | `src/data/studies.json` | Peer-reviewed studies and the rule ids each one backs. |
 | `src/cli/grade.ts` | The grader as a CLI; `scripts/export/plugin.ts` bundles it into the skills repo. |
-| `worker/` | Optional Cloudflare Worker: portfolio check (`scan.js`) and AI review (`index.js`). |
+| `worker/` | Optional Cloudflare Worker: portfolio check (`scan.ts`) and AI review (`index.ts`), TypeScript that imports shared code from `src/lib` by relative path (wrangler bundles it). |
 | `scripts/build/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it. |
 
 ## Grading

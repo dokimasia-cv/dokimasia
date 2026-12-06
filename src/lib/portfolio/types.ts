@@ -1,3 +1,6 @@
+/** Open Graph fields the Worker reads and the page keeps (`og:<key>`). */
+export const OG_KEYS = ["title", "description", "image", "url", "type", "site_name"] as const;
+
 /** What the proxy Worker returns about one page. */
 export type SiteFacts = {
   url: string;

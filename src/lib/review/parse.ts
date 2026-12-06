@@ -1,6 +1,7 @@
 import { list, obj, str } from "@/lib/utils/coerce";
 import type { GradeResult } from "../grade";
 import type { Resume, Work } from "../resume/types";
+import { contactValues, leaks as leaksContact } from "./contact";
 import type { ReviewResult } from "./types";
 
 // The Worker's answer rebuilt field by field. The page never trusts the shape
@@ -68,8 +69,6 @@ export function trimForReview(r: Resume): Resume {
 }
 
 const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
-const LINK = /(?:https?:\/\/|www\.)\S|\S@\S+\.\S|\b[\w-]+\.[a-z]{2,}\//i;
-const PHONE = /\+?\d[\d\s().-]{7,}\d/;
 
 // The grader's findings for the model. Their evidence quotes the resume,
 // contact details included, so evidence with a link, an email, a phone number
@@ -78,21 +77,8 @@ export function findingsForReview(
   result: GradeResult,
   r: Resume,
 ): { score: string; message: string; evidence?: string }[] {
-  const b = r.basics;
-  const contact = [
-    b.name,
-    b.email,
-    b.phone,
-    b.url,
-    b.location?.address,
-    b.location?.city,
-    b.location?.region,
-    ...(b.profiles ?? []).flatMap((p) => [p.url, p.username]),
-  ]
-    .filter((v): v is string => typeof v === "string" && v.trim().length >= 3)
-    .map((v) => v.trim().toLowerCase());
-  const leaks = (t?: string) =>
-    !!t && (LINK.test(t) || PHONE.test(t) || contact.some((c) => t.toLowerCase().includes(c)));
+  const contact = contactValues(r);
+  const leaks = (t?: string) => !!t && leaksContact(t, contact);
   return SCORES.flatMap((score) =>
     (result[score]?.findings ?? [])
       .filter((f) => f.delta !== 0 && !leaks(f.message))

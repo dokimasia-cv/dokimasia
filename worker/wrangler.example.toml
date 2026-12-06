@@ -1,6 +1,6 @@
 # Copy to wrangler.toml (gitignored) and fill in your own values.
 name = "dokimasia-proxy"
-main = "index.js"
+main = "index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
 

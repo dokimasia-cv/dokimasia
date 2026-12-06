@@ -7,12 +7,12 @@ Optional. Powers two features the browser cannot do alone:
 
 Without it, everything else in Dokimasia still works and those two features show "not set up".
 
-Two entrypoints share `portfolio.js`:
+Two entrypoints share `portfolio.ts`:
 
-- `scan.js`: the portfolio check only. No AI, no KV, no secrets. Safe to point a public site at (`wrangler.scan.example.toml`).
-- `index.js`: portfolio check plus AI review. Keep this one for yourself (local dev or a private site), because whoever can reach it spends your Workers AI allowance.
+- `scan.ts`: the portfolio check only. No AI, no KV, no secrets. Safe to point a public site at (`wrangler.scan.example.toml`).
+- `index.ts`: portfolio check plus AI review. Keep this one for yourself (local dev or a private site), because whoever can reach it spends your Workers AI allowance.
 
-For a public site, deploy `scan.js` and set only `NEXT_PUBLIC_PROXY_URL`; leave `NEXT_PUBLIC_TURNSTILE_SITEKEY` empty so AI review stays off.
+For a public site, deploy `scan.ts` and set only `NEXT_PUBLIC_PROXY_URL`; leave `NEXT_PUBLIC_TURNSTILE_SITEKEY` empty so AI review stays off.
 
 ## Run your own
 
@@ -38,8 +38,8 @@ A Worker cannot pin the address `fetch()` connects to, so the DNS check is best 
 
 ## Limits
 
-Portfolio checks: 10 a minute per IP, cached an hour per URL. Reviews: 5 a day per IP, 200 a day overall (change `PER_IP_DAY` and `GLOBAL_DAY` in `review.js`). The per-IP count is kept in KV under a hash of the address and the date. KV has no atomic increment, so a burst can go a few over the per-IP cap; the daily total bounds it. Workers AI usage counts against your account's neuron allowance.
+Portfolio checks: 10 a minute per IP, cached an hour per URL. Reviews: 5 a day per IP, 200 a day overall (change `PER_IP_DAY` and `GLOBAL_DAY` in `review.ts`). The per-IP count is kept in KV under a hash of the address and the date. KV has no atomic increment, so a burst can go a few over the per-IP cap; the daily total bounds it. Workers AI usage counts against your account's neuron allowance.
 
 ## Test
 
-`bun test worker`
+`bun run test -- --project worker`

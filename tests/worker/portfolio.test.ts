@@ -1,12 +1,6 @@
 import { expect, test } from "vitest";
-import {
-  isPrivateIp,
-  parseOrigins,
-  publicAnswers,
-  readCapped,
-  safeUrl,
-} from "../../worker/guard.js";
-import { extract, fetchPage, gate } from "../../worker/portfolio.js";
+import { isPrivateIp, parseOrigins, publicAnswers, readCapped, safeUrl } from "../../worker/guard";
+import { extract, fetchPage, gate } from "../../worker/portfolio";
 
 test("safeUrl blocks private and odd targets", () => {
   const bad = [
@@ -185,21 +179,22 @@ test("fetchPage re-checks every redirect hop and refuses non-HTML", async () => 
     return hops[u];
   }) as typeof fetch;
   const resolve = async (host: string) => host !== "rebind.example.com";
+  const at = (host: string) => new URL(`https://${host}/`);
   try {
-    expect(await fetchPage(safeUrl("a.example.com"), "", resolve)).toEqual({
+    expect(await fetchPage(at("a.example.com"), "", resolve)).toEqual({
       error: "redirect to a blocked address",
     });
-    expect(await fetchPage(safeUrl("b.example.com"), "", resolve)).toEqual({
+    expect(await fetchPage(at("b.example.com"), "", resolve)).toEqual({
       error: "redirect to a blocked address",
     });
-    expect(await fetchPage(safeUrl("c.example.com"), "", resolve)).toEqual({
+    expect(await fetchPage(at("c.example.com"), "", resolve)).toEqual({
       error: "not an HTML page",
       status: 200,
     });
-    expect(await fetchPage(safeUrl("rebind.example.com"), "", resolve)).toEqual({
+    expect(await fetchPage(at("rebind.example.com"), "", resolve)).toEqual({
       error: "give a public http(s) address",
     });
-    expect(await fetchPage(safeUrl("d.example.com"), "", resolve)).toMatchObject({
+    expect(await fetchPage(at("d.example.com"), "", resolve)).toMatchObject({
       title: "ok",
       redirects: 0,
       https: true,

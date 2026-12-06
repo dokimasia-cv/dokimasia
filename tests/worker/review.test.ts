@@ -7,7 +7,7 @@ import {
   safeEvidence,
   trimResume,
   turnstileOk,
-} from "../../worker/review.js";
+} from "../../worker/review";
 
 test("trimResume drops contact details and unknown fields", () => {
   const t = trimResume({
@@ -27,7 +27,7 @@ test("trimResume drops contact details and unknown fields", () => {
   expect(t.basics).toEqual({ label: "Dev", summary: undefined });
   expect(t.work[0].highlights).toEqual(["Did it."]);
   expect(t.work[0]).not.toHaveProperty("secret");
-  expect(t.work[0].engagements[0]).not.toHaveProperty("engagements");
+  expect(t.work[0].engagements?.[0]).not.toHaveProperty("engagements");
   expect(t).not.toHaveProperty("meta");
   expect(JSON.stringify(t)).not.toContain("a@b.c");
   expect(trimResume("nope").work).toEqual([]);
