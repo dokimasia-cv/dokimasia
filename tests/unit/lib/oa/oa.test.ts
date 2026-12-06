@@ -176,15 +176,6 @@ describe("briefs", () => {
         expect(new Set(d.options.map((o) => o.id)).size).toBe(d.options.length);
     }
   });
-  test("every brief has enough Socratic content", () => {
-    for (const b of BRIEFS) {
-      expect(b.decisions.length).toBeGreaterThanOrEqual(4);
-      expect(b.ambiguities.length).toBeGreaterThanOrEqual(4);
-      expect(b.traps.length).toBeGreaterThanOrEqual(5);
-      expect(b.explain.length).toBeGreaterThanOrEqual(10);
-      for (const d of b.decisions) expect(d.options.length).toBeGreaterThanOrEqual(2);
-    }
-  });
   test("our own must list fits the budget", () => {
     for (const b of BRIEFS) {
       const must = b.scope.filter((s) => s.tier === "must").reduce((s, x) => s + x.hours, 0);

@@ -159,5 +159,5 @@ export function maxPages(rules: RegionRules, stage: Stage, docType: DocType): nu
 }
 
 export function isRegion(value: unknown): value is Region {
-  return typeof value === "string" && value in REGIONS;
+  return typeof value === "string" && Object.hasOwn(REGIONS, value);
 }

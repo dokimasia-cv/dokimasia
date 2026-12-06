@@ -50,11 +50,6 @@ describe("professionalism", () => {
     const r = grade(base(), { ...US, layout: { ...LAYOUT, hasPhoto: true } });
     expect(ids(r.professionalism.findings)).toContain("photo-avoid");
   });
-
-  test("DACH CV without a photo loses points", () => {
-    const r = grade(base(), { region: "dach", docType: "cv", now: 2026, layout: LAYOUT });
-    expect(ids(r.professionalism.findings)).toContain("photo-expected");
-  });
 });
 
 describe("larp", () => {
@@ -141,14 +136,6 @@ describe("hirability and flags", () => {
 });
 
 describe("edge cases", () => {
-  test("basics-only resume grades without throwing", () => {
-    const r = grade({ basics: {} }, { ...US, layout: LAYOUT });
-    for (const s of [r.ats!, r.professionalism, r.personality, r.hirability, r.larp]) {
-      expect(s.score).toBeGreaterThanOrEqual(0);
-      expect(s.score).toBeLessThanOrEqual(100);
-    }
-  });
-
   test("image-only PDF hits ATS and flags", () => {
     const r = grade({ basics: {} }, { ...US, layout: { ...LAYOUT, imageOnly: true } });
     expect(ids(r.ats!.findings)).toContain("image-only");
@@ -245,9 +232,8 @@ test("a clean resume earns a professionalism win, so a flawless page can reach 1
     },
     { region: "us", docType: "resume" },
   );
-  expect(r.professionalism.findings.some((f) => f.id === "clean")).toBe(
-    r.professionalism.findings.every((f) => f.id === "clean" || f.delta >= 0),
-  );
+  expect(ids(r.professionalism.findings)).toContain("clean");
+  expect(r.professionalism.score).toBe(100);
   expect(r.professionalism.findings.some((f) => f.id === "capped" && Math.abs(f.delta) < 1)).toBe(
     false,
   );

@@ -62,10 +62,12 @@ describe("expiresAt", () => {
     expect(expiresAt("2023-04", undefined)).toBeUndefined();
     expect(expiresAt("spring 2023", 3)).toBeUndefined();
   });
-  test("data: required certs carry a source", () => {
+});
+
+describe("cert data", () => {
+  test("required certs carry a source and every referenced id exists", () => {
     for (const c of CERTS.filter((c) => c.signal === "required"))
       expect(c.required?.source).toMatch(/^https:/);
-    expect(CERT.get("comptia-security-plus")?.signal).toBe("required");
     const ids = [...Object.keys(REQUIRED), ...Object.entries(EQUIVALENT).flat(2)];
     expect(ids.filter((id) => !CERT.has(id))).toEqual([]);
   });

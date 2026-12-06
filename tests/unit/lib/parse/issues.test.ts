@@ -10,10 +10,13 @@ test("a clean parse has no issues", () => {
 test("each sign of a bad parse is reported", () => {
   expect(
     parseIssues({ basics: { name: "Telephone: +44 7000 000000" }, work: [{ name: "Acme" }] }),
-  ).toHaveLength(2);
+  ).toEqual([
+    expect.stringContaining("contact details"),
+    expect.stringContaining("None of the jobs has a date"),
+  ]);
   expect(parseIssues({ basics: {} })).toEqual([
-    "No name was found at the top.",
-    "No work, education or skills sections were found.",
+    expect.stringContaining("No name"),
+    expect.stringContaining("No work, education or skills"),
   ]);
   expect(
     parseIssues({

@@ -3,7 +3,7 @@ import { W } from "../weights";
 import { finding, rule } from "./types";
 
 const SENSITIVE =
-  /\b(?:date of birth|d\.o\.b|dob|born on|marital status|married|nationality|religion|gender|sex:)\b/i;
+  /\b(?:date of birth|d\.o\.b|dob|born on|marital status|married(?![ \t]+[a-z])|nationality|religion|gender|sex:)\b/i;
 const SRC = "Research: Grading Evidence (region norms)";
 
 export const regionalRules = [

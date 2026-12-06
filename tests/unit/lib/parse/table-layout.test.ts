@@ -85,7 +85,9 @@ test("stacked company, title and dates make one job; one-line and same-employer 
     ["Bankco Ltd", "Cloud Platform Engineer", "2022-01", "2023-06"],
     ["Bankco Ltd", "Software Engineering Apprentice", "2019-09", "2022-01"],
   ]);
-  expect(resume.work?.[0].highlights?.length).toBeGreaterThan(0);
+  expect(resume.work?.[0].highlights).toEqual([
+    "Moved checkout to Next.js for 3M monthly users Tech Utilised: TypeScript, Terraform",
+  ]);
 });
 
 describe("headings and wrapped words (Dec 2026)", () => {

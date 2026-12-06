@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { grade } from "@/lib/grade";
 import { canonicalSkill, casingHits } from "@/lib/grade/casing";
-import { similarity } from "@/lib/grade/rules/bullets";
 import { readScore } from "@/lib/grade/rules/impact";
 import { implausible } from "@/lib/grade/rules/larp";
 import type { Finding, GradeOptions, GradeResult } from "@/lib/grade/types";
@@ -295,7 +294,6 @@ describe("bullets", () => {
         "duplicate-bullet",
       ),
     ).toBeUndefined();
-    expect(similarity(a, a)).toBe(1);
   });
   test("bullets per role", () => {
     const three = [
@@ -775,5 +773,208 @@ describe("parsing and spelling fixes (Dec 2026)", () => {
       find(resume({ work: [job(["taught math to studnets"])] }), "typo", { ...US, spell })
         ?.evidence,
     ).toBe("studnets");
+  });
+});
+
+describe("ats layout rules", () => {
+  const layout = {
+    pages: 1,
+    columns: false,
+    contactInMargin: false,
+    imageOnly: false,
+    hasPhoto: false,
+  };
+  const early = resume({ work: [job([], { startDate: "2024-01" })] });
+  const atsIds = (o: Partial<typeof layout>, opts: Partial<GradeOptions> = {}) =>
+    grade(early, { ...US, ...opts, layout: { ...layout, ...o } }).ats!.findings.map((f) => f.id);
+  test("pages penalty scales with each extra page; a US CV allows four", () => {
+    const pages = (n: number) =>
+      grade(early, { ...US, layout: { ...layout, pages: n } }).ats!.findings.find(
+        (f) => f.id === "pages",
+      );
+    expect(pages(1)).toBeUndefined();
+    expect(pages(3)?.delta).toBe(2 * pages(2)!.delta);
+    expect(pages(2)!.delta).toBeLessThan(0);
+    expect(atsIds({ pages: 3 }, { docType: "cv" })).not.toContain("pages");
+  });
+  test.each([
+    ["columns", "columns"],
+    ["hasPhoto", "photo"],
+    ["skillGraphics", "skill-graphics"],
+    ["contactInMargin", "contact-margin"],
+  ] as const)("%s flag raises %s, and only then", (flag, id) => {
+    expect(atsIds({ [flag]: true })).toContain(id);
+    expect(atsIds({})).not.toContain(id);
+  });
+  test("missing sections are named; a full resume names none", () => {
+    const missing = ["no-email", "no-work", "no-education", "no-skills"];
+    const empty = grade({ basics: {} }, { ...US, layout }).ats!.findings.map((f) => f.id);
+    expect(empty).toEqual(expect.arrayContaining(missing));
+    const full = resume({
+      work: [job(["Built the billing service in Go for 40 merchants"])],
+      education: [{ institution: "State University", endDate: "2021" }],
+      skills: [{ keywords: ["Go"] }],
+    });
+    const ids = grade(full, { ...US, layout }).ats!.findings.map((f) => f.id);
+    for (const id of missing) expect(ids).not.toContain(id);
+  });
+});
+
+describe("personal data", () => {
+  const pro = (r: Resume, region: GradeOptions["region"] = "us") =>
+    grade(r, { ...US, region }).professionalism.findings.find((f) => f.id === "personal-data");
+  const dob = resume({ basics: { name: "Jo", summary: "Date of birth: 1 May 1990." } });
+  test("costs points where it hurts, not in DACH", () => {
+    expect(pro(dob)?.evidence).toBe("Date of birth");
+    expect(pro(dob, "dach")).toBeUndefined();
+  });
+  test("'married' as a status fires, as a verb in prose does not", () => {
+    expect(pro(resume({ basics: { name: "Jo", summary: "Status: Married" } }))).toBeDefined();
+    expect(
+      pro(resume({ work: [job(["Married two data sources into one nightly ETL job"])] })),
+    ).toBeUndefined();
+  });
+});
+
+describe("contact details", () => {
+  const ids = (basics: Partial<Resume["basics"]>) =>
+    grade(
+      resume({ basics: { name: "Jo", email: "jo@gmail.com", ...basics } }),
+      US,
+    ).professionalism.findings.map((f) => f.id);
+  test("placeholder link is flagged once, not also as malformed", () => {
+    const got = ids({ url: "https://yourname.dev" });
+    expect(got).toContain("placeholder-link");
+    expect(got).not.toContain("url-malformed");
+    expect(ids({ url: "https://jo.dev" })).not.toContain("placeholder-link");
+  });
+  test("legacy provider vs free provider vs own domain", () => {
+    expect(ids({ email: "jo@hotmail.com" })).toContain("email-legacy");
+    expect(ids({})).not.toContain("email-legacy");
+    expect(ids({})).not.toContain("email-own-domain");
+    expect(ids({ email: "jo@jo.dev" })).toContain("email-own-domain");
+  });
+  test("missing email and phone presence", () => {
+    expect(ids({ email: undefined })).toContain("email-missing");
+    expect(ids({ phone: "+1 555 010 0199" })).toContain("phone");
+    expect(ids({})).not.toContain("phone");
+  });
+});
+
+describe("writing", () => {
+  const ids = (highlights: string[]) =>
+    all(grade(resume({ work: [job(highlights)] }), US)).map((f) => f.id);
+  const clean = [
+    "Built the billing service in Go for 40 merchants",
+    "Cut checkout latency 30% by caching sessions in Redis",
+    "Led the move from Heroku to AWS with zero downtime",
+  ];
+  test("clean bullets fire none", () => {
+    const got = ids(clean);
+    for (const id of ["first-person", "repeated-verb", "bullet-length", "reading-level"])
+      expect(got).not.toContain(id);
+  });
+  test("first person needs two uses", () => {
+    expect(ids(["I built my own deploy tool for the billing team"])).toContain("first-person");
+    expect(ids(["I built the deploy tool for the billing team"])).not.toContain("first-person");
+  });
+  test("same verb on three bullets", () => {
+    expect(
+      ids([
+        "Built the billing service in Go for 40 merchants",
+        "Built a Redis cache that cut checkout latency 30%",
+        "Built the AWS migration plan with zero downtime",
+      ]),
+    ).toContain("repeated-verb");
+  });
+  test("too short or too long bullets", () => {
+    expect(ids([...clean, "Fixed bugs"])).toContain("bullet-length");
+    expect(ids([...clean, "word ".repeat(41).trim()])).toContain("bullet-length");
+  });
+  test("reading level shows from 50 words, worth nothing", () => {
+    const long = [...clean, ...clean.map((b) => `${b} across every regional office`)];
+    const f = all(grade(resume({ work: [job(long)] }), US)).find((x) => x.id === "reading-level");
+    expect(f?.delta).toBe(0);
+  });
+});
+
+describe("impact", () => {
+  const edu = (endDate: string) => [{ institution: "State University", score: "3.9", endDate }];
+  test("GPA is stale at 8+ years and strong while studying", () => {
+    const senior = resume({ work: [job([], { startDate: "2012-01" })], education: edu("2011") });
+    const student = resume({ education: [{ ...edu("2027")[0], startDate: "2023" }] });
+    expect(find(senior, "gpa-stale")).toBeDefined();
+    expect(find(senior, "gpa-strong")).toBeUndefined();
+    expect(find(student, "gpa-strong")).toBeDefined();
+    expect(find(student, "gpa-stale")).toBeUndefined();
+  });
+  test("work without any dates", () => {
+    expect(
+      find(resume({ work: [{ name: "Acme", position: "Engineer" }] }), "no-dates"),
+    ).toBeDefined();
+    expect(find(resume({ work: [job([])] }), "no-dates")).toBeUndefined();
+  });
+  test("senior title under three years, not with more", () => {
+    const at = (startDate: string) =>
+      resume({
+        basics: { name: "Jo", label: "Senior Engineer" },
+        work: [job([], { startDate, endDate: undefined })],
+      });
+    expect(find(at("2025-01"), "seniority")).toBeDefined();
+    expect(find(at("2018-01"), "seniority")).toBeUndefined();
+  });
+  test("experienced without scope language", () => {
+    const at = (h: string) => resume({ work: [job([h], { startDate: "2012-01" })] });
+    expect(find(at("Wrote features for the billing service"), "scope-missing")).toBeDefined();
+    expect(
+      find(at("Led a team of 5 engineers on the billing service"), "scope-missing"),
+    ).toBeUndefined();
+  });
+});
+
+describe("larp skills", () => {
+  const larp = (skills: Resume["skills"]) =>
+    grade(resume({ skills }), US).larp.findings.map((f) => f.id);
+  const ids4 = ["expert-everything", "skill-count", "scattered", "soft-heavy"];
+  test("a normal skills list fires none", () => {
+    const got = larp([{ keywords: ["TypeScript", "React", "Node.js", "SQL"] }]);
+    for (const id of ids4) expect(got).not.toContain(id);
+  });
+  test("expert on five skills, not four", () => {
+    const rated = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ name: `Skill${i}`, level: "Expert" }));
+    expect(larp(rated(5))).toContain("expert-everything");
+    expect(larp(rated(4))).not.toContain("expert-everything");
+  });
+  test("thirty skills, not ten", () => {
+    const n = (k: number) => [{ keywords: Array.from({ length: k }, (_, i) => `Skill${i}`) }];
+    expect(larp(n(30))).toContain("skill-count");
+    expect(larp(n(10))).not.toContain("skill-count");
+  });
+  test("five unrelated specialties", () => {
+    expect(larp([{ keywords: ["React", "Node.js", "SQL", "TensorFlow", "OAuth"] }])).toContain(
+      "scattered",
+    );
+  });
+  test("more soft than hard skills", () => {
+    const soft = ["Communication", "Teamwork", "Leadership", "Creativity", "Adaptability"];
+    expect(larp([{ keywords: [...soft, "TypeScript"] }])).toContain("soft-heavy");
+    expect(
+      larp([{ keywords: [...soft, "TypeScript", "Go", "SQL", "React", "Docker"] }]),
+    ).not.toContain("soft-heavy");
+  });
+});
+
+describe("summary on a CV", () => {
+  const cv = { ...US, docType: "cv" as const };
+  const ids = (summary?: string) =>
+    grade(resume({ basics: { name: "Jo", summary } }), cv).personality.findings.map((f) => f.id);
+  test("missing, objective, buzzwords; a concrete summary fires none", () => {
+    expect(ids()).toContain("summary-missing");
+    expect(ids("Seeking a challenging position where I can grow.")).toContain("objective");
+    expect(ids("Passionate, results-driven and dynamic engineer.")).toContain("summary-buzz");
+    const good = ids("Builds payment APIs in Go for 40 merchants at Acme.");
+    for (const id of ["summary-missing", "objective", "summary-buzz"])
+      expect(good).not.toContain(id);
   });
 });

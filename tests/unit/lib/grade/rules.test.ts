@@ -198,10 +198,9 @@ describe("regions and education", () => {
     expect(ids(early)).toContain("length");
     expect(ids(senior)).not.toContain("length");
   });
-  test("France CV expects a photo", () => {
-    expect(
-      ids(grade(withWork([]), { region: "fr", docType: "cv", now: 2026, layout: LAYOUT })),
-    ).toContain("photo-expected");
+  test.each(["fr", "dach"] as const)("%s CV without a photo loses points", (region) => {
+    const r = grade(withWork([]), { region, docType: "cv", now: 2026, layout: LAYOUT });
+    expect(r.professionalism.findings.map((f) => f.id)).toContain("photo-expected");
   });
   test("low GPA is a tip", () => {
     const r = grade(

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { SAMPLE_RESUME } from "@/data/sample-resume";
 import { decodeShare, encodeShare } from "@/lib/share/link";
+import { cleanResume } from "@/lib/store/guard";
 
 describe("share links", () => {
   test("a resume survives the round trip", async () => {
     const link = await encodeShare(SAMPLE_RESUME);
     const back = await decodeShare(`#${link}`);
-    expect(back.ok && back.resume.basics.name).toBe(SAMPLE_RESUME.basics.name);
-    expect(back.ok && back.resume.work?.length).toBe(SAMPLE_RESUME.work?.length);
+    expect(back).toEqual({ ok: true, resume: cleanResume(SAMPLE_RESUME) });
   });
 
   test("garbage, other hashes and cut-off links are refused", async () => {
