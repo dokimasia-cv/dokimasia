@@ -1,9 +1,12 @@
 import { buildContext } from "../grade/context";
 import { QUANTIFIED } from "../grade/text";
-import { mentions } from "../grade/skills";
+import { covers } from "../grade/skills";
 import { skillCredit } from "../jobs/match";
 import type { JobTarget } from "../jobs/types";
 import type { Resume } from "../resume/types";
+
+const ROLE = /\b(?:engineer|developer|designer|scientist|analyst|architect|manager|lead|consultant|administrator|researcher|programmer|specialist|technician|intern|student|founder|director)s?$/i;
+const list = (xs: string[]) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /** A gap the writer must fill. The grader flags any left in. */
 export const BLANK = /\[[^\]\n]*\]/g;
@@ -14,12 +17,15 @@ export function greeting(job: JobTarget, manager?: string): string {
 }
 
 // The best bullet that shows a skill: with a number first, then the shortest.
-function proof(resume: Resume, skill: string): { line: string; where: string } | undefined {
-  const hits: { line: string; where: string }[] = [];
-  for (const w of resume.work ?? [])
-    for (const h of w.highlights ?? []) if (mentions(h, skill)) hits.push({ line: h, where: w.name ?? "" });
-  for (const p of resume.projects ?? [])
-    for (const h of p.highlights ?? []) if (mentions(h, skill)) hits.push({ line: h, where: p.name ?? "" });
+// A relative counts ("Bun" for Node.js), and says so.
+function proof(resume: Resume, skill: string): { line: string; where: string; via?: string } | undefined {
+  const hits: { line: string; where: string; via?: string }[] = [];
+  const add = (h: string, where = "") => {
+    const c = covers(h, skill);
+    if (c.hit) hits.push({ line: h, where, via: c.via });
+  };
+  for (const w of resume.work ?? []) for (const h of w.highlights ?? []) add(h, w.name);
+  for (const p of resume.projects ?? []) for (const h of p.highlights ?? []) add(h, p.name);
   return hits.sort((a, b) => Number(QUANTIFIED.test(b.line)) - Number(QUANTIFIED.test(a.line)) || a.line.length - b.line.length)[0];
 }
 
@@ -35,21 +41,23 @@ export function draftLetter(resume: Resume, job: JobTarget, manager?: string): s
   const ctx = buildContext(resume, { region: "us", docType: "resume" });
   const role = job.title || "[role]";
   const company = job.company || "[company]";
-  const who = resume.basics.label ? `I am a ${resume.basics.label.split(/[|,]/)[0].trim().replace(/^(?:a|an)\s+/i, "")}` : "I [what you do]";
+  // Only a label that reads as a job ("Backend Engineer") makes "I am a ..."; "Software Architecture | ..." does not.
+  const head = (resume.basics.label ?? "").split(/[|,@·–]/)[0].trim().replace(/^(?:a|an)\s+/i, "");
+  const who = ROLE.test(head) ? `I am ${/^[aeiou]/i.test(head) ? "an" : "a"} ${head}` : "I am [what you do, in a few words]";
   const open = `${who}, and I would like to apply for the ${role} role at ${company}. [One line on why this team or product.]`;
 
-  const shown = job.req.required.filter((s) => skillCredit(ctx, s).inBody);
+  const shown = job.req.required.filter((s) => skillCredit(ctx, s).credit > 0);
   const lines: string[] = [];
   const used = new Set<string>();
   for (const skill of shown) {
     const p = proof(resume, skill);
     if (!p || used.has(p.line)) continue;
     used.add(p.line);
-    lines.push(`At ${p.where || "[where]"} I worked with ${skill} and ${asClause(p.line)}.`);
+    lines.push(`At ${p.where || "[where]"}, I ${asClause(p.line)}${p.via ? ` (${p.via}, which carries over to ${skill})` : ""}.`);
     if (lines.length === 3) break;
   }
   const middle = lines.length
-    ? `You are asking for ${shown.slice(0, 3).join(", ")}. ${lines.join(" ")}`
+    ? `The post asks for ${list(shown.slice(0, 4))}, and that is the work I do. ${lines.join(" ")}`
     : "[Two or three things you have done that match what the post asks for, with numbers.]";
 
   const close = `I would welcome the chance to talk about how I could help ${company}. [Anything else they should know.]\n\nThank you,\n${resume.basics.name || "[your name]"}`;

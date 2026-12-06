@@ -1,6 +1,7 @@
 import { buildContext } from "../grade/context";
 import { finding } from "../grade/rules/types";
-import { SKILLS, mentions } from "../grade/skills";
+import { SKILLS, covers } from "../grade/skills";
+import { typos } from "../grade/spelling";
 import { BUZZWORDS, QUANTIFIED, wordCount } from "../grade/text";
 import type { Finding, Score, SpellCheck } from "../grade/types";
 import { skillCredit } from "../jobs/match";
@@ -43,7 +44,7 @@ export function gradeLetter(text: string, resume: Resume, job: JobTarget, spell?
   if (blanks.length) add("blank", -10, "Blanks left to fill in. Replace every [ … ] before you send it.", blanks.join("  "));
 
   if (job.company) {
-    if (mentions(text, job.company) || text.toLowerCase().includes(job.company.toLowerCase())) add("company", 6, "Names the company.");
+    if (text.toLowerCase().includes(job.company.toLowerCase())) add("company", 6, "Names the company.");
     else add("no-company", -10, `Never names ${job.company}. A letter that fits any company reads as mass-sent.`);
   }
   const role = job.title.replace(/\s*[(,–-].*$/, "").trim();
@@ -54,7 +55,7 @@ export function gradeLetter(text: string, resume: Resume, job: JobTarget, spell?
 
   const shown = job.req.required.filter((s) => skillCredit(ctx, s).credit > 0);
   if (shown.length) {
-    const named = shown.filter((s) => mentions(text, s));
+    const named = shown.filter((s) => covers(text, s).hit);
     const missing = shown.filter((s) => !named.includes(s));
     const pts = Math.round((12 * Math.min(named.length, 3)) / Math.min(shown.length, 3));
     add("skills", pts, named.length ? "Names skills the post asks for that your resume shows." : "Names none of the skills the post asks for, though your resume shows some.", named.length ? named.join(", ") : missing.slice(0, 5).join(", "));
@@ -92,7 +93,7 @@ export function gradeLetter(text: string, resume: Resume, job: JobTarget, spell?
   else add("no-ask", -2, "Doesn't ask for the next step. Close by asking to talk.");
 
   if (spell) {
-    const wrong = [...new Set((text.replace(BLANK, " ").match(/\b[a-z][a-z']{2,}\b/g) ?? []).filter((w) => !spell(w)))];
+    const wrong = typos(text.replace(BLANK, " "), spell);
     if (wrong.length) add("spelling", -Math.min(wrong.length * 3, 12), "Possible typos.", wrong.slice(0, 8).join(", "));
   }
 

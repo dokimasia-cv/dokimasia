@@ -28,6 +28,26 @@ describe("draft", () => {
   });
 });
 
+describe("related skills and spelling, shared with the resume grader", () => {
+  const R: Resume = { basics: { name: "Ada", label: "Software Architecture | Payments" }, work: [{ name: "Example Pay", highlights: ["Architected the payout service on Bun, serving 2M requests a day"] }] };
+  const J: JobTarget = { title: "Engineer", company: "Acme", req: { required: ["Node.js"], preferred: [] } };
+
+  test("a resume showing Bun drafts proof for Node.js, and the letter covers it via Bun", () => {
+    const d = draftLetter(R, J);
+    expect(d).toContain("(Bun, which carries over to Node.js)");
+    expect(d).toContain("I am [what you do"); // a field name is not a job title
+    const s = gradeLetter(d, R, J);
+    expect(ids(s)).not.toContain("unbacked");
+    expect(s.findings.find((f) => f.id === "skills")?.evidence).toBe("Node.js");
+  });
+
+  test("industry words the dictionary lacks are not typos", () => {
+    const dict = (w: string) => !["fixd", "architected"].includes(w); // like the real en-US dictionary
+    const s = gradeLetter("Hello Acme team, I architected things and fixd them.", R, J, dict);
+    expect(s.findings.find((f) => f.id === "spelling")?.evidence).toBe("fixd");
+  });
+});
+
 describe("grade", () => {
   test("a fresh draft is flagged for its blanks", () => {
     expect(ids(gradeLetter(draftLetter(RESUME, JOB), RESUME, JOB))).toContain("blank");

@@ -1,6 +1,6 @@
 import { CERT, resumeCerts, satisfies } from "../certs";
 import type { GradeContext } from "../grade/context";
-import { mentions } from "../grade/skills";
+import { RELATED, mentions } from "../grade/skills";
 import type { Finding, Score } from "../grade/types";
 import type { JobTarget, Seniority } from "./types";
 
@@ -12,15 +12,6 @@ const STACK_FULL = 5;
 // Below this many people a company tends to want someone who covers several areas (practitioner advice, not scored).
 const SMALL = 200;
 
-// A skill the listing asks for can be partly shown by a close relative. The factor
-// multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
-// calling a model API is building with LLMs; using an AI coding tool is not, so it earns little.
-const RELATED: Record<string, [string, number][]> = {
-  "Node.js": [["Bun", 0.8], ["Deno", 0.6]],
-  LLMs: [["OpenAI API", 1], ["Anthropic API", 1], ["LangChain", 1], ["Hugging Face", 0.8], ["Claude Code", 0.3], ["GitHub Copilot", 0.3], ["Cursor", 0.3], ["OpenAI Codex", 0.3]],
-  "Machine Learning": [["PyTorch", 1], ["TensorFlow", 1], ["scikit-learn", 1], ["Keras", 1]],
-  Deno: [["Node.js", 0.6], ["Bun", 0.6]],
-};
 
 const words = (s?: string) => (s ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 // True when `needle` appears in `hay` as a run of whole words.

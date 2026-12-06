@@ -255,3 +255,24 @@ export function mentions(text: string, term: string): boolean {
     return forms.some((f) => new RegExp(`(?<![\\w+#])${escape(f)}(?![\\w+#])`, strict ? "" : "i").test(text));
   });
 }
+
+// A skill the listing asks for can be partly shown by a close relative. The factor
+// multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
+// calling a model API is building with LLMs; using an AI coding tool is not, so it earns little.
+export const RELATED: Record<string, [string, number][]> = {
+  "Node.js": [["Bun", 0.8], ["Deno", 0.6]],
+  LLMs: [["OpenAI API", 1], ["Anthropic API", 1], ["LangChain", 1], ["Hugging Face", 0.8], ["Claude Code", 0.3], ["GitHub Copilot", 0.3], ["Cursor", 0.3], ["OpenAI Codex", 0.3]],
+  "Machine Learning": [["PyTorch", 1], ["TensorFlow", 1], ["scikit-learn", 1], ["Keras", 1]],
+  Deno: [["Node.js", 0.6], ["Bun", 0.6]],
+};
+
+/**
+ * Whether text names a skill or a close relative that stands in for it ("Bun" for
+ * Node.js). Every feature that asks "does this text cover skill X" goes through here,
+ * so related skills count the same everywhere.
+ */
+export function covers(text: string, skill: string): { hit: boolean; via?: string } {
+  if (mentions(text, skill)) return { hit: true };
+  const via = (RELATED[skill] ?? []).find(([other]) => mentions(text, other))?.[0];
+  return via ? { hit: true, via } : { hit: false };
+}

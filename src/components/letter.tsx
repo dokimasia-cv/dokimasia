@@ -10,7 +10,7 @@ import { skillCredit } from "@/lib/jobs/match";
 import type { JobTarget } from "@/lib/jobs/types";
 import { draftLetter, greeting } from "@/lib/letter/draft";
 import { gradeLetter } from "@/lib/letter/grade";
-import { mentions } from "@/lib/grade/skills";
+import { covers } from "@/lib/grade/skills";
 import { download, slug } from "@/lib/render/download";
 import type { Resume } from "@/lib/resume/types";
 import { FindingList } from "./findings";
@@ -133,11 +133,12 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
         )}
         {shown.length > 0 && (
           <div className="mt-g4">
-            <p className="text-xs text-muted">skills they ask for that your resume shows</p>
+            <p className="text-xs text-muted">skills they ask for that your resume shows: ✓ once the letter names them</p>
             <div className="mt-g2 flex flex-wrap gap-g1">
-              {shown.map((s) => (
-                <SkillChip key={s} name={s} state={mentions(text, s) ? "have" : "missing"} />
-              ))}
+              {shown.map((s) => {
+                const c = covers(text, s);
+                return <SkillChip key={s} name={s} state={c.hit ? (c.via ? "partly" : "have") : "missing"} via={c.via} />;
+              })}
             </div>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { findSkill } from "../skills";
+import { typos as findTypos } from "../spelling";
 import { FIRST_PERSON, isPassive, leadVerb, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -15,36 +15,6 @@ function syllables(word: string): number {
   if (w.length <= 3) return 1;
   return Math.max(1, (w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g) ?? []).length);
 }
-
-// Industry words missing from general dictionaries.
-const TECH_WORDS = new Set(
-  ("frontend backend fullstack devops cybersecurity agentic bytecode monorepo onboarding middleware serverless " +
-    "microservice microservices webhook webhooks codebase runtime runtimes dataset datasets signup login logout " +
-    "toolchain tooling repo repos config configs async namespace namespaces pentest pentesting multithreaded " +
-    "realtime opensource inbox upvote dropdown autocomplete deduplication dedupe linter linting transpiler " +
-    "transpile minified hotfix hotfixes subdomain subdomains changelog stakeholder stakeholders roadmap analytics " +
-    "observability scalability uptime downtime failover rollout rollouts walkthrough workflow workflows dashboard " +
-    "dashboards ecommerce scalable natively lossy lossless intrinsics classloader classloaders lifecycle frameworks blockchain chatbot chatbots livestream timestamp timestamps " +
-    "steganographic steganography cryptographic obfuscation obfuscator deobfuscation decompiler disassembler fuzzing fuzzer exploitability")
-    .split(" "),
-);
-
-// Lowercase words only: capitalised tokens are mostly names, products and acronyms.
-function spellable(word: string): boolean {
-  return word.length >= 4 && /^[a-z']+$/.test(word) && !TECH_WORDS.has(word) && !findSkill(word);
-}
-
-// The other English spelling is not a typo ("specialising" in a US check, "math" in a UK one).
-// The spelling-variant rule deals with mixing them.
-const VARIANTS: [RegExp, string][] = [
-  [/is(e|es|ed|ing|ation|ations)$/, "iz$1"], [/iz(e|es|ed|ing|ation|ations)$/, "is$1"],
-  [/ys(e|es|ed|ing)$/, "yz$1"], [/yz(e|es|ed|ing)$/, "ys$1"],
-  [/our(s|ed|ing|ite|ites|able)?$/, "or$1"], [/or(s|ed|ing|ite|ites|able)?$/, "our$1"],
-  [/tre(s)?$/, "ter$1"], [/ter(s)?$/, "tre$1"], [/ogue(s)?$/, "og$1"], [/og(s)?$/, "ogue$1"],
-  [/ll(ed|ing|er|ers)$/, "l$1"], [/([^l])l(ed|ing|er|ers)$/, "$1ll$2"],
-  [/ence$/, "ense"], [/ense$/, "ence"], [/^maths$/, "math"], [/^math$/, "maths"],
-];
-const otherVariant = (w: string, ok: (w: string) => boolean) => VARIANTS.some(([re, to]) => re.test(w) && ok(w.replace(re, to)));
 
 export const writingRules = [
   rule({ id: "first-person", score: "professionalism", title: "No I/me/my", why: "Resume bullets start with the verb; pronouns waste the first word.", source: SRC }, (c) => {
@@ -79,15 +49,7 @@ export const writingRules = [
   }),
   rule({ id: "spelling", score: "professionalism", title: "Spelling", why: "Typos are the fastest way to lose a careful reader.", source: SRC }, (c) => {
     if (!c.spell) return [];
-    // Drop URLs, emails and versioned tokens, then check each part of hyphenated words.
-    const text = c.corpus.replace(/\S+[@/.]\S+/g, " ");
-    const words = (text.match(/[A-Za-z][A-Za-z'-]*/g) ?? []).flatMap((t) => t.split("-")).map((w) => w.replace(/^'+|'+$|'s$/g, ""));
-    // "highimpact": a hyphen lost in PDF extraction, not a typo, if it splits into two real words.
-    const joined = (w: string) => {
-      for (let i = 3; i <= w.length - 3; i++) if (c.spell!(w.slice(0, i)) && c.spell!(w.slice(i))) return true;
-      return false;
-    };
-    const typos = [...new Set(words)].filter((w) => spellable(w) && !c.spell!(w) && !joined(w) && !otherVariant(w, c.spell!));
+    const typos = findTypos(c.corpus, c.spell);
     if (!typos.length) return [];
     return [finding("typo", Math.max(typos.length * W.typo, W["typo-cap"]), `${typos.length} possible typos.`, typos.slice(0, 12).join(", "))];
   }),
