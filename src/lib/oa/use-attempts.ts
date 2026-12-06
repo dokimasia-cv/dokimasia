@@ -1,27 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readLocal, writeLocal } from "@/lib/utils/storage";
 import { deleteAttempt, listAttempts, putAttempt } from "./store";
 import type { Attempt } from "./types";
 
 const key = (briefId: string) => `dokimasia-oa:current:${briefId}`;
 
-function readCurrent(briefId: string): string | null {
-  try {
-    return localStorage.getItem(key(briefId));
-  } catch {
-    return null;
-  }
-}
+/** Reads the id of the attempt a brief opens. */
+const readCurrent = (briefId: string) => readLocal(key(briefId));
 
 // Which attempt a brief's page opens. Also used by the list page before it links there.
 export function setCurrentAttempt(briefId: string, id: string | null) {
-  try {
-    if (id) localStorage.setItem(key(briefId), id);
-    else localStorage.removeItem(key(briefId));
-  } catch {
-    // Private mode: attempts still work for this session.
-  }
+  writeLocal(key(briefId), id);
 }
 
 export const STORAGE_ERROR = {

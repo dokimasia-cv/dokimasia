@@ -1,3 +1,4 @@
+import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
 import type { Level, ThemeId } from "./questions";
@@ -10,7 +11,6 @@ export const WPM = 140;
 
 export type AnswerCheck = Score & { words: number; minutes: number };
 
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
 const SELF = /\b(i|me|my|myself|i'm|i've|i'd)\b/gi;
@@ -30,10 +30,15 @@ const TEAM_SCOPE =
 const ORG_SCOPE =
   /\b(teams|org|organization|cross-team|departments?|company-wide|(\d+|two|three|four|several)\s+teams)\b/i;
 
-const words = (text: string) => text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
+/**
+ * Words in an answer: runs between spaces with at least one letter or digit.
+ * @param text - the answer
+ */
+export const answerWords = (text: string): string[] =>
+  text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
 
 export function checkAnswer(text: string, opts: { theme: ThemeId; level: Level }): AnswerCheck {
-  const all = words(text);
+  const all = answerWords(text);
   const n = all.length;
   const minutes = n / WPM;
   const out: Finding[] = [];
@@ -145,7 +150,7 @@ export function checkAnswer(text: string, opts: { theme: ThemeId; level: Level }
     );
 
   return {
-    score: clamp(50 + out.reduce((s, f) => s + f.delta, 0)),
+    score: toScore(50 + out.reduce((s, f) => s + f.delta, 0)),
     findings: out,
     words: n,
     minutes,

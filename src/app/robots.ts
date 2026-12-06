@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/seo";
+import { SITE } from "@/const/site";
 
 export const dynamic = "force-static";
 

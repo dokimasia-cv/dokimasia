@@ -1,0 +1,47 @@
+/**
+ * @file src/components/features/grade/score-line.tsx
+ * @desc One 0 to 100 score as the resume scores show it: label, number, word, meter.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
+import type { ReactNode } from "react";
+import { Badge, Meter } from "@/components/ui";
+import { cx } from "@/lib/utils/cx";
+import { rate } from "./rate";
+
+/** Props of ScoreLine. */
+type ScoreLineProps = {
+  /** Score name; also the key passed to rate(). */
+  label: string;
+  score: number;
+  /** Small text under the label. */
+  hint?: ReactNode;
+  className?: string;
+};
+
+/**
+ * A single score: label on the left, number and rating word on the right, meter below.
+ */
+export const ScoreLine = ({ label, score, hint, className }: ScoreLineProps) => {
+  const r = rate(label, score);
+  return (
+    <div className={cx(className)}>
+      <div className="flex items-baseline justify-between gap-g3">
+        <p className="min-w-0">
+          {label}
+          {hint && <span className="block text-muted text-xs">{hint}</span>}
+        </p>
+        <p className="flex shrink-0 items-baseline gap-g2">
+          <span className="font-semibold text-lg tabular-nums">{score}</span>
+          <span className="sr-only">out of 100,</span>
+          <Badge tone={r.tone} className="min-w-[6ch] justify-center">
+            {r.word}
+          </Badge>
+        </p>
+      </div>
+      <Meter className="mt-g2" value={score} tone={r.tone} label={`${label} score`} />
+    </div>
+  );
+};

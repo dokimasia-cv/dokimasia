@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { lastModified } from "@/lib/lastmod";
 import { BRIEFS } from "@/lib/oa/briefs";
-import { ROUTES, url } from "@/lib/seo";
+import { lastModified } from "@/lib/seo/lastmod";
+import { ROUTES, url } from "@/lib/seo/meta";
 
 export const dynamic = "force-static";
 

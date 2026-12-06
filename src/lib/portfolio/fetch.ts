@@ -1,3 +1,4 @@
+import { num, obj, str, strs } from "@/lib/utils/coerce";
 import type { GithubFacts, GithubUser, Repo, SiteFacts } from "./types";
 import { safeHref } from "./url";
 
@@ -8,18 +9,6 @@ export const PROXY = (process.env.NEXT_PUBLIC_PROXY_URL ?? "").replace(/\/$/, ""
 const TIMEOUT_MS = 15_000;
 // No cookies or referrer go along, whatever the browser's defaults are.
 const BARE: RequestInit = { credentials: "omit", referrerPolicy: "no-referrer" };
-
-const str = (v: unknown, max = 300) => (typeof v === "string" ? v.slice(0, max) : "");
-const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const strs = (v: unknown, n: number, max = 500) =>
-  Array.isArray(v)
-    ? v
-        .filter((x): x is string => typeof x === "string")
-        .slice(0, n)
-        .map((x) => x.slice(0, max))
-    : [];
-const obj = (v: unknown): Record<string, unknown> =>
-  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
 // Remote JSON is rebuilt field by field: the Worker and GitHub are both
 // outside this page, so nothing they send is used in a shape we did not check.
@@ -32,7 +21,7 @@ export function siteFacts(raw: unknown): SiteFacts {
     ms: num(o.ms),
     https: o.https === true,
     redirects: num(o.redirects),
-    title: str(o.title),
+    title: str(o.title, 300),
     description: str(o.description, 500),
     lang: str(o.lang, 35),
     viewport: o.viewport === true,
@@ -47,7 +36,7 @@ export function siteFacts(raw: unknown): SiteFacts {
     images: num(o.images),
     imagesNoAlt: num(o.imagesNoAlt),
     scripts: num(o.scripts),
-    links: strs(o.links, 200),
+    links: strs(o.links, 200, 500),
     bytes: num(o.bytes),
     truncated: o.truncated === true,
   };
@@ -57,7 +46,7 @@ export function githubUser(raw: unknown): GithubUser {
   const o = obj(raw);
   return {
     login: str(o.login, 100),
-    name: str(o.name) || null,
+    name: str(o.name, 300) || null,
     bio: str(o.bio, 500) || null,
     blog: str(o.blog, 500) || null,
     public_repos: num(o.public_repos),
@@ -81,7 +70,7 @@ export function githubRepos(raw: unknown): Repo[] {
         owner: { login: owner },
         fork: o.fork === true,
         archived: o.archived === true,
-        description: str(o.description) || null,
+        description: str(o.description, 300) || null,
         homepage: str(o.homepage, 500) || null,
         language: str(o.language, 50) || null,
         stargazers_count: num(o.stargazers_count),
@@ -101,7 +90,8 @@ export async function fetchSite(url: string): Promise<SiteFacts> {
     { ...BARE, signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
   const body = obj(await res.json().catch(() => null));
-  if (!res.ok || body.error) throw new Error(str(body.error) || `proxy returned ${res.status}`);
+  if (!res.ok || body.error)
+    throw new Error(str(body.error, 300) || `proxy returned ${res.status}`);
   return siteFacts(body);
 }
 

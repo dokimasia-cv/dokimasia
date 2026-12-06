@@ -1,3 +1,4 @@
+import { toScore } from "@/lib/utils/number";
 import { buildContext } from "../grade/context";
 import { finding } from "../grade/rules/types";
 import { covers, SKILLS } from "../grade/skills";
@@ -19,7 +20,6 @@ const OPENERS = [
 const ASK = /\b(?:interview|talk|chat|call|conversation|speak|discuss|meet)\b/i;
 const HARD = SKILLS.filter((s) => s.kind === "hard");
 
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const sentences = (t: string) =>
   t
     .split(/(?<=[.!?])\s+|\n+/)
@@ -193,7 +193,11 @@ export function gradeLetter(
   }
 
   const sum = 50 + out.reduce((s, f) => s + f.delta, 0);
-  if (clamp(sum) !== sum)
-    add("capped", clamp(sum) - sum, `Capped at ${clamp(sum)}: the points above add up to ${sum}.`);
-  return { score: clamp(sum), findings: out, start: 50 };
+  if (toScore(sum) !== sum)
+    add(
+      "capped",
+      toScore(sum) - sum,
+      `Capped at ${toScore(sum)}: the points above add up to ${sum}.`,
+    );
+  return { score: toScore(sum), findings: out, start: 50 };
 }

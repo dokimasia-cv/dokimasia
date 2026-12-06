@@ -1,8 +1,8 @@
+import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
 import type { Resume, Work } from "../resume/types";
 
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const words = (s?: string) => (s ?? "").trim().split(/\s+/).filter(Boolean).length;
 const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 // "Cerberus (cps.sh)", "CERBERUS" and "Cerberus, Inc." are one company: drop case,
@@ -191,7 +191,11 @@ export function gradeLinkedIn(profile: Resume, resume: Resume, now = new Date())
     );
 
   const sum = 50 + out.reduce((s, x) => s + x.delta, 0);
-  if (clamp(sum) !== sum)
-    add("capped", clamp(sum) - sum, `Capped at ${clamp(sum)}: the points above add up to ${sum}.`);
-  return { score: clamp(sum), findings: out };
+  if (toScore(sum) !== sum)
+    add(
+      "capped",
+      toScore(sum) - sum,
+      `Capped at ${toScore(sum)}: the points above add up to ${sum}.`,
+    );
+  return { score: toScore(sum), findings: out };
 }

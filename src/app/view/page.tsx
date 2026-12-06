@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { NAME } from "@/lib/seo";
-import { SharedView } from "./shared-view";
+import { SharedView } from "@/components/features/share/shared-view";
+import { NAME } from "@/const/site";
 
 // Each link carries someone's resume, so none of them belongs in a search index.
 export const metadata: Metadata = {

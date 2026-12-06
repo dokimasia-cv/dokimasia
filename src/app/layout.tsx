@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { JsonLd } from "@/components/json-ld";
-import { ToastProvider } from "@/components/toast";
-import { NAME, ORG_ID, pageMeta, REPO, ROUTES, SITE } from "@/lib/seo";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { JsonLd } from "@/components/layout/json-ld";
+import { ToastProvider } from "@/components/ui";
+import { NAME, ORG_URL, REPO, SITE } from "@/const/site";
+import { ORG_ID, pageMeta, ROUTES } from "@/lib/seo/meta";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -36,7 +37,7 @@ const SITE_LD = {
       name: NAME,
       url: `${SITE}/`,
       logo: `${SITE}/icon.svg`,
-      sameAs: [REPO, "https://github.com/dokimasia-cv"],
+      sameAs: [REPO, ORG_URL],
     },
     {
       "@type": "WebSite",

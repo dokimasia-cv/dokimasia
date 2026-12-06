@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SAMPLE_RESUME } from "../sample";
+import { SAMPLE_RESUME } from "../../data/sample-resume";
 import { decodeShare, encodeShare } from "./link";
 
 describe("share links", () => {

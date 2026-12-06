@@ -1,3 +1,4 @@
+import { plural } from "@/lib/utils/text";
 import type { GradeContext } from "../context";
 import { monthIndex } from "../text";
 import { W } from "../weights";
@@ -80,8 +81,6 @@ export function datedEntries(c: GradeContext): Dated[] {
   });
   return out;
 }
-
-const months = (n: number) => `${n} month${n === 1 ? "" : "s"}`;
 
 export const dateRules = [
   rule(
@@ -226,7 +225,7 @@ export const dateRules = [
               finding(
                 "overlap",
                 0,
-                `Two roles overlap by ${months(overlap)}. Say if one was part-time or contract.`,
+                `Two roles overlap by ${plural(overlap, "month")}. Say if one was part-time or contract.`,
                 `${a.label} / ${b.label}`,
                 { paths: [a.path, b.path] },
               ),

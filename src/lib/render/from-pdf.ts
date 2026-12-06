@@ -1,4 +1,5 @@
 import { type FontId, PRESETS, parseTemplate, type Template } from "@dokimasia/render";
+import { clamp } from "@/lib/utils/number";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { DocType } from "../resume/types";
 
@@ -16,7 +17,6 @@ export function fontFamily(name = ""): FontId {
   return MONO.test(n) ? "courier" : SERIF.test(n) ? "times" : "helvetica";
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const half = (v: number) => Math.round(v * 2) / 2;
 
 // The value that covers the most characters, so one big heading doesn't win.

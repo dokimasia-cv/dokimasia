@@ -1,11 +1,7 @@
+import { list, obj, str } from "@/lib/utils/coerce";
 import type { GradeResult } from "../grade";
 import type { Resume, Work } from "../resume/types";
 import type { ReviewResult } from "./types";
-
-const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
-const list = (v: unknown, n: number): unknown[] => (Array.isArray(v) ? v.slice(0, n) : []);
-const obj = (v: unknown): Record<string, unknown> =>
-  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
 // The Worker's answer rebuilt field by field. The page never trusts the shape
 // of what came back, even from its own Worker.

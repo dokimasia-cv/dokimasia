@@ -48,7 +48,17 @@ When grading output changes, run the samples in `fixtures/private/samples` (if y
 
 ## Style
 
-- TypeScript strict, functional React components, Tailwind classes. Shared UI pieces are in `src/components/ui.tsx`.
+- TypeScript strict, functional React components, Tailwind classes.
+- Where code goes, by role:
+  - `src/app/`: routes only. Reading pages sit in `(articles)`, tool pages in `(tools)`; each group has one layout.
+  - `src/components/ui/`: primitives (buttons, fields, tabs, panel, confirm, lists, icon). Import from `@/components/ui`.
+  - `src/components/layout/`: header, footer, page shells, MDX element styles.
+  - `src/components/features/<area>/`: one folder per feature (workspace, grade, editor, job, letter, review, portfolio, compare, oa, behavioral, share, home).
+  - `src/hooks/`: React hooks used by more than one feature.
+  - `src/const/`: constants and copy lists (site, nav, features, workspace tabs).
+  - `src/lib/<feature>/`: logic with no React. `src/lib/utils/`: small pure helpers used across features (`cx`, `clamp`, `plural`, coercers, `escapeRegExp`, localStorage).
+- Before writing a helper, look in `src/lib/utils/` and `src/components/ui/`. Never copy one into a second file.
+- Icons are SVG files in `public/icons/`, drawn with `<Icon name>` (a CSS mask). No inline SVG, no icon library.
 - Comments say why, not what. Keep them short.
 - Test behaviour that can break: grading, parsing, guards, fixes. Don't test markup or styling.
 - User-facing text is plain and specific. No em dashes, no marketing words.

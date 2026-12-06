@@ -1,3 +1,4 @@
+import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import { findSkill } from "../grade/skills";
 import type { Finding, Score } from "../grade/types";
@@ -12,7 +13,6 @@ export function label(r: { name: string; owner: { login: string } }, login?: str
     ? r.name
     : `${r.owner.login}/${r.name}`;
 }
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 // Repos worth showing: not forks, not archived, most recently pushed first.
 export function ownRepos(facts: GithubFacts) {
@@ -37,7 +37,7 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
         ? "Only forks or archived repos. Nothing public that is yours or your orgs'."
         : "No public repos.",
     );
-    return { score: clamp(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
+    return { score: toScore(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
   }
 
   const lastPush = Math.max(...own.map((r) => Date.parse(r.pushed_at)));
@@ -121,5 +121,5 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
       unseen.join(", "),
     );
 
-  return { score: clamp(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
+  return { score: toScore(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
 }

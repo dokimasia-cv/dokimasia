@@ -1,3 +1,4 @@
+import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
 import type { Resume } from "../resume/types";
@@ -17,8 +18,6 @@ const host = (u?: string) => {
     return "";
   }
 };
-
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 // Grades a portfolio page from the facts the Worker extracted. Base 50.
 export function gradeSite(f: SiteFacts, resume: Resume): Score {
@@ -123,5 +122,5 @@ export function gradeSite(f: SiteFacts, resume: Resume): Score {
   if (f.redirects > 1)
     add("redirects", -2, "Several redirects before the page loads.", `${f.redirects}`);
 
-  return { score: clamp(50 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
+  return { score: toScore(50 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
 }

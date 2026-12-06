@@ -12,6 +12,15 @@ export const STAGES: Record<Stage, string> = {
   experienced: "Experienced (8+ years)",
 };
 
+/** Stage keys in display order. */
+export const STAGE_KEYS = Object.keys(STAGES) as Stage[];
+
+/**
+ * Narrow an unknown value to a Stage.
+ * @param v - value from saved resume meta
+ */
+export const isStage = (v: unknown): v is Stage => STAGE_KEYS.includes(v as Stage);
+
 // Career changer is not detected; users pick it.
 export function detectStage(resume: Resume, now: number): Stage {
   const work = resume.work ?? [];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readLocal, writeLocal } from "@/lib/utils/storage";
 import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
 import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
@@ -10,22 +11,11 @@ import { contentKey } from "./original";
 
 const CURRENT = "dokimasia:current";
 
-function readCurrent(): string | null {
-  try {
-    return localStorage.getItem(CURRENT);
-  } catch {
-    return null;
-  }
-}
+/** Reads the id of the resume that was open last. */
+const readCurrent = () => readLocal(CURRENT);
 
-function writeCurrent(id: string | null) {
-  try {
-    if (id) localStorage.setItem(CURRENT, id);
-    else localStorage.removeItem(CURRENT);
-  } catch {
-    // Private mode: the library still works for this session.
-  }
-}
+/** Saves which resume is open, or clears it. */
+const writeCurrent = (id: string | null) => writeLocal(CURRENT, id);
 
 // Saved resumes in IndexedDB plus which one is open. Edits save after a short pause.
 export function useLibrary() {
