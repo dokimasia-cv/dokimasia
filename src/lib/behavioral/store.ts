@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/behavioral/store.ts
+ * @desc IndexedDB storage for behavioral stories and past answers, in its own database
+ *       so it does not share a version with the take-home attempts.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Level } from "./questions";
 import type { Story } from "./stories";
 
@@ -18,6 +27,10 @@ type Kind = { stories: Story; answers: Answer };
 const DB = "dokimasia-behavioral";
 let conn: Promise<IDBDatabase> | undefined;
 
+/**
+ * Open the behavioral database once and reuse the connection, resetting it when the browser closes it or the open fails.
+ * @returns the open database
+ */
 const open = (): Promise<IDBDatabase> => {
   conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
@@ -41,6 +54,13 @@ const open = (): Promise<IDBDatabase> => {
   return conn;
 };
 
+/**
+ * Run one request inside a transaction on a store and resolve with its result when the transaction completes.
+ * @param store - object store to use
+ * @param mode - transaction mode
+ * @param fn - builds the request from the store
+ * @returns the request's result
+ */
 const run = async <T>(
   store: keyof Kind,
   mode: IDBTransactionMode,
@@ -55,9 +75,24 @@ const run = async <T>(
   });
 };
 
+/**
+ * Read every record in a store.
+ * @param store - stories or answers
+ * @returns all records in the store
+ */
 export const listAll = <K extends keyof Kind>(store: K) =>
   run<Kind[K][]>(store, "readonly", (s) => s.getAll());
+/**
+ * Insert or replace a record by its id.
+ * @param store - stories or answers
+ * @param value - record to save
+ */
 export const putOne = <K extends keyof Kind>(store: K, value: Kind[K]) =>
   run(store, "readwrite", (s) => s.put(value));
+/**
+ * Delete a record by id.
+ * @param store - stories or answers
+ * @param id - id of the record to remove
+ */
 export const deleteOne = (store: keyof Kind, id: string) =>
   run(store, "readwrite", (s) => s.delete(id));

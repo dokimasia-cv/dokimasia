@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/job/job-picker.tsx
+ * @desc Choose a job to grade against: a listing from the bundled data, a pasted description or a
+ *       typed one, plus company details.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -39,6 +47,10 @@ const MODES = [
 ] as const;
 
 let cached: Promise<JobListing[]> | null = null;
+/**
+ * Fetch the bundled job listings once and keep the result.
+ * @returns a promise of the listings, empty if the fetch fails
+ */
 const loadListings = (): Promise<JobListing[]> => {
   cached ??= fetch(`${BASE_PATH}/data/listings.json`)
     .then((r) => (r.ok ? r.json() : []))
@@ -47,6 +59,10 @@ const loadListings = (): Promise<JobListing[]> => {
 };
 
 let companiesCached: Promise<Company[]> | null = null;
+/**
+ * Fetch the bundled company facts once and keep the result.
+ * @returns a promise of the companies, empty if the fetch fails
+ */
 const loadCompanies = (): Promise<Company[]> => {
   companiesCached ??= fetch(`${BASE_PATH}/data/companies.json`)
     .then((r) => (r.ok ? r.json() : []))
@@ -55,7 +71,12 @@ const loadCompanies = (): Promise<Company[]> => {
   return companiesCached;
 };
 
-// Copies the company facts matching uses into the saved job, so grading needs no lookup.
+/**
+ * Copy the company facts matching uses into the saved job, so grading needs no lookup.
+ * @param job - the job target
+ * @param companies - the known companies
+ * @returns the job with its company facts filled in
+ */
 const withCompany = (job: JobTarget, companies: Company[]): JobTarget => {
   const c = findCompany(companies, job.company);
   if (!c) return job;
@@ -67,6 +88,10 @@ const withCompany = (job: JobTarget, companies: Company[]): JobTarget => {
   };
 };
 
+/**
+ * Renders what is known about a company and how the resume's skills line up with it.
+ * @param props - the company and a function giving each skill's state
+ */
 const CompanyCard = ({
   company,
   state,
@@ -171,6 +196,11 @@ type Props = {
   opts: Omit<GradeOptions, "job">;
 };
 
+/**
+ * Renders the job picker: choose a listing, or enter a company, title and description by hand, and
+ * see how the resume fits. A clear button drops the job.
+ * @param props - the chosen job, change handler, the resume and the grading options
+ */
 export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
   const [listings, setListings] = useState<JobListing[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");

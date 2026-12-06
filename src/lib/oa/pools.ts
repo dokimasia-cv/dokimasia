@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/pools.ts
+ * @desc Shared rubric items, explain questions, traps and decision templates that every
+ *       practice brief builds on, plus the define helper that merges them in.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Brief, BriefSource, Decision, ExplainQuestion, RubricItem, Trap } from "./types";
 
 // Shared content. A brief adds its specifics on top of these.
@@ -598,7 +607,11 @@ export const TOPIC_DECISIONS: Record<Topic, Decision> = {
   },
 };
 
-// Merges the shared pools into a brief's own content.
+/**
+ * Merge the shared rubric, explain questions and chosen trap pools into a brief's own content.
+ * @param src - the brief as written, before pools are added
+ * @returns the complete Brief
+ */
 export const define = (src: BriefSource): Brief => {
   const { poolTraps = [], rubric = [], explain = [], ...rest } = src;
   return {

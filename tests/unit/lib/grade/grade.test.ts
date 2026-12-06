@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/grade/grade.test.ts
+ * @desc Overall grading: rule list, score result and the findings a resume produces under US options.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { grade, RULES } from "@/lib/grade";
 import type { GradeOptions, LayoutFacts } from "@/lib/grade/types";
@@ -12,6 +20,11 @@ const LAYOUT: LayoutFacts = {
   hasPhoto: false,
 };
 
+/**
+ * Build a plausible frontend engineer resume to grade.
+ * @param overrides - fields merged over the defaults
+ * @returns a Resume
+ */
 const base = (overrides: Partial<Resume> = {}): Resume => {
   return {
     basics: { name: "Jane Doe", email: "jane.doe@gmail.com", label: "Frontend Engineer" },
@@ -28,6 +41,11 @@ const base = (overrides: Partial<Resume> = {}): Resume => {
   };
 };
 
+/**
+ * List the ids of some findings.
+ * @param findings - findings to read
+ * @returns the ids
+ */
 const ids = (findings: { id: string }[]) => findings.map((f) => f.id);
 
 describe("professionalism", () => {

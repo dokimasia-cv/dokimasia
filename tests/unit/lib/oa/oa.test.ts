@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/oa/oa.test.ts
+ * @desc Online assessment practice: briefs, custom briefs, scoring, scope and the decision log.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { newAttempt } from "@/lib/oa/attempt";
 import { BRIEFS } from "@/lib/oa/briefs";

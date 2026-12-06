@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/types.ts
+ * @desc Types and constant lists for practice briefs, scope, decisions, rubric items and
+ *       saved attempts.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 export type Track = "frontend" | "backend" | "fullstack" | "data" | "mobile" | "devops" | "algo";
 export type Level = "intern" | "junior" | "mid" | "senior" | "any";
 export type Tier = "must" | "should" | "cut";

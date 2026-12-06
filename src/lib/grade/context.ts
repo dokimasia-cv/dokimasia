@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/context.ts
+ * @desc Builds the GradeContext every rule reads: the resume with markup stripped, the region
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume, Stage } from "../resume/types";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
@@ -31,13 +40,25 @@ export type GradeContext = {
   spell?: SpellCheck;
 };
 
-// Bold markers (**x**) are presentation; grading reads plain text.
+/**
+ * Strip bold markers (**x**) from every string in a resume, since they are presentation and
+ * grading reads plain text.
+ * @param resume - resume as the user wrote it
+ * @returns a deep copy with the markers removed
+ */
 const plain = (resume: Resume): Resume => {
   return JSON.parse(JSON.stringify(resume), (_, v) =>
     typeof v === "string" ? v.replace(/\*\*(.+?)\*\*/g, "$1") : v,
   );
 };
 
+/**
+ * Derive everything the rules need from a resume: the cleaned copy, region, stage, current
+ * month, prose views and skill lists.
+ * @param raw - resume as saved
+ * @param opts - grading options
+ * @returns the context handed to each rule
+ */
 export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
   const resume = plain(raw);
   const now = opts.now ?? new Date().getFullYear();

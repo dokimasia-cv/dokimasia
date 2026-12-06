@@ -1,3 +1,13 @@
+/**
+ * @file src/lib/jobs/match.ts
+ * @desc Scores how well a resume fits one job from 0 to 100: required and preferred
+ *       skills and certs, years, level and the company's stack, plus notes on degree,
+ *       location and company size that carry no points.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { CERT, resumeCerts, satisfies } from "../certs";
 import type { GradeContext } from "../grade/context";
 import { mentions, RELATED } from "../grade/skills";
@@ -12,19 +22,43 @@ const STACK_FULL = 5;
 // Below this many people a company tends to want someone who covers several areas (practitioner advice, not scored).
 const SMALL = 200;
 
+/**
+ * Split text into lowercase words of letters and digits.
+ * @param s - text, possibly missing
+ * @returns the words
+ */
 const words = (s?: string) =>
   (s ?? "")
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
-// True when `needle` appears in `hay` as a run of whole words.
+/**
+ * Check whether `needle` appears in `hay` as a run of whole words.
+ * @param hay - words to search
+ * @param needle - words to find
+ * @returns true when the run is found
+ */
 const has = (hay: string[], needle: string[]) =>
   needle.length > 0 && ` ${hay.join(" ")} `.includes(` ${needle.join(" ")} `);
 
+/**
+ * Build a finding with its delta rounded to one decimal.
+ * @param id - finding id
+ * @param delta - points gained
+ * @param message - text shown to the user
+ * @param evidence - supporting detail
+ * @returns the finding
+ */
 const f = (id: string, delta: number, message: string, evidence?: string): Finding => {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
 };
 
+/**
+ * Guess the candidate's seniority from years of experience.
+ * @param ctx - grading context, for student status
+ * @param years - years of experience
+ * @returns the level the experience reads as
+ */
 const candidateLevel = (ctx: GradeContext, years: number): Seniority => {
   if (ctx.stage === "student" && years < 1) return "intern";
   if (years < 2) return "junior";
@@ -33,9 +67,12 @@ const candidateLevel = (ctx: GradeContext, years: number): Seniority => {
   return "staff";
 };
 
-// Fit against one job, 0..100. Components a listing does not state are left out
-// and the rest are scaled up, so a listing with no years still scores out of 100.
-// Years since the earliest dated job: the same rough count a recruiter makes.
+/**
+ * Count years since the earliest dated job: the same rough count a recruiter makes.
+ * @param resume - the resume
+ * @param nowYear - current year
+ * @returns the years, or 0 when no job has a start date
+ */
 export const experienceYears = (resume: GradeContext["resume"], nowYear: number): number => {
   const starts = (resume.work ?? [])
     .map((w) => Number(w.startDate?.slice(0, 4)))
@@ -43,8 +80,12 @@ export const experienceYears = (resume: GradeContext["resume"], nowYear: number)
   return starts.length ? Math.max(0, nowYear - Math.min(...starts)) : 0;
 };
 
-// How much of a skill the resume shows: 1 in experience, 0.6 only in the skills list,
-// or part credit through a close relative (`via`), whichever is most.
+/**
+ * Say how much of a skill the resume shows: 1 in experience, 0.6 only in the skills list, or part credit through a close relative (`via`), whichever is most.
+ * @param ctx - grading context
+ * @param skill - the skill to look for
+ * @returns the credit, whether it is in the body text, and the related skill that earned it if any
+ */
 export const skillCredit = (
   ctx: GradeContext,
   skill: string,
@@ -63,6 +104,12 @@ export const skillCredit = (
   return best;
 };
 
+/**
+ * Score fit against one job, 0 to 100. Components a listing does not state are left out and the rest are scaled up, so a listing with no years still scores out of 100.
+ * @param ctx - grading context for the resume
+ * @param job - the job to match against
+ * @returns the score and a finding for each component
+ */
 export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
   const { req } = job;
   const parts: { weight: number; ratio: number; finding: (pts: number) => Finding }[] = [];

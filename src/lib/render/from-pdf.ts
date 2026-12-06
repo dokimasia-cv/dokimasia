@@ -1,3 +1,13 @@
+/**
+ * @file src/lib/render/from-pdf.ts
+ * @desc Builds a custom template that comes close to an uploaded PDF: page size, margins,
+ *       body size, font family, header alignment and spacing. Colours, borders, columns and
+ *       images do not carry over.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { type FontId, PRESETS, parseTemplate, type Template } from "@dokimasia/render";
 import { clamp } from "@/lib/utils/number";
 import type { PdfDoc, PdfItem } from "../pdf/types";
@@ -12,25 +22,52 @@ const SERIF =
   /times|serif|garamond|georgia|cambria|minion|palatino|baskerville|charter|book ?antiqua|libertin|caslon|^cm(r|bx|ti|csc|sl)\d|computer ?modern|lmroman/i;
 const MONO = /courier|mono|consol|menlo|inconsolata|fira ?code|cmtt|lmmono/i;
 
+/**
+ * Map a PDF font name to one of the three standard families: courier, times or helvetica.
+ * @param name - the font name, possibly with a subset prefix
+ * @returns the font id
+ */
 export const fontFamily = (name = ""): FontId => {
   const n = name.replace(/^[A-Z]{6}\+/, "");
   return MONO.test(n) ? "courier" : SERIF.test(n) ? "times" : "helvetica";
 };
 
+/**
+ * Round a number to the nearest half.
+ * @param v - the number
+ * @returns the rounded number
+ */
 const half = (v: number) => Math.round(v * 2) / 2;
 
-// The value that covers the most characters, so one big heading doesn't win.
+/**
+ * Find the value that covers the most characters, so one big heading does not win.
+ * @param items - text items
+ * @param key - reads the value to count from an item
+ * @returns the most common value, or undefined for no items
+ */
 const mode = <T>(items: PdfItem[], key: (i: PdfItem) => T): T | undefined => {
   const count = new Map<T, number>();
   for (const i of items) count.set(key(i), (count.get(key(i)) ?? 0) + i.str.length);
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
 };
 
+/**
+ * Read a quantile from a list of numbers.
+ * @param xs - the numbers
+ * @param q - the quantile from 0 to 1
+ * @returns the value at that quantile, or 0 for an empty list
+ */
 const quantile = (xs: number[], q: number): number => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.floor(q * s.length))] ?? 0;
 };
 
+/**
+ * Guess a template from an uploaded PDF. It is a starting point, not a copy, because only three standard font families exist.
+ * @param doc - the extracted PDF
+ * @param docType - whether the document is a resume or a CV
+ * @returns a custom template
+ */
 export const templateFromPdf = (doc: PdfDoc, docType: DocType): Template => {
   const base = docType === "cv" ? PRESETS.cv : PRESETS.classic;
   const items = doc.items.filter((i) => i.str.trim());

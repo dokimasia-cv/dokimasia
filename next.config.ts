@@ -1,3 +1,11 @@
+/**
+ * @file next.config.ts
+ * @desc Next.js config: static export for GitHub Pages under an optional base path, with MDX
+ *       pages and next-intl.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";

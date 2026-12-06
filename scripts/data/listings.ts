@@ -1,7 +1,14 @@
-// Snapshot engineering listings from public job-board APIs into public/data/listings.json,
-// and each company's stack (skills named across all its engineering posts) into
-// scripts/data/cache/stacks.json for companies.ts. Keyless read endpoints meant for career pages.
-// Run: bun run data:listings && bun run data:companies
+/**
+ * @file scripts/data/listings.ts
+ * @desc Snapshots engineering listings from public job-board APIs into
+ *       public/data/listings.json, and each company's stack (skills named across all its
+ *       engineering posts) into scripts/data/cache/stacks.json for companies.ts. The
+ *       endpoints are keyless reads meant for career pages. Run: bun run data:listings &&
+ *       bun run data:companies
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extractRequirements, htmlToText } from "../../src/lib/jobs/extract";
 import type { JobListing } from "../../src/lib/jobs/types";
@@ -105,6 +112,11 @@ const NOT_ENG =
 const PER_COMPANY = 12;
 const fetchedAt = new Date().toISOString().slice(0, 10);
 
+/**
+ * Choose up to PER_COMPANY engineering posts from one board, deduplicated by title and spread across levels: one junior-ish, one mid, one senior when available.
+ * @param jobs - every post on the board
+ * @returns the chosen posts
+ */
 const pick = <T extends { title: string }>(jobs: T[]): T[] => {
   const seen = new Set<string>();
   const eng = jobs.filter((j) => {
@@ -125,8 +137,12 @@ const pick = <T extends { title: string }>(jobs: T[]): T[] => {
   return out.slice(0, PER_COMPANY);
 };
 
-// The description is read for requirements and then dropped: the page never
-// shows it, and it was 94% of the file. Links must be plain https.
+/**
+ * Build a stored listing from a board post. The description is read for requirements and then dropped, since the page never shows it and it was 94% of the file. Links must be plain https.
+ * @param base - the post's fields except requirements and text
+ * @param text - the description as plain text
+ * @returns the listing with a safe URL and extracted requirements
+ */
 const listing = (base: Omit<JobListing, "req" | "text">, text: string): JobListing => {
   return {
     ...base,
@@ -138,6 +154,11 @@ const listing = (base: Omit<JobListing, "req" | "text">, text: string): JobListi
 const out: JobListing[] = [];
 // Company name -> skill -> number of engineering posts naming it.
 const stacks = new Map<string, { posts: number; skills: Map<string, number> }>();
+/**
+ * Tally which skills a company's engineering posts name and record the result in the stacks map. The company's own product is not counted as part of its stack.
+ * @param company - display name of the company
+ * @param jobs - its posts with plain-text descriptions
+ */
 const count = (company: string, jobs: { title: string; text: string }[]) => {
   const eng = jobs.filter((j) => ENG.test(j.title) && !NOT_ENG.test(j.title));
   const entry = { posts: eng.length, skills: new Map<string, number>() };

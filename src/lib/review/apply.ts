@@ -1,10 +1,23 @@
+/**
+ * @file src/lib/review/apply.ts
+ * @desc Applies an AI-suggested rewrite to every matching summary, description or highlight
+ *       in a resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume, Work } from "../resume/types";
 
 const CONTROL =
   // biome-ignore lint/suspicious/noControlCharactersInRegex: this pattern exists to strip control and invisible characters.
   /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g;
 
-// Same normalising the Worker applies before matching.
+/**
+ * Normalise text the same way the Worker does before matching: strip control characters, unify dashes and quotes, collapse whitespace.
+ * @param s - text to normalise
+ * @returns the normalised text
+ */
 export const norm = (s: string): string => {
   return s
     .replace(CONTROL, "")
@@ -15,7 +28,13 @@ export const norm = (s: string): string => {
     .trim();
 };
 
-// Replaces every summary, description or highlight equal to `original`.
+/**
+ * Replace every summary, description or highlight equal to the original, ignoring normalisation differences.
+ * @param resume - the resume to edit
+ * @param original - the text to replace
+ * @param rewrite - the replacement
+ * @returns the new resume and how many places changed
+ */
 export const applyRewrite = (
   resume: Resume,
   original: string,

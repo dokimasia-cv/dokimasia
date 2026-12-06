@@ -1,3 +1,11 @@
+/**
+ * @file src/app/[locale]/(articles)/sources/page.tsx
+ * @desc The /sources article: the peer-reviewed hiring studies behind the grader's weights,
+ *       grouped by the topic of the first rule each one backs.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { setRequestLocale } from "next-intl/server";
 import { GROUPS } from "@/components/features/grade/rules";
 import { ArticleTitle } from "@/components/layout/article";
@@ -15,7 +23,10 @@ export const metadata = pageMeta(ROUTES.sources);
 const groupOf = new Map(RULES.map((r) => [r.meta.id, r.meta.group]));
 const titleOf = new Map(RULES.map((r) => [r.meta.id, r.meta.title]));
 
-// File each study under the topic of the first rule it backs.
+/**
+ * Group the studies under the topic of the first rule each one backs, newest first, leaving out topics with no studies.
+ * @returns tuples of group id, label and its studies
+ */
 const byGroup = (): [RuleGroup, string, Study[]][] => {
   return GROUPS.map(
     ([g, label]) =>
@@ -47,6 +58,10 @@ const LD = {
   })),
 };
 
+/**
+ * The research sources article page, with CollectionPage JSON-LD for search engines.
+ * @param props - <PageProps> for /[locale]/sources, read for the locale
+ */
 const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
   setRequestLocale((await params).locale);
   const groups = byGroup();

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/sessionize.ts
+ * @desc Take-home brief: sessionising web access logs and computing session analytics
+ *       with a distributed data framework.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const sessionize = define({

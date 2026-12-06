@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/grade/rules/certs.ts
+ * @desc Rules for certifications: lapsed, undated, in progress or buried below the fold.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { CERT, expiresAt, resumeCerts } from "../../certs";
 import { SECTIONS } from "../../resume/types";
 import { W } from "../weights";
@@ -31,6 +39,11 @@ const IN_PLACE = new Set([
   "finra-series-65",
   "finra-series-66",
 ]);
+/**
+ * Convert a YYYY-MM string to a month count.
+ * @param ym - date as YYYY-MM
+ * @returns year * 12 + month, with January as 0
+ */
 const month = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
 
 export const certRules = [

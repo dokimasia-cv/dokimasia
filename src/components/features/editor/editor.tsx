@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/editor.tsx
+ * @desc The edit tab: the resume form, the PDF preview, fixes, template settings and undo, wired
+ *       together.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import {
@@ -50,6 +58,11 @@ type Props = {
   unedited?: boolean;
 };
 
+/**
+ * Count the words in the parts of a resume that print, for the page estimate.
+ * @param r - the resume
+ * @returns the word count
+ */
 const words = (r: Resume): number => {
   const parts: (string | undefined)[] = [r.basics.label, r.basics.summary];
   for (const w of r.work ?? [])
@@ -67,7 +80,11 @@ const words = (r: Resume): number => {
 const VIEWS = ["form", "preview"] as const;
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
-// Loaded only on the edit tab, so react-pdf stays out of the grader bundle.
+/**
+ * Renders the edit tab. Loaded only there, so react-pdf stays out of the grader bundle.
+ * @param props - the resume, change handler, optional grade, region, document type and the uploaded
+ *   original
+ */
 const Editor = ({
   resume: saved,
   onChange,

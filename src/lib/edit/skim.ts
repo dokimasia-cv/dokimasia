@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/edit/skim.ts
+ * @desc Models what a recruiter takes in on a first skim of a resume and what that skim
+ *       skips.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { showRange } from "../render/dates";
 import type { Resume } from "../resume/types";
 
@@ -12,6 +21,11 @@ export type Skim = {
   gaps: string[];
 };
 
+/**
+ * Work out what a recruiter sees on a first skim: the name, the two latest roles with dates, and education. It also counts what the skim skips and lists gaps in what it would need.
+ * @param r - the resume
+ * @returns the skim summary
+ */
 export const skim = (r: Resume): Skim => {
   const work = r.work ?? [];
   const roles = work.slice(0, 2).map((w) => ({

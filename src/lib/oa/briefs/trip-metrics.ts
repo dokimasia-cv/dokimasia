@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/trip-metrics.ts
+ * @desc Practice brief: a freeform task that turns open city taxi and ride-hail trip data
+ *       into planning metrics for a journey.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const tripMetrics = define({

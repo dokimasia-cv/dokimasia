@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/parse/ats-view.test.ts
+ * @desc ATS reading order marks lines the parsed resume never got as dropped.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { readingOrder } from "@/lib/parse/ats-view";
 import { textToDoc } from "@/lib/parse/text";

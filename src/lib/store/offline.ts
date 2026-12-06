@@ -1,7 +1,17 @@
+/**
+ * @file src/lib/store/offline.ts
+ * @desc Registers the service worker so repeat visits load from cache and the app works
+ *       offline.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { BASE_PATH } from "@/const/site";
 
-// Registers public/sw.js so repeat visits load from cache and the app works
-// offline. Production only: in dev a cache would hide edits.
+/**
+ * Register public/sw.js so repeat visits load from cache and the app works offline. Production only, because in dev a cache would hide edits.
+ */
 export const registerOffline = () => {
   if (
     process.env.NODE_ENV !== "production" ||

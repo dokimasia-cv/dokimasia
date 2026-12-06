@@ -1,6 +1,13 @@
-// Build-time only (reads the rule sources): which W entries each rule can award.
-// A rule's findings can use several weights (photo-rule gives photo-avoid or photo-expected),
-// so this reads the W references inside each rule() call instead of matching names.
+/**
+ * @file src/lib/grade/points.ts
+ * @desc Build-time only. Reads the rule sources to list which weights each rule can award. A
+
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { W } from "./weights";
@@ -8,6 +15,11 @@ import { W } from "./weights";
 type Key = keyof typeof W;
 const DIR = join(process.cwd(), "src/lib/grade/rules");
 
+/**
+ * Read the rule sources and list, for each rule id, the weights it references and what they
+ * award.
+ * @returns a map from rule id to its weight keys and point values
+ */
 export const pointsByRule = (): Map<string, { key: Key; points: number }[]> => {
   const out = new Map<string, { key: Key; points: number }[]>();
   for (const file of readdirSync(DIR).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {

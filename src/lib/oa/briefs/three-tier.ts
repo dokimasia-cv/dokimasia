@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/three-tier.ts
+ * @desc Take-home brief: infrastructure code that deploys a web, API and database
+ *       application to a public cloud account.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const threeTier = define({

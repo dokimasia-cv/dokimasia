@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/dates.ts
+ * @desc Rules for dates: format, order, future dates, chronology, overlaps, multiple current
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { plural } from "@/lib/utils/text";
 import type { GradeContext } from "../context";
 import { monthIndex } from "../text";
@@ -21,6 +30,12 @@ type Dated = {
   end?: string;
 };
 
+/**
+ * Flatten work, education and other dated entries into one list with their labels and date
+ * ranges.
+ * @param c - grade context
+ * @returns the dated entries in resume order
+ */
 export const datedEntries = (c: GradeContext): Dated[] => {
   const r = c.resume;
   const out: Dated[] = [];

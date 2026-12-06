@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/path.ts
+ * @desc Works out what stands between each score and its best, from the lost points in the
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { DocType } from "../resume/types";
 import type { Finding, GradeResult, ScoreKey } from "./types";
 import { BASE } from "./types";
@@ -19,7 +28,13 @@ export type Path = { key: ScoreKey; score: number; target: number; steps: Step[]
 
 type Win = { id: string; max: number; how: string };
 
-// Unscaled best value of every win, and how to earn it.
+/**
+ * List the unscaled best value of every win a score can earn and how to earn it.
+ * @param key - which score
+ * @param r - grade result
+ * @param docType - resume or cv
+ * @returns the wins, empty for scores that have none
+ */
 const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
   if (key === "professionalism")
     return [
@@ -86,8 +101,21 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
   return [];
 };
 
+/**
+ * Round to one decimal place.
+ * @param n - number to round
+ * @returns the rounded number
+ */
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/**
+ * Work out what stands between each score and its best: the lines that cost points and the
+ * wins not yet earned in full. Read off the findings, so it always agrees with them. LARP
+ * counts up, so its target is 0 and its lost points are the positive lines.
+ * @param r - grade result
+ * @param docType - resume or cv
+ * @returns one path per score present, steps sorted by gain, empty when the score is already at its target
+ */
 export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
   const keys: ScoreKey[] = ["ats", "professionalism", "personality", "hirability", "larp"];
   return keys.flatMap((key) => {

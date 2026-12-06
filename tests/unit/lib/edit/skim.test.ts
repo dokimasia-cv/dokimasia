@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/edit/skim.test.ts
+ * @desc The skim view keeps the two latest roles and names what is missing.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { skim } from "@/lib/edit/skim";
 

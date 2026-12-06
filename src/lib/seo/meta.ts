@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/seo/meta.ts
+ * @desc Page metadata for the site: the table of fixed routes with their titles and
+ *       descriptions, canonical URLs, social cards and JSON-LD.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Metadata } from "next";
 
 import { NAME, SITE } from "@/const/site";
@@ -73,7 +82,11 @@ export const ROUTES = {
   },
 } satisfies Record<string, Route>;
 
-// Pages live under the locale; with one locale every canonical is the default one.
+/**
+ * Build a page's canonical URL. Pages live under the locale, and with one locale every canonical is the default one.
+ * @param path - the route path, without a leading slash and ending in a slash
+ * @returns the absolute URL
+ */
 export const url = (path: string) => `${SITE}/${routing.defaultLocale}/${path}`;
 
 // The share image made by src/app/opengraph-image.tsx (postbuild gives it the .png name).
@@ -85,6 +98,11 @@ const IMAGE = {
   alt: "Dokimasia: grade, fix and export your resume in your browser",
 };
 
+/**
+ * Build the Next.js metadata for a page, with canonical URL, Open Graph and Twitter card. The share image is repeated here because a page's own openGraph replaces the layout's whole.
+ * @param r - the route's path, title and description
+ * @returns the metadata object
+ */
 export const pageMeta = (r: Pick<Route, "path" | "title" | "description">): Metadata => {
   const canonical = url(r.path);
   return {
@@ -108,7 +126,11 @@ export const pageMeta = (r: Pick<Route, "path" | "title" | "description">): Meta
   };
 };
 
-// Next's JSON-LD guide: escape "<" so a string can never close the script tag.
+/**
+ * Serialise structured data for a script tag. Following Next's JSON-LD guide, it escapes the less-than sign so a string can never close the script tag.
+ * @param data - the schema.org fields, without @context
+ * @returns the JSON text
+ */
 export const jsonLd = (data: object) =>
   JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c");
 

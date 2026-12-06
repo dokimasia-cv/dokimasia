@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/template-panel.tsx
+ * @desc The template controls: fonts, spacing and layout choices that turn the current template
+ *       into a custom one.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { type FONTS, parseTemplate, type Template } from "@dokimasia/render";
@@ -19,9 +27,12 @@ const FONT_NAMES: Record<keyof typeof FONTS, string> = {
   courier: "Courier (mono)",
 };
 
-// Tunes the current template into a custom one. Every change is checked by
-// parseTemplate, the same check an imported file gets, so the form can't store
-// a template the renderer or another device would refuse.
+/**
+ * Renders the template controls. Every change is checked by parseTemplate, the same check an
+ * imported file gets, so the form cannot store a template the renderer or another device would
+ * refuse.
+ * @param props - the template, document type, the uploaded original and the change handler
+ */
 export const TemplatePanel = ({ template: t, docType, original, onChange }: Props) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

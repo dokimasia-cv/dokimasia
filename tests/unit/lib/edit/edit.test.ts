@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/edit/edit.test.ts
+ * @desc Resume editing helpers: date reading, automatic fixes, bullet hints, paths, contact validation and verb swaps.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { readDate } from "@/lib/edit/dates";
 import { echoOf } from "@/lib/edit/echo";
@@ -9,6 +17,13 @@ import { swapOpener } from "@/lib/edit/verbs";
 import type { Resume } from "@/lib/resume/types";
 import { getAt, mapStrings, setAt } from "@/lib/resume/walk";
 
+/**
+ * Run one automatic fix on a resume, optionally limited to some paths.
+ * @param id - fix id
+ * @param r - resume to fix
+ * @param only - paths the fix may touch
+ * @returns the fix result
+ */
 const run = (id: string, r: Resume, only?: string[]) => getFix(id)!.run(r, only);
 
 describe("readDate", () => {

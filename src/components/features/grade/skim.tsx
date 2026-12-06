@@ -1,8 +1,17 @@
+/**
+ * @file src/components/features/grade/skim.tsx
+ * @desc The skim view: the resume as a first skim sees it.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { skim } from "@/lib/edit/skim";
 import type { Resume } from "@/lib/resume/types";
 
-// The resume as a first skim sees it: the parts eye-tracking says get read, and a
-// count of what gets passed over.
+/**
+ * Renders the parts eye-tracking says get read, and a count of what gets passed over.
+ * @param props - the resume
+ */
 export const SkimView = ({ resume }: { resume: Resume }) => {
   const s = skim(resume);
   const passed = [

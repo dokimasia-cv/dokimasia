@@ -1,6 +1,12 @@
-// Builds public/data/companies.json in JSON Resume's company-schema shape from
-// Wikidata (CC0, keyless) plus the stacks listings.ts counted from job posts.
-// Run after listings.ts: bun run data:companies
+/**
+ * @file scripts/data/companies.ts
+ * @desc Builds public/data/companies.json in JSON Resume's company-schema shape from
+ *       Wikidata (CC0, keyless) plus the stacks listings.ts counted from job posts. Run
+ *       after listings.ts: bun run data:companies
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { type Row, stackOnly, toCompany } from "../../src/lib/jobs/company-build";
 
@@ -57,8 +63,18 @@ const NAMED: [string | null, string, string[]][] = [
   ["Q689141", "Spotify", []],
 ];
 
+/**
+ * Wait before the next request so Wikidata is not hammered.
+ * @param ms - milliseconds to wait
+ * @returns a promise that resolves after the wait
+ */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type Sparql = { results: { bindings: Record<string, { value: string }>[] } };
+/**
+ * GET a Wikidata query URL and parse the result, retrying up to four times with a growing delay.
+ * @param url - the full query URL
+ * @returns the parsed SPARQL result; throws when every attempt fails
+ */
 const json = async (url: string): Promise<Sparql> => {
   for (let i = 0; i < 4; i++) {
     const res = await fetch(url, { headers: UA });
@@ -67,6 +83,11 @@ const json = async (url: string): Promise<Sparql> => {
   }
   throw new Error(`failed: ${url.slice(0, 120)}`);
 };
+/**
+ * Run a SPARQL query against the Wikidata endpoint.
+ * @param q - the SPARQL text
+ * @returns the parsed SPARQL result
+ */
 const sparql = (q: string) =>
   json(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`);
 

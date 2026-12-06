@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/behavioral/practice.tsx
+ * @desc The behavioral interview tab: practice questions by level and theme, past answers, and a
+ *       story library with coverage per theme.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -38,9 +46,22 @@ import { cx } from "@/lib/utils/cx";
 
 const VIEWS = ["practice", "stories"] as const;
 type View = (typeof VIEWS)[number];
+/**
+ * Look up a question source by id.
+ * @param id - source id from a question
+ * @returns the matching source, or undefined when none matches
+ */
 const sourceOf = (id: string) => SOURCES.find((s) => s.id === id);
+/**
+ * Format a number of seconds as m:ss for the answer timer.
+ * @param s - elapsed seconds
+ * @returns the time as text, with seconds zero-padded
+ */
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+/**
+ * Renders the behavioral tab with a switch between practice, past answers and the story library.
+ */
 export const Behavioral = () => {
   const data = useBehavioral();
   const [view, setView] = useState<View>("practice");
@@ -69,6 +90,11 @@ export const Behavioral = () => {
 
 type Data = ReturnType<typeof useBehavioral>;
 
+/**
+ * Renders the practice view: a question picker filtered by level and theme, a timed answer box and
+ * the past answers for that question.
+ * @param props - the saved behavioral data
+ */
 const Practice = ({ data }: { data: Data }) => {
   const [level, setLevel] = useState<Level>("mid");
   const [theme, setTheme] = useState<ThemeId | "any">("any");
@@ -309,6 +335,10 @@ const Practice = ({ data }: { data: Data }) => {
   );
 };
 
+/**
+ * Renders a panel counting how many saved stories cover each interview theme, so gaps show up.
+ * @param props - the saved stories
+ */
 const Coverage = ({ stories }: { stories: Story[] }) => {
   return (
     <Panel title="story coverage" aside={stories.length || undefined}>
@@ -331,6 +361,11 @@ const Coverage = ({ stories }: { stories: Story[] }) => {
   );
 };
 
+/**
+ * Renders the story library: saved stories, ideas drawn from the current resume, and the form to
+ * add, edit or delete a story.
+ * @param props - the saved behavioral data
+ */
 const Stories = ({ data }: { data: Data }) => {
   const lib = useLibrary();
   const resume = lib.current?.resume;

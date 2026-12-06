@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/oa/stages-late.tsx
+ * @desc The later take-home steps: build, review and explain, plus the decision log export.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { ScoreLine } from "@/components/features/grade/score-line";
@@ -23,13 +30,21 @@ import { RepoCheck } from "./repo-check";
 import { Cards, type StageProps } from "./stages";
 import { Planner } from "./timer";
 
-// Saves the decision log as Markdown and returns the file name for the toast.
+/**
+ * Save the decision log as Markdown and return the file name for the toast.
+ * @param props - the brief and the attempt
+ * @returns the name of the saved file
+ */
 export const exportLog = ({ brief, attempt }: Pick<StageProps, "brief" | "attempt">): string => {
   const name = `${slug(brief.title)}_decision_log.md`;
   download(new Blob([decisionLog(brief, attempt)], { type: "text/markdown" }), name);
   return name;
 };
 
+/**
+ * Renders the button that exports the decision log.
+ * @param props - the brief, the attempt and a class name
+ */
 const ExportButton = ({
   brief,
   attempt,
@@ -43,6 +58,10 @@ const ExportButton = ({
   );
 };
 
+/**
+ * Renders the build step: the plan, the musts and the checks before sending.
+ * @param props - the brief, the attempt and the update function
+ */
 export const BuildStage = ({ brief, attempt, update }: StageProps) => {
   const musts = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "must");
   const shoulds = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "should");
@@ -111,6 +130,11 @@ export const BuildStage = ({ brief, attempt, update }: StageProps) => {
   );
 };
 
+/**
+ * Renders the review step: what the reviewers judge, readiness, the self-review checklist and traps
+ * on the brief.
+ * @param props - the brief, the attempt and the update function
+ */
 export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
   const score = readiness(brief.rubric, attempt.rubric);
   const open = gaps(brief.rubric, attempt.rubric);
@@ -233,6 +257,10 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
 const MIN_ANSWER = 40;
 const BLANK: ExplainAnswer = { answer: "", revealed: false };
 
+/**
+ * Renders one follow-up question with a box for the answer and a reveal once it is committed.
+ * @param props - the question, its position, the answer and the change function
+ */
 const ExplainCard = ({
   q,
   index,
@@ -287,6 +315,10 @@ const ExplainCard = ({
   );
 };
 
+/**
+ * Renders the explain step: the follow-up questions a reviewer may ask about the submission.
+ * @param props - the brief, the attempt and the update function
+ */
 export const ExplainStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <Cards

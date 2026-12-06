@@ -1,5 +1,12 @@
-// JSON Resume's writing guides (jsonresume.org/guides, MIT), by the rule group they cover.
-// Linked, not copied. They cite no studies, so they never set a weight.
+/**
+ * @file src/data/guides.ts
+ * @desc JSON Resume's writing guides (jsonresume.org/guides, MIT) by the rule group they
+ *       cover. The guides are linked, not copied. They cite no studies, so they never set a
+ *       weight.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import type { RuleGroup } from "@/lib/grade/rules";
 
 export type Guide = { slug: string; title: string };
@@ -39,4 +46,9 @@ export const GUIDES: Partial<Record<RuleGroup, Guide[]>> = {
   ],
 };
 
+/**
+ * Link to a guide on jsonresume.org.
+ * @param g - the guide
+ * @returns the guide's full URL
+ */
 export const guideUrl = (g: Guide) => `https://jsonresume.org/guides/${g.slug}`;

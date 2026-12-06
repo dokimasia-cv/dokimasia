@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/share/link.test.ts
+ * @desc Share links round trip a resume and reject bad links.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { SAMPLE_RESUME } from "@/data/sample-resume";
 import { decodeShare, encodeShare } from "@/lib/share/link";

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/portfolio/types.ts
+ * @desc Shapes for what the proxy Worker returns about a portfolio page and what GitHub
+ *       returns about a user and their repos.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 /** Open Graph fields the Worker reads and the page keeps (`og:<key>`). */
 export const OG_KEYS = ["title", "description", "image", "url", "type", "site_name"] as const;
 

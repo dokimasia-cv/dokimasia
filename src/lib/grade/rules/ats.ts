@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/ats.ts
+ * @desc Rules for what an applicant tracking system chokes on: image-only PDFs, columns, margin
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { maxPages } from "../region";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";

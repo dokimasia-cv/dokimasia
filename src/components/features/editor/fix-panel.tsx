@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/fix-panel.tsx
+ * @desc The fix panel: lists every mechanical fix that would change something, with before and
+ *       after, and applies the ticked ones.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useDeferredValue, useMemo, useRef, useState } from "react";
@@ -9,7 +17,12 @@ import { cx } from "@/lib/utils/cx";
 
 const SHOWN = 4;
 
-// Splits a before/after pair into the shared start, the part that differs and the shared end.
+/**
+ * Split a before and after pair into the shared start, the part that differs and the shared end.
+ * @param a - the text before
+ * @param b - the text after
+ * @returns the shared prefix, the two differing middles and the shared suffix
+ */
 const split = (a: string, b: string): { pre: string; a: string; b: string; post: string } => {
   let p = 0;
   while (p < a.length && p < b.length && a[p] === b[p]) p++;
@@ -23,6 +36,10 @@ const split = (a: string, b: string): { pre: string; a: string; b: string; post:
   };
 };
 
+/**
+ * Renders one change as a removed line and an added line, with the differing part marked.
+ * @param props - the change to show
+ */
 const Diff = ({ change }: { change: Change }) => {
   const d = split(change.before, change.after);
   return (
@@ -60,8 +77,11 @@ const Diff = ({ change }: { change: Change }) => {
   );
 };
 
-// Lists every mechanical fix that would change something, with before and after, and applies the ticked ones.
-// Nothing here writes new content: the fixes only change form (dates, casing, punctuation, order, links).
+/**
+ * Renders the fix dialog. Nothing here writes new content: the fixes only change form (dates,
+ * casing, punctuation, order, links).
+ * @param props - the resume and the handler that receives the fixed resume and the count applied
+ */
 export const FixPanel = ({
   resume,
   onApply,

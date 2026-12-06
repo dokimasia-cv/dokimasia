@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/grade/rules.tsx
+ * @desc The "how we grade" disclosure listing every grading rule by topic.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { LINK_QUIET } from "@/components/ui";
 import { cite, studiesFor } from "@/data/studies";
 import { Link } from "@/i18n/navigation";
@@ -20,6 +27,10 @@ export const GROUPS: [RuleGroup, string][] = [
   ["honesty", "honesty"],
 ];
 
+/**
+ * Renders a disclosure with every rule grouped by topic, so a reader can find everything about
+ * dates in one place.
+ */
 export const HowWeGrade = () => {
   return (
     <details>

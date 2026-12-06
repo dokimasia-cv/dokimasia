@@ -1,24 +1,54 @@
+/**
+ * @file src/lib/oa/score.ts
+ * @desc Scoring helpers for practice attempts: rubric readiness, scope totals against the
+ *       time budget, and session progress.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Brief, RubricItem, ScopeChoice, ScopeItem, Tier } from "./types";
 
-// Share of rubric weight ticked, 0 to 100.
+/**
+ * Work out how much of the rubric weight the user has ticked.
+ * @param rubric - rubric items with weights
+ * @param ticks - ticked state by item id
+ * @returns a percentage from 0 to 100
+ */
 export const readiness = (rubric: RubricItem[], ticks: Record<string, boolean>): number => {
   const total = rubric.reduce((s, r) => s + r.weight, 0);
   if (!total) return 0;
   return Math.round((rubric.reduce((s, r) => s + (ticks[r.id] ? r.weight : 0), 0) / total) * 100);
 };
 
-// Unticked rubric items, heaviest first.
+/**
+ * List the rubric items still unticked, heaviest first.
+ * @param rubric - rubric items with weights
+ * @param ticks - ticked state by item id
+ * @returns the open items
+ */
 export const gaps = (rubric: RubricItem[], ticks: Record<string, boolean>): RubricItem[] => {
   return rubric.filter((r) => !ticks[r.id]).sort((a, b) => b.weight - a.weight);
 };
 
 export type ScopeTotals = Record<Tier, number> & { unsorted: number; budget: number; over: number };
 
-// Working hours in a limit: all of it for short tests, about 6 focused hours a day for multi-day ones.
+/**
+ * Convert a time limit to working hours: all of it for short tests, about 6 focused hours a day for multi-day ones.
+ * @param minutes - the limit in minutes
+ * @returns working hours
+ */
 export const budgetHours = (minutes: number): number => {
   return minutes <= 720 ? minutes / 60 : Math.round((minutes / 1440) * 6);
 };
 
+/**
+ * Add up scope hours per tier and compare the must tier with the budget.
+ * @param items - the brief's scope items
+ * @param choices - the user's tier per item id
+ * @param minutes - the time limit in minutes
+ * @returns hours per tier, the budget and the overrun
+ */
 export const scopeTotals = (
   items: ScopeItem[],
   choices: Record<string, ScopeChoice>,
@@ -39,7 +69,12 @@ export const scopeTotals = (
 
 export type ScopeDiff = { item: ScopeItem; yours: Tier; ours: Tier };
 
-// Items where the user's tier differs from ours, largest effort first.
+/**
+ * Find items where the user's tier differs from the reference tier, largest effort first.
+ * @param items - the brief's scope items
+ * @param choices - the user's tier per item id
+ * @returns one entry per disagreement
+ */
 export const scopeDiff = (
   items: ScopeItem[],
   choices: Record<string, ScopeChoice>,
@@ -53,10 +88,21 @@ export const scopeDiff = (
 };
 
 export const MIN_JUSTIFICATION = 80;
+/**
+ * Decide whether the reference answer may be shown: a pick and a long enough justification are required.
+ * @param pick - the chosen option id
+ * @param why - the user's written reason
+ * @returns true when the answer can be revealed
+ */
 export const canReveal = (pick: string | undefined, why: string) =>
   Boolean(pick) && why.trim().length >= MIN_JUSTIFICATION;
 
-// Rough progress through a session, 0 to 1, for the attempt list.
+/**
+ * Estimate how far through a session the user is, for the attempt list.
+ * @param brief - the brief being practised
+ * @param a - the parts of the attempt that track progress
+ * @returns a fraction from 0 to 1
+ */
 export const progress = (
   brief: Brief,
   a: {

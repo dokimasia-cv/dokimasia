@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/letter/letter.test.ts
+ * @desc Cover letter drafting and grading against a made-up resume and job.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import type { JobTarget } from "@/lib/jobs/types";
 import { draftLetter } from "@/lib/letter/draft";
@@ -25,6 +33,11 @@ const JOB: JobTarget = {
   company: "Acme",
   req: { required: ["TypeScript", "PostgreSQL", "Kubernetes"], preferred: [] },
 };
+/**
+ * List the ids of a letter score's findings.
+ * @param s - a letter score
+ * @returns finding ids
+ */
 const ids = (s: { findings: { id: string }[] }) => s.findings.map((f) => f.id);
 
 describe("draft", () => {

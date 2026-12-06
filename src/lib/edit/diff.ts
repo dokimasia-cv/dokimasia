@@ -1,9 +1,22 @@
+/**
+ * @file src/lib/edit/diff.ts
+ * @desc Line diff for showing what an edit changed in a resume, and a comparison of two
+ *       grades that lists the findings gained and lost per score.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { GradeResult, ScoreKey } from "../grade";
 
 export type DiffLine = { op: "same" | "add" | "del"; text: string };
 
-// Line diff by longest common subsequence. Resumes are a few hundred lines, so the
-// quadratic table is fine.
+/**
+ * Diff two lists of lines by longest common subsequence. Resumes are a few hundred lines, so the quadratic table is fine.
+ * @param a - the lines before
+ * @param b - the lines after
+ * @returns every line marked as same, added or deleted
+ */
 export const lineDiff = (a: string[], b: string[]): DiffLine[] => {
   const n = a.length;
   const m = b.length;
@@ -34,9 +47,19 @@ export type ScoreChange = {
 };
 
 const KEYS: Key[] = ["professionalism", "personality", "hirability", "larp"];
+/**
+ * Identify a finding by its id and message so the same finding in two grades matches.
+ * @param f - the finding
+ * @returns a comparison key
+ */
 const sig = (f: { id: string; message: string }) => `${f.id}\u0000${f.message}`;
 
-// Per score: the two numbers, and the findings only one side has.
+/**
+ * Compare two grades score by score, giving the before and after numbers and the findings only one side has. The "capped" finding is ignored.
+ * @param a - the earlier grade
+ * @param b - the later grade
+ * @returns one change per score
+ */
 export const compareGrades = (a: GradeResult, b: GradeResult): ScoreChange[] => {
   return KEYS.map((key) => {
     const x = a[key].findings.filter((f) => f.id !== "capped");

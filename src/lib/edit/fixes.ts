@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/edit/fixes.ts
+ * @desc The one-click resume fixes (dates, casing, hidden characters, sorting,
+ *       duplicates) and the functions that run them and preview their changes.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { canonicalSkill, fixCasing } from "../grade/casing";
 import { isTitleCase } from "../grade/rules/consistency";
 import { monthIndex } from "../grade/text";
@@ -30,15 +39,48 @@ export type Fix = {
   run: (resume: Resume, only?: readonly string[]) => FixResult;
 };
 
+/**
+ * Check whether a path falls inside the paths a fix is limited to.
+ * @param path - field path
+ * @param only - paths to limit to, or undefined for the whole resume
+ * @returns true when the fix may touch the path
+ */
 const within = (path: string, only?: readonly string[]) =>
   !only || only.some((o) => path === o || path.startsWith(`${o}[`) || path.startsWith(`${o}.`));
+/**
+ * Check whether a path is a highlights bullet.
+ * @param path - field path
+ * @returns true for a bullet
+ */
 const isBullet = (path: string) => /\.highlights\[\d+\]$/.test(path);
+/**
+ * Check whether a path is a bullet, summary or description.
+ * @param path - field path
+ * @returns true for free-text prose
+ */
 const isProse = (path: string) =>
   isBullet(path) || /(?:^basics|\])\.(?:summary|description)$/.test(path);
+/**
+ * Check whether a path is a date field.
+ * @param path - field path
+ * @returns true for a date
+ */
 const isDate = (path: string) => /\.(?:startDate|endDate|date|releaseDate)$/.test(path);
+/**
+ * Check whether a path is a top-level or entry url field.
+ * @param path - field path
+ * @returns true for a url
+ */
 const isUrl = (path: string) => /(?:^basics|\])\.url$/.test(path);
 
-// Runs `fn` over every string; a returned string (or null to remove the field) becomes a change.
+/**
+ * Build a fix that runs `fn` over every string in the resume. A returned string, or null to remove the field, becomes a change.
+ * @param id - fix id
+ * @param title - label shown to the user
+ * @param fn - gets a value, its path and the resume, and returns the replacement or undefined to leave it
+ * @param safe - whether the fix changes form only and may run under "fix all"
+ * @returns the fix
+ */
 const textFix = (
   id: FixId,
   title: string,
@@ -75,6 +117,11 @@ const LIGATURES: Record<string, string> = {
   ﬆ: "st",
 };
 
+/**
+ * Strip hidden characters, expand ligatures, straighten curly quotes, turn odd spaces into plain ones and collapse repeated spaces.
+ * @param value - text to clean
+ * @returns the cleaned text
+ */
 export const cleanText = (value: string): string => {
   return value
     .replace(/[​-‍⁠﻿­-�]/g, "")
@@ -86,6 +133,11 @@ export const cleanText = (value: string): string => {
     .replace(/^ +| +$/g, "");
 };
 
+/**
+ * Make a link use https, lowercase its host, and drop utm_ tracking parameters and a lone trailing slash.
+ * @param value - the link as typed
+ * @returns the tidied link, or undefined when it does not look like a web address
+ */
 export const tidyUrl = (value: string): string | undefined => {
   let url = value.trim();
   if (!/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i.test(url))
@@ -114,12 +166,22 @@ const SMALL = new Set([
   "with",
 ]);
 
+/**
+ * Capitalise the words of a title, leaving small words in the middle and words that already have capitals alone.
+ * @param title - the title
+ * @returns the title in title case
+ */
 export const titleCase = (title: string): string => {
   return title.replace(/[^\s/-]+/g, (w, i: number) =>
     i > 0 && SMALL.has(w) ? w : /^[a-z][^A-Z]*$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w,
   );
 };
 
+/**
+ * Collect every non-empty bullet with its path.
+ * @param resume - the resume
+ * @returns the bullets in document order
+ */
 const bulletsOf = (resume: Resume): { path: string; text: string }[] => {
   const out: { path: string; text: string }[] = [];
   mapStrings(resume, (text, path) => {
@@ -131,16 +193,30 @@ const bulletsOf = (resume: Resume): { path: string; text: string }[] => {
 const ENDS = /[.!?]$/;
 
 type Spanned = { startDate?: string; endDate?: string };
+/**
+ * Sort key for a dated entry: end date (open-ended first), then start date.
+ * @param e - the entry
+ * @returns end and start as month indexes
+ */
 const key = (e: Spanned) => [
   e.endDate ? (monthIndex(e.endDate, true) ?? Infinity) : Infinity,
   monthIndex(e.startDate) ?? 0,
 ];
+/**
+ * Sort dated entries newest first, keeping the original order for ties.
+ * @param list - entries with start and end dates
+ * @returns a new sorted list
+ */
 const newestFirst = <T extends Spanned>(list: T[]): T[] =>
   list
     .map((e, i) => ({ e, i }))
     .sort((a, b) => key(b.e)[0] - key(a.e)[0] || key(b.e)[1] - key(a.e)[1] || a.i - b.i)
     .map((x) => x.e);
 
+/**
+ * Build the fix that sorts work, engagements, education and volunteering newest first. A list with an undated entry is left alone.
+ * @returns the fix
+ */
 const sortFix = (): Fix => {
   const id = "sort-chronological";
   return {
@@ -178,6 +254,11 @@ const sortFix = (): Fix => {
   };
 };
 
+/**
+ * Reduce a link to host and path for comparing: no protocol, no www, no trailing slash, lowercase.
+ * @param url - the link
+ * @returns the bare link, or an empty string
+ */
 const bareUrl = (url?: string) =>
   (url ?? "")
     .trim()
@@ -311,11 +392,22 @@ export const FIXES: Fix[] = [
 
 const BY_ID = new Map(FIXES.map((f) => [f.id, f]));
 
+/**
+ * Look up a fix by id.
+ * @param id - fix id
+ * @returns the fix, or undefined when there is none
+ */
 export const getFix = (id: string): Fix | undefined => {
   return BY_ID.get(id as FixId);
 };
 
-// Runs the named fixes in registry order, each on the result of the one before.
+/**
+ * Run the named fixes in registry order, each on the result of the one before.
+ * @param resume - the resume to fix
+ * @param ids - ids of the fixes to run
+ * @param only - paths to limit the fixes to
+ * @returns the fixed resume and every change made
+ */
 export const applyFixes = (
   resume: Resume,
   ids: readonly string[],
@@ -332,7 +424,11 @@ export const applyFixes = (
   return { resume: out, changes };
 };
 
-// Every safe fix that would change something, for the preview before "fix all".
+/**
+ * List every safe fix that would change something, for the preview before "fix all".
+ * @param resume - the resume
+ * @returns each fix with the changes it would make
+ */
 export const previewFixes = (resume: Resume): { fix: Fix; changes: Change[] }[] => {
   const out: { fix: Fix; changes: Change[] }[] = [];
   let current = resume;

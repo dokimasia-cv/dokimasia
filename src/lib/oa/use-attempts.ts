@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/use-attempts.ts
+ * @desc React hook that loads and saves a brief's practice attempts in IndexedDB, with
+ *       debounced writes and a remembered current attempt.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -5,12 +14,21 @@ import { readLocal, writeLocal } from "@/lib/utils/storage";
 import { deleteAttempt, listAttempts, putAttempt } from "./store";
 import type { Attempt } from "./types";
 
+/**
+ * Build the localStorage key that remembers the open attempt for a brief.
+ * @param briefId - the brief id
+ * @returns the storage key
+ */
 const key = (briefId: string) => `dokimasia-oa:current:${briefId}`;
 
 /** Reads the id of the attempt a brief opens. */
 const readCurrent = (briefId: string) => readLocal(key(briefId));
 
-// Which attempt a brief's page opens. Also used by the list page before it links there.
+/**
+ * Remember which attempt a brief's page opens. Also used by the list page before it links there.
+ * @param briefId - the brief id
+ * @param id - the attempt id, or null to clear it
+ */
 export const setCurrentAttempt = (briefId: string, id: string | null) => {
   writeLocal(key(briefId), id);
 };
@@ -20,8 +38,11 @@ export const STORAGE_ERROR = {
   save: "Could not save to this browser's storage. Your latest changes are only in this tab: export the decision log before you close it.",
 } as const;
 
-// Attempts for one brief in IndexedDB plus which one is open. Edits save after a short pause.
-// `error` says whether loading or the latest write failed; the session keeps working in memory.
+/**
+ * Keep a brief's attempts in IndexedDB and track which one is open. Edits save after a short pause. error says whether loading or the latest write failed, and the session keeps working in memory.
+ * @param briefId - the brief id
+ * @returns the attempts, the open one, load state, error and actions to select, save, create and remove
+ */
 export const useAttempts = (briefId: string) => {
   const [items, setItems] = useState<Attempt[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);

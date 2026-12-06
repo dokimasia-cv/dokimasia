@@ -1,8 +1,18 @@
+/**
+ * @file src/components/features/grade/guide-links.tsx
+ * @desc Links to JSON Resume's guides for a rule group.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { LINK_QUIET } from "@/components/ui";
 import { GUIDES, guideUrl } from "@/data/guides";
 import type { RuleGroup } from "@/lib/grade/rules";
 
-// "Further reading" for a rule group: JSON Resume's guides on the same topic.
+/**
+ * Renders "further reading" for a rule group: JSON Resume's guides on the same topic.
+ * @param props - the rule group and a class name
+ */
 export const GuideLinks = ({ group, className }: { group: RuleGroup; className?: string }) => {
   const guides = GUIDES[group];
   if (!guides?.length) return null;

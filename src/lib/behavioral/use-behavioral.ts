@@ -1,11 +1,22 @@
+/**
+ * @file src/lib/behavioral/use-behavioral.ts
+ * @desc React hook that loads behavioral stories and answers from IndexedDB and saves
+ *       changes back, keeping everything in memory if storage fails.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Answer, deleteOne, listAll, putOne } from "./store";
 import type { Story } from "./stories";
 
-// Stories and past answers from IndexedDB. Story edits save after a short pause.
-// If storage fails, everything keeps working in memory and `error` says so.
+/**
+ * Stories and past answers from IndexedDB. Story edits save after a short pause. If storage fails, everything keeps working in memory and `error` says so.
+ * @returns the stories and answers, load and error flags, and the save and remove actions
+ */
 export const useBehavioral = () => {
   const [stories, setStories] = useState<Story[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);

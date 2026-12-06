@@ -1,7 +1,21 @@
+/**
+ * @file src/lib/parse/columns.ts
+ * @desc Detects a two-column PDF layout and splits each page into header, left column and
+ *       right column so text is read one column at a time.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { PdfDoc, PdfItem } from "../pdf/types";
 
-// Finds a vertical gutter: an x range in the middle of the page that no text
-// crosses. Returns its centre, or undefined for single-column pages.
+/**
+ * Find a vertical gutter: an x range in the middle of the page that no text crosses.
+ * @param items - text items on one page
+ * @param pageWidth - page width in points
+ * @param pageHeight - page height, used to skip the top header band
+ * @returns the gutter centre, or undefined for single-column pages
+ */
 export const findGutter = (
   items: PdfItem[],
   pageWidth: number,
@@ -34,8 +48,11 @@ export const findGutter = (
   return prose(left) >= 5 && prose(right) >= 5 ? mid : undefined;
 };
 
-// Splits each page into left and right columns when a gutter exists, so the
-// parser reads one column at a time instead of straight across.
+/**
+ * Split each page into left and right columns when a gutter exists, so the parser reads one column at a time instead of straight across.
+ * @param doc - the extracted PDF
+ * @returns one document per page or per column
+ */
 export const splitColumns = (doc: PdfDoc): PdfDoc[] => {
   const out: PdfDoc[] = [];
   for (let p = 1; p <= doc.pages; p++) {

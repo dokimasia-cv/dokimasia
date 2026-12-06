@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/parse/text.test.ts
+ * @desc Turning pasted plain text into a resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { textToResume } from "@/lib/parse/text";
 

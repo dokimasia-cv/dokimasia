@@ -1,9 +1,20 @@
+/**
+ * @file src/app/[locale]/error.tsx
+ * @desc Error boundary for pages under a locale. Shows the error message with a retry
+ *       button.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 
-// A crash inside a page. Saved resumes live in IndexedDB, so nothing is lost by retrying.
+/**
+ * Error screen for a crash inside a page. Saved resumes live in IndexedDB, so nothing is lost by retrying.
+ * @param props - the thrown error and a retry callback
+ */
 const ErrorPage = ({ error, retry }: { error: unknown; retry: () => void }) => {
   const t = useTranslations("error");
   const detail = error instanceof Error ? error.message : String(error);

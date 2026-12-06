@@ -1,4 +1,12 @@
-// Build-time: turns Wikidata rows (one per combination of values) into a Company.
+/**
+ * @file src/lib/jobs/company-build.ts
+ * @desc Build-time code that turns Wikidata rows (one per combination of values) and
+ *       job-post stacks into a Company.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { type Company, sameCompany } from "./company";
 
 export type Row = {
@@ -15,8 +23,11 @@ export type Row = {
 };
 type Stacks = Record<string, { posts: number; skills: { name: string; posts: number }[] }>;
 
-// Wikidata keeps every employee count it was given; the one with the latest date wins,
-// and an undated count only when nothing is dated.
+/**
+ * Pick the employee count to use. Wikidata keeps every count it was given; the one with the latest date wins, and an undated count only when nothing is dated.
+ * @param rows - Wikidata rows for one company
+ * @returns the employee count and the year it is from, or an empty object
+ */
 export const latestCount = (rows: Row[]): { employees?: number; employeesAsOf?: string } => {
   const counts = rows.filter((r) => r.emp && Number.isFinite(Number(r.emp)));
   if (!counts.length) return {};
@@ -24,8 +35,21 @@ export const latestCount = (rows: Row[]): { employees?: number; employeesAsOf?: 
   return { employees: Math.round(Number(best.emp)), employeesAsOf: best.empAt?.slice(0, 4) };
 };
 
+/**
+ * Find the first non-empty value of a field across the rows.
+ * @param rows - Wikidata rows
+ * @param key - field to read
+ * @returns the value, or undefined
+ */
 const first = (rows: Row[], key: keyof Row) => rows.map((r) => r[key]).find(Boolean);
 
+/**
+ * Build a Company from its Wikidata rows and the stack found in its job posts.
+ * @param id - Wikidata item id
+ * @param rows - Wikidata rows for the item
+ * @param o - display name, aliases, S&P 500 membership, stacks by company and fetch time
+ * @returns the company
+ */
 export const toCompany = (
   id: string,
   rows: Row[],
@@ -56,7 +80,12 @@ export const toCompany = (
   };
 };
 
-// A company's own product ("Vercel" at Vercel) is not part of its stack.
+/**
+ * Find a company's stack by any of its names. A company's own product ("Vercel" at Vercel) is not part of its stack, so it is dropped.
+ * @param stacks - stacks keyed by company name
+ * @param names - the company's name and aliases
+ * @returns the stack, or undefined when there is none
+ */
 const findStack = (stacks: Stacks, names: string[]) => {
   const stack = Object.entries(stacks).find(([k]) => names.some((n) => sameCompany(k, n)))?.[1];
   return (
@@ -67,7 +96,14 @@ const findStack = (stacks: Stacks, names: string[]) => {
   );
 };
 
-// A company with no Wikidata item: only what its own job posts say.
+/**
+ * Build a Company that has no Wikidata item, holding only what its own job posts say.
+ * @param name - company name
+ * @param aliases - other names it goes by
+ * @param stacks - stacks keyed by company name
+ * @param fetchedAt - when the data was fetched
+ * @returns the company
+ */
 export const stackOnly = (
   name: string,
   aliases: string[],

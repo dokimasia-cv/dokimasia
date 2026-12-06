@@ -10,6 +10,15 @@ import { describe, expect, test } from "vitest";
 import { layoutFacts } from "@/lib/grade/layout";
 import type { PdfDoc, PdfImage, PdfItem } from "@/lib/pdf/types";
 
+/**
+ * Build a PDF text item at a position, with default size 10.
+ * @param str - the text
+ * @param x - left edge
+ * @param y - baseline position
+ * @param size - font size
+ * @param bold - whether the item is bold
+ * @returns a one-page PdfItem
+ */
 const item = (str: string, x: number, y: number, size = 10): PdfItem => ({
   str,
   x,
@@ -19,9 +28,23 @@ const item = (str: string, x: number, y: number, size = 10): PdfItem => ({
   bold: false,
   page: 1,
 });
+/**
+ * Build a one-page PDF image box.
+ * @param x - left edge
+ * @param y - top edge
+ * @param w - width
+ * @param h - height
+ * @returns a PdfImage
+ */
 const img = (x: number, y: number, w: number, h: number): PdfImage => ({ x, y, w, h, page: 1 });
 const prose = "a long sentence of real resume prose here";
 const body = Array.from({ length: 16 }, (_, i) => item(prose, 30, 200 + i * 12));
+/**
+ * Build a one-page PDF document from text items and images.
+ * @param items - text items, a block of body prose by default
+ * @param images - images on the page
+ * @returns a PdfDoc
+ */
 const doc = (items: PdfItem[] = body, images: PdfImage[] = []): PdfDoc => ({
   items,
   images,

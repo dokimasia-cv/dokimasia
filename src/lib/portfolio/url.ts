@@ -1,8 +1,21 @@
+/**
+ * @file src/lib/portfolio/url.ts
+ * @desc Link helpers that only let allowed schemes through for hrefs built from parsed,
+ *       stored or fetched text.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 // The only schemes a link built from parsed, stored or fetched text may use.
 const WEB = ["http:", "https:"];
 
-// A normalised absolute URL, or undefined when the text is not a plain web
-// (or other allowed) link. Use for every href that is not a literal.
+/**
+ * Normalise a URL, or refuse it when it is not a plain web link or another allowed scheme. Use for every href that is not a literal.
+ * @param raw - the value to check
+ * @param schemes - allowed protocols, web links by default
+ * @returns the normalised absolute URL, or undefined
+ */
 export const safeHref = (raw: unknown, schemes: string[] = WEB): string | undefined => {
   if (typeof raw !== "string" || !raw.trim() || raw.length > 2000) return undefined;
   try {
@@ -13,7 +26,11 @@ export const safeHref = (raw: unknown, schemes: string[] = WEB): string | undefi
   }
 };
 
-// Same, for text a person typed without a scheme ("dvh.sh/work").
+/**
+ * Same as safeHref, for text a person typed without a scheme such as example.com/work. A host and port is not read as a scheme.
+ * @param raw - the value to check
+ * @returns the normalised URL, or undefined
+ */
 export const webHref = (raw: unknown): string | undefined => {
   if (typeof raw !== "string") return undefined;
   const t = raw.trim();

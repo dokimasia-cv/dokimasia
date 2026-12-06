@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/skills.ts
+ * @desc Rules for the skills section: self-rated levels, trivial skills, casing, duplicates and
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { canonicalSkill, casingHits } from "../casing";
 import { findSkill, mentions, SKILLS } from "../skills";
 import { W } from "../weights";
@@ -34,6 +43,12 @@ const TRIVIAL =
 
 type Term = { term: string; path: string };
 
+/**
+ * List every skill term in the resume with the path it came from. A group with keywords gives
+ * its keywords; otherwise its name counts.
+ * @param c - object holding the resume
+ * @returns each term with its path
+ */
 const terms = (c: { resume: import("../../resume/types").Resume }): Term[] => {
   return (c.resume.skills ?? []).flatMap((s, i) =>
     s.keywords?.length

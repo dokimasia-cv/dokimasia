@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/to-resume.ts
+ * @desc Turns parsed PDF lines into a JSON Resume: contact details, work, education,
+ *       skills, projects, certificates and the order of sections.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { PdfDoc } from "../pdf/types";
 import { liftEmphasis } from "../render/emphasis";
 import type {
@@ -29,8 +38,18 @@ const NETWORKS: Record<string, string> = {
   twitter: "Twitter",
 };
 
+/**
+ * Trim separators, bullets and whitespace from both ends of a string.
+ * @param s - text to clean
+ * @returns the cleaned text
+ */
 const clean = (s: string) => s.replace(/^[·•|,\s]+|[·•|,\s]+$/g, "").trim();
 
+/**
+ * Find the last cell on a line that holds a date range.
+ * @param line - the line to search
+ * @returns the range and its cell index, or null
+ */
 const dateCell = (line: Line): { range: DateRange; index: number } | null => {
   for (let i = line.cells.length - 1; i >= 0; i--) {
     const range = parseDateRange(line.cells[i].text);
@@ -39,12 +58,23 @@ const dateCell = (line: Line): { range: DateRange; index: number } | null => {
   return null;
 };
 
+/**
+ * Read a bare web address, adding https when it has no scheme. Email addresses are not URLs.
+ * @param text - cell text
+ * @returns the URL, or undefined when the text is not one
+ */
 const urlOf = (text: string): string | undefined => {
   const t = text.trim();
   if (!URL_RE.test(t) || EMAIL.test(t)) return undefined;
   return t.startsWith("http") ? t : `https://${t}`;
 };
 
+/**
+ * Fill the resume's basics from the header lines: name, email, phone, website, profiles, location, headline and summary.
+ * @param header - lines before the first section heading
+ * @param resume - the resume to fill in
+ * @param size - the body font size
+ */
 const basicsFrom = (header: Line[], resume: Resume, size: number) => {
   const basics = resume.basics;
   if (!header.length) return;
@@ -106,8 +136,11 @@ const basicsFrom = (header: Line[], resume: Resume, size: number) => {
   if (summary.length) basics.summary = joinWrapped(summary);
 };
 
-// Groups lines into entries. An entry starts at a line with a date range,
-// or at a bold line when the previous entry already has body text.
+/**
+ * Say whether a line is an all-caps bold subheading inside a section, which is skipped rather than treated as content.
+ * @param line - the line to test
+ * @returns true for a subheading
+ */
 const isSubheading = (line: Line): boolean => {
   const letters = line.text.replace(/[^A-Za-z]/g, "");
   return (
@@ -131,10 +164,19 @@ const INSTITUTION =
 // sameEmployer: a "- Title dates" line under an entry, a later role at the same employer.
 type Entry = { heads: Line[]; body: Line[]; date?: DateRange; sameEmployer?: boolean };
 
+/**
+ * Say whether a multi-cell line ends with a city and state or a remote marker.
+ * @param l - the line to test
+ * @returns true when the last cell is a location
+ */
 const endsInLocation = (l: Line) =>
   l.cells.length >= 2 && LOCATION.test(clean(l.cells[l.cells.length - 1].text));
 
-// Header fields of an entry: every head cell except dates and locations.
+/**
+ * Collect an entry's header fields: every head cell except dates and locations, plus the date range and location.
+ * @param entry - the entry to read
+ * @returns the range, location and remaining fields
+ */
 const headFields = (entry: Entry) => {
   let range: DateRange | undefined;
   let location: string | undefined;
@@ -152,8 +194,12 @@ const headFields = (entry: Entry) => {
   return { range: range ?? entry.date, location, fields };
 };
 
-// A second header line: "Company | City, ST" under "Title | Dates", or
-// "Degree | Dates" under "University | City, ST" (Jake's resume and similar).
+/**
+ * Say whether a line is a second header line, such as Company and City under Title and Dates, or Degree and Dates under University and City.
+ * @param line - the candidate line
+ * @param head - the entry's first head line
+ * @returns true when it continues the head
+ */
 const isSecondHead = (line: Line, head: Line): boolean => {
   if (line.text.length > 90) return false;
   if (BULLET.test(line.text)) return false;
@@ -163,6 +209,11 @@ const isSecondHead = (line: Line, head: Line): boolean => {
   return !lineDate && endsInLocation(line);
 };
 
+/**
+ * Group lines into entries. An entry starts at a line with a date range, or at a bold line when the previous entry already has body text.
+ * @param lines - lines of one section
+ * @returns the entries with head and body lines
+ */
 const entries = (lines: Line[]): Entry[] => {
   const out: Entry[] = [];
   for (const line of lines) {
@@ -220,8 +271,11 @@ const entries = (lines: Line[]): Entry[] => {
   return out;
 };
 
-// Joins wrapped lines. A word split at the line end ("engi-" / "neering") is put back
-// together; "large-" / "scale" becomes "largescale", which the spelling check reads as two words.
+/**
+ * Join wrapped lines. A word split at the line end (engi- then neering) is put back together, while large- then scale becomes largescale, which the spelling check reads as two words.
+ * @param lines - text pieces in order
+ * @returns one string
+ */
 export const joinWrapped = (lines: string[]): string => {
   return lines.reduce(
     (out, l) =>
@@ -230,7 +284,11 @@ export const joinWrapped = (lines: string[]): string => {
   );
 };
 
-// Body lines become a summary (prose before the first bullet) and highlights.
+/**
+ * Split an entry's body lines into a summary (prose before the first bullet), highlights and bare URLs. Date and duration cells beside bullets are dropped.
+ * @param body - the entry's body lines
+ * @returns the summary, highlights and URLs
+ */
 const bodyText = (body: Line[]): { summary?: string; highlights: string[]; urls: string[] } => {
   const summary: string[] = [];
   const highlights: string[] = [];
@@ -262,7 +320,11 @@ const bodyText = (body: Line[]): { summary?: string; highlights: string[]; urls:
   return { summary: joinWrapped(summary) || undefined, highlights, urls };
 };
 
-// Returns [position, company] when one field holds both.
+/**
+ * Separate a position from a company when one field holds both.
+ * @param text - the field text
+ * @returns the position and, when found, the company
+ */
 const splitRole = (text: string): [string, string | undefined] => {
   const m = text.split(/\s+\|\s+|\s+@\s+|\s+at\s+/);
   if (m.length >= 2) return [m[0].trim(), m.slice(1).join(" ").trim()];
@@ -281,6 +343,11 @@ const splitRole = (text: string): [string, string | undefined] => {
   return [text, undefined];
 };
 
+/**
+ * Read a work or volunteer section into entries, nesting engagements under the role above them.
+ * @param lines - lines of the section
+ * @returns work entries
+ */
 const workFrom = (lines: Line[]): Work[] => {
   const out: Work[] = [];
   // A bare label ("Select Client Engagements") followed by indented entries
@@ -315,6 +382,11 @@ const workFrom = (lines: Line[]): Work[] => {
   return out;
 };
 
+/**
+ * Build one Work entry from its head and body: position, company, location, dates, summary, highlights and URL.
+ * @param entry - the entry to read
+ * @returns the work entry
+ */
 const workEntry = (entry: Entry): Work => {
   const { body } = entry;
   const { range, fields } = headFields(entry);
@@ -352,6 +424,11 @@ const workEntry = (entry: Entry): Work => {
 
 // Undated blocks that each end in a bold institution ("Completed / BSc - Digital Solutions / **BPP**").
 const STATUS = /^(?:partially\s+)?(?:completed|achieved|ongoing|in progress)\b\s*/i;
+/**
+ * Read undated blocks that each end in a bold institution, such as Completed, BSc - Digital Solutions, then the institution.
+ * @param lines - lines of the education section
+ * @returns education entries, or null when the section does not have that shape
+ */
 const closedBlocks = (lines: Line[]): Education[] | null => {
   if (lines.some((l) => dateCell(l)) || !lines.length || !lines[lines.length - 1].bold) return null;
   const out: Education[] = [];
@@ -377,6 +454,11 @@ const closedBlocks = (lines: Line[]): Education[] | null => {
   return out;
 };
 
+/**
+ * Read an education section into entries: institution, degree, field, dates and GPA.
+ * @param lines - lines of the section
+ * @returns education entries
+ */
 const educationFrom = (lines: Line[]): Education[] => {
   const blocks = closedBlocks(lines);
   if (blocks) return blocks;
@@ -418,8 +500,18 @@ const educationFrom = (lines: Line[]): Education[] => {
 
 // "-React, Next.js" under "• Frontend": dash lines are the items of the bullet above.
 const DASH_ITEM = /^\s*[-–]\s*/;
+/**
+ * Clean one skill keyword by removing a leading dash and a trailing etc.
+ * @param k - the raw keyword
+ * @returns the cleaned keyword
+ */
 const keyword = (k: string) => clean(k.replace(DASH_ITEM, "").replace(/\s+etc\.?$/i, ""));
 
+/**
+ * Read a skills section into groups. It handles label: item lists, bold label cells, and dash lines that belong to the bullet above.
+ * @param lines - lines of the section
+ * @returns skill groups
+ */
 const skillsFrom = (lines: Line[]): Skill[] => {
   const out: Skill[] = [];
   for (const [i, line] of lines.entries()) {
@@ -455,6 +547,11 @@ const skillsFrom = (lines: Line[]): Skill[] => {
 
 const LIST_LINE = /^[\w.+#/ -]{1,25}(?:,\s*[\w.+#/ -]{1,25}){2,}$/;
 
+/**
+ * Read a projects section into entries with name, tech keywords, URL, dates, description and highlights.
+ * @param lines - lines of the section
+ * @returns projects
+ */
 const projectsFrom = (lines: Line[]): Project[] => {
   return entries(lines).map((entry) => {
     const head = entry.heads[0];
@@ -486,7 +583,11 @@ const projectsFrom = (lines: Line[]): Project[] => {
   });
 };
 
-// With bullets, each bullet is a certificate and the lines under it add its date.
+/**
+ * Read certificates. With bullets, each bullet is a certificate and the lines under it add its date.
+ * @param lines - lines of the section
+ * @returns certificates with optional dates
+ */
 const certificatesFrom = (lines: Line[]): { name: string; date?: string }[] => {
   if (!lines.some((l) => BULLET.test(l.text)))
     return lines.map((l) => ({ name: clean(l.cells[0].text) })).filter((c) => c.name);
@@ -505,6 +606,11 @@ const certificatesFrom = (lines: Line[]): { name: string; date?: string }[] => {
   return out;
 };
 
+/**
+ * Parse an extracted PDF into a Resume, using the LinkedIn reader for LinkedIn exports and the general reader otherwise.
+ * @param doc - the extracted PDF
+ * @returns the parsed resume
+ */
 export const pdfToResume = (doc: PdfDoc): Resume => {
   if (isLinkedIn(doc)) return readLinkedIn(doc);
   return linesToResume(splitColumns(doc).flatMap(toLines));
@@ -521,6 +627,11 @@ const ORDERED: Partial<Record<string, SectionKey>> = {
   volunteer: "volunteer",
 };
 
+/**
+ * Split lines into sections and read each one into the matching part of a Resume, recording the order the sections came in.
+ * @param lines - lines in reading order
+ * @returns the parsed resume
+ */
 export const linesToResume = (lines: Line[]): Resume => {
   const { header, sections } = splitSections(lines);
   const resume: Resume = { basics: {} };

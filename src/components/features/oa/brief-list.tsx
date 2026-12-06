@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/oa/brief-list.tsx
+ * @desc The list of take-home briefs with the user's progress on each, the custom brief entry and
+ *       past attempts.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -33,9 +41,18 @@ const TIMES = {
 } as const;
 type TimeKey = keyof typeof TIMES;
 
+/**
+ * Name an attempt by its custom title, its brief's title, or a placeholder when the brief is gone.
+ * @param a - the attempt
+ * @returns the title
+ */
 const titleOf = (a: Attempt) => a.custom?.title ?? findBrief(a.briefId)?.title ?? "Removed brief";
 
-// What the user has done on one brief: the best reviewed score, else how far the latest attempt got.
+/**
+ * Renders what the user has done on one brief: the best reviewed score, else how far the latest
+ * attempt got.
+ * @param props - the attempts for that brief
+ */
 const BriefStatus = ({ attempts }: { attempts: Attempt[] }) => {
   if (!attempts.length) return null;
   const reviewed = attempts.filter((a) => Object.values(a.rubric).some(Boolean));
@@ -59,6 +76,9 @@ const BriefStatus = ({ attempts }: { attempts: Attempt[] }) => {
   );
 };
 
+/**
+ * Renders the briefs, the form for a custom one and the past attempts.
+ */
 export const BriefList = () => {
   const toast = useToast();
   const [track, setTrack] = useState<Track | "all">("all");

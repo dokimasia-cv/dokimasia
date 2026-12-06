@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/fields.tsx
+ * @desc Form field building blocks: text, date, area and list inputs, the notes shown beside a
+ *       field, and the add, move and remove logic for lists of entries.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import {
@@ -25,6 +33,11 @@ const WIDE = "sm:col-span-2";
 // Grader findings that repeat what a field check (email, phone, link) already says.
 const SAME = new Set(["email-syntax", "phone-format", "url-http", "url-malformed"]);
 
+/**
+ * Renders a small icon button with an accessible label. It uses aria-disabled so focus stays put
+ * when it switches off.
+ * @param props - label, disabled state, click handler, icon and optional data-act value
+ */
 export const IconButton = ({
   label,
   off,
@@ -53,7 +66,11 @@ export const IconButton = ({
   );
 };
 
-// A problem with what was typed, found by the field itself. Same line shape as a finding, with "!" for the mark.
+/**
+ * Renders a problem with what was typed, found by the field itself, in the same line shape as a
+ * finding with "!" for the mark.
+ * @param props - the element id and the message
+ */
 const Problem = ({ id, children }: { id: string; children: ReactNode }) => {
   return (
     <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-warn text-xs">
@@ -65,8 +82,12 @@ const Problem = ({ id, children }: { id: string; children: ReactNode }) => {
   );
 };
 
-// Grader findings for one path in the grade tab's language: the points, the message, and the fix when one exists.
-// Ids in `skip` are already shown another way. `focus` is where the keyboard goes once a fix removes the button.
+/**
+ * Renders the grader findings for one path in the grade tab's language: the points, the message,
+ * and the fix when one exists. Ids in `skip` are already shown another way. `focus` is where the
+ * keyboard goes once a fix removes the button.
+ * @param props - the path, ids to skip, the focus path and a class name
+ */
 export const Notes = ({
   path,
   skip,
@@ -127,6 +148,11 @@ type FieldProps = {
   placeholder?: string;
 };
 
+/**
+ * Renders a labelled single line input with inline checking and the notes for its path. Checks
+ * never block typing.
+ * @param props - label, value, change handler, path and optional check, type and placeholder
+ */
 export const Text = ({
   label,
   value,
@@ -166,7 +192,11 @@ export const Text = ({
   );
 };
 
-// Accepts "Mar 2024", "03/2024", "2024" or "present" and stores YYYY-MM when the field loses focus.
+/**
+ * Renders a date input that accepts "Mar 2024", "03/2024", "2024" or "present" and stores YYYY-MM
+ * when the field loses focus.
+ * @param props - label, value, change handler, path and whether an empty value means still going
+ */
 export const DateField = ({
   label,
   value,
@@ -216,6 +246,10 @@ export const DateField = ({
   );
 };
 
+/**
+ * Renders a labelled multi-line input with the notes for its path.
+ * @param props - label, value, change handler, row count and path
+ */
 export const Area = ({
   label,
   value,
@@ -249,7 +283,10 @@ export const Area = ({
   );
 };
 
-// Comma separated.
+/**
+ * Renders a comma separated input that stores its items as a string array.
+ * @param props - label, value, change handler and path
+ */
 export const List = ({
   label,
   value,
@@ -297,8 +334,13 @@ export type BodyProps<T> = {
 const NONE: never[] = [];
 let nextKey = 0;
 
-// React keys for a list whose items carry no id. An item keeps its key when it moves (same object) and when
-// it is edited in place (new object, same index), so an open entry stays open through reorder, undo and fixes.
+/**
+ * Give React keys to a list whose items carry no id. An item keeps its key when it moves (same
+ * object) and when it is edited in place (new object, same index), so an open entry stays open
+ * through reorder, undo and fixes.
+ * @param list - the current items
+ * @returns one key per item, in order
+ */
 const useKeys = <T,>(list: T[]): string[] => {
   const [prev, setPrev] = useState(() => ({ list, keys: list.map(() => `k${nextKey++}`) }));
   if (prev.list === list) return prev.keys;
@@ -333,6 +375,11 @@ type RowProps<T> = {
   onRemove: (index: number, name: string) => void;
 };
 
+/**
+ * Renders one entry of a list as a collapsible row with move, remove and body controls.
+ * @param props - the item, its index and count, path, list setter, label and sub text functions,
+ *   body component and remove handler
+ */
 const RowInner = <T,>({
   item,
   index,
@@ -458,6 +505,12 @@ type EntriesProps<T> = {
   nested?: boolean;
 };
 
+/**
+ * Renders a section's list of entries with an add button, using RowInner for each. Wrapped in memo
+ * as Entries below.
+ * @param props - title, noun, path, items, list setter, label and sub text functions and the body
+ *   component
+ */
 const EntriesInner = <T,>({
   title,
   noun,

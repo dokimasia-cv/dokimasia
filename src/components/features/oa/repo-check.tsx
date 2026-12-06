@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/oa/repo-check.tsx
+ * @desc The submission check: reads a public GitHub repository through the GitHub API and reports
+ *       on its README, file names and commit list.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useState } from "react";
@@ -10,6 +18,11 @@ import { cx } from "@/lib/utils/cx";
 
 type Saved = NonNullable<Attempt["repo"]>;
 
+/**
+ * Renders the repository URL form and, once checked, a score and the findings. The check runs in
+ * the browser against the GitHub API.
+ * @param props - the saved check and the save handler
+ */
 export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved) => void }) => {
   const toast = useToast();
   const [url, setUrl] = useState(saved?.url ?? "");

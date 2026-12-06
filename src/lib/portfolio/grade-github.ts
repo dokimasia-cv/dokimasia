@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/portfolio/grade-github.ts
+ * @desc Grades a public GitHub profile: recent activity, bio, stars, READMEs, descriptions,
+ *       demos and whether resume languages show up in the repos.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import { findSkill } from "../grade/skills";
@@ -7,21 +16,36 @@ import type { GithubFacts } from "./types";
 
 const DAY = 86_400_000;
 
-// "repo" for the user's own, "org/repo" for org repos.
+/**
+ * Name a repo the way it is shown: the bare name for the user's own, owner/name for org repos.
+ * @param r - the repo
+ * @param login - the user's login
+ * @returns the display name
+ */
 export const label = (r: { name: string; owner: { login: string } }, login?: string) => {
   return login && r.owner.login.toLowerCase() === login.toLowerCase()
     ? r.name
     : `${r.owner.login}/${r.name}`;
 };
 
-// Repos worth showing: not forks, not archived, most recently pushed first.
+/**
+ * Pick the repos worth showing: not forks, not archived, most recently pushed first.
+ * @param facts - the fetched GitHub facts
+ * @returns the filtered repos
+ */
 export const ownRepos = (facts: GithubFacts) => {
   return facts.repos
     .filter((r) => !r.fork && !r.archived)
     .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at));
 };
 
-// Grades a public GitHub profile. Base 40.
+/**
+ * Grade a public GitHub profile against the resume. The base score is 40.
+ * @param facts - the fetched GitHub facts
+ * @param resume - the resume to compare against
+ * @param now - current time in ms, for tests
+ * @returns the score and findings
+ */
 export const gradeGithub = (facts: GithubFacts, resume: Resume, now = Date.now()): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>

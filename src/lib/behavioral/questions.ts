@@ -1,6 +1,13 @@
-// Behavioral interview questions as software companies ask them, grouped by theme.
-// Each question names where it was reported. The research notes behind this file
-// (fixtures/private/research/behavioral-research.json) mark how well each claim is sourced.
+/**
+ * @file src/lib/behavioral/questions.ts
+ * @desc Behavioral interview questions as software companies ask them, grouped by
+ *       theme. Each question names where it was reported, and the research notes behind
+ *       it (fixtures/private/research/behavioral-research.json) mark how well each
+ *       claim is sourced.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 
 export type Level = "new grad" | "mid" | "senior" | "staff";
 export const LEVELS: Level[] = ["new grad", "mid", "senior", "staff"];
@@ -249,6 +256,15 @@ export const THEMES: Theme[] = [
 ];
 
 const ALL: Level[] = LEVELS;
+/**
+ * Build a Question, deriving its id from the theme and the first 40 characters of the text.
+ * @param theme - theme the question belongs to
+ * @param text - the question as asked
+ * @param askedBy - companies that reported asking it
+ * @param source - id of the source that reported it
+ * @param levels - levels it applies to, all by default
+ * @returns the question
+ */
 const q = (
   theme: ThemeId,
   text: string,
@@ -439,9 +455,19 @@ export const QUESTIONS: Question[] = [
   ),
 ];
 
+/**
+ * Look up a theme by id, throwing when the id is unknown.
+ * @param id - theme id
+ * @returns the theme
+ */
 export const themeOf = (id: ThemeId) => {
   const theme = THEMES.find((t) => t.id === id);
   if (!theme) throw new Error(`unknown theme ${id}`);
   return theme;
 };
+/**
+ * Look up a question by id.
+ * @param id - question id
+ * @returns the question, or undefined when none matches
+ */
 export const findQuestion = (id: string) => QUESTIONS.find((x) => x.id === id);

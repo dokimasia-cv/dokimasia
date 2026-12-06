@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/editor/preview.tsx
+ * @desc The PDF preview, drawn page by page onto canvases with pdf.js.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { ResumePdf } from "@dokimasia/render";
@@ -11,8 +18,11 @@ import { cx } from "@/lib/utils/cx";
 // Wait for a pause in typing before laying the document out again.
 const PAUSE = 400;
 
-// Draws the exported PDF page by page onto canvases with pdf.js. An <iframe> would lean on the browser's
-// PDF viewer, which phones do not have, and could not report the page count.
+/**
+ * Renders the exported PDF onto canvases. An iframe would lean on the browser's PDF viewer, which
+ * phones do not have, and could not report the page count. Layout waits for a pause in typing.
+ * @param props - the tidied resume, the page count handler and a class name
+ */
 export const Preview = ({
   resume,
   onPages,

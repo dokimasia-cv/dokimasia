@@ -1,8 +1,20 @@
+/**
+ * @file src/components/features/grade/scores.tsx
+ * @desc The score list at the top of the grade tab.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { Badge, Meter } from "@/components/ui";
 import { SCORE_ROWS } from "@/const/scores";
 import type { GradeResult } from "@/lib/grade";
 import { rate } from "./rate";
 
+/**
+ * Renders each score with its rating badge and meter, and says when the ATS score comes from the
+ * exported PDF or could not be read.
+ * @param props - the grade and the export flags
+ */
 export const Scores = ({
   result,
   fromExport,

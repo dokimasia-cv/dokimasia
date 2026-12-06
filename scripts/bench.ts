@@ -1,13 +1,14 @@
 /**
- * @file Benchmark the site: build time, bundle size per route, Lighthouse
- * scores and Web Vitals (mobile and desktop), and the test suite.
- *
- * Usage:
- *   bun scripts/bench.ts                 full run, compared to bench/baseline.json
- *   bun scripts/bench.ts --baseline      also save the result as the new baseline
- *   bun scripts/bench.ts --runs 1        Lighthouse runs per route and preset (default 3)
- *   bun scripts/bench.ts --skip-build    reuse the existing out/ folder
- *   bun scripts/bench.ts --only bundle   one section: build | bundle | lighthouse | tests
+ * @file scripts/bench.ts
+ * @desc Benchmarks the site: build time, bundle size per route, Lighthouse scores and
+ *       Web Vitals (mobile and desktop), and the test suite.
+ *       Usage: bun scripts/bench.ts [--baseline] [--runs N] [--skip-build] [--only build|bundle|lighthouse|tests].
+ *       A full run is compared to bench/baseline.json, and --baseline saves the result as the
+ *       new baseline. Lighthouse runs 3 times per route and preset by default, and
+ *       --skip-build reuses the existing out/ folder.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
  */
 
 import {

@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/context.tsx
+ * @desc Context that hands the grader's findings to the form fields, so each field can show the
+ *       notes for its own path.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { createContext, useContext } from "react";
@@ -24,10 +32,21 @@ export type EditorHelp = {
 const NONE: EditorHelp = { at: () => [], under: () => 0, fix: () => {} };
 
 export const HelpContext = createContext<EditorHelp>(NONE);
+/**
+ * Read the editor help from context: findings at a path, counts under a path, and the fix runner.
+ * @returns the current EditorHelp, an empty one outside the editor
+ */
 export const useHelp = () => useContext(HelpContext);
 
 const GROUPS = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
+/**
+ * Turn a finding into a note with a mark, a tone and a label, flipping good and bad for LARP where
+ * added points are bad.
+ * @param f - the finding
+ * @param group - the score group it came from, or "flag"
+ * @returns the note to draw beside a field
+ */
 const note = (f: Finding, group: string): Note => {
   if (group === "flag") return { f, mark: "[!]", tone: "warn", label: "flag" };
   if (f.delta === 0) return { f, mark: "·", tone: "muted", label: "note" };
@@ -41,8 +60,12 @@ const note = (f: Finding, group: string): Note => {
   };
 };
 
-// Every finding that names a place in the resume, keyed by each path it names. Points won are left on the
-// grade tab: beside a field only the things to act on are worth the space.
+/**
+ * Index every finding that names a place in the resume by each path it names. Points won are left
+ * on the grade tab, since beside a field only the things to act on are worth the space.
+ * @param result - the grade, if there is one
+ * @returns a map from path to the notes for that path
+ */
 export const indexFindings = (result: GradeResult | null | undefined): Map<string, Note[]> => {
   const map = new Map<string, Note[]>();
   if (!result) return map;
@@ -57,6 +80,12 @@ export const indexFindings = (result: GradeResult | null | undefined): Map<strin
   return map;
 };
 
+/**
+ * Count the notes at a path or anywhere below it.
+ * @param map - the index from indexFindings
+ * @param path - the path to count under
+ * @returns the number of notes
+ */
 export const countUnder = (map: Map<string, Note[]>, path: string): number => {
   let n = 0;
   for (const [p, notes] of map) if (isUnder(p, path)) n += notes.length;

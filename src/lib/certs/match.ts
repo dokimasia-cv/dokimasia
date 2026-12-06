@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/certs/match.ts
+ * @desc Finds certification names on a resume and works out when a cert expires.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { escapeRegExp } from "@/lib/utils/regex";
 import type { Resume } from "../resume/types";
 import DATA from "./data.json";

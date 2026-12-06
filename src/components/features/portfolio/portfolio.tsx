@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/portfolio/portfolio.tsx
+ * @desc The portfolio tab: checks of a portfolio site, a GitHub profile and a LinkedIn profile
+ *       against the resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useState } from "react";
@@ -30,6 +38,11 @@ type State<T> =
   | { status: "error"; error: string }
   | { status: "done"; facts: T };
 
+/**
+ * Renders the three panels for the portfolio site, GitHub and LinkedIn, and fetches GitHub facts on
+ * request.
+ * @param props - the resume and the change handler
+ */
 export const Portfolio = ({
   resume,
   onChange,

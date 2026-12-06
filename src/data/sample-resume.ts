@@ -1,8 +1,14 @@
+/**
+ * @file src/data/sample-resume.ts
+ * @desc A made-up resume for the "try a sample" button. The person, employers, school, links
+ *       and numbers are all fictional, and it is uneven on purpose so the grader has both
+ *       good and bad things to say.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import type { Resume } from "../lib/resume/types";
 
-// A made-up resume for the "try a sample" button. The person, employers,
-// school, links and numbers are all fictional. It is uneven on purpose so the
-// grader has both good and bad things to say.
 export const SAMPLE_NAME = "sample: Mara Lindqvist";
 
 export const SAMPLE_RESUME: Resume = {

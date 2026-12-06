@@ -1,9 +1,19 @@
+/**
+ * @file src/components/features/grade/path.tsx
+ * @desc The path to 100: what it would take for each score to reach full marks.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { BUTTON_SMALL as SMALL } from "@/components/ui";
 import type { Finding, GradeResult } from "@/lib/grade";
 import { pathTo100 } from "@/lib/grade/path";
 import type { DocType } from "@/lib/resume/types";
 
-// Per score, what it would take to reach 100 (or 0 for LARP), biggest gain first.
+/**
+ * Renders, per score, what it would take to reach 100 (or 0 for LARP), biggest gain first.
+ * @param props - the grade, document type and the fix and jump handlers
+ */
 export const PathTo100 = ({
   result,
   docType,

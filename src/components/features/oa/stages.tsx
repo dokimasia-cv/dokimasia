@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/oa/stages.tsx
+ * @desc The early take-home steps: brief, clarify, scope and decisions.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import type { ReactNode } from "react";
@@ -39,11 +46,26 @@ export type StageProps = {
 };
 
 const MIN_LINES = 3;
+/**
+ * Count the lines of a text that have more than a couple of characters.
+ * @param s - the text
+ * @returns the number of real lines
+ */
 const lines = (s: string) => s.split("\n").filter((l) => l.trim().length > 2).length;
+/**
+ * Format a number of hours.
+ * @param n - hours
+ * @returns the number rounded to two places with "h"
+ */
 const hours = (n: number) => `${+n.toFixed(2)} h`;
 // A reveal region: focusable so it can take focus when it opens, without a ring on mouse use.
 const REGION = "animate-enter";
 
+/**
+ * Renders the brief step: the brief's sections, constraints, deliverables, evaluation and AI
+ * policy.
+ * @param props - the stage props
+ */
 export const BriefStage = ({ brief }: StageProps) => {
   const custom = brief.id === CUSTOM_ID;
   return (
@@ -93,6 +115,10 @@ export const BriefStage = ({ brief }: StageProps) => {
   );
 };
 
+/**
+ * Renders the clarify step: the user's assumptions and what the brief leaves open.
+ * @param props - the brief, the attempt and the update function
+ */
 export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
   const written = lines(attempt.assumptions);
   const open = attempt.assumptionsRevealed;
@@ -178,6 +204,10 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
   );
 };
 
+/**
+ * Renders the scope step: what to build against the clock, with a budget.
+ * @param props - the brief, the attempt and the update function
+ */
 export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
   const isCustom = brief.id === CUSTOM_ID;
   const totals = scopeTotals(brief.scope, attempt.scope, brief.timeLimit);
@@ -458,6 +488,10 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
   );
 };
 
+/**
+ * Renders one decision with its options, the user's pick and a reveal of our take once committed.
+ * @param props - the decision, its position, the answer and the change handler
+ */
 const DecisionCard = ({
   d,
   index,
@@ -583,7 +617,10 @@ const DecisionCard = ({
 
 const EMPTY: DecisionAnswer = { why: "", revealed: false, followUp: "" };
 
-// "3 of 8 committed" with a meter, shared by the decisions and explain steps.
+/**
+ * Renders "3 of 8 committed" with a meter, shared by the decisions and explain steps.
+ * @param props - done and total counts, the noun and a class name
+ */
 export const Tally = ({
   done,
   total,
@@ -611,7 +648,11 @@ export const Tally = ({
   );
 };
 
-// A column of cards with a tally. Wide screens get a pinned outline that links to each card.
+/**
+ * Renders a column of cards with a tally. Wide screens get a pinned outline that links to each
+ * card.
+ * @param props - the title, noun, card ids with their done state and the cards
+ */
 export const Cards = ({
   title,
   word,
@@ -658,6 +699,10 @@ export const Cards = ({
   );
 };
 
+/**
+ * Renders the decisions step: one card per decision the brief forces.
+ * @param props - the brief, the attempt and the update function
+ */
 export const DecisionsStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <Cards

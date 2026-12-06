@@ -1,3 +1,11 @@
+/**
+ * @file src/app/[locale]/(articles)/certs/page.tsx
+ * @desc The /certs article: certifications with cost, renewal period and where job posts
+ *       require them, sorted by how many snapshot listings name each one.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { setRequestLocale } from "next-intl/server";
 import { ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
@@ -30,15 +38,35 @@ const named = new Map<string, number>();
 for (const l of listings)
   for (const id of new Set([...(l.req?.certs?.required ?? []), ...(l.req?.certs?.preferred ?? [])]))
     named.set(id, (named.get(id) ?? 0) + 1);
+/**
+ * Fraction of snapshot listings that name a certification as required or preferred.
+ * @param id - certification id
+ * @returns a number from 0 to 1
+ */
 const share = (id: string) => (named.get(id) ?? 0) / Math.max(1, listings.length);
 
+/**
+ * Format an exam cost for display.
+ * @param n - cost in US dollars, if known
+ * @returns the cost as dollars with a thousands separator, or "cost varies"
+ */
 const usd = (n?: number) => (n === undefined ? "cost varies" : `$${n.toLocaleString("en-US")}`);
+/**
+ * Describe how often a certification has to be renewed.
+ * @param c - the certification
+ * @returns "never expires", "renew yearly" or "renew every N years"
+ */
 const renew = (c: Cert) =>
   c.renewYears === undefined
     ? "never expires"
     : c.renewYears === 1
       ? "renew yearly"
       : `renew every ${c.renewYears} years`;
+/**
+ * Order certifications by how often listings name them, then required before optional, then by name.
+ * @param cs - certifications to order
+ * @returns a sorted copy
+ */
 const sorted = (cs: Cert[]) =>
   [...cs].sort(
     (a, b) =>
@@ -70,6 +98,10 @@ const LD = {
   })),
 };
 
+/**
+ * The certifications article page, with ItemList JSON-LD for search engines.
+ * @param props - <PageProps> for /[locale]/certs, read for the locale
+ */
 const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
   setRequestLocale((await params).locale);
   return (

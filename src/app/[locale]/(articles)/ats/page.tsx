@@ -1,3 +1,12 @@
+/**
+ * @file src/app/[locale]/(articles)/ats/page.tsx
+ * @desc The /ats article: what an applicant tracking system does with a resume, which
+ *       systems employers use, and which job boards the listing snapshot comes from. Read at
+ *       build time.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { readFileSync } from "node:fs";
 import { setRequestLocale } from "next-intl/server";
 import { ArticleHeading, ArticleTitle } from "@/components/layout/article";
@@ -71,6 +80,10 @@ const LD = {
   author: { "@id": ORG_ID },
 };
 
+/**
+ * The ATS article page, with Article JSON-LD for search engines.
+ * @param props - <PageProps> for /[locale]/ats, read for the locale
+ */
 const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
   setRequestLocale((await params).locale);
   return (

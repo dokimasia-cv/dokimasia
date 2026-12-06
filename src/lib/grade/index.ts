@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/index.ts
+ * @desc Entry point for grading. Runs every rule against a resume, sums the findings into the
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { matchScore } from "../jobs/match";
 import type { Resume } from "../resume/types";
 import { buildContext } from "./context";
@@ -14,7 +23,15 @@ import {
 } from "./types";
 import { W } from "./weights";
 
-// `scale` stretches the base and every finding alike, so the points shown still add up to the score.
+/**
+ * Sum a base score and its findings into a clamped 0 to 100 score. `scale` stretches the base
+ * and every finding alike, so the points shown still add up to the score. Points lost to the
+ * clamp get their own "capped" line; rounding alone does not (96.5 shown as 97).
+ * @param key - which score this is
+ * @param findings - findings that apply to it
+ * @param scale - multiplier applied to the base and each delta
+ * @returns the score with its findings and starting value
+ */
 const total = (key: ScoreKey, findings: Finding[], scale = 1): Score => {
   const scaled =
     scale === 1
@@ -35,6 +52,15 @@ const total = (key: ScoreKey, findings: Finding[], scale = 1): Score => {
   return { score, findings: scaled, start };
 };
 
+/**
+ * Run every rule against a resume and build the full grade. A rule that throws is skipped and
+ * reported as a flag, so one broken check cannot take down the grade. A resume with no writing
+ * or format slips gets a clean bonus, since most checks only subtract points.
+ * @param resume - resume to grade
+ * @param opts - region, document type and optional layout, stage, job and spell checker
+ * @param rules - rules to run, defaulting to the full set
+ * @returns the five scores, the optional job match and the flags
+ */
 export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeResult => {
   const ctx = buildContext(resume, opts);
   const by: Record<ScoreKey | "flag", Finding[]> = {

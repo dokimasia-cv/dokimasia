@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/jobs/extract.ts
+ * @desc Reads a pasted or fetched job post into text and pulls out its requirements:
+ *       skills, certs, years, seniority and degree.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { findCerts } from "../certs/match";
 import { mentions, SKILLS } from "../grade/skills";
 import type { JobRequirements, Seniority } from "./types";
@@ -26,14 +35,22 @@ const ENTITIES: Record<string, string> = {
   ndash: "-",
 };
 
-// One pass, so "&amp;lt;" becomes "&lt;" and not "<".
+/**
+ * Decode the common HTML entities in one pass, so "&amp;lt;" becomes "&lt;" and not "<".
+ * @param s - text with entities
+ * @returns the decoded text
+ */
 const decode = (s: string): string => {
   return s
     .replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e)
     .replace(/\u00a0/g, " ");
 };
 
-// Removes tags until none are left, so a tag split by another cannot survive.
+/**
+ * Remove tags until none are left, so a tag split by another cannot survive.
+ * @param s - HTML text
+ * @returns the text without tags
+ */
 const stripTags = (s: string): string => {
   let prev: string;
   do {
@@ -43,8 +60,11 @@ const stripTags = (s: string): string => {
   return s.replace(/[<>]/g, "");
 };
 
-// Greenhouse escapes its HTML twice: one decode exposes the tags, a second (after
-// stripping them) turns the remaining entities into text.
+/**
+ * Convert a job post's HTML to plain text. Greenhouse escapes its HTML twice: one decode exposes the tags, a second (after stripping them) turns the remaining entities into text.
+ * @param html - the HTML as received
+ * @returns plain text with line breaks and "- " list markers
+ */
 export const htmlToText = (html: string): string => {
   const tagged = decode(html)
     .replace(/<\s*(?:br|\/p|\/li|\/h\d|\/div)\s*\/?>/gi, "\n")
@@ -55,6 +75,11 @@ export const htmlToText = (html: string): string => {
     .trim();
 };
 
+/**
+ * Guess the seniority level from a job title.
+ * @param title - job title
+ * @returns intern, junior, staff or senior, or undefined when the title says nothing
+ */
 export const seniorityOf = (title: string): Seniority | undefined => {
   if (/\bintern(?:ship)?\b/i.test(title)) return "intern";
   if (/\b(?:new grad|graduate|junior|jr\.?|entry|associate|early career|i)\b/i.test(title))
@@ -64,8 +89,12 @@ export const seniorityOf = (title: string): Seniority | undefined => {
   return undefined;
 };
 
-// Splits a description into required / preferred / other text by headings,
-// then finds dictionary skills in each part.
+/**
+ * Split a description into required, preferred and other text by its headings, then find dictionary skills, certs, years of experience and degree in each part. With no headings, everything counts as required except lines that say "plus".
+ * @param title - job title, used for seniority
+ * @param full - the description text
+ * @returns the requirements
+ */
 export const extractRequirements = (title: string, full: string): JobRequirements => {
   // Pasted text is untrusted and every line below runs several patterns over it.
   const text = full.slice(0, MAX_TEXT);

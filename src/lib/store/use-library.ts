@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/store/use-library.ts
+ * @desc React hook that holds the saved resumes from IndexedDB, tracks which one is open,
+ *       and saves edits after a short pause.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -18,7 +27,10 @@ const readCurrent = () => readLocal(CURRENT);
 /** Saves which resume is open, or clears it. */
 const writeCurrent = (id: string | null) => writeLocal(CURRENT, id);
 
-// Saved resumes in IndexedDB plus which one is open. Edits save after a short pause.
+/**
+ * Keep saved resumes in IndexedDB plus which one is open. Edits save after a short pause, and saveError is set when the browser refused a write.
+ * @returns the items, the open resume, load state, save error and actions to select, create, update and remove
+ */
 export const useLibrary = () => {
   const [items, setItems] = useState<SavedResume[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);

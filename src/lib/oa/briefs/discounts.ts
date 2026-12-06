@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/discounts.ts
+ * @desc Take-home brief: a native mobile checkout whose discount rules must be easy to
+ *       change.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const discounts = define({

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/letter/draft.ts
+ * @desc Builds a cover letter skeleton from a resume and a job, and holds the pattern
+ *       for blanks the writer must fill.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { buildContext } from "../grade/context";
 import { covers } from "../grade/skills";
 import { QUANTIFIED } from "../grade/text";
@@ -7,19 +16,34 @@ import type { Resume } from "../resume/types";
 
 const ROLE =
   /\b(?:engineer|developer|designer|scientist|analyst|architect|manager|lead|consultant|administrator|researcher|programmer|specialist|technician|intern|student|founder|director)s?$/i;
+/**
+ * Join items as a sentence list: "a and b", or "a, b and c".
+ * @param xs - the items
+ * @returns the joined text
+ */
 const list = (xs: string[]) =>
   xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
 /** A gap the writer must fill. The grader flags any left in. */
 export const BLANK = /\[[^\]\n]*\]/g;
 
+/**
+ * Write the salutation: the hiring manager by name when known, otherwise the company team.
+ * @param job - the job applied to
+ * @param manager - hiring manager's name, if known
+ * @returns the greeting line
+ */
 export const greeting = (job: JobTarget, manager?: string): string => {
   const name = manager?.trim();
   return name ? `Dear ${name},` : `Hello ${job.company ? `${job.company} team` : "hiring team"},`;
 };
 
-// The best bullet that shows a skill: with a number first, then the shortest.
-// A relative counts ("Bun" for Node.js), and says so.
+/**
+ * Find the best bullet that shows a skill: one with a number first, then the shortest. A relative counts ("Bun" for Node.js), and says so.
+ * @param resume - the resume to search
+ * @param skill - the skill to prove
+ * @returns the bullet, where it is from and the related skill used, or undefined when nothing shows it
+ */
 const proof = (
   resume: Resume,
   skill: string,
@@ -39,7 +63,11 @@ const proof = (
   )[0];
 };
 
-// Bullets start with a verb ("Cut settlement time..."): lower-case it to follow "I".
+/**
+ * Turn a bullet into a clause that follows "I": no bold markers or end punctuation, and the leading verb lowercased.
+ * @param s - the bullet
+ * @returns the clause
+ */
 const asClause = (s: string) =>
   s
     .replace(/\*\*/g, "")

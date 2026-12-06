@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/spelling.ts
+ * @desc Typo detection shared by the resume and cover letter checks, with allowances for tech
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { findSkill } from "./skills";
 import type { SpellCheck } from "./types";
 
@@ -15,7 +24,12 @@ const TECH_WORDS = new Set(
   ).split(" "),
 );
 
-// Lowercase words only: capitalised tokens are mostly names, products and acronyms.
+/**
+ * Tell whether a word should be spell-checked. Lowercase words only: capitalised tokens are
+ * mostly names, products and acronyms. Tech words and skill names are skipped.
+ * @param word - word to test
+ * @returns true when it is safe to check
+ */
 export const spellable = (word: string): boolean => {
   return word.length >= 4 && /^[a-z']+$/.test(word) && !TECH_WORDS.has(word) && !findSkill(word);
 };
@@ -40,11 +54,23 @@ const VARIANTS: [RegExp, string][] = [
   [/^maths$/, "math"],
   [/^math$/, "maths"],
 ];
+/**
+ * Tell whether a word is correct in the other English spelling ("specialising" in a US check,
+ * "math" in a UK one). The spelling-variant rule deals with mixing them.
+ * @param w - word flagged as a typo
+ * @param ok - spell check function
+ * @returns true when a variant spelling passes the check
+ */
 const otherVariant = (w: string, ok: (w: string) => boolean) =>
   VARIANTS.some(([re, to]) => re.test(w) && ok(w.replace(re, to)));
 
-// Possible typos in any text: the one check the resume and the cover letter share.
-// Drops URLs, emails and versioned tokens, then checks each part of hyphenated words.
+/**
+ * Find possible typos in any text: the one check the resume and the cover letter share. Drops
+ * URLs, emails and versioned tokens, then checks each part of hyphenated words.
+ * @param raw - text to check
+ * @param spell - spell check function
+ * @returns the distinct words that look misspelled
+ */
 export const typos = (raw: string, spell: SpellCheck): string[] => {
   const text = raw.replace(/\S+[@/.]\S+/g, " ");
   const words = (text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [])

@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/compare/compare.tsx
+ * @desc Side by side comparison of two saved resumes: how each score moved, which findings came and
+ *       went, and every line that changed.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useState } from "react";
@@ -8,8 +16,11 @@ import { toMarkdown } from "@/lib/render/markdown";
 import type { SavedResume } from "@/lib/store/db";
 import { cx } from "@/lib/utils/cx";
 
-// Two saved resumes side by side: how each score moved, which findings came and
-// went, and every line that changed.
+/**
+ * Renders the comparison of the open resume against another saved one, picked from a list.
+ * @param props - the open resume, the saved resumes to compare with, its grade, and the grading
+ *   options
+ */
 export const Compare = ({
   current,
   items,

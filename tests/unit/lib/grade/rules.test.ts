@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/grade/rules.test.ts
+ * @desc Grading rules run against small made-up resumes, including career stage detection.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { grade } from "@/lib/grade";
 import { detectStage } from "@/lib/grade/stage";
@@ -13,10 +21,21 @@ const LAYOUT: LayoutFacts = {
   hasPhoto: false,
 };
 
+/**
+ * Build a resume with the given jobs.
+ * @param work - work entries
+ * @param extra - fields merged over the defaults
+ * @returns a Resume
+ */
 const withWork = (work: Work[], extra: Partial<Resume> = {}): Resume => {
   return { basics: { name: "Jane", email: "jane@gmail.com" }, work, ...extra };
 };
 
+/**
+ * Collect the ids of every finding and flag in a grade result.
+ * @param r - grade result
+ * @returns finding ids
+ */
 const ids = (r: GradeResult): string[] => {
   return [r.ats, r.professionalism, r.personality, r.hirability, r.larp]
     .flatMap((s) => s?.findings ?? [])
@@ -24,6 +43,12 @@ const ids = (r: GradeResult): string[] => {
     .map((f) => f.id);
 };
 
+/**
+ * Build a work entry at a made-up company with the given bullets.
+ * @param highlights - the bullets
+ * @param extra - fields that override the defaults
+ * @returns a Work entry
+ */
 const job = (highlights: string[], extra: Partial<Work> = {}): Work => ({
   name: "Acme",
   position: "Engineer",

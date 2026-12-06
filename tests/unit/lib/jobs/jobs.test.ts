@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/jobs/jobs.test.ts
+ * @desc Job description parsing: requirement extraction, HTML to text and grading against a posting.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { grade } from "@/lib/grade";
 import { extractRequirements, htmlToText } from "@/lib/jobs/extract";

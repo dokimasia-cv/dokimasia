@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/store/guard.test.ts
+ * @desc Store guards: clamping untrusted data, cleaning records and resumes, and content keys.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { grade } from "@/lib/grade";
 import { toMarkdown } from "@/lib/render/markdown";

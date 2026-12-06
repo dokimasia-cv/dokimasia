@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/grade/path.test.ts
+ * @desc The path to 100: steps cover the whole gap of every score.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { SAMPLE_RESUME } from "@/data/sample-resume";
 import { grade } from "@/lib/grade";

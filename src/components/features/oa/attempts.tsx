@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/oa/attempts.tsx
+ * @desc Saved take-home attempts: their status in words and a list to open or delete them.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { type ReactNode, useRef, useState } from "react";
@@ -6,6 +13,11 @@ import { Badge, Button, Confirm, Empty } from "@/components/ui";
 import { STAGES } from "@/lib/oa/attempt";
 import type { Attempt } from "@/lib/oa/types";
 
+/**
+ * Format when an attempt was started.
+ * @param a - the attempt
+ * @returns the date and time as text
+ */
 export const attemptDate = (a: Attempt) =>
   new Date(a.createdAt).toLocaleString(undefined, {
     year: "numeric",
@@ -14,9 +26,18 @@ export const attemptDate = (a: Attempt) =>
     hour: "numeric",
     minute: "2-digit",
   });
+/**
+ * Tell whether any rubric item has been ticked.
+ * @param a - the attempt
+ * @returns true once the review has begun
+ */
 const hasReview = (a: Attempt) => Object.values(a.rubric).some(Boolean);
 
-// Where an attempt stands, in words: "step 3 of 7: scope" and a readiness score once the review has begun.
+/**
+ * Renders where an attempt stands, in words: "step 3 of 7: scope", and a readiness score once the
+ * review has begun.
+ * @param props - the attempt
+ */
 export const AttemptStatus = ({ a }: { a: Attempt }) => {
   const stage = Math.min(a.stage, STAGES.length - 1);
   return (
@@ -39,7 +60,12 @@ export const AttemptStatus = ({ a }: { a: Attempt }) => {
   );
 };
 
-// Saved attempts, newest first. `open` draws the control that opens one; deleting asks first.
+/**
+ * Renders saved attempts, newest first. `open` draws the control that opens one, and deleting asks
+ * first.
+ * @param props - the attempts, the current id, title and open functions, the delete handler and the
+ *   empty text
+ */
 export const AttemptList = ({
   items,
   currentId,

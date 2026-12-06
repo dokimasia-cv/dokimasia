@@ -1,5 +1,11 @@
-// Renders the GitHub org banner (light and dark) for dokimasia-cv/.github.
-// Usage: bun scripts/export/banner.tsx ../.github/profile
+/**
+ * @file scripts/export/banner.tsx
+ * @desc Renders the GitHub org banner (light and dark) and the org avatar for dokimasia-
+ *       cv/.github. Usage: bun scripts/export/banner.tsx ../.github/profile
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -32,6 +38,11 @@ const SCORES: [string, number, "good" | "ok" | "accent"][] = [
   ["personality", 61, "accent"],
   ["hirability", 58, "ok"],
 ];
+/**
+ * Read one weight of the bundled Geist Mono font for the image renderer.
+ * @param w - font weight, 400 or 600
+ * @returns the TTF file contents
+ */
 const font = (w: number) =>
   readFileSync(join(import.meta.dir, `../../src/app/_og/geist-mono-${w}.ttf`));
 const W = 1280,
@@ -39,6 +50,11 @@ const W = 1280,
   SCALE = 2;
 const TRACK = 170 * SCALE; // panel 440 minus padding, label and number columns
 
+/**
+ * The org banner: name, tagline and a panel of sample score bars, drawn in the given theme.
+ * @param t - color set from THEMES
+ * @returns the element to hand to ImageResponse
+ */
 const banner = (t: (typeof THEMES)["dark"]) => {
   return (
     <div

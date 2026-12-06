@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/resume/validate.ts
+ * @desc Checks that uploaded JSON has the shape of a JSON Resume and exposes the section
+ *       print order.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { sectionOrder as order } from "@dokimasia/render";
 import type { Resume, SectionKey } from "./types";
 
@@ -16,6 +25,11 @@ const ARRAYS = [
 
 export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
 
+/**
+ * Parse and shape-check JSON Resume text. It checks size, valid JSON, a basics object and that list sections are arrays.
+ * @param text - the file contents
+ * @returns the resume, or an error message
+ */
 export const parseResumeJson = (text: string): ParseResult => {
   if (text.length > 2_000_000) return { ok: false, error: "Too large to be a resume." };
   let data: unknown;
@@ -39,7 +53,11 @@ export const parseResumeJson = (text: string): ParseResult => {
   return { ok: true, resume: obj as Resume };
 };
 
-// Print order: the person's order, then the template's (a CV leads with education), then the rest.
+/**
+ * Give the print order of sections: the person's order, then the template's (a CV leads with education), then the rest.
+ * @param resume - the resume
+ * @returns section keys in order
+ */
 export const sectionOrder = (resume: Resume): SectionKey[] => {
   return order(resume);
 };

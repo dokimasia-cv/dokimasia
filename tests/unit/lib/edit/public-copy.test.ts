@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/edit/public-copy.test.ts
+ * @desc The public copy of a resume drops the phone and street address and keeps the rest.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { publicCopy } from "@/lib/edit/public-copy";
 

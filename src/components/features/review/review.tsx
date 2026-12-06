@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/review/review.tsx
+ * @desc The AI review tab: asks the Worker for a review of the resume behind a Turnstile check and
+ *       shows what comes back.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +30,10 @@ declare global {
   }
 }
 
+/**
+ * Load the Turnstile script once.
+ * @returns a promise of the Turnstile API
+ */
 const loadTurnstile = (): Promise<Turnstile> => {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   return new Promise((resolve, reject) => {
@@ -35,6 +47,11 @@ const loadTurnstile = (): Promise<Turnstile> => {
   });
 };
 
+/**
+ * Renders the AI review: the Turnstile box and request button, then the headline, bullet rewrites,
+ * questions and cuts.
+ * @param props - the resume, its grade and the change handler
+ */
 export const Review = ({
   resume,
   result,

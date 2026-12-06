@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/linkedin.ts
+ * @desc Reader for LinkedIn's Save to PDF export. It has one fixed layout with a sidebar
+ *       and a main column, which the general parser would mix together.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Education, Resume, Work } from "../resume/types";
 import { parseDateRange } from "./dates";
@@ -23,7 +32,12 @@ const MAIN_HEADINGS = [
   "Volunteer Experience",
   "Licenses & Certifications",
 ];
-// Company names (12pt) and role titles (11.5pt) differ by half a point.
+/**
+ * Compare two font sizes with a small tolerance. Company names (12pt) and role titles (11.5pt) differ by half a point.
+ * @param a - first size
+ * @param b - second size
+ * @returns true when they are the same size
+ */
 const near = (a: number, b: number) => Math.abs(a - b) < 0.2;
 
 const ENTITY: Record<string, string> = {
@@ -34,13 +48,19 @@ const ENTITY: Record<string, string> = {
   apos: "'",
   "#39": "'",
 };
-// LinkedIn writes some characters as HTML entities ("CS &amp; Math").
+/**
+ * Decode the few HTML entities LinkedIn writes into text, such as CS &amp; Math.
+ * @param s - text with entities
+ * @returns plain text
+ */
 const decode = (s: string) =>
   s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITY[e]);
 
-// Items that share a baseline become one row, left to right. The sidebar and the main
-// column are read apart first: "Languages" in the sidebar can sit on the same baseline
-// as a company name in the main column.
+/**
+ * Turn items that share a baseline into rows, left to right. The sidebar and main column are read apart first.
+ * @param items - PDF text items
+ * @returns sidebar rows followed by main-column rows
+ */
 const rows = (items: PdfItem[]): Row[] => {
   return [
     ...rowsOf(items.filter((i) => i.x < SIDEBAR_MAX_X)),
@@ -48,6 +68,11 @@ const rows = (items: PdfItem[]): Row[] => {
   ];
 };
 
+/**
+ * Group sorted items into rows by baseline and drop page footers.
+ * @param items - items from one column
+ * @returns the rows
+ */
 const rowsOf = (items: PdfItem[]): Row[] => {
   const sorted = [...items].sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
   const out: Row[] = [];
@@ -62,6 +87,11 @@ const rowsOf = (items: PdfItem[]): Row[] => {
   return out.filter((r) => !FOOTER.test(r.text));
 };
 
+/**
+ * Detect a LinkedIn PDF export from its page footer, sidebar labels and main headings.
+ * @param doc - the extracted PDF
+ * @returns true when it looks like a LinkedIn export
+ */
 export const isLinkedIn = (doc: PdfDoc): boolean => {
   const all = rows(doc.items);
   const side = all.filter((r) => r.page === 1 && r.x < SIDEBAR_MAX_X).map((r) => r.text);
@@ -77,7 +107,12 @@ export const isLinkedIn = (doc: PdfDoc): boolean => {
   );
 };
 
-// Splits rows into the lines before the first heading and each heading's body.
+/**
+ * Split rows into the lines before the first heading and each heading's body.
+ * @param list - rows in order
+ * @param isHeading - says whether a row is a heading
+ * @returns the head rows and the named sections
+ */
 const sectionsOf = (list: Row[], isHeading: (r: Row) => boolean) => {
   const head: Row[] = [];
   const sections: { name: string; rows: Row[] }[] = [];
@@ -88,7 +123,11 @@ const sectionsOf = (list: Row[], isHeading: (r: Row) => boolean) => {
   return { head, sections };
 };
 
-// Wrapped lines rejoined. A bigger gap than a line wrap, or a bullet, starts a new paragraph.
+/**
+ * Rejoin wrapped lines. A bigger gap than a line wrap, or a bullet, starts a new paragraph.
+ * @param list - rows in order
+ * @returns the paragraphs
+ */
 const paragraphs = (list: Row[]): string[] => {
   const out: string[] = [];
   let prev: Row | undefined;
@@ -101,6 +140,11 @@ const paragraphs = (list: Row[]): string[] => {
   return out.map((p) => p.trim()).filter(Boolean);
 };
 
+/**
+ * Read the Experience section: company names, role titles, dates, location and description.
+ * @param list - rows of the section
+ * @returns work entries
+ */
 const readExperience = (list: Row[]): Work[] => {
   // Company names are the largest text in the section, role titles a step smaller.
   const sizes = [...new Set(list.map((r) => r.size))].sort((a, b) => b - a);
@@ -151,6 +195,11 @@ const readExperience = (list: Row[]): Work[] => {
   return out;
 };
 
+/**
+ * Read the Education section: school, degree, field and dates.
+ * @param list - rows of the section
+ * @returns education entries
+ */
 const readEducation = (list: Row[]): Education[] => {
   const top = Math.max(...list.map((r) => r.size));
   const out: Education[] = [];
@@ -173,6 +222,11 @@ const readEducation = (list: Row[]): Education[] => {
   return out;
 };
 
+/**
+ * Read the sidebar Contact box into email, phone, website and profiles. Long URLs wrap, so a label closes the value.
+ * @param list - rows of the box
+ * @param resume - the resume to fill in
+ */
 const readContact = (list: Row[], resume: Resume) => {
   const basics = resume.basics;
   let pending = "";
@@ -209,6 +263,11 @@ const readContact = (list: Row[], resume: Resume) => {
   }
 };
 
+/**
+ * Read a LinkedIn PDF export into a Resume: name, headline, summary, experience, education and the sidebar boxes.
+ * @param doc - the extracted PDF
+ * @returns the parsed resume
+ */
 export const readLinkedIn = (doc: PdfDoc): Resume => {
   const all = rows(doc.items);
   const side = all.filter((r) => r.x < SIDEBAR_MAX_X);

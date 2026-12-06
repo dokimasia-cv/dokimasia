@@ -1,3 +1,11 @@
+/**
+ * @file tests/worker/review.test.ts
+ * @desc Worker review route: cleaning model output, contact values and evidence checks.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import {
   cleanReview,

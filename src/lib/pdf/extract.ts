@@ -1,8 +1,23 @@
+/**
+ * @file src/lib/pdf/extract.ts
+ * @desc Reads a PDF with pdf.js into positioned text items and image boxes, with limits
+ *       because the file is untrusted.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { BASE_PATH } from "@/const/site";
 import type { PdfDoc, PdfImage, PdfItem } from "./types";
 
 type Matrix = [number, number, number, number, number, number];
 
+/**
+ * Multiply two 2D affine transform matrices.
+ * @param m - the current matrix
+ * @param n - the matrix to apply
+ * @returns the combined matrix
+ */
 const multiply = (m: Matrix, n: Matrix): Matrix => {
   return [
     m[0] * n[0] + m[2] * n[1],
@@ -26,7 +41,11 @@ const MAX_STR = 2000;
 const MAX_IMAGE_PIXELS = 4096 * 4096;
 const TIMEOUT_MS = 30_000;
 
-// Browser entry: pdf.js needs a worker, served from public/ on the same origin.
+/**
+ * Browser entry for reading a PDF. pdf.js needs a worker, served from public/ on the same origin.
+ * @param data - the PDF bytes
+ * @returns the extracted document
+ */
 export const extractPdf = async (data: ArrayBuffer): Promise<PdfDoc> => {
   if (data.byteLength > MAX_PDF_BYTES)
     throw new Error(`PDF is over ${MAX_PDF_BYTES / 1_000_000} MB`);
@@ -35,7 +54,13 @@ export const extractPdf = async (data: ArrayBuffer): Promise<PdfDoc> => {
   return extractWith(pdfjs, data);
 };
 
-// Shared with scripts that run pdf.js outside the browser.
+/**
+ * Read a PDF with a given pdf.js build, with a size cap and timeout. Shared with scripts that run pdf.js outside the browser.
+ * @param pdfjs - the pdf.js module
+ * @param data - the PDF bytes
+ * @param standardFontDataUrl - where pdf.js finds its standard fonts
+ * @returns the extracted document
+ */
 export const extractWith = async (
   pdfjs: PdfJs,
   data: ArrayBuffer,
@@ -68,6 +93,12 @@ export const extractWith = async (
   }
 };
 
+/**
+ * Walk the pages and collect text items with font names, plus the boxes where images are painted by tracking the transform stack.
+ * @param pdfjs - the pdf.js module
+ * @param task - the loading task
+ * @returns the extracted document
+ */
 const read = async (pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promise<PdfDoc> => {
   const pdf = await task.promise;
   const items: PdfItem[] = [];

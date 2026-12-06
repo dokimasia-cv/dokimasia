@@ -1,12 +1,12 @@
-// Command-line grader, bundled into the dokimasia-cv/skills plugin.
-// Usage:
-//   node grade.mjs resume.json [--region us] [--type resume|cv] [--stage early] [--json] [--fix out.json] [--job job.txt]
-//   node grade.mjs match  resume.json --job job.txt|job.json [--title T] [--company C]
-//   node grade.mjs fits   resume.json [--listings listings.json] [--n 10]
-//   node grade.mjs letter resume.json --job job.txt [--draft | --letter letter.txt] [--manager "Jane Doe"]
-//   node grade.mjs skim   resume.json
-//   node grade.mjs stories resume.json
-//   node grade.mjs answer answer.txt [--theme conflict] [--level "new grad"|mid|senior|staff]
+/**
+ * @file src/cli/grade.ts
+ * @desc Command-line grader, bundled into the dokimasia-cv/skills plugin as grade.mjs.
+ *       Usage: node grade.mjs [match|fits|letter|skim|stories|answer] file [flags],
+ *       where the subcommands live in tools.ts.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 import { previewFixes } from "../lib/edit/fixes";
 import { grade } from "../lib/grade";
@@ -18,6 +18,11 @@ import { answer, fits, letter, match, readJob, skimView, stories } from "./tools
 
 const SCORES = ["match", "professionalism", "personality", "hirability", "larp"] as const;
 
+/**
+ * Read the value that follows a `--name` flag on the command line.
+ * @param name - flag name without the dashes
+ * @returns the flag's value, or undefined when the flag is absent
+ */
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -52,6 +57,10 @@ const asJson = process.argv.includes("--json");
 const jobPath = arg("job");
 const job = jobPath ? readJob(jobPath, arg("title"), arg("company")) : undefined;
 const opts = { region, docType, stage };
+/**
+ * Return the job given with --job, or exit with a usage error when the subcommand needs one and none was passed.
+ * @returns the parsed job
+ */
 const needJob = () => {
   if (job) return job;
   console.error(

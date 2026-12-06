@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/writing.ts
+ * @desc Rules for prose quality: first person, passive voice, tense, bullet length, repeated
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { typos as findTypos } from "../spelling";
 import { FIRST_PERSON, isPassive, leadVerb, wordCount } from "../text";
 import { W } from "../weights";
@@ -14,6 +23,12 @@ const BRITISH =
 const AMERICAN =
   /\b(?:color|organiz(?:e|ed|ation)|optimiz(?:e|ed|ation)|analyz(?:e|ed)|behavior|center|favor|catalog|realiz(?:e|ed))\b/i;
 
+/**
+ * Estimate the syllable count of a word by counting vowel groups after dropping silent
+ * endings.
+ * @param word - word to count
+ * @returns at least 1
+ */
 const syllables = (word: string): number => {
   const w = word.toLowerCase().replace(/[^a-z]/g, "");
   if (w.length <= 3) return 1;

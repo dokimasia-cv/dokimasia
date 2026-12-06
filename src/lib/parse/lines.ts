@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/lines.ts
+ * @desc Groups PDF text items into lines and cells, keeping bold runs as Markdown so later
+ *       steps can read headings, dates and fields.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { PdfDoc, PdfItem } from "../pdf/types";
 
 // `rich` keeps bold runs inside mostly plain text as **markdown**.
@@ -13,11 +22,20 @@ export type Line = {
   page: number;
 };
 
-// "S K I L L S" -> "SKILLS". Only touches runs of single letters.
+/**
+ * Join letter-spaced words such as S K I L L S into SKILLS. Only touches runs of single letters.
+ * @param text - line text
+ * @returns the text with spaced runs collapsed
+ */
 export const collapseSpaced = (text: string): string => {
   return text.replace(/\b(?:[A-Za-z] ){2,}[A-Za-z]\b/g, (m) => m.replace(/ /g, ""));
 };
 
+/**
+ * Merge the items of one cell into text, size and weight, with bold runs kept as Markdown in rich.
+ * @param items - items that belong together, left to right
+ * @returns the cell
+ */
 const buildCell = (items: PdfItem[]): Cell => {
   let text = "";
   let rich = "";
@@ -70,8 +88,11 @@ const buildCell = (items: PdfItem[]): Cell => {
   return cell;
 };
 
-// Items on one baseline become a line. A wide gap, or a change in both size
-// and weight, starts a new cell (date columns, skill chips, "Company Role").
+/**
+ * Turn items on one baseline into lines. A wide gap, or a change in both size and weight, starts a new cell (date columns, skill chips, Company Role).
+ * @param doc - the extracted PDF
+ * @returns lines in reading order
+ */
 export const toLines = (doc: PdfDoc): Line[] => {
   const sorted = [...doc.items].sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
   const rows: PdfItem[][] = [];

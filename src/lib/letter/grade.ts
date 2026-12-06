@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/letter/grade.ts
+ * @desc Grades a cover letter against the job it is for and the resume it goes with,
+ *       without a model.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { toScore } from "@/lib/utils/number";
 import { buildContext } from "../grade/context";
 import { finding } from "../grade/rules/types";
@@ -20,18 +29,33 @@ const OPENERS = [
 const ASK = /\b(?:interview|talk|chat|call|conversation|speak|discuss|meet)\b/i;
 const HARD = SKILLS.filter((s) => s.kind === "hard");
 
+/**
+ * Split text into sentences and lines, dropping fragments of two words or fewer.
+ * @param t - letter text
+ * @returns the sentences
+ */
 const sentences = (t: string) =>
   t
     .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
     .filter((s) => wordCount(s) > 2);
+/**
+ * Split text into lowercase words, ignoring bold markers.
+ * @param t - text
+ * @returns the words
+ */
 const wordsOf = (t: string) =>
   t
     .toLowerCase()
     .replace(/\*\*/g, "")
     .match(/[\p{L}\p{N}']+/gu) ?? [];
 
-// Share of the letter's words inside a six-word run copied from the resume.
+/**
+ * Measure how much of the letter is copied from the resume: the share of its words inside a six-word run that also appears in the resume.
+ * @param text - the letter
+ * @param resume - the resume to compare with
+ * @returns a share from 0 to 1
+ */
 const copiedShare = (text: string, resume: Resume): number => {
   const runs = new Set<string>();
   const lines = [

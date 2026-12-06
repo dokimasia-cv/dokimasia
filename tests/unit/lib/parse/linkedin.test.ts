@@ -1,9 +1,25 @@
+/**
+ * @file tests/unit/lib/parse/linkedin.test.ts
+ * @desc Reading a LinkedIn Save to PDF profile into a resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { isLinkedIn, readLinkedIn } from "@/lib/parse/linkedin";
 import { pdfToResume } from "@/lib/parse/to-resume";
 import type { PdfDoc, PdfItem } from "@/lib/pdf/types";
 
-// A made-up profile laid out the way LinkedIn's "Save to PDF" lays one out.
+/**
+ * Build a text item on a given page.
+ * @param page - page number
+ * @param x - left edge
+ * @param y - baseline position
+ * @param size - font size
+ * @param str - the text
+ * @returns a PdfItem
+ */
 const at = (page: number, x: number, y: number, size: number, str: string): PdfItem => ({
   str,
   x,
@@ -13,8 +29,29 @@ const at = (page: number, x: number, y: number, size: number, str: string): PdfI
   bold: false,
   page,
 });
+/**
+ * Build an item in the narrow sidebar column.
+ * @param y - baseline position
+ * @param size - font size
+ * @param str - the text
+ * @param page - page number
+ * @returns a PdfItem
+ */
 const S = (y: number, size: number, str: string, page = 1) => at(page, 22, y, size, str);
+/**
+ * Build an item in the main column.
+ * @param y - baseline position
+ * @param size - font size
+ * @param str - the text
+ * @param page - page number
+ * @returns a PdfItem
+ */
 const M = (y: number, size: number, str: string, page = 1) => at(page, 224, y, size, str);
+/**
+ * Build the Page N of 2 footer items LinkedIn prints on each page.
+ * @param page - page number
+ * @returns the footer items
+ */
 const footer = (page: number) =>
   ["Page", String(page), "of", "2"].map((s, i) => at(page, 384 + i * 12, 778, 9, s));
 

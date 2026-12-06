@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/oa/briefs/rover.ts
+ * @desc Take-home brief: the grid rover navigation exercise, graded mostly on design.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const rover = define({

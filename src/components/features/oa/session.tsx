@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/oa/session.tsx
+ * @desc One take-home session: the step tabs and the current step, or the paste form for a custom
+ *       brief.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -59,7 +67,13 @@ const UNITS = { minutes: 1, hours: 60, days: 1440 } as const;
 type Unit = keyof typeof UNITS;
 const MIN_PASTE = 80;
 
-// Whether a step's own work is finished, for the tick in the step tabs.
+/**
+ * Tell whether a step's own work is finished, for the tick in the step tabs.
+ * @param s - the step
+ * @param brief - the brief
+ * @param a - the attempt
+ * @returns true when the step is done
+ */
 const stageDone = (s: Stage, brief: Brief, a: Attempt): boolean => {
   if (s === "clarify") return a.assumptionsRevealed;
   if (s === "scope")
@@ -73,6 +87,11 @@ const stageDone = (s: Stage, brief: Brief, a: Attempt): boolean => {
   return false;
 };
 
+/**
+ * Renders the form that turns a pasted brief (title, text, time limit and unit) into a custom one,
+ * listing the topics found in it.
+ * @param props - the start handler
+ */
 const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"]>) => void }) => {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -195,6 +214,10 @@ const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
   );
 };
 
+/**
+ * Renders a brief's session: step tabs, the active step, the timer and the attempts for this brief.
+ * @param props - the brief id
+ */
 export const Session = ({ briefId }: { briefId: string }) => {
   const lib = useAttempts(briefId);
   const toast = useToast();

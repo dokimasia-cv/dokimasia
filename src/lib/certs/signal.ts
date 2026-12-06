@@ -1,6 +1,13 @@
-// Which certs a law or contract requires, and which certs stand in for each other.
-// Only rules confirmed in an official source during the Dec 2026 research are here;
-// every other cert is "valued". Research notes: Certifications Research, 2 Requirements.
+/**
+ * @file src/lib/certs/signal.ts
+ * @desc Which certs a law or contract requires, and which certs stand in for each
+ *       other. Only rules confirmed in an official source during the Dec 2026 research
+ *       are here; every other cert is "valued". Research notes: Certifications
+ *       Research, 2 Requirements.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 
 export type Requirement = { by: string; source: string; note?: string };
 

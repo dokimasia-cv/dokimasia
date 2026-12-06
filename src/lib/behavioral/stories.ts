@@ -1,3 +1,13 @@
+/**
+ * @file src/lib/behavioral/stories.ts
+ * @desc The STAR story model for behavioral prep: finding resume bullets that could
+ *       become stories, splitting a bullet into action and result, and drafting an
+ *       answer from a story's fields.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume } from "../resume/types";
 import type { ThemeId } from "./questions";
 
@@ -47,10 +57,20 @@ const HINTS: [ThemeId, RegExp][] = [
   ["feedback", /\b(review\w*|feedback|mentor\w*|coached)\b/i],
 ];
 
+/**
+ * Find the themes whose keyword hints appear in a piece of text.
+ * @param text - resume bullet or story text
+ * @returns the matching theme ids
+ */
 export const themesOf = (text: string): ThemeId[] =>
   HINTS.filter(([, re]) => re.test(text)).map(([t]) => t);
 
-// Resume bullets most likely to hold a story: ones that hint at a theme, numbers first.
+/**
+ * Pick the resume bullets most likely to hold a story: ones that hint at a theme, numbers first.
+ * @param resume - the resume to read bullets from
+ * @param max - most ideas to return
+ * @returns ideas ordered best first
+ */
 export const storyIdeas = (resume: Resume, max = 8): StoryIdea[] => {
   const ideas: (StoryIdea & { rank: number })[] = [];
   const take = (title: string, bullets: string[] | undefined) => {
@@ -78,6 +98,11 @@ export const storyIdeas = (resume: Resume, max = 8): StoryIdea[] => {
 // when one side carries a number; otherwise the whole bullet is the result.
 const SPLIT =
   /,?\s+(?:by|through|via|resulting in|leading to|which|saving|cutting|reducing|increasing|so that)\s+/i;
+/**
+ * Split a bullet such as "Cut deploys from 40 to 8 minutes by moving CI to a build cache" into what was done and what came of it. It splits at the first connector like "by" or "resulting in"; with none, the whole bullet is the result.
+ * @param bullet - resume bullet text
+ * @returns the action and the result
+ */
 export const splitBullet = (bullet: string): { action: string; result: string } => {
   const m = bullet.match(SPLIT);
   if (!m || m.index === undefined) return { action: "", result: bullet };
@@ -90,6 +115,11 @@ export const splitBullet = (bullet: string): { action: string; result: string } 
   return { action: head, result: `${joiner} ${tail}` };
 };
 
+/**
+ * Create an empty story, prefilled from an idea when one is given.
+ * @param idea - resume bullet idea to start from
+ * @returns the new story
+ */
 export const newStory = (idea?: StoryIdea): Story => {
   const split = idea ? splitBullet(idea.bullet) : { action: "", result: "" };
   return {
@@ -105,7 +135,11 @@ export const newStory = (idea?: StoryIdea): Story => {
   };
 };
 
-// A story's fields joined into one answer to start from.
+/**
+ * Join a story's fields into one answer to start from.
+ * @param s - the story
+ * @returns the non-empty fields separated by blank lines
+ */
 export const draftFrom = (s: Story) =>
   [s.situation, s.task, s.action, s.result, s.learning]
     .map((x) => x.trim())

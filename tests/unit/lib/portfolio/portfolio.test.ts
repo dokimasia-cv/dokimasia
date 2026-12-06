@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/portfolio/portfolio.test.ts
+ * @desc Portfolio grading: GitHub login parsing, GitHub repos and personal site facts.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { githubLogin } from "@/lib/portfolio/fetch";
 import { gradeGithub } from "@/lib/portfolio/grade-github";
@@ -11,6 +19,11 @@ const resume: Resume = {
   skills: [{ name: "Languages", keywords: ["TypeScript", "Go", "Rust"] }],
 };
 
+/**
+ * Build facts for a healthy personal site.
+ * @param over - fields merged over the defaults
+ * @returns SiteFacts
+ */
 const site = (over: Partial<SiteFacts> = {}): SiteFacts => ({
   url: "https://ada.dev/",
   status: 200,
@@ -34,6 +47,11 @@ const site = (over: Partial<SiteFacts> = {}): SiteFacts => ({
   ...over,
 });
 
+/**
+ * List the ids of a score's findings.
+ * @param s - a score with findings
+ * @returns finding ids
+ */
 const ids = (s: { findings: { id: string }[] }) => s.findings.map((f) => f.id);
 
 test("a complete site scores well and credits matching email and resume links", () => {
@@ -69,6 +87,11 @@ test("bare template site loses points", () => {
   expect(s.score).toBeLessThan(50);
 });
 
+/**
+ * Build a repo record for a user named ada.
+ * @param over - fields merged over the defaults
+ * @returns a Repo
+ */
 const repo = (over: Partial<Repo>): Repo => ({
   name: "r",
   owner: { login: "ada" },
@@ -82,6 +105,11 @@ const repo = (over: Partial<Repo>): Repo => ({
   html_url: "",
   ...over,
 });
+/**
+ * Build GitHub facts for a user and the given repos.
+ * @param repos - the user's repos
+ * @returns GithubFacts
+ */
 const gh = (repos: Repo[]): GithubFacts => ({
   user: {
     login: "ada",

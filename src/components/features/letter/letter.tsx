@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/letter/letter.tsx
+ * @desc The cover letter tab: a draft built around the chosen job and resume, with checks beside
+ *       it.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { LetterPdf } from "@dokimasia/render";
@@ -32,9 +40,19 @@ import { cx } from "@/lib/utils/cx";
 
 export type LetterDraft = { text: string; manager?: string };
 
+/**
+ * Format today's date for the letter's heading.
+ * @returns the date as text, such as "December 6, 2026"
+ */
 const today = () =>
   new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
+/**
+ * Renders the cover letter tab: a prompt to pick a job first, then the hiring manager field, draft
+ * and redraft buttons, the letter text with a copy button, and the checks beside it.
+ * @param props - the resume, job, letter draft, change handler, spell checker and the job picker
+ *   handler
+ */
 export const Letter = ({
   resume,
   job,

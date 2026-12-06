@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/certs/index.ts
+ * @desc The certification list built from data.json, each cert tagged as legally
+ *       required or merely valued, plus lookups and re-exports of the resume matcher.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import DATA from "./data.json";
 import { EQUIVALENT, REQUIRED, type Requirement } from "./signal";
 

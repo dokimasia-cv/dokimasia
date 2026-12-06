@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/fx-proxy.ts
+ * @desc Take-home brief: a backend exchange-rate proxy that must serve far more
+ *       requests than its upstream quota allows.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const fxProxy = define({

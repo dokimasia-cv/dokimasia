@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/edit/dates.ts
+ * @desc Reads the ways people type a resume date and turns them into JSON Resume form.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const FULL =
   "january february march april may june july august september october november december".split(
@@ -7,6 +15,12 @@ const OPEN = /^(?:present|current|currently|now|ongoing|today|to date)$/i;
 
 export type DateRead = { ok: true; value: string | undefined } | { ok: false; error: string };
 
+/**
+ * Validate a year and optional month and format them as YYYY or YYYY-MM.
+ * @param y - year, 1900 to 2100
+ * @param m - month, 1 to 12
+ * @returns the formatted date, or an error message
+ */
 const iso = (y: string | number, m?: string | number): DateRead => {
   const [year, month] = [Number(y), m === undefined ? undefined : Number(m)];
   if (year < 1900 || year > 2100) return { ok: false, error: "year looks wrong" };
@@ -18,8 +32,11 @@ const iso = (y: string | number, m?: string | number): DateRead => {
   };
 };
 
-// Reads the ways people type a resume date and returns JSON Resume form: "2024", "2024-01" or "2024-01-15".
-// "present" and an empty field both read as no date, which on an end date means the role is current.
+/**
+ * Read the ways people type a resume date and return JSON Resume form: "2024", "2024-01" or "2024-01-15". "present" and an empty field both read as no date, which on an end date means the role is current.
+ * @param input - the date as typed
+ * @returns the normalised value, or an error saying what format to use
+ */
 export const readDate = (input: string): DateRead => {
   const t = input.trim().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
   if (!t || OPEN.test(t)) return { ok: true, value: undefined };

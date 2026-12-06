@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/share/shared-view.tsx
+ * @desc The view for a resume shared by link.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -11,8 +18,10 @@ import type { DocType, Resume } from "@/lib/resume/types";
 import { decodeShare } from "@/lib/share/link";
 import { useLibrary } from "@/lib/store/use-library";
 
-// Grades a resume that arrived in the link's fragment. Fixes change this tab only;
-// nothing is saved unless the reader asks for a copy in their own library.
+/**
+ * Renders the grade of a resume that arrived in the link's fragment. Fixes change this tab only,
+ * and nothing is saved unless the reader asks for a copy in their own library.
+ */
 export const SharedView = () => {
   const lib = useLibrary();
   const toast = useToast();

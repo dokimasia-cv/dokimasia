@@ -1,13 +1,14 @@
-// Runs after `next build` on the static export in out/:
-// 1. Writes a Content-Security-Policy <meta> into every page. A static host
-//    such as GitHub Pages cannot send headers, and Next's inline bootstrap
-//    scripts differ per page and per build, so each page lists the SHA-256 of
-//    its own inline scripts and styles instead of allowing 'unsafe-inline'.
-// 2. Stamps out/sw.js with this build's version and file lists.
-// 3. Writes a redirect page at each pre-locale address (/rules/ to /en/rules/),
-//    so old links and shared /view/#... links still land, hash included.
-// A <meta> policy cannot set frame-ancestors, report-uri or sandbox; a host
-// that can send headers should send the same policy plus those (SECURITY.md).
+/**
+ * @file scripts/build/postbuild.ts
+ * @desc Runs after `next build` on the static export in out/. Writes a
+ *       Content-Security-Policy meta tag into every page, stamps out/sw.js with this
+ *       build's version and file lists, and writes a redirect page at each pre-locale
+ *       address. A meta policy cannot set frame-ancestors, report-uri or sandbox; a host
+ *       that can send headers should send the same policy plus those (see SECURITY.md).
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -23,12 +24,27 @@ import { routing } from "../../src/i18n/routing";
 const OUT = process.argv[2] ?? "out";
 const TURNSTILE = "https://challenges.cloudflare.com";
 
+/**
+ * Base64 SHA-256 digest of some content, the form CSP hash sources use.
+ * @param text - content to hash
+ * @returns the digest
+ */
 const sha = (text: string | Buffer) => createHash("sha256").update(text).digest("base64");
+/**
+ * List every file under a directory, recursing into subdirectories.
+ * @param dir - directory to walk
+ * @returns file paths, each starting with dir
+ */
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
   );
-// JSON-LD is data, never executed, so it needs no script-src hash.
+/**
+ * Collect the bodies of a page's inline script or style tags. Tags with a src are skipped, and so is JSON-LD, which is data that never executes and needs no script-src hash.
+ * @param html - the page's HTML
+ * @param tag - which kind of tag to collect
+ * @returns the non-empty tag bodies
+ */
 const inline = (html: string, tag: "script" | "style") =>
   [
     ...html.matchAll(
@@ -40,10 +56,18 @@ const inline = (html: string, tag: "script" | "style") =>
   ]
     .map((m) => m[1])
     .filter(Boolean);
+/**
+ * Turn inline code into a deduplicated, space-separated list of CSP hash sources.
+ * @param parts - inline script or style bodies
+ * @returns sources like 'sha256-...' joined by spaces
+ */
 const hashes = (parts: string[]) => [...new Set(parts.map((p) => `'sha256-${sha(p)}'`))].join(" ");
 
-// The Worker is whatever this build was configured with; nothing is hardcoded.
-// With no Worker, the page may only talk to itself and the GitHub API.
+/**
+ * Reduce the configured Worker URL to its origin for the CSP. The Worker is whatever this build was configured with, nothing is hardcoded. With no usable Worker the page may only talk to itself and the GitHub API.
+ * @param value - the Worker URL from the build environment, if any
+ * @returns the origin when it is https or localhost, otherwise an empty string
+ */
 export const proxyOrigin = (value: string | undefined): string => {
   try {
     const u = new URL(value ?? "");
@@ -64,6 +88,12 @@ export const redirectPage = (target: string): string => {
   return `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><script>location.replace(${to}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"/><meta name="robots" content="noindex"/></head><body><a href="${target}">${target}</a></body></html>`;
 };
 
+/**
+ * Build the Content-Security-Policy for one page. Inline scripts and styles are allowed only by the SHA-256 of their contents, and the Worker and Turnstile origins are added only when both are configured.
+ * @param html - the page's HTML, scanned for inline scripts and styles
+ * @param env - the Worker URL and Turnstile site key this build was configured with
+ * @returns the policy string for the meta tag's content attribute
+ */
 export const policy = (html: string, env: { proxy?: string; sitekey?: string }): string => {
   const proxy = proxyOrigin(env.proxy);
   const turnstile = proxy && env.sitekey ? ` ${TURNSTILE}` : "";

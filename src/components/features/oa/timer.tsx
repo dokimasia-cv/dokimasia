@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/oa/timer.tsx
+ * @desc The take-home timer and the planner that splits the time limit into phases.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,7 +25,12 @@ import {
 import type { Phase, TimerState } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
 
-// Re-renders once a second while the timer runs. State lives in the attempt, so it survives a reload.
+/**
+ * Re-render once a second while the timer runs. State lives in the attempt, so it survives a
+ * reload.
+ * @param running - whether the timer is running
+ * @returns the current time in milliseconds
+ */
 const useNow = (running: boolean) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -29,6 +41,10 @@ const useNow = (running: boolean) => {
   return now;
 };
 
+/**
+ * Renders the countdown with pause, start or resume, and reset (after a confirm) buttons.
+ * @param props - the timer state, the limit, the change handler and a class name
+ */
 export const Timer = ({
   timer,
   limit,
@@ -108,7 +124,10 @@ export const Timer = ({
   );
 };
 
-// Splits the limit into phases by relative share. Editable.
+/**
+ * Renders the split of the limit into phases by relative share, editable.
+ * @param props - the phases, the timer state, the limit and the phase change handler
+ */
 export const Planner = ({
   phases,
   timer,

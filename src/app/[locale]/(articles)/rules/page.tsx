@@ -1,3 +1,11 @@
+/**
+ * @file src/app/[locale]/(articles)/rules/page.tsx
+ * @desc The /rules article: every grading rule with its score, points, regional scope and
+ *       the studies behind it.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { setRequestLocale } from "next-intl/server";
 import { GuideLinks } from "@/components/features/grade/guide-links";
 import { GROUPS } from "@/components/features/grade/rules";
@@ -25,6 +33,11 @@ const SCORE = {
   larp: "LARP",
   flag: "flag, never scored",
 };
+/**
+ * Format a point value with an explicit sign, using a real minus sign for negatives.
+ * @param n - point value
+ * @returns text like "+5" or "−3"
+ */
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`.replace("-", "−"));
 
 const LD = {
@@ -44,6 +57,10 @@ const LD = {
   })),
 };
 
+/**
+ * The grading rules article page, with ItemList JSON-LD for search engines.
+ * @param props - <PageProps> for /[locale]/rules, read for the locale
+ */
 const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
   setRequestLocale((await params).locale);
   return (

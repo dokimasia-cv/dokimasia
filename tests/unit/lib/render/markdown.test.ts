@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/render/markdown.test.ts
+ * @desc Markdown and plain text export of a resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { toMarkdown, toPlainText } from "@/lib/render/markdown";
 

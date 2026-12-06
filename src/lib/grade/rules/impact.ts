@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/impact.ts
+ * @desc Rules that decide hirability: quantified bullets, real figures, action verbs, live
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { yearOf } from "../../parse/dates";
 import {
   ACTION_VERBS,
@@ -21,7 +30,11 @@ const SCOPE =
 const CLONE =
   /\b(?:to-?do(?: list)? app|weather app|calculator|(?:netflix|spotify|twitter|amazon|airbnb|youtube|instagram|uber) clone|tic[- ]tac[- ]toe|portfolio website)\b/i;
 
-// Reads a grade in the common scales: GPA of 4, UK classes, of 10, percent.
+/**
+ * Read a grade in the common scales: GPA out of 4, UK classes, out of 10 and percent.
+ * @param score - grade text as written
+ * @returns the label to show and whether it counts as strong, or undefined when it cannot be read
+ */
 export const readScore = (score?: string): { label: string; strong: boolean } | undefined => {
   const s = score?.trim();
   if (!s) return undefined;
@@ -320,8 +333,12 @@ export const impactRules = [
   ),
 ];
 
-// The most hirability points a resume can earn, so a resume that earns them all scores 100.
-// Soft skills and scope add on top and are not needed to reach it.
+/**
+ * Give the most hirability points a resume can earn, so one that earns them all scores 100.
+ * Soft skills and scope add on top and are not needed to reach it.
+ * @param early - true for an early-career resume, where real figures count for more
+ * @returns the raw ceiling
+ */
 export const hirabilityCeiling = (early: boolean): number => {
   return (
     BASE.hirability +

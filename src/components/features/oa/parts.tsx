@@ -1,9 +1,20 @@
+/**
+ * @file src/components/features/oa/parts.tsx
+ * @desc Small pieces shared by the take-home steps.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 // Pieces only the take-home pages use: the step heading and the locked and revealed marks.
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";
 import { cx } from "@/lib/utils/cx";
 
-// Heading at the top of every step. The tab panel around it takes focus on a step change.
+/**
+ * Renders the heading at the top of every step. The tab panel around it takes focus on a step
+ * change.
+ * @param props - the step number, total, title and any extra content
+ */
 export const StepHead = ({
   n,
   total,
@@ -28,7 +39,10 @@ export const StepHead = ({
   );
 };
 
-// What stands in for a reveal until the user has committed an answer.
+/**
+ * Renders what stands in for a reveal until the user has committed an answer.
+ * @param props - the content and a class name
+ */
 export const Locked = ({ children, className }: { children: ReactNode; className?: string }) => {
   return (
     <div
@@ -43,6 +57,10 @@ export const Locked = ({ children, className }: { children: ReactNode; className
   );
 };
 
+/**
+ * Renders a marker for content that has been revealed.
+ * @param props - the content
+ */
 export const RevealedMark = ({ children }: { children: ReactNode }) => {
   return (
     <p className="flex flex-wrap items-center gap-x-g2 gap-y-g1 text-muted text-xs">

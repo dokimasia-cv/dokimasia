@@ -1,9 +1,14 @@
-// Builds the dokimasia-cv/skills plugin's generated files from this repo:
-//   scripts/grade.mjs          the grader as one Node script
-//   references/grading-rules.md rule list with point values
-//   references/regions.md       region table
-//   references/research.md      the peer-reviewed studies behind the weights
-// Usage: bun scripts/export/plugin.ts ../skills
+/**
+ * @file scripts/export/plugin.ts
+ * @desc Builds the dokimasia-cv/skills plugin's generated files from this repo:
+ *       scripts/grade.mjs (the grader as one Node script), and references/grading-rules.md,
+ *       regions.md and research.md (the rule list with point values, the region table, and
+ *       the peer-reviewed studies behind the weights). Usage: bun scripts/export/plugin.ts
+ *       ../skills
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STUDIES } from "../../src/data/studies";

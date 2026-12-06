@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/text.ts
+ * @desc Text helpers over a resume: the prose corpus, located bullets, shared patterns and small
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume, Work } from "../resume/types";
 
 export const BUZZWORDS = [
@@ -63,13 +72,22 @@ export const MONEY = /\$\s?\d[\d,.]*\s?[kKmMbB]?\+?|\d[\d,.]*\s?(?:k|m)?\s?(?:us
 export const SCALE =
   /\b\d[\d,.]*\s?[kKmM]?\+?\s+(?:users|clients|customers|downloads|players|members|subscribers|installs|tenants|vendors|students|businesses|stores|sites)\b|\b(?:thousands|millions|hundreds) of (?:\w+ )?(?:users|clients|customers|players|members)\b/i;
 
-// Roles plus any client engagements nested under them.
+/**
+ * List work roles plus any client engagements nested under them.
+ * @param resume - resume to read
+ * @returns roles and engagements in order
+ */
 export const allWork = (resume: Resume): Work[] => {
   return (resume.work ?? []).flatMap((w) => [w, ...(w.engagements ?? [])]);
 };
 
-// Every sentence the person wrote outside the skills section.
-// With titles off, job titles are left out so a title cannot back up itself.
+/**
+ * Join every piece of prose the person wrote outside the skills section. With titles off, job
+ * titles are left out so a title cannot back up itself.
+ * @param resume - resume to read
+ * @param titles - whether to include the headline and job titles
+ * @returns the joined text
+ */
 export const corpus = (resume: Resume, titles = true): string => {
   const parts: (string | undefined)[] = [
     titles ? resume.basics.label : undefined,
@@ -97,7 +115,12 @@ export type Located = {
   kind: "work" | "project" | "volunteer";
 };
 
-// Every summary, description and bullet under work, projects and volunteering, in reading order.
+/**
+ * List every summary, description and bullet under work, projects and volunteering in reading
+ * order, each with its path.
+ * @param resume - resume to read
+ * @returns the located lines
+ */
 export const located = (resume: Resume): Located[] => {
   const out: Located[] = [];
   const add = (
@@ -129,11 +152,22 @@ export const located = (resume: Resume): Located[] => {
   return out;
 };
 
+/**
+ * List the text of every located line.
+ * @param resume - resume to read
+ * @returns the plain strings
+ */
 export const bullets = (resume: Resume): string[] => {
   return located(resume).map((l) => l.text);
 };
 
-// Month count since year 0. A bare year reads as January, or December when it ends a range.
+/**
+ * Convert an ISO date to a month count since year 0. A bare year reads as January, or December
+ * when it ends a range.
+ * @param iso - YYYY or YYYY-MM
+ * @param end - true when the date ends a range
+ * @returns the month count, or undefined when the date does not parse
+ */
 export const monthIndex = (iso?: string, end = false): number | undefined => {
   const m = iso?.match(/^(\d{4})(?:-(\d{2}))?/);
   if (!m) return undefined;
@@ -163,26 +197,53 @@ export const ADJECTIVE_PARTICIPLES = new Set([
   "seen",
 ]);
 
+/**
+ * Tell whether text uses the passive voice, ignoring participles that read as adjectives ("is
+ * based").
+ * @param text - sentence or bullet
+ * @returns true when it reads as passive
+ */
 export const isPassive = (text: string): boolean => {
   const m = text.match(PASSIVE);
   return !!m && !ADJECTIVE_PARTICIPLES.has(m[1].toLowerCase());
 };
 
+/**
+ * Count the whitespace-separated words in text.
+ * @param text - text to count
+ * @returns the number of words, 0 for blank text
+ */
 export const wordCount = (text: string): number => {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 };
 
-// First word of a bullet, lowercased, letters only.
+/**
+ * Take the first word of a bullet, lowercased, letters only.
+ * @param text - bullet text
+ * @returns the first word
+ */
 export const leadVerb = (text: string): string => {
   return (text.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z-]/g, "");
 };
 
+/**
+ * List the skill terms in the skills section: each group's keywords, or its name when it has
+ * none.
+ * @param resume - resume to read
+ * @returns the terms
+ */
 export const skillTerms = (resume: Resume): string[] => {
   return (resume.skills ?? []).flatMap((s) =>
     s.keywords?.length ? s.keywords : s.name ? [s.name] : [],
   );
 };
 
+/**
+ * Find which of the given words appear in text as whole words, ignoring case.
+ * @param text - text to search
+ * @param words - words to look for
+ * @returns the words that matched
+ */
 export const countMatches = (text: string, words: string[]): string[] => {
   const lower = text.toLowerCase();
   return words.filter((w) =>

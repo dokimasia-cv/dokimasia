@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/text.ts
+ * @desc Parses pasted resume text by laying it out as a fake one-page PDF and running it
+ *       through the same line and section parser.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Resume } from "../resume/types";
 import { toLines } from "./lines";
@@ -14,8 +23,11 @@ const TAIL_DATES = new RegExp(
   "i",
 );
 
-// Plain text has no layout, so each line is laid out as the PDF parser expects to find it:
-// the first line large (the name), known headings bold, and tabs, wide gaps, " | " and trailing dates as separate cells.
+/**
+ * Lay plain text out as the PDF parser expects: the first line large as the name, known headings bold, and tabs, wide gaps, vertical bars and trailing dates as separate cells.
+ * @param text - pasted resume text
+ * @returns a one-page document of text items
+ */
 export const textToDoc = (text: string): PdfDoc => {
   const items: PdfItem[] = [];
   const rows = text.replace(/\r\n?/g, "\n").split("\n");
@@ -54,7 +66,11 @@ export const textToDoc = (text: string): PdfDoc => {
   };
 };
 
-// Pasted resume text to a JSON Resume, through the same line and section parser the PDF path uses.
+/**
+ * Parse pasted resume text into a JSON Resume, through the same line and section parser the PDF path uses.
+ * @param text - pasted resume text
+ * @returns the parsed resume
+ */
 export const textToResume = (text: string): Resume => {
   return linesToResume(toLines(textToDoc(text)));
 };

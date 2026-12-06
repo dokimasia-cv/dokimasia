@@ -11,6 +11,11 @@ import { createSaver } from "@/lib/store/saver";
 
 type Rec = { id: string; text: string };
 
+/**
+ * Create a saver with a 400 ms delay and spies for save and onResult.
+ * @param save - save function, a resolved spy by default
+ * @returns the saver and its spies
+ */
 const setup = (save = vi.fn((_: Rec) => Promise.resolve())) => {
   const onResult = vi.fn();
   return { save, onResult, saver: createSaver<Rec>({ save, delay: 400, onResult }) };

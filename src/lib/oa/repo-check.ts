@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/repo-check.ts
+ * @desc Checks a public GitHub repository against the signals a reviewer looks for: README,
+ *       history, tests, committed secrets, lockfiles and deployment.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Finding } from "./types";
 
 export type RepoFacts = {
@@ -18,7 +27,11 @@ export type RepoFacts = {
   commits: { message: string; date: string }[];
 };
 
-// "https://github.com/owner/repo", "github.com/owner/repo.git", "owner/repo", with or without a trailing path.
+/**
+ * Read an owner and repo name from a GitHub URL, an SSH remote or an owner/repo pair, with or without a trailing path.
+ * @param input - what the user typed
+ * @returns the owner and repo, or null when it is not a GitHub repo
+ */
 export const parseRepoUrl = (input: string): { owner: string; repo: string } | null => {
   const s = input.trim().replace(/^git@github\.com:/i, "github.com/");
   const m =
@@ -30,6 +43,12 @@ export const parseRepoUrl = (input: string): { owner: string; repo: string } | n
 
 export class RepoError extends Error {}
 
+/**
+ * Call the GitHub REST API and turn network failures and rate limits into readable RepoErrors.
+ * @param path - API path starting with a slash
+ * @param accept - Accept header, JSON by default
+ * @returns the raw response
+ */
 const gh = async (path: string, accept = "application/vnd.github+json"): Promise<Response> => {
   let res: Response;
   try {
@@ -50,7 +69,12 @@ const gh = async (path: string, accept = "application/vnd.github+json"): Promise
   return res;
 };
 
-// Four requests per check.
+/**
+ * Fetch the metadata, README, file tree and recent commits of a repo. Four requests per check.
+ * @param owner - GitHub user or organisation
+ * @param repo - repository name
+ * @returns the facts the checker needs
+ */
 export const fetchRepo = async (owner: string, repo: string): Promise<RepoFacts> => {
   const base = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const meta = await gh(base);
@@ -80,12 +104,26 @@ export const fetchRepo = async (owner: string, repo: string): Promise<RepoFacts>
   };
 };
 
+/**
+ * Build one Finding.
+ * @param id - stable finding id
+ * @param delta - score change
+ * @param message - what was found
+ * @param evidence - optional detail shown under the message
+ * @returns the finding
+ */
 const f = (id: string, delta: number, message: string, evidence?: string): Finding => ({
   id,
   delta,
   message,
   evidence,
 });
+/**
+ * Join items with commas and say how many were left out.
+ * @param items - values to show
+ * @param max - how many to show before truncating
+ * @returns the shortened list as text
+ */
 const list = (items: string[], max = 4) =>
   items.slice(0, max).join(", ") + (items.length > max ? `, +${items.length - max} more` : "");
 
@@ -100,6 +138,11 @@ const DEPLOY_HOST =
 const DEPLOY_LINE =
   /\b(live|demo|deployed|deployment|production|hosted)\b[^\n]*?(https?:\/\/(?!github\.com|localhost|127\.0\.0\.1)[^\s)>\]"']+)/i;
 
+/**
+ * Pull the facts the checker cares about out of a README: whether it exists, its length, run steps, a decisions section and a deployed URL.
+ * @param readme - raw README text, or null when the repo has none
+ * @returns the extracted facts
+ */
 export const readmeFacts = (readme: string | null) => {
   const text = readme ?? "";
   return {
@@ -119,6 +162,11 @@ const TEST_PATH = [
   /Tests?\.(java|kt|php|cs|swift)$/,
   /_spec\.rb$/,
 ];
+/**
+ * Pick out paths that look like tests, ignoring node_modules.
+ * @param paths - file paths in the repo
+ * @returns the test file paths
+ */
 export const testFiles = (paths: string[]) =>
   paths.filter((p) => !/(^|\/)node_modules\//.test(p) && TEST_PATH.some((re) => re.test(p)));
 
@@ -132,7 +180,11 @@ const SECRET_PATH = [
   /\.p12$/i,
   /(^|\/)secrets?\.(json|ya?ml|txt)$/i,
 ];
-// CI config is not a secret store: a workflow called secrets.yml is usually a secret scan.
+/**
+ * Pick out paths that look like env or key files that should not be committed. CI config is excluded.
+ * @param paths - file paths in the repo
+ * @returns the suspicious paths
+ */
 export const secretFiles = (paths: string[]) =>
   paths.filter(
     (p) => !/^\.(github|gitlab|circleci)\//.test(p) && SECRET_PATH.some((re) => re.test(p)),
@@ -154,7 +206,11 @@ const MANIFEST_LOCK: [RegExp, RegExp][] = [
   [/(^|\/)pubspec\.yaml$/, /(^|\/)pubspec\.lock$/],
 ];
 
-// Manifests without a lockfile next to the ecosystem, e.g. ["package.json"].
+/**
+ * Find dependency manifests that have no lockfile for their ecosystem.
+ * @param paths - file paths in the repo
+ * @returns the manifest paths without a lockfile
+ */
 export const missingLocks = (paths: string[]): string[] => {
   const real = paths.filter((p) => !/(^|\/)(node_modules|vendor)\//.test(p));
   return MANIFEST_LOCK.flatMap(([manifest, lock]) => {
@@ -162,6 +218,11 @@ export const missingLocks = (paths: string[]): string[] => {
     return m && !real.some((p) => lock.test(p)) ? [m] : [];
   });
 };
+/**
+ * Say whether the repo has any known dependency manifest.
+ * @param paths - file paths in the repo
+ * @returns true when one is present
+ */
 const hasManifest = (paths: string[]) =>
   MANIFEST_LOCK.some(([manifest]) => paths.some((p) => manifest.test(p)));
 
@@ -171,7 +232,11 @@ const JUNK_PATH = /(^|\/)(node_modules\/|\.DS_Store$|\.idea\/|__pycache__\/)/;
 const VAGUE_MESSAGE =
   /^(initial commit|init|first commit|update|updates|wip|fix|fixes|changes|done|final|commit|\.+|add files via upload|asdf?)$/i;
 
-// Pure: facts in, findings out. Base 50, clamped 0 to 100.
+/**
+ * Score a repo from its facts. Pure: facts in, findings out. The base is 50, clamped to 0 to 100.
+ * @param facts - data from fetchRepo
+ * @returns the score and the findings behind it
+ */
 export const checkRepo = (facts: RepoFacts): { score: number; findings: Finding[] } => {
   const out: Finding[] = [];
   const { paths, commits, repo } = facts;

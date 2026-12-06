@@ -1,3 +1,10 @@
+/**
+ * @file src/components/layout/theme-toggle.tsx
+ * @desc The theme button that cycles auto, light and dark.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -13,12 +20,20 @@ declare global {
   }
 }
 
+/**
+ * Subscribe to theme changes announced by theme.js.
+ * @param notify - called when the theme changes
+ * @returns a function that removes the listener
+ */
 const subscribe = (notify: () => void) => {
   window.addEventListener("dokimasia:theme", notify);
   return () => window.removeEventListener("dokimasia:theme", notify);
 };
 
-// One button that cycles auto, light, dark. The choice is saved by theme.js.
+/**
+ * Renders one button that cycles auto, light, dark. The choice is saved by theme.js.
+ * @param props - an optional class name
+ */
 export const ThemeToggle = ({ className = "" }: { className?: string }) => {
   const pref = useSyncExternalStore<Pref>(
     subscribe,

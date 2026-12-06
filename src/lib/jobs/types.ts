@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/jobs/types.ts
+ * @desc Types for job listings, the requirements read from them, and the job a resume
+ *       is matched against.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 export type Seniority = "intern" | "junior" | "mid" | "senior" | "staff";
 
 export type JobRequirements = {

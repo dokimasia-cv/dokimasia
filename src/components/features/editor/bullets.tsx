@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/editor/bullets.tsx
+ * @desc The bullet list editor: one row per bullet with live coaching on length, openers and verbs.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -32,8 +39,12 @@ type Props = {
   onChange: (next: string[] | undefined, step?: boolean) => void;
 };
 
-// One row per bullet. Enter adds a bullet, Backspace on an empty one removes it, Alt+Up/Down reorders,
-// and pasting several lines makes several bullets. The data stays a plain string array.
+/**
+ * Renders one text row per bullet. Enter adds a bullet, Backspace on an empty one removes it,
+ * Alt+Up and Alt+Down reorder, and pasting several lines makes several bullets. The data stays a
+ * plain string array.
+ * @param props - label, accessible name, path, current values and the change handler
+ */
 export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
   const list = value ?? [];
   const root = useRef<HTMLDivElement>(null);
@@ -289,7 +300,11 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
   );
 };
 
-// One token on the hint line. The mark carries the meaning; colour only backs it up.
+/**
+ * Renders one token on a bullet's hint line. The mark carries the meaning and colour only backs it
+ * up.
+ * @param props - whether the token is good or bad, and its content
+ */
 const Hint = ({
   good,
   bad,

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/job/job-fit.tsx
+ * @desc Job fit display: the match score breakdown and skill chips.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import type { Finding } from "@/lib/grade/types";
 import { cx } from "@/lib/utils/cx";
 
@@ -9,7 +16,11 @@ const LABELS: Record<string, string> = {
   "company-stack": "their stack",
 };
 
-// The match score and the parts it is made of, each as a bar of points earned out of its share.
+/**
+ * Renders the match score and the parts it is made of, each as a bar of points earned out of its
+ * share.
+ * @param props - the score and the match findings
+ */
 export const FitBreakdown = ({ score, findings }: { score: number; findings: Finding[] }) => {
   const parts = findings.flatMap((f) => (f.max && LABELS[f.id] ? [{ ...f, max: f.max }] : []));
   const tone = score >= 75 ? "text-good" : score >= 50 ? "text-warn" : "text-bad";
@@ -53,7 +64,10 @@ export const FitBreakdown = ({ score, findings }: { score: number; findings: Fin
 
 export type SkillState = "have" | "partly" | "missing";
 
-// A skill the job names, marked by what the resume shows.
+/**
+ * Renders a skill the job names, marked by what the resume shows.
+ * @param props - the skill, its state and where the resume shows it
+ */
 export const SkillChip = ({
   name,
   state,

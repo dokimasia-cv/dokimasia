@@ -1,4 +1,11 @@
-// JSON Resume (https://jsonresume.org/schema) subset plus Dokimasia metadata.
+/**
+ * @file src/lib/resume/types.ts
+ * @desc Types for the JSON Resume subset the app uses, plus the Dokimasia metadata stored
+ *       under meta.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 
 export type DocType = "resume" | "cv";
 export type Region =

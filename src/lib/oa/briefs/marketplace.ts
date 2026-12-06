@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/marketplace.ts
+ * @desc Take-home brief: a full-stack game-key marketplace storefront with catalog,
+ *       search, offers, checkout and sign-in.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const marketplace = define({

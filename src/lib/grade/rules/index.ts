@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/grade/rules/index.ts
+ * @desc Registry of every grading rule, each tagged with its topic group for the UI.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { atsRules } from "./ats";
 import { bulletRules } from "./bullets";
 import { certRules } from "./certs";
@@ -15,6 +23,14 @@ import type { Rule, RuleGroup } from "./types";
 import { writingRules } from "./writing";
 
 const BULLETS = new Set(["xyz", "real-figures", "verbs", "tutorial-clone", "scope"]);
+/**
+ * Stamp each rule with its topic group. A rule's own group wins, then the picker, then the
+ * default.
+ * @param group - default group
+ * @param rules - rules to tag
+ * @param pick - optional per-rule group chooser by rule id
+ * @returns copies of the rules with meta.group set
+ */
 const tag = (
   group: RuleGroup,
   rules: Rule[],

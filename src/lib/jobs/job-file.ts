@@ -1,4 +1,12 @@
-// JSON Resume's job schema (jsonresume.org, MIT): read a job file into a JobTarget, and write one back.
+/**
+ * @file src/lib/jobs/job-file.ts
+ * @desc Reads a JSON Resume job file (jsonresume.org, MIT) into a JobTarget, and writes
+ *       one back.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { CERT } from "../certs";
 import { findSkill } from "../grade/skills";
 import { safeHref } from "../portfolio/url";
@@ -7,7 +15,17 @@ import type { JobTarget, Seniority } from "./types";
 
 export const MAX_JOB_BYTES = 200_000;
 
+/**
+ * Read a value as trimmed text, capped at 20,000 characters.
+ * @param v - any value
+ * @returns the text, or an empty string when it is not a string
+ */
 const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 20_000) : "");
+/**
+ * Read a value as a list of non-empty strings, keeping at most 200.
+ * @param v - any value
+ * @returns the strings, or an empty list when it is not an array
+ */
 const strs = (v: unknown) => (Array.isArray(v) ? v.slice(0, 200).map(str).filter(Boolean) : []);
 const LEVEL: [RegExp, Seniority][] = [
   [/intern/i, "intern"],

@@ -1,3 +1,11 @@
+/**
+ * @file tests/scripts/build/postbuild.test.ts
+ * @desc Postbuild script: the CSP policy hashes inline scripts, and the proxy origin and redirect page are built correctly.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { policy, proxyOrigin, redirectPage } from "../../../scripts/build/postbuild";
 

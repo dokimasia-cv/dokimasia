@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/consistency.ts
+ * @desc Rules for formatting consistency: job title casing, location format and characters that
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { mapStrings } from "../../resume/walk";
 import { ODD_CHARS } from "../text";
 import { W } from "../weights";
@@ -25,7 +34,12 @@ const SMALL = new Set([
   "&",
 ]);
 
-// True when every significant word of a short title has a capital in it (Engineer, iOS, QA) or is a number or symbol.
+/**
+ * Tell whether every significant word of a short title has a capital in it (Engineer, iOS, QA)
+ * or is a number or symbol. Small words after the first are allowed lowercase.
+ * @param title - job title
+ * @returns true when the title is in title case
+ */
 export const isTitleCase = (title: string): boolean => {
   return title
     .split(/[\s/-]+/)
@@ -36,6 +50,12 @@ export const isTitleCase = (title: string): boolean => {
     );
 };
 
+/**
+ * Classify how a location is written, so mixed formats can be spotted. Remote, hybrid and on-
+ * site entries have no shape.
+ * @param loc - location text
+ * @returns "City, ST", "City, Region", "City", or an empty string
+ */
 const shape = (loc: string) =>
   /^(?:remote|hybrid|on-?site)\b/i.test(loc)
     ? ""

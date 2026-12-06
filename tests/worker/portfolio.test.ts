@@ -1,3 +1,11 @@
+/**
+ * @file tests/worker/portfolio.test.ts
+ * @desc Worker portfolio fetch: blocking private URLs, reading capped bodies, extracting page facts and the gate.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { isPrivateIp, parseOrigins, publicAnswers, readCapped, safeUrl } from "../../worker/guard";
 import { extract, fetchPage, gate } from "../../worker/portfolio";

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/editor/use-history.ts
+ * @desc Undo and redo for the editor, with keystrokes in one field grouped into a single step.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
@@ -22,6 +29,11 @@ type History = {
   sent: Resume[];
 };
 
+/**
+ * Start a history with no past or future around a resume.
+ * @param resume - the resume to start from
+ * @returns a new history state
+ */
 const fresh = (resume: Resume): History => ({
   past: [],
   future: [],
@@ -30,9 +42,14 @@ const fresh = (resume: Resume): History => ({
   sent: [],
 });
 
-// Undo and redo for the editor. The editor draws from `current` at once and hands each edit to the owner
-// in a transition, so the owner's slower work (grading, saving) never holds up a keystroke.
-// A resume that arrives from outside (another saved resume, an upload) starts a fresh history.
+/**
+ * Undo and redo for the editor. The editor draws from `current` at once and hands each edit to the
+ * owner in a transition, so the owner's slower work (grading, saving) never holds up a keystroke. A
+ * resume that arrives from outside (another saved resume, an upload) starts a fresh history.
+ * @param resume - the resume the owner holds
+ * @param onChange - called with each new resume
+ * @returns the current resume, update and replace functions, undo and redo, and the step counts
+ */
 export const useHistory = (resume: Resume, onChange: (r: Resume) => void) => {
   const [hist, setHist] = useState<History>(() => fresh(resume));
   if (resume !== hist.seen) {

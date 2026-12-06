@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/toll.ts
+ * @desc Practice brief: inherit a buggy toll fee calculator, make it callable, fix it and
+ *       tidy it within four hours.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const toll = define({

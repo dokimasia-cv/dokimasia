@@ -1,3 +1,13 @@
+/**
+ * @file src/lib/behavioral/check.ts
+ * @desc Scores a typed behavioral answer without a model: length, first person, a
+ *       result, learning and scope for the level. Checks that research only supports as
+ *       judgment calls carry no points.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
@@ -11,6 +21,12 @@ export const WPM = 140;
 
 export type AnswerCheck = Score & { words: number; minutes: number };
 
+/**
+ * Count regex matches in a text.
+ * @param text - text to search
+ * @param re - global pattern to count
+ * @returns the number of matches
+ */
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
 const SELF = /\b(i|me|my|myself|i'm|i've|i'd)\b/gi;
@@ -37,6 +53,12 @@ const ORG_SCOPE =
 export const answerWords = (text: string): string[] =>
   text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
 
+/**
+ * Check a typed answer to a behavioral question against the scoring rules and report findings, a score, word count and spoken length.
+ * @param text - the answer as typed
+ * @param opts - the question's theme and the candidate's level
+ * @returns the score, findings, word count and minutes spoken
+ */
 export const checkAnswer = (text: string, opts: { theme: ThemeId; level: Level }): AnswerCheck => {
   const all = answerWords(text);
   const n = all.length;

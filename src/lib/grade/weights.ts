@@ -1,4 +1,11 @@
-// Every point value in one place, keyed by rule id, so calibration edits one file.
+/**
+ * @file src/lib/grade/weights.ts
+ * @desc Every point value in one place, keyed by rule id, so calibration edits one file.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 export const W = {
   // ats
   "image-only": -60,

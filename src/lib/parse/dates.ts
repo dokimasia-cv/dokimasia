@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/dates.ts
+ * @desc Finds and normalises date ranges in resume lines, such as Mar 2020 - Present or
+ *       06/2022.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 export type DateRange = { start?: string; end?: string; current: boolean };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -9,6 +18,11 @@ const RANGE = new RegExp(`(${POINT})\\s*(?:[-–—]|to)\\s*(${POINT}|${OPEN})`,
 const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, "i");
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
 
+/**
+ * Convert one date in a supported format to YYYY-MM, or to just the year when no month is known.
+ * @param s - the date text
+ * @returns the ISO-style date
+ */
 const toIso = (s: string): string => {
   const t = s.trim().toLowerCase();
   let m = t.match(/^(\d{4})-(\d{2})$/);
@@ -29,6 +43,11 @@ const toIso = (s: string): string => {
   return t.slice(0, 4);
 };
 
+/**
+ * Find a date range, or a lone start date on a short line.
+ * @param s - the line text
+ * @returns start, end and whether it is ongoing, or null when there is no date
+ */
 export const parseDateRange = (s: string): DateRange | null => {
   const r = s.match(RANGE) ?? s.match(BARE);
   if (r) {
@@ -40,13 +59,21 @@ export const parseDateRange = (s: string): DateRange | null => {
   return null;
 };
 
-// Year as a number, for career-stage and tool-age checks.
+/**
+ * Read the year out of an ISO-style date, for career-stage and tool-age checks.
+ * @param iso - the date text
+ * @returns the year, or undefined when it is missing or invalid
+ */
 export const yearOf = (iso?: string): number | undefined => {
   const y = iso ? Number(iso.slice(0, 4)) : NaN;
   return Number.isFinite(y) ? y : undefined;
 };
 
-// The text around a date range, for one-line entries ("Acme- Engineer 01/2022-06/2022 (note)").
+/**
+ * Remove a date range from a line, keeping the text around it, for one-line entries.
+ * @param s - the line text
+ * @returns the line without the dates
+ */
 export const withoutDates = (s: string): string => {
   const r = s.match(RANGE) ?? s.match(BARE);
   return r

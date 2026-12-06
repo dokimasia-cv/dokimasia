@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/flags.ts
+ * @desc Zero-point flags that raise a question without changing a score: founder figures, gaps,
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { MONEY, monthIndex, SCALE } from "../text";
 import { finding, rule } from "./types";
 
@@ -22,6 +31,11 @@ const AI_TELLS = [
   "synergy",
 ];
 
+/**
+ * Compute the population variance of a list of numbers.
+ * @param ns - numbers, non-empty
+ * @returns the mean squared distance from the mean
+ */
 const variance = (ns: number[]): number => {
   const mean = ns.reduce((a, b) => a + b, 0) / ns.length;
   return ns.reduce((a, b) => a + (b - mean) ** 2, 0) / ns.length;

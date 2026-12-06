@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/certs/certs.test.ts
+ * @desc Certification lookup, expiry dates and the certs a resume lists.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { CERT, CERTS, expiresAt, findCerts, resumeCerts } from "@/lib/certs";
 import DATA from "@/lib/certs/data.json";

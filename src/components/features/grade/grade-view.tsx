@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/grade/grade-view.tsx
+ * @desc The grade tab: scores, path to 100, findings, flags and the extra views, for the open
+ *       resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useRef, useState } from "react";
@@ -18,6 +26,11 @@ import { cx } from "@/lib/utils/cx";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
+/**
+ * Renders the full grade report for a resume.
+ * @param props - the resume, its grade, document type, the uploaded original, handlers for change
+ *   and edit, extra controls and the export flags
+ */
 export const GradeView = ({
   resume,
   result,

@@ -1,10 +1,31 @@
+/**
+ * @file tests/unit/lib/behavioral/behavioral.test.ts
+ * @desc Behavioral answer checks, story splitting and theme detection.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { checkAnswer } from "@/lib/behavioral/check";
 import { type Level, QUESTIONS, THEMES, type ThemeId } from "@/lib/behavioral/questions";
 import { splitBullet, storyIdeas, themesOf } from "@/lib/behavioral/stories";
 
+/**
+ * Append a run of filler words to a sentence so an answer reaches a target length.
+ * @param s - opening text
+ * @param words - how many filler words to add
+ * @returns the padded answer
+ */
 const pad = (s: string, words: number) =>
   `${s} ${Array.from({ length: words }, () => "then").join(" ")}`;
+/**
+ * Check an answer and list the ids of the findings it raises.
+ * @param text - the answer to check
+ * @param theme - theme the question belongs to
+ * @param level - seniority level the answer is checked at
+ * @returns finding ids
+ */
 const ids = (text: string, theme: ThemeId = "impact", level: Level = "mid") =>
   checkAnswer(text, { theme, level }).findings.map((f) => f.id);
 

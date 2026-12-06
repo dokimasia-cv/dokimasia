@@ -1,5 +1,12 @@
-// Subcommands of the plugin's CLI beyond grading: job match, best fits, cover letters,
-// the 7-second skim and behavioral story ideas. Each prints text, or JSON with --json.
+/**
+ * @file src/cli/tools.ts
+ * @desc Subcommands of the plugin's CLI beyond grading: job match, best fits, cover letters,
+ *       the 7-second skim, behavioral story ideas and answer checks. Each prints text, or
+ *       JSON with --json.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { readFileSync } from "node:fs";
 import { checkAnswer } from "../lib/behavioral/check";
 import { LEVELS, type Level, THEMES, type ThemeId } from "../lib/behavioral/questions";
@@ -19,7 +26,16 @@ import type { DocType, Region, Resume, Stage } from "../lib/resume/types";
 export type Opts = { region: Region; docType: DocType; stage?: Stage };
 const LISTINGS_URL = "https://dokimasia.cc/data/listings.json";
 
+/**
+ * Print a value as indented JSON.
+ * @param x - value to print
+ */
 const json = (x: unknown) => console.log(JSON.stringify(x, null, 2));
+/**
+ * Format one finding as a signed point change, its message and the evidence that triggered it.
+ * @param f - the finding
+ * @returns one line of text
+ */
 const line = (f: Finding) =>
   `${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`;
 
@@ -36,6 +52,13 @@ export const readJob = (path: string, title?: string, company?: string): JobTarg
   return { title: t, company, req: extractRequirements(t, text) };
 };
 
+/**
+ * Print how well a resume matches a job: the score, the required and preferred skills found in the job, and the findings.
+ * @param resume - the resume to score
+ * @param job - the job to match against
+ * @param opts - region, document type and stage
+ * @param asJson - print JSON instead of text
+ */
 export const match = (resume: Resume, job: JobTarget, opts: Opts, asJson: boolean) => {
   const s = matchScore(buildContext(resume, { ...opts, job }), job);
   if (asJson) return json({ job: { title: job.title, company: job.company, req: job.req }, ...s });
@@ -52,6 +75,15 @@ export const match = (resume: Resume, job: JobTarget, opts: Opts, asJson: boolea
   );
 };
 
+/**
+ * Print the listings that fit a resume best. Only the public listings file is downloaded (or read from a path), and the resume never leaves this machine.
+ * @param resume - the resume to match
+ * @param opts - region, document type and stage
+ * @param listingsPath - local listings file, or undefined to download the public one
+ * @param n - how many fits to show
+ * @param asJson - print JSON instead of text
+ * @returns a promise that resolves once the output is printed
+ */
 export const fits = async (
   resume: Resume,
   opts: Opts,
@@ -88,6 +120,14 @@ export const fits = async (
   );
 };
 
+/**
+ * Print a cover letter draft for a job, or, when a letter file is given, grade that letter against the resume and job.
+ * @param resume - the applicant's resume
+ * @param job - the job being applied to
+ * @param letterPath - letter file to grade, or undefined to print a draft
+ * @param manager - hiring manager's name for the draft's greeting
+ * @param asJson - print JSON instead of text
+ */
 export const letter = (
   resume: Resume,
   job: JobTarget,
@@ -112,6 +152,11 @@ export const letter = (
   );
 };
 
+/**
+ * Print what a recruiter reads in the first seven seconds, what gets skipped, and the gaps that skim exposes.
+ * @param resume - the resume to skim
+ * @param asJson - print JSON instead of text
+ */
 export const skimView = (resume: Resume, asJson: boolean) => {
   const s = skim(resume);
   if (asJson) return json(s);
@@ -132,6 +177,11 @@ export const skimView = (resume: Resume, asJson: boolean) => {
   );
 };
 
+/**
+ * Print the bullets most likely to hold a behavioral (STAR) story, best first, with the action and result split out.
+ * @param resume - the resume to search
+ * @param asJson - print JSON instead of text
+ */
 export const stories = (resume: Resume, asJson: boolean) => {
   const ideas = storyIdeas(resume).map((i) => ({ ...i, ...splitBullet(i.bullet) }));
   if (asJson) return json(ideas);

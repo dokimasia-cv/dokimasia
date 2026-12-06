@@ -1,5 +1,11 @@
-// Peer-reviewed studies behind the grader's weights. Built from the research
-// library (fixtures/private/research); every entry was checked by DOI.
+/**
+ * @file src/data/studies.ts
+ * @desc The peer-reviewed studies behind the grader's weights, built from the research
+ *       library (fixtures/private/research). Every entry was checked by DOI.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import data from "./studies.json";
 
 export type Study = {
@@ -17,10 +23,20 @@ export type Study = {
 
 export const STUDIES: Study[] = data;
 
+/**
+ * Find the studies that back a grading rule.
+ * @param ruleId - id of the rule
+ * @returns the studies that list the rule
+ */
 export const studiesFor = (ruleId: string): Study[] => {
   return STUDIES.filter((s) => s.rules.includes(ruleId));
 };
 
+/**
+ * Short citation for a study: first author's surname, "et al." when there are several authors, and the year.
+ * @param s - the study
+ * @returns text like "Smith et al. 2019"
+ */
 export const cite = (s: Study): string => {
   const first = s.authors[0]?.split(",")[0] ?? "";
   return `${first}${s.authors.length > 1 ? " et al." : ""} ${s.year}`;

@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/grade/rules/regional.ts
+ * @desc Region-specific rules: photo norms, personal data, length limits and mixed date formats.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { maxPages } from "../region";
 import { W } from "../weights";
 import { finding, rule } from "./types";

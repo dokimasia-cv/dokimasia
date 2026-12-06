@@ -1,3 +1,10 @@
+/**
+ * @file src/components/features/editor/paste-import.tsx
+ * @desc Import a resume by pasting its plain text, read by the same parser as uploaded PDFs.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useId, useState } from "react";
@@ -6,7 +13,10 @@ import { textToResume } from "@/lib/parse/text";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
-// Paste the plain text of a resume and get a JSON Resume back, read by the same parser as PDFs.
+/**
+ * Renders a disclosure with a text box that turns pasted resume text into a JSON Resume.
+ * @param props - the import handler and whether the disclosure starts open
+ */
 export const PasteImport = ({
   onImport,
   open = false,

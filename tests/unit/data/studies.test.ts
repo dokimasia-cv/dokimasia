@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/data/studies.test.ts
+ * @desc Every cited study has a DOI, a unique id and names only rules that exist.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { STUDIES } from "@/data/studies";
 import { RULES } from "@/lib/grade";

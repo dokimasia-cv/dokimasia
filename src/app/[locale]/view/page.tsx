@@ -1,3 +1,11 @@
+/**
+ * @file src/app/[locale]/view/page.tsx
+ * @desc The /view page that opens a shared resume. The resume travels in the URL hash and is
+ *       graded in the browser, and the page is kept out of search indexes.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SharedView } from "@/components/features/share/shared-view";
@@ -11,6 +19,10 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
+/**
+ * The shared-resume page, which renders the client-side SharedView.
+ * @param props - <PageProps> for /[locale]/view, read for the locale
+ */
 const Page = async ({ params }: PageProps<"/[locale]/view">) => {
   setRequestLocale((await params).locale);
   return (

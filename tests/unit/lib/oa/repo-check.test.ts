@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/oa/repo-check.test.ts
+ * @desc Take-home repo checks: URL parsing, README facts, missing lockfiles, secret files and commit history.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import {
   checkRepo,
@@ -9,6 +17,11 @@ import {
   testFiles,
 } from "@/lib/oa/repo-check";
 
+/**
+ * Build repo facts for a small plain repo.
+ * @param over - fields merged over the defaults
+ * @returns RepoFacts
+ */
 const facts = (over: Partial<RepoFacts> = {}): RepoFacts => ({
   repo: {
     full_name: "a/b",
@@ -23,7 +36,18 @@ const facts = (over: Partial<RepoFacts> = {}): RepoFacts => ({
   commits: [],
   ...over,
 });
+/**
+ * Check a repo and list the ids of its findings.
+ * @param f - repo facts
+ * @returns finding ids
+ */
 const ids = (f: RepoFacts) => checkRepo(f).findings.map((x) => x.id);
+/**
+ * Build a commit list, newest first, spaced evenly in time.
+ * @param n - how many commits
+ * @param hoursApart - gap between commits in hours
+ * @returns commits with a message and an ISO date
+ */
 const commits = (n: number, hoursApart = 2) =>
   Array.from({ length: n }, (_, i) => ({
     message: `Add part ${n - i}`,

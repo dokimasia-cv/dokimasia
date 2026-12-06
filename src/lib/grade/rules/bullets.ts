@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/bullets.ts
+ * @desc Rules for bullet form: gerund openers, bullets per role, trailing periods, filler
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { monthIndex, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -56,10 +65,21 @@ export const FILLER = [
 ];
 const FILLER_RE = new RegExp(`\\b(?:${FILLER.join("|")})\\b`, "gi");
 
+/**
+ * Find filler phrases in a bullet.
+ * @param text - bullet text
+ * @returns the distinct filler phrases found, lowercased
+ */
 export const fillerIn = (text: string): string[] => {
   return [...new Set((text.match(FILLER_RE) ?? []).map((w) => w.toLowerCase()))];
 };
 
+/**
+ * Tell whether a bullet opens with an -ing word used as a verb. Words like "engineering" and
+ * "marketing" are nouns and do not count.
+ * @param text - bullet text
+ * @returns true when the first word is a gerund
+ */
 export const isGerundOpener = (text: string): boolean => {
   const first =
     text
@@ -70,12 +90,23 @@ export const isGerundOpener = (text: string): boolean => {
   return first.length > 5 && first.endsWith("ing") && !NOT_GERUND.has(first);
 };
 
+/**
+ * Split text into the set of adjacent word pairs.
+ * @param text - text to split
+ * @returns the lowercase word pairs
+ */
 const shingles = (text: string): Set<string> => {
   const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   return new Set(words.slice(1).map((w, i) => `${words[i]} ${w}`));
 };
 
-// Jaccard similarity over word pairs: 1 for identical lines, near 0 for unrelated ones.
+/**
+ * Measure how alike two lines are, as Jaccard similarity over word pairs: 1 for identical
+ * lines, near 0 for unrelated ones.
+ * @param a - first line
+ * @param b - second line
+ * @returns a value from 0 to 1
+ */
 export const similarity = (a: string, b: string): number => {
   const [x, y] = [shingles(a), shingles(b)];
   if (!x.size || !y.size) return 0;

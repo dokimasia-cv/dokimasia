@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/layout.ts
+ * @desc Reads layout facts from a parsed PDF: columns, photos, hidden text, skill bars, icon
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { findGutter } from "../parse/columns";
 import { parseDateRange } from "../parse/dates";
 import { type Line, toLines } from "../parse/lines";
@@ -7,7 +16,13 @@ import type { LayoutFacts } from "./types";
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 
-// Lines set like the recognised section headings (same size, weight and case) whose name is not a known one.
+/**
+ * Find lines set like the recognised section headings (same size, weight and case) whose name
+ * is not a known one. The shared heading style must stand out from body text, or every bold
+ * line would qualify.
+ * @param lines - text lines of the document in reading order
+ * @returns the unrecognised heading texts
+ */
 const oddHeadings = (lines: Line[]): string[] => {
   const size = bodySize(lines);
   const style = (l: Line) =>
@@ -40,6 +55,12 @@ const oddHeadings = (lines: Line[]): string[] => {
   ];
 };
 
+/**
+ * Measure a parsed PDF for layout problems: columns, photo, hidden or off-page text, skill
+ * bars, icon glyphs, odd headings and a missing text layer.
+ * @param doc - parsed PDF
+ * @returns the layout facts the ATS rules read
+ */
 export const layoutFacts = (doc: PdfDoc): LayoutFacts => {
   const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
   const lines = toLines(doc);

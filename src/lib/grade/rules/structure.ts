@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/structure.ts
+ * @desc Rules for resume structure: section order, word count, missing sections, empty entries,
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { maxPages } from "../region";
 import { mentions, SKILLS } from "../skills";
 import { wordCount } from "../text";

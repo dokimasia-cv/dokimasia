@@ -1,12 +1,34 @@
+/**
+ * @file src/lib/portfolio/grade-linkedin.ts
+ * @desc Grades a LinkedIn profile from its Save to PDF export and checks it against the
+ *       resume for missing roles, date and title mismatches.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
 import type { Resume, Work } from "../resume/types";
 
+/**
+ * Count the words in a string.
+ * @param s - text, possibly missing
+ * @returns the word count
+ */
 const words = (s?: string) => (s ?? "").trim().split(/\s+/).filter(Boolean).length;
+/**
+ * Lowercase text and keep only letters and digits, for comparing names.
+ * @param s - text, possibly missing
+ * @returns the comparison key
+ */
 const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-// "Cerberus (cps.sh)", "CERBERUS" and "Cerberus, Inc." are one company: drop case,
-// parentheticals, domains and legal suffixes.
+/**
+ * Reduce a company name to a comparison key. Differences in case, parentheticals, domains and legal suffixes such as Inc or Ltd are dropped, so spellings of one company match.
+ * @param s - the company name
+ * @returns the key
+ */
 export const companyKey = (s?: string) =>
   norm(
     (s ?? "")
@@ -16,9 +38,19 @@ export const companyKey = (s?: string) =>
       .replace(/\b(inc|llc|ltd|gmbh|corp|co|limited|plc|pty|bv|sa)\b\.?/g, " "),
   );
 
+/**
+ * Collect the letter pairs of a string.
+ * @param s - text
+ * @returns the set of pairs
+ */
 const bigrams = (s: string) =>
   new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
-// Dice similarity of letter pairs, for typos and small spelling differences.
+/**
+ * Compare two strings by the Dice similarity of their letter pairs, to tolerate typos and small spelling differences.
+ * @param a - first string
+ * @param b - second string
+ * @returns true at 0.8 similarity or above
+ */
 const similar = (a: string, b: string) => {
   const x = bigrams(a);
   const y = bigrams(b);
@@ -28,6 +60,12 @@ const similar = (a: string, b: string) => {
   return (2 * both) / (x.size + y.size) >= 0.8;
 };
 
+/**
+ * Decide whether two company names refer to the same company.
+ * @param a - first name
+ * @param b - second name
+ * @returns true when they match
+ */
 export const sameCompany = (a?: string, b?: string) => {
   const x = companyKey(a);
   const y = companyKey(b);
@@ -35,12 +73,22 @@ export const sameCompany = (a?: string, b?: string) => {
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
   return x === y || (short.length >= 4 && long.includes(short)) || similar(x, y);
 };
+/**
+ * Convert a YYYY or YYYY-MM date to a month count, for measuring gaps.
+ * @param iso - the date text
+ * @returns months since year 0, or undefined when it is not a date
+ */
 const months = (iso?: string) =>
   iso && /^\d{4}(-\d{2})?$/.test(iso)
     ? Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7) || 1) - 1
     : undefined;
 
-// The role on the profile that matches a resume role: same company, closest start.
+/**
+ * Find the role on the profile that matches a resume role: same company, closest start.
+ * @param role - the resume role
+ * @param profile - the profile's roles
+ * @returns the matching role, or undefined
+ */
 const match = (role: Work, profile: Work[]): Work | undefined => {
   const same = profile.filter((p) => sameCompany(role.name, p.name));
   const start = months(role.startDate);
@@ -51,8 +99,13 @@ const match = (role: Work, profile: Work[]): Work | undefined => {
   )[0];
 };
 
-// Grades a LinkedIn profile from its "Save to PDF" export, and checks it against the
-// resume: recruiters open both, and a mismatch reads as a careless or padded resume. Base 50.
+/**
+ * Grade a LinkedIn profile from its Save to PDF export and check it against the resume. Recruiters open both, and a mismatch reads as a careless or padded resume. The base score is 50.
+ * @param profile - the resume parsed from the LinkedIn export
+ * @param resume - the resume to compare against
+ * @param now - the current date, for tests
+ * @returns the score and findings
+ */
 export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date()): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>

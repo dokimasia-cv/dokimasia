@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/larp.ts
+ * @desc Rules that look for inflated claims: skill counts, expert-everything lists, unused
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { findSkill, mentions, SKILLS, TOOLING_DOMAINS, UNIVERSAL_DOMAINS } from "../skills";
 import { MONEY, SCALE, VAGUE } from "../text";
 import { W } from "../weights";
@@ -29,9 +38,19 @@ const DOMAIN = /\b[a-z0-9-]+\.(?:com|io|dev|co|ai|app|sh|net|org|moe|lt|nl|de|uk
 
 const CUT =
   /\b(?:reduc|decreas|cut|lower|sav|shrank|shrunk|trimm|dropp)\w*\b[^.;]*?\bby\s+(?:over\s+|more than\s+|~)?(\d[\d,]*(?:\.\d+)?)\s?%/i;
+/**
+ * Parse a number written with thousands separators.
+ * @param s - text such as "1,200"
+ * @returns the numeric value
+ */
 const num = (s: string) => Number(s.replace(/,/g, ""));
 
-// A figure that cannot be true or that no reader will believe: a cut of more than 100%, a 1000%+ gain, a 100x+ multiple.
+/**
+ * Find a figure that cannot be true or that no reader will believe: a cut of more than 100%, a
+ * 1000%+ gain or a 100x+ multiple.
+ * @param text - bullet text
+ * @returns the offending text, or undefined when nothing looks implausible
+ */
 export const implausible = (text: string): string | undefined => {
   const cut = text.match(CUT);
   if (cut && num(cut[1]) > 100) return cut[0];

@@ -1,3 +1,13 @@
+/**
+ * @file src/lib/store/guard.ts
+ * @desc Guards for untrusted resume data from files, the JSON box, share links and
+ *       IndexedDB: bounded size and depth, no prototype keys, and every known field forced
+ *       to its expected type.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { LayoutFacts } from "../grade";
 import { safeHref } from "../portfolio/url";
 import type { Resume } from "../resume/types";
@@ -11,8 +21,12 @@ const MAX_KEYS = 200;
 const MAX_STRING = 20_000;
 const BANNED = new Set(["__proto__", "constructor", "prototype"]);
 
-// Plain JSON with bounded depth, width and string length, and none of the keys
-// that reach Object.prototype.
+/**
+ * Reduce a value to plain JSON with bounded depth, width and string length, and none of the keys that reach Object.prototype.
+ * @param v - the untrusted value
+ * @param depth - current nesting depth
+ * @returns the clamped value, or undefined when it cannot be kept
+ */
 export const clamp = (v: unknown, depth = 0): unknown => {
   if (typeof v === "string") return v.length > MAX_STRING ? v.slice(0, MAX_STRING) : v;
   if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
@@ -103,8 +117,12 @@ const LAYOUT: Spec = {
   skillGraphics: "b",
 };
 
-// Forces every field the app reads into the type it expects and drops what
-// does not fit. Fields the app does not know are kept as they are.
+/**
+ * Force every field the app reads into the type it expects and drop what does not fit. Fields the app does not know are kept as they are.
+ * @param v - the value to fit
+ * @param spec - the expected shape
+ * @returns the fitted value, or undefined
+ */
 const fitShape = (v: unknown, spec: Spec): unknown => {
   if (spec === "s")
     return typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined;
@@ -125,7 +143,11 @@ const fitShape = (v: unknown, spec: Spec): unknown => {
   return out;
 };
 
-// A resume from a file, the JSON box or storage, made safe to grade and render.
+/**
+ * Make a resume from a file, the JSON box or storage safe to grade and render. A job target that is incomplete is removed, and its URL must be a safe link.
+ * @param raw - the untrusted value
+ * @returns a resume with a basics object
+ */
 export const cleanResume = (raw: unknown): Resume => {
   const r = (fitShape(clamp(raw), RESUME) ?? {}) as Resume;
   r.basics ??= {};
@@ -145,7 +167,11 @@ export const cleanResume = (raw: unknown): Resume => {
   return r;
 };
 
-// The stored PDF is kept only when it is a PDF blob within the upload cap, with its key.
+/**
+ * Say whether a stored record's PDF should be kept: it must be a PDF blob within the upload cap, with a short key.
+ * @param o - the stored record
+ * @returns true when the original can be kept
+ */
 const keepOriginal = (o: Record<string, unknown>): boolean => {
   return (
     typeof Blob !== "undefined" &&
@@ -159,8 +185,11 @@ const keepOriginal = (o: Record<string, unknown>): boolean => {
 
 export const MAX_ORIGINAL_BYTES = 20_000_000;
 
-// A stored record, or null when it is not one. IndexedDB is not trusted: other
-// code on the origin, an old version or a damaged profile may have written it.
+/**
+ * Check a stored record. IndexedDB is not trusted: other code on the origin, an old version or a damaged profile may have written it.
+ * @param raw - the stored value
+ * @returns the saved resume, or null when it is not one
+ */
 export const cleanRecord = (raw: unknown): SavedResume | null => {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;

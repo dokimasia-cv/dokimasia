@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/portfolio/fetch.ts
+ * @desc Fetches portfolio facts from the proxy Worker and GitHub, and rebuilds the remote
+ *       JSON field by field so nothing outside this page is used unchecked.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { num, obj, str, strs } from "@/lib/utils/coerce";
 import { type GithubFacts, type GithubUser, OG_KEYS, type Repo, type SiteFacts } from "./types";
 import { safeHref } from "./url";
@@ -10,8 +19,11 @@ const TIMEOUT_MS = 15_000;
 // No cookies or referrer go along, whatever the browser's defaults are.
 const BARE: RequestInit = { credentials: "omit", referrerPolicy: "no-referrer" };
 
-// Remote JSON is rebuilt field by field: the Worker and GitHub are both
-// outside this page, so nothing they send is used in a shape we did not check.
+/**
+ * Rebuild the Worker's page facts field by field with length caps. The Worker and GitHub are both outside this page, so nothing they send is used in a shape we did not check.
+ * @param raw - parsed JSON from the Worker
+ * @returns checked site facts
+ */
 export const siteFacts = (raw: unknown): SiteFacts => {
   const o = obj(raw);
   const og = obj(o.og);
@@ -40,6 +52,11 @@ export const siteFacts = (raw: unknown): SiteFacts => {
   };
 };
 
+/**
+ * Rebuild a GitHub user object from API JSON, keeping only the fields the grader uses.
+ * @param raw - parsed JSON from GitHub
+ * @returns the checked user
+ */
 export const githubUser = (raw: unknown): GithubUser => {
   const o = obj(raw);
   return {
@@ -53,7 +70,11 @@ export const githubUser = (raw: unknown): GithubUser => {
   };
 };
 
-// Repos without a name or owner are left out; html_url must be a GitHub link.
+/**
+ * Rebuild a repo list from API JSON. Repos without a name or owner are left out, and html_url must be a GitHub link.
+ * @param raw - parsed JSON from GitHub
+ * @returns up to 100 checked repos
+ */
 export const githubRepos = (raw: unknown): Repo[] => {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, 100).flatMap((x) => {
@@ -82,6 +103,11 @@ export const githubRepos = (raw: unknown): Repo[] => {
   });
 };
 
+/**
+ * Ask the proxy Worker to read a portfolio page.
+ * @param url - the site address
+ * @returns checked facts about the page
+ */
 export const fetchSite = async (url: string): Promise<SiteFacts> => {
   const res = await fetch(
     `${PROXY}/portfolio?url=${encodeURIComponent(url.trim().slice(0, 2000))}`,
@@ -93,6 +119,11 @@ export const fetchSite = async (url: string): Promise<SiteFacts> => {
   return siteFacts(body);
 };
 
+/**
+ * Call the GitHub API with no cookies or referrer, turning 404 and rate limits into readable errors.
+ * @param path - API path starting with a slash
+ * @returns the parsed JSON body
+ */
 const gh = async (path: string): Promise<unknown> => {
   const res = await fetch(`https://api.github.com${path}`, {
     ...BARE,
@@ -106,8 +137,12 @@ const gh = async (path: string): Promise<unknown> => {
   return res.json();
 };
 
-// Profile, public org memberships, repos for the user and each org, then a
-// README check on the 6 latest. About 9 requests plus one per org.
+/**
+ * Load a profile, its public org memberships and repos for the user and each org, then check the 6 latest repos for a README. About 9 requests plus one per org.
+ * @param login - the GitHub username
+ * @param extraOrgs - extra orgs to include, as logins or URLs
+ * @returns the user, repos and orgs
+ */
 export const fetchGithub = async (
   login: string,
   extraOrgs: string[] = [],
@@ -146,7 +181,11 @@ export const fetchGithub = async (
   return { user, repos, orgs };
 };
 
-// "github.com/dvhsh", a profile entry, or a bare username.
+/**
+ * Read a GitHub username from a profile URL, an @handle or a bare name.
+ * @param input - what the user entered
+ * @returns the username, or an empty string
+ */
 export const githubLogin = (input?: string): string => {
   if (!input) return "";
   const m = input.match(/github\.com\/([A-Za-z0-9-]+)/i);

@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/grade/stage.ts
+ * @desc Career stage labels and detection from education and work dates.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { yearOf } from "../parse/dates";
 import type { Resume, Stage } from "../resume/types";
 
@@ -21,7 +29,13 @@ export const STAGE_KEYS = Object.keys(STAGES) as Stage[];
  */
 export const isStage = (v: unknown): v is Stage => STAGE_KEYS.includes(v as Stage);
 
-// Career changer is not detected; users pick it.
+/**
+ * Guess the career stage from education and work dates. Career changer is not detected; users
+ * pick it.
+ * @param resume - resume to inspect
+ * @param now - current year
+ * @returns the stage
+ */
 export const detectStage = (resume: Resume, now: number): Stage => {
   const work = resume.work ?? [];
   const education = resume.education ?? [];

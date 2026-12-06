@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/portfolio/grade-site.ts
+ * @desc Grades a portfolio page from the facts the Worker extracted: HTTPS, title,
+ *       description, preview image, headings, links, images and speed.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
@@ -7,6 +16,11 @@ import type { SiteFacts } from "./types";
 const GENERIC_TITLES =
   /^(?:home|index|portfolio|my portfolio|react app|vite \+ react(?: \+ ts)?|next\.js|create next app|untitled|document)$/i;
 
+/**
+ * Read the bare hostname of a URL, adding https when there is no scheme.
+ * @param u - URL text
+ * @returns the lowercase host without www, or an empty string
+ */
 const host = (u?: string) => {
   try {
     return u
@@ -19,7 +33,12 @@ const host = (u?: string) => {
   }
 };
 
-// Grades a portfolio page from the facts the Worker extracted. Base 50.
+/**
+ * Grade a portfolio page from the facts the Worker extracted. The base score is 50.
+ * @param f - the page facts
+ * @param resume - the resume to compare against
+ * @returns the score and findings
+ */
 export const gradeSite = (f: SiteFacts, resume: Resume): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>

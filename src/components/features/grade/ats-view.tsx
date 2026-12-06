@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/grade/ats-view.tsx
+ * @desc What an applicant tracking system fills in from a resume, and for an uploaded PDF the text
+ *       in the order it is read.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { useState } from "react";
@@ -6,8 +14,11 @@ import { atsFields, naiveOrder, type ReadLine, readingOrder } from "@/lib/parse/
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
-// What an applicant tracking system fills in from this resume, and, for an
-// uploaded PDF, the text in the order it is read.
+/**
+ * Renders the fields a tracking system would extract, the blanks it would be left with, and the
+ * PDF's reading order.
+ * @param props - the resume and the uploaded original, if kept
+ */
 export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob }) => {
   const [read, setRead] = useState<{ lines: ReadLine[]; naive: string[] } | null>(null);
   const [busy, setBusy] = useState(false);

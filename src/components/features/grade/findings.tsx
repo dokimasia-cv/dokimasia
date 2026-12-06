@@ -1,9 +1,22 @@
+/**
+ * @file src/components/features/grade/findings.tsx
+ * @desc Lists of grader findings and flags, with fix and jump buttons.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { BUTTON_SMALL as SMALL } from "@/components/ui";
 import type { Finding, GradeResult } from "@/lib/grade";
 
 const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", "larp"] as const;
 
-// `kind` feeds the data-kind attribute the show filter and the counts use.
+/**
+ * Work out how a finding is marked: its sign, colour, kind and label. `kind` feeds the data-kind
+ * attribute that the show filter and the counts use.
+ * @param group - the score group, since added LARP points are bad
+ * @param f - the finding
+ * @returns the mark, class name, kind and label
+ */
 const sign = (
   group: string,
   f: Finding,
@@ -26,6 +39,10 @@ type Actions = {
   onJump?: (f: Finding) => void;
 };
 
+/**
+ * Renders the fix and edit buttons for a finding, or nothing when it has neither.
+ * @param props - the finding and the fix and jump handlers
+ */
 const Buttons = ({ f, onFix, onJump }: { f: Finding } & Actions) => {
   if (!(f.fix && onFix) && !(f.path && onJump)) return null;
   return (
@@ -50,7 +67,10 @@ const MARK = "text-right tabular-nums";
 const BODY = "min-w-0 max-w-prose";
 const EVIDENCE = "mt-0.5 block break-words border-l border-edge pl-g2 text-xs text-muted";
 
-// One score's findings, biggest first.
+/**
+ * Renders one score's findings, biggest first.
+ * @param props - the findings, the score group, a class name and the fix and jump handlers
+ */
 export const FindingList = ({
   findings,
   group = "",
@@ -81,6 +101,10 @@ export const FindingList = ({
   );
 };
 
+/**
+ * Renders the findings of every score as collapsible groups with a count of issues.
+ * @param props - the grade and the fix and jump handlers
+ */
 export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Actions) => {
   return (
     <div className="space-y-g2">
@@ -117,7 +141,10 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
   );
 };
 
-// Flags are not findings: they never move a score, so they get their own look.
+/**
+ * Renders flags. They are not findings and never move a score, so they get their own look.
+ * @param props - the flags and the jump handler
+ */
 export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "onJump">) => {
   if (!flags.length) return <p className="text-muted">Nothing flagged.</p>;
   return (

@@ -1,14 +1,35 @@
+/**
+ * @file tests/unit/lib/parse/parse.test.ts
+ * @desc PDF parsing: date ranges, line building and turning a document into a resume.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { parseDateRange } from "@/lib/parse/dates";
 import { toLines } from "@/lib/parse/lines";
 import { pdfToResume } from "@/lib/parse/to-resume";
 import type { PdfDoc, PdfItem } from "@/lib/pdf/types";
 
-// Approximates width as 0.5em per character, close enough for gap logic.
+/**
+ * Build a PDF text item at a position, estimating its width at half the font size per character.
+ * @param str - the text
+ * @param x - left edge
+ * @param y - baseline position
+ * @param size - font size
+ * @param bold - whether the item is bold
+ * @returns a one-page PdfItem
+ */
 const item = (str: string, x: number, y: number, size = 10, bold = false): PdfItem => {
   return { str, x, y, w: str.length * size * 0.5, size, bold, page: 1 };
 };
 
+/**
+ * Wrap text items in a one-page A4 document.
+ * @param items - text items
+ * @returns a PdfDoc
+ */
 const doc = (items: PdfItem[]): PdfDoc => {
   return { items, images: [], pages: 1, pageWidth: 595, pageHeight: 842 };
 };

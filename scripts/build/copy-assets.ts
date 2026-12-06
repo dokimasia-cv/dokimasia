@@ -1,4 +1,11 @@
-// Copies browser assets that ship inside npm packages into public/.
+/**
+ * @file scripts/build/copy-assets.ts
+ * @desc Copies browser assets that ship inside npm packages (the PDF.js worker and fonts,
+ *       the spell-check dictionaries) into public/.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { copyFileSync, cpSync, mkdirSync } from "node:fs";
 
 mkdirSync("public/dict", { recursive: true });

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/order-api.ts
+ * @desc Take-home brief: a delivery order REST API with an exact contract, graded by an
+ *       automated test suite.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const orderApi = define({

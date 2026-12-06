@@ -1,9 +1,25 @@
+/**
+ * @file src/lib/render/markdown.ts
+ * @desc Exports a resume as Markdown or as plain text for application forms.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume, SectionKey } from "../resume/types";
 import { sectionOrder } from "../resume/validate";
 import { showDate, showRange } from "./dates";
 import { emphasisTerms, emphasizeMarkdown } from "./emphasis";
 
-// "- **Title**, detail (date) · url: summary"
+/**
+ * Format one list entry as - **Title**, detail (date) · url: summary.
+ * @param title - bold lead text
+ * @param detail - text after the title
+ * @param date - date shown in brackets
+ * @param url - link shown after a dot
+ * @param summary - text after a colon
+ * @returns the Markdown list line
+ */
 const item = (
   title?: string,
   detail?: string,
@@ -15,6 +31,11 @@ const item = (
   return `- ${head}${date ? ` (${showDate(date)})` : ""}${url ? ` · ${url}` : ""}${summary ? `: ${summary}` : ""}`;
 };
 
+/**
+ * Render the resume as Markdown, with sections in the resume's own order and keywords bolded.
+ * @param r - the resume
+ * @returns the Markdown document
+ */
 export const toMarkdown = (r: Resume): string => {
   const b = r.basics;
   const terms = emphasisTerms(r);
@@ -165,8 +186,11 @@ export const toMarkdown = (r: Resume): string => {
     .trim()}\n`;
 };
 
-// For application forms that want a resume pasted into a text box: the markdown
-// export without its markup. Section headings go to capitals so they still stand out.
+/**
+ * Render the resume for application forms that want it pasted into a text box: the Markdown export without its markup. Section headings go to capitals so they still stand out.
+ * @param r - the resume
+ * @returns plain text
+ */
 export const toPlainText = (r: Resume): string => {
   return toMarkdown(r)
     .split("\n")

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/rules/contact.ts
+ * @desc Rules for contact details and links: email quality, phone format, placeholder and
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Resume } from "../../resume/types";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -31,6 +40,11 @@ export const STREET =
   /\b\d{1,5}[a-z]?\s+(?:[\w.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl|terrace|strasse|straße|gatan|rue)\b|\b(?:apt|apartment|unit|suite|flat|p\.?o\.? box)\.?\s*#?\d/i;
 const PLACEHOLDER = /yourname|your-name|example\.com|link here|username|\[link\]|lorem/i;
 
+/**
+ * Reduce a URL to its lowercase host, without scheme, www or path.
+ * @param url - URL or undefined
+ * @returns the host, or undefined when there is no URL
+ */
 const domainOf = (url?: string): string | undefined => {
   return url
     ?.replace(/^https?:\/\//, "")
@@ -41,7 +55,11 @@ const domainOf = (url?: string): string | undefined => {
 
 type Link = { url: string; path: string };
 
-// Every link in the resume with its path.
+/**
+ * Collect every link in the resume with its path.
+ * @param r - resume to scan
+ * @returns the non-empty links with where each was found
+ */
 export const links = (r: Resume): Link[] => {
   const out: (Link | { url?: string; path: string })[] = [
     { url: r.basics.url, path: "basics.url" },
@@ -70,6 +88,11 @@ export const links = (r: Resume): Link[] => {
   return out.filter((l): l is Link => !!l.url?.trim());
 };
 
+/**
+ * Normalise a URL for comparison: lowercase, no scheme, no www and no trailing slash.
+ * @param url - URL to normalise
+ * @returns the normalised URL
+ */
 const bare = (url: string) =>
   url
     .trim()

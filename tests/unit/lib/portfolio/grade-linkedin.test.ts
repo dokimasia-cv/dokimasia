@@ -1,8 +1,22 @@
+/**
+ * @file tests/unit/lib/portfolio/grade-linkedin.test.ts
+ * @desc LinkedIn profile grading against the resume, including company name matching.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { gradeLinkedIn, sameCompany } from "@/lib/portfolio/grade-linkedin";
 import type { Resume } from "@/lib/resume/types";
 
 const NOW = new Date("2026-12-01");
+/**
+ * Grade a LinkedIn profile against a resume and list the finding ids.
+ * @param p - the LinkedIn profile as a resume
+ * @param r - the resume
+ * @returns finding ids
+ */
 const ids = (p: Resume, r: Resume) => gradeLinkedIn(p, r, NOW).findings.map((f) => f.id);
 
 const profile: Resume = {

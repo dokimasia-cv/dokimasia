@@ -1,3 +1,11 @@
+/**
+ * @file src/app/llms.txt/route.ts
+ * @desc Serves /llms.txt, a plain-text map of the site for language-model crawlers
+ *       (llmstxt.org), built from the same data as the pages.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { REPO } from "@/const/site";
 import { STUDIES } from "@/data/studies";
 import { CERTS } from "@/lib/certs";
@@ -7,7 +15,10 @@ import { ROUTES, url } from "@/lib/seo/meta";
 
 export const dynamic = "force-static";
 
-// A plain-text map of the site for language-model crawlers (llmstxt.org). Built from the same data as the pages.
+/**
+ * Respond with the site map text. Static, so it is written once at export time.
+ * @returns a plain-text response
+ */
 export const GET = () => {
   const text = `# Dokimasia
 

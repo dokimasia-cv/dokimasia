@@ -1,9 +1,26 @@
+/**
+ * @file tests/unit/lib/parse/table-layout.test.ts
+ * @desc Parsing resumes laid out as tables, plus date ranges, known headings and wrapped line joining.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { describe, expect, test } from "vitest";
 import { parseDateRange } from "@/lib/parse/dates";
 import { isKnownHeading } from "@/lib/parse/sections";
 import { joinWrapped, pdfToResume } from "@/lib/parse/to-resume";
 import type { PdfDoc, PdfItem } from "@/lib/pdf/types";
 
+/**
+ * Build a PDF text item at a position, estimating its width at half the font size per character at size 11 by default.
+ * @param str - the text
+ * @param x - left edge
+ * @param y - baseline position
+ * @param size - font size
+ * @param bold - whether the item is bold
+ * @returns a one-page PdfItem
+ */
 const item = (str: string, x: number, y: number, size = 11, bold = false): PdfItem => {
   return { str, x, y, w: str.length * size * 0.5, size, bold, page: 1 };
 };

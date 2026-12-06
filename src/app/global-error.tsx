@@ -1,8 +1,18 @@
+/**
+ * @file src/app/global-error.tsx
+ * @desc Error boundary for the root layout itself, so it renders its own html and body.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import "./globals.css";
 
-// A crash in the root layout itself. Kept plain: the layout's header and fonts are not available here.
+/**
+ * Error screen for a crash in the root layout. Kept plain because the layout's header and fonts are not available here.
+ * @param props - the thrown error and a retry callback
+ */
 const GlobalError = ({ error, retry }: { error: unknown; retry: () => void }) => {
   const detail = error instanceof Error ? error.message : String(error);
   return (

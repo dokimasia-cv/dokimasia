@@ -1,11 +1,23 @@
+/**
+ * @file src/lib/review/parse.ts
+ * @desc Rebuilds the AI review answer field by field, and prepares what is sent for review
+ *       with contact details removed.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { list, obj, str } from "@/lib/utils/coerce";
 import type { GradeResult } from "../grade";
 import type { Resume, Work } from "../resume/types";
 import { contactValues, leaks as leaksContact } from "./contact";
 import type { ReviewResult } from "./types";
 
-// The Worker's answer rebuilt field by field. The page never trusts the shape
-// of what came back, even from its own Worker.
+/**
+ * Rebuild the Worker's answer field by field with length caps. The page never trusts the shape of what came back, even from its own Worker.
+ * @param raw - parsed JSON from the Worker
+ * @returns a checked review result
+ */
 export const parseReview = (raw: unknown): ReviewResult => {
   const o = obj(raw);
   const h = obj(o.headline);
@@ -32,6 +44,11 @@ export const parseReview = (raw: unknown): ReviewResult => {
   };
 };
 
+/**
+ * Copy a work entry keeping only the fields allowed to leave the browser, including nested engagements.
+ * @param w - the work entry
+ * @returns the trimmed entry
+ */
 const role = (w: Work): Work => ({
   name: w.name,
   position: w.position,
@@ -44,8 +61,11 @@ const role = (w: Work): Work => ({
   engagements: w.engagements?.map(role),
 });
 
-// What leaves the browser for an AI review: no name, email, phone, location,
-// website, profiles or settings. The Worker strips the same fields again.
+/**
+ * Strip a resume down to what may leave the browser for an AI review: no name, email, phone, location, website, profiles or settings. The Worker strips the same fields again.
+ * @param r - the resume
+ * @returns the trimmed resume
+ */
 export const trimForReview = (r: Resume): Resume => {
   return {
     basics: { label: r.basics.label, summary: r.basics.summary },
@@ -70,9 +90,12 @@ export const trimForReview = (r: Resume): Resume => {
 
 const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
-// The grader's findings for the model. Their evidence quotes the resume,
-// contact details included, so evidence with a link, an email, a phone number
-// or any of the person's contact values is left out.
+/**
+ * List the grader's findings for the model. Their evidence quotes the resume, contact details included, so evidence with a link, an email, a phone number or any contact value is left out.
+ * @param result - the grade result
+ * @param r - the resume the contact values come from
+ * @returns findings with score name, message and optional evidence
+ */
 export const findingsForReview = (
   result: GradeResult,
   r: Resume,

@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/jobs/company.test.ts
+ * @desc Company lookup and picking the latest dated employee count.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { type Company, findCompany } from "@/lib/jobs/company";
 import { latestCount, toCompany } from "@/lib/jobs/company-build";

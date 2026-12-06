@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/types.ts
+ * @desc Public types for grading: findings, scores, options, layout facts and results, plus the
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { DocType, Region, Stage } from "../resume/types";
 
 export type Finding = {

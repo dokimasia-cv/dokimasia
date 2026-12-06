@@ -1,3 +1,11 @@
+/**
+ * @file tests/unit/lib/grade/points.test.ts
+ * @desc Every weight belongs to a rule, so the public rule list shows all points.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { pointsByRule } from "@/lib/grade/points";
 import { RULES } from "@/lib/grade/rules";

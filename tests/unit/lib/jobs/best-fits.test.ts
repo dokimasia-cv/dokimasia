@@ -1,9 +1,23 @@
+/**
+ * @file tests/unit/lib/jobs/best-fits.test.ts
+ * @desc Ranking job listings by how well a resume covers their required skills.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { buildContext } from "@/lib/grade/context";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { skillCredit } from "@/lib/jobs/match";
 import type { JobListing } from "@/lib/jobs/types";
 
+/**
+ * Build a job listing that requires the given skills.
+ * @param id - listing id
+ * @param required - required skills
+ * @returns a JobListing
+ */
 const job = (id: string, required: string[]): JobListing => ({
   id,
   company: "Acme",

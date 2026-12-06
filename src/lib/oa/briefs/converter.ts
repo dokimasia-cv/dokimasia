@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/briefs/converter.ts
+ * @desc Take-home brief: a frontend currency converter built on a third-party exchange-
+ *       rate API.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { define } from "../pools";
 
 export const converter = define({

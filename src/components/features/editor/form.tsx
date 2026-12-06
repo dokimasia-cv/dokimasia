@@ -1,3 +1,11 @@
+/**
+ * @file src/components/features/editor/form.tsx
+ * @desc The resume form: basics, work, projects, skills, education and the other sections, built
+ *       from the field building blocks.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 "use client";
 
 import { memo, useCallback } from "react";
@@ -37,7 +45,12 @@ import {
 import { focusSoon } from "./jump";
 import type { Update } from "./use-history";
 
-// Strips blank lines and items the list helpers keep while typing.
+/**
+ * Strip blank lines and items that the list helpers keep while typing, before the resume is saved
+ * or exported.
+ * @param r - the resume as typed
+ * @returns the cleaned resume
+ */
 export const tidy = (r: Resume): Resume => {
   const clean = (xs?: string[]) => {
     const out = xs?.map((x) => x.trim()).filter(Boolean);
@@ -61,6 +74,12 @@ export const tidy = (r: Resume): Resume => {
   };
 };
 
+/**
+ * Build a stable setter for one top-level list. An emptied list is stored as undefined.
+ * @param update - the form's resume updater
+ * @param key - the section to edit
+ * @returns a function that applies a list change as one edit
+ */
 const useList = <K extends SectionKey>(
   update: Update,
   key: K,
@@ -90,13 +109,42 @@ const LABELS: Record<SectionKey, string> = {
 // Always in the form. The rest appear once they have an entry, and are offered under "more sections" until then.
 const CORE: readonly SectionKey[] = ["work", "projects", "skills", "education"];
 
+/**
+ * Format a date range for an entry's sub line.
+ * @param start - start date
+ * @param end - end date
+ * @param open - whether a missing end means present
+ * @returns "start to end", or an empty string when both are missing
+ */
 const span = (start?: string, end?: string, open = false) =>
   start || end ? `${start ?? "?"} to ${end ?? (open ? "present" : "?")}` : "";
+/**
+ * Format a count with its noun, or nothing when the count is zero.
+ * @param n - the count
+ * @param one - singular noun
+ * @param many - plural noun
+ * @returns text such as "3 bullets", or an empty string
+ */
 const count = (n: number | undefined, one: string, many = `${one}s`) =>
   n ? plural(n, one, many) : "";
+/**
+ * Join the parts that are present with a middle dot.
+ * @param parts - pieces of text, some possibly missing
+ * @returns the joined text
+ */
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
 
+/**
+ * Label a work entry as "position @ company".
+ * @param w - the work entry
+ * @returns the label
+ */
 const roleLabel = (w: Work) => [w.position, w.name].filter(Boolean).join(" @ ");
+/**
+ * Summarise a work entry as its dates, bullet count and client count.
+ * @param w - the work entry
+ * @returns the sub line
+ */
 const roleSub = (w: Work) =>
   join(
     span(w.startDate, w.endDate, true),
@@ -104,6 +152,10 @@ const roleSub = (w: Work) =>
     count(w.engagements?.length, "client"),
   );
 
+/**
+ * Renders the fields shared by a job and a client engagement under it.
+ * @param props - the entry, path, updater, accessible name and whether it is a client engagement
+ */
 const WorkFields = ({
   item: w,
   path,
@@ -174,8 +226,16 @@ const WorkFields = ({
   );
 };
 
+/**
+ * Renders the body of a client engagement, which is a job's fields marked as a client.
+ * @param p - the body props
+ */
 const EngagementBody = (p: BodyProps<Work>) => <WorkFields {...p} client />;
 
+/**
+ * Renders the body of a job entry: its fields plus the list of client engagements.
+ * @param props - the entry, path, updater and accessible name
+ */
 const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
   const setEngagements = useCallback<SetList<Work>>(
     (fn, step) =>
@@ -212,6 +272,10 @@ const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
   );
 };
 
+/**
+ * Renders the body of a profile entry (network and link).
+ * @param props - the entry, path and updater
+ */
 const ProfileBody = ({ item: p, path, put }: BodyProps<Profile>) => {
   return (
     <>
@@ -236,6 +300,10 @@ const ProfileBody = ({ item: p, path, put }: BodyProps<Profile>) => {
   );
 };
 
+/**
+ * Renders the body of a project entry.
+ * @param props - the entry, path, updater and accessible name
+ */
 const ProjectBody = ({ item: p, path, put, what }: BodyProps<Project>) => {
   return (
     <>
@@ -290,6 +358,10 @@ const ProjectBody = ({ item: p, path, put, what }: BodyProps<Project>) => {
   );
 };
 
+/**
+ * Renders the body of a skill group entry.
+ * @param props - the entry, path and updater
+ */
 const SkillBody = ({ item: s, path, put }: BodyProps<Skill>) => {
   return (
     <>
@@ -311,6 +383,10 @@ const SkillBody = ({ item: s, path, put }: BodyProps<Skill>) => {
   );
 };
 
+/**
+ * Renders the body of an education entry.
+ * @param props - the entry, path and updater
+ */
 const EducationBody = ({ item: e, path, put }: BodyProps<Education>) => {
   return (
     <>
@@ -356,6 +432,10 @@ const EducationBody = ({ item: e, path, put }: BodyProps<Education>) => {
   );
 };
 
+/**
+ * Renders the body of a volunteer entry.
+ * @param props - the entry, path, updater and accessible name
+ */
 const VolunteerBody = ({ item: v, path, put, what }: BodyProps<Volunteer>) => {
   return (
     <>
@@ -412,6 +492,10 @@ const VolunteerBody = ({ item: v, path, put, what }: BodyProps<Volunteer>) => {
   );
 };
 
+/**
+ * Renders the body of an award entry.
+ * @param props - the entry, path and updater
+ */
 const AwardBody = ({ item: a, path, put }: BodyProps<Award>) => {
   return (
     <>
@@ -444,6 +528,10 @@ const AwardBody = ({ item: a, path, put }: BodyProps<Award>) => {
   );
 };
 
+/**
+ * Renders the body of a certificate entry.
+ * @param props - the entry, path and updater
+ */
 const CertificateBody = ({ item: c, path, put }: BodyProps<Certificate>) => {
   return (
     <>
@@ -477,6 +565,10 @@ const CertificateBody = ({ item: c, path, put }: BodyProps<Certificate>) => {
   );
 };
 
+/**
+ * Renders the body of a publication entry.
+ * @param props - the entry, path and updater
+ */
 const PublicationBody = ({ item: p, path, put }: BodyProps<Publication>) => {
   return (
     <>
@@ -519,6 +611,10 @@ const PublicationBody = ({ item: p, path, put }: BodyProps<Publication>) => {
   );
 };
 
+/**
+ * Renders the body of a spoken language entry.
+ * @param props - the entry, path and updater
+ */
 const LanguageBody = ({ item: l, path, put }: BodyProps<Language>) => {
   return (
     <>
@@ -539,6 +635,10 @@ const LanguageBody = ({ item: l, path, put }: BodyProps<Language>) => {
   );
 };
 
+/**
+ * Renders the body of an interest entry.
+ * @param props - the entry, path and updater
+ */
 const InterestBody = ({ item: n, path, put }: BodyProps<Interest>) => {
   return (
     <>
@@ -559,9 +659,24 @@ const InterestBody = ({ item: n, path, put }: BodyProps<Interest>) => {
   );
 };
 
+/**
+ * Label a profile by its network, falling back to its link.
+ * @param p - the profile
+ * @returns the label
+ */
 const profileLabel = (p: Profile) => p.network ?? p.url ?? "";
+/**
+ * Show a profile's link as the sub line when the network is the label.
+ * @param p - the profile
+ * @returns the link, or an empty string
+ */
 const profileSub = (p: Profile) => (p.network ? (p.url ?? "") : "");
 
+/**
+ * Renders the basics panel: name, contact details, location, summary and profiles. Memoised so
+ * typing elsewhere does not redraw it.
+ * @param props - the basics, fields to emphasise and the updater
+ */
 const BasicsFields = memo(
   ({ basics: b, emphasis, update }: { basics: Basics; emphasis?: string[]; update: Update }) => {
     const setB = (patch: Partial<Basics>) =>
@@ -662,7 +777,11 @@ const BasicsFields = memo(
   },
 );
 
-// The order sections print in. The form itself keeps a fixed order so fields do not jump around.
+/**
+ * Renders the control for the order sections print in. The form itself keeps a fixed order so
+ * fields do not jump around.
+ * @param props - the used sections in print order, space separated, and the updater
+ */
 const SectionOrder = memo(
   ({
     used,
@@ -725,7 +844,11 @@ const SectionOrder = memo(
   },
 );
 
-// Sections with no entries yet, offered as one row of buttons so six empty panels do not pad the form.
+/**
+ * Renders sections with no entries yet as one row of add buttons, so six empty panels do not pad
+ * the form.
+ * @param props - the unused section keys, space separated, and the updater
+ */
 const MoreSections = memo(
   ({ unused, update }: { /** Space separated. */ unused: string; update: Update }) => {
     const keys = unused.split(" ").filter(Boolean) as SectionKey[];
@@ -813,6 +936,10 @@ const SECTION_PROPS = {
   },
 } as const;
 
+/**
+ * Renders the panel for one list section, picking the right body component for its key.
+ * @param props - the section key, the resume and the updater
+ */
 const Section = <K extends SectionKey>({
   id,
   resume,
@@ -843,6 +970,11 @@ const Section = <K extends SectionKey>({
   );
 };
 
+/**
+ * Renders the whole form: basics, the core sections, any other section that has entries, and the
+ * print order controls.
+ * @param props - the resume and the updater
+ */
 export const ResumeForm = ({ resume, update }: { resume: Resume; update: Update }) => {
   const has = (k: SectionKey) => !!resume[k]?.length;
   const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));

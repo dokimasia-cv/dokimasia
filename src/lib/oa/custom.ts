@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/oa/custom.ts
+ * @desc Builds a practice brief from text the user pastes: detects topics and a time limit,
+ *       then attaches generic ambiguities and decisions.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { BASE_DECISIONS, define, TOPIC_DECISIONS, TOPIC_LABEL, type Topic, TRAPS } from "./pools";
 import type { Brief, CustomFeature, ScopeItem } from "./types";
 
@@ -19,12 +28,20 @@ const PATTERNS: Record<Topic, RegExp> = {
     /\b(deploy\w*|host(ed|ing)|live (url|link|demo)|public url|docker\w*|ci\/cd|vercel|netlify|heroku|kubernetes)\b/i,
 };
 
-// Which generic decisions a pasted brief should get, in a fixed order.
+/**
+ * Pick which generic decision topics a pasted brief touches, by keyword, in a fixed order.
+ * @param text - the pasted brief
+ * @returns the matching topics
+ */
 export const detectTopics = (text: string): Topic[] => {
   return (Object.keys(PATTERNS) as Topic[]).filter((t) => PATTERNS[t].test(text));
 };
 
-// "3 hours", "90 minutes", "5 days", "1 week", "48h". Minutes, or undefined.
+/**
+ * Read a time limit such as 3 hours, 90 minutes, 5 days, 1 week or 48h out of free text.
+ * @param text - the pasted brief
+ * @returns the limit in minutes, or undefined when none is found
+ */
 export const detectMinutes = (text: string): number | undefined => {
   const m = text.match(/(\d+(?:\.\d+)?)\s*[- ]?\s*(minutes?|mins?|hours?|hrs?|h|days?|weeks?)\b/i);
   if (!m) return undefined;
@@ -40,13 +57,23 @@ export const detectMinutes = (text: string): number | undefined => {
   return Math.round(n * per) || undefined;
 };
 
+/**
+ * Format a limit in minutes as a short label in minutes, hours or days.
+ * @param minutes - the limit in minutes
+ * @returns a label such as 90 min, 3 h or 2 days
+ */
 export const timeLabel = (minutes: number): string => {
   if (minutes < 60) return `${minutes} min`;
   if (minutes < 1440) return `${+(minutes / 60).toFixed(1)} h`;
   return `${+(minutes / 1440).toFixed(1)} days`;
 };
 
-// Builds a brief around pasted text. The user supplies the scope table.
+/**
+ * Build a brief around pasted text. The user supplies the scope table, and the shared decision pools fill in the rest.
+ * @param custom - the pasted title, text and time limit in minutes
+ * @param features - the user's feature estimates, used as the scope
+ * @returns a complete Brief
+ */
 export const buildCustomBrief = (
   custom: { title: string; text: string; minutes: number },
   features: CustomFeature[] = [],

@@ -1,7 +1,22 @@
+/**
+ * @file tests/unit/lib/parse/columns.test.ts
+ * @desc Finding the gutter between columns in PDF text items.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { expect, test } from "vitest";
 import { findGutter } from "@/lib/parse/columns";
 import type { PdfItem } from "@/lib/pdf/types";
 
+/**
+ * Build a text item for a line of text.
+ * @param str - the text
+ * @param x - left edge
+ * @param y - baseline position
+ * @returns a PdfItem
+ */
 const line = (str: string, x: number, y: number): PdfItem => ({
   str,
   x,

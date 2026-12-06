@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/oa/briefs/index.ts
+ * @desc The list of built-in take-home briefs and a lookup by id.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Brief } from "../types";
 import { converter } from "./converter";
 import { discounts } from "./discounts";
@@ -25,4 +33,9 @@ export const BRIEFS: Brief[] = [
   rover,
 ];
 
+/**
+ * Look up a built-in brief by id.
+ * @param id - brief id
+ * @returns the brief, or undefined when none matches
+ */
 export const findBrief = (id: string) => BRIEFS.find((b) => b.id === id);

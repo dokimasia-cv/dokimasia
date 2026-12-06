@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/grade/skills.ts
+ * @desc Built-in skill dictionary with names, aliases, kind, domain and release year, plus
+
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { escapeRegExp } from "@/lib/utils/regex";
 
 // Small built-in skill dictionary. Format per row:
@@ -267,6 +276,12 @@ export const UNIVERSAL_DOMAINS = new Set([
 const INDEX = new Map<string, SkillDef>();
 for (const s of SKILLS) for (const k of [s.name, ...s.aliases]) INDEX.set(k.toLowerCase(), s);
 
+/**
+ * Look a term up in the skill dictionary by name or alias, ignoring case, a bracketed note or
+ * a trailing version number.
+ * @param term - skill as written
+ * @returns the dictionary entry, or undefined
+ */
 export const findSkill = (term: string): SkillDef | undefined => {
   const t = term.toLowerCase().trim();
   return (
@@ -274,7 +289,13 @@ export const findSkill = (term: string): SkillDef | undefined => {
   );
 };
 
-// True when any name or alias of the skill (or the raw term) appears in text.
+/**
+ * Tell whether any name or alias of a skill, or the raw term itself, appears in text. A term
+ * like "HTML / CSS" or "SQL (Postgres)" matches on any of its pieces.
+ * @param text - text to search
+ * @param term - skill term
+ * @returns true when the skill is mentioned
+ */
 export const mentions = (text: string, term: string): boolean => {
   const def = findSkill(term);
   // "HTML / CSS" or "JVM bytecode (ASM)": any piece counts.

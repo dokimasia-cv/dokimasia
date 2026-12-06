@@ -1,5 +1,11 @@
-// Turns the research seed list into src/lib/certs/data.json. Run by hand when the
-// research changes: bun scripts/data/certs.ts path/to/seed.json
+/**
+ * @file scripts/data/certs.ts
+ * @desc Turns the research seed list into src/lib/certs/data.json. Run by hand when the
+ *       research changes: bun scripts/data/certs.ts path/to/seed.json
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 
 type Seed = {

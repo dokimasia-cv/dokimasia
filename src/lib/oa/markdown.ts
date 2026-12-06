@@ -1,15 +1,40 @@
+/**
+ * @file src/lib/oa/markdown.ts
+ * @desc Turns a practice attempt into a Markdown decision log, written so sections can be
+ *       pasted into a README.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import { gaps, readiness, scopeTotals } from "./score";
 import { type Attempt, type Brief, TIERS } from "./types";
 
+/**
+ * Prefix every line of a string with a Markdown blockquote marker.
+ * @param s - text to quote
+ * @returns the quoted text
+ */
 const quote = (s: string) =>
   s
     .trim()
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
+/**
+ * Use a placeholder when a written answer is empty.
+ * @param s - the answer
+ * @param fallback - text to use when the answer is blank
+ * @returns the trimmed answer or the fallback
+ */
 const or = (s: string, fallback = "_not written_") => s.trim() || fallback;
 
-// The attempt as a decision log. Written so parts can be pasted into a README.
+/**
+ * Render the attempt as a decision log covering assumptions, scope, decisions, self-review gaps and explanations.
+ * @param brief - the brief the attempt belongs to
+ * @param a - the attempt to write up
+ * @returns the Markdown document
+ */
 export const decisionLog = (brief: Brief, a: Attempt): string => {
   const out: string[] = [
     `# Decision log: ${brief.title}`,

@@ -1,3 +1,11 @@
+/**
+ * @file src/app/opengraph-image.tsx
+ * @desc The share image (Open Graph) for the whole site, drawn with Next's ImageResponse at
+ *       export time.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -12,6 +20,13 @@ const BG = "#0f0e0d";
 const FG = "#ecebe9";
 const MUTED = "#a3a19d";
 
+/**
+ * One labelled score bar with its value and a verdict badge, drawn in the share image.
+ * @param props.label - name of the score
+ * @param props.value - score from 0 to 100, also the bar's fill width
+ * @param props.color - color of the fill and the verdict badge
+ * @param props.verdict - short word in the badge
+ */
 const Bar = ({
   label,
   value,
@@ -49,6 +64,10 @@ const Bar = ({
   );
 };
 
+/**
+ * Draw the share image: the product name, tagline and two sample score bars in Geist Mono.
+ * @returns the image response
+ */
 const Image = async () => {
   const font = (w: number) => readFile(join(process.cwd(), `src/app/_og/geist-mono-${w}.ttf`));
   return new ImageResponse(

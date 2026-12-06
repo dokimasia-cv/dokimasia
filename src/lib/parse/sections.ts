@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/parse/sections.ts
+ * @desc Recognises resume section headings and splits parsed lines into a header and named
+ *       sections.
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+
 import type { Line } from "./lines";
 
 export type SectionName =
@@ -178,6 +187,11 @@ const NAMES: [SectionName, string[]][] = [
 const LOOKUP = new Map<string, SectionName>();
 for (const [name, words] of NAMES) for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
 
+/**
+ * Lowercase text and keep only letters and ampersands, so letter-spaced headings still match.
+ * @param text - heading text
+ * @returns the lookup key
+ */
 const normalise = (text: string): string => {
   // Spaces dropped so letter-spaced headings ("O P E N S O U R C E") still match.
   return text.toLowerCase().replace(/[^a-z&]/g, "");
@@ -189,6 +203,11 @@ const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|o
 // "Software Development Skills", "Additional/Infrastructure Skills": a short heading ending in "skills".
 const SKILLS_TAIL = /^[\p{L}/&+ -]{0,40}\bskills$/iu;
 
+/**
+ * Match one heading name, with or without a qualifier such as Selected, or a short heading ending in skills.
+ * @param t - heading text
+ * @returns the section name, or undefined
+ */
 const single = (t: string): SectionName | undefined => {
   return (
     LOOKUP.get(normalise(t)) ??
@@ -197,8 +216,11 @@ const single = (t: string): SectionName | undefined => {
   );
 };
 
-// "Leadership & Activities", "Education and Qualifications": two known names joined.
-// Filed under the first one.
+/**
+ * Match a heading that is one known name or two or three joined by and, an ampersand, a slash or a comma. Joined names are filed under the first.
+ * @param text - heading text
+ * @returns the section name, or undefined
+ */
 const lookup = (text: string): SectionName | undefined => {
   const t = text.trim();
   const found = single(t);
@@ -209,19 +231,38 @@ const lookup = (text: string): SectionName | undefined => {
   return names.every(Boolean) ? names[0] : undefined;
 };
 
+/**
+ * Say whether text is styled like a heading: bold, all caps or larger than body text.
+ * @param text - the text
+ * @param bold - whether it is bold
+ * @param size - its font size
+ * @param bodySize - the body font size
+ * @returns true when it looks like a heading
+ */
 const styled = (text: string, bold: boolean, size: number, bodySize: number) => {
   const letters = text.replace(/[^A-Za-z]/g, "");
   const upper = letters.length > 0 && letters === letters.toUpperCase();
   return bold || upper || size > bodySize + 0.5;
 };
 
+/**
+ * Name the section a line starts, if it is a single styled known heading.
+ * @param line - the line to test
+ * @param bodySize - the body font size
+ * @returns the section name, or null
+ */
 export const headingName = (line: Line, bodySize: number): SectionName | null => {
   if (line.cells.length !== 1) return null;
   const name = lookup(line.text);
   return name && styled(line.text, line.bold, line.size, bodySize) ? name : null;
 };
 
-// Two headings side by side ("Certification ║ Education"): each names a column of the rows below.
+/**
+ * Detect two headings side by side such as Certification and Education, each naming a column of the rows below.
+ * @param line - the line to test
+ * @param bodySize - the body font size
+ * @returns both section names, or null
+ */
 const headingPair = (line: Line, bodySize: number): [SectionName, SectionName] | null => {
   if (line.cells.length !== 2) return null;
   const names = line.cells.map((c) =>
@@ -230,7 +271,11 @@ const headingPair = (line: Line, bodySize: number): [SectionName, SectionName] |
   return names[0] && names[1] ? [names[0], names[1]] : null;
 };
 
-// Most common size, weighted by text length.
+/**
+ * Find the most common font size, weighted by text length.
+ * @param lines - the lines of the document
+ * @returns the body size, 10 when there are no lines
+ */
 export const bodySize = (lines: Line[]): number => {
   const counts = new Map<number, number>();
   for (const l of lines) {
@@ -242,6 +287,11 @@ export const bodySize = (lines: Line[]): number => {
 
 export type Sections = { header: Line[]; sections: { name: SectionName; lines: Line[] }[] };
 
+/**
+ * Split lines into the header before the first heading and the named sections. Side-by-side headings split the rows below into two columns.
+ * @param lines - the lines of the document
+ * @returns the header lines and the sections
+ */
 export const splitSections = (lines: Line[]): Sections => {
   const size = bodySize(lines);
   const out: Sections = { header: [], sections: [] };
@@ -270,6 +320,12 @@ export const splitSections = (lines: Line[]): Sections => {
   return out;
 };
 
+/**
+ * Build a line from a subset of its cells, used when a row is split across two columns.
+ * @param line - the original line
+ * @param cells - the cells to keep
+ * @returns the new line, or the original when nothing was dropped
+ */
 const part = (line: Line, cells: Line["cells"]): Line => {
   if (cells.length === line.cells.length) return line;
   return {
@@ -282,6 +338,11 @@ const part = (line: Line, cells: Line["cells"]): Line => {
   };
 };
 
+/**
+ * Say whether text names a section the parser knows.
+ * @param text - heading text
+ * @returns true when it is a known heading
+ */
 export const isKnownHeading = (text: string): boolean => {
   return lookup(text) !== undefined;
 };
