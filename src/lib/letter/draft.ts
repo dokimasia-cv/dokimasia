@@ -24,7 +24,7 @@ function proof(resume: Resume, skill: string): { line: string; where: string; vi
     const c = covers(h, skill);
     if (c.hit) hits.push({ line: h, where, via: c.via });
   };
-  for (const w of resume.work ?? []) for (const h of w.highlights ?? []) add(h, w.name);
+  for (const w of resume.work ?? []) for (const h of [...(w.highlights ?? []), ...(w.summary ? [w.summary] : [])]) add(h, w.name);
   for (const p of resume.projects ?? []) for (const h of p.highlights ?? []) add(h, p.name);
   return hits.sort((a, b) => Number(QUANTIFIED.test(b.line)) - Number(QUANTIFIED.test(a.line)) || a.line.length - b.line.length)[0];
 }

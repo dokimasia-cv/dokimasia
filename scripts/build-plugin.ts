@@ -2,6 +2,7 @@
 //   scripts/grade.mjs          the grader as one Node script
 //   references/grading-rules.md rule list with point values
 //   references/regions.md       region table
+//   references/research.md      the peer-reviewed studies behind the weights
 // Usage: bun scripts/build-plugin.ts ../skills
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,6 +10,7 @@ import { RULES } from "../src/lib/grade";
 import { REGIONS } from "../src/lib/grade/region";
 import { STAGES } from "../src/lib/grade/stage";
 import { W } from "../src/lib/grade/weights";
+import { STUDIES } from "../src/data/studies";
 
 const dest = process.argv[2];
 if (!dest) throw new Error("usage: bun scripts/build-plugin.ts <plugin dir>");
@@ -37,4 +39,7 @@ writeFileSync(join(dest, "references/grading-rules.md"), rules.join("\n"));
 const regions = ["# Regions", "", "Generated from dokimasia-cv/dokimasia.", "", "| key | region | term | photo (resume / cv) | personal data hurts | pages (early / experienced / cv) | dates | spelling |", "|---|---|---|---|---|---|---|---|"];
 for (const [k, r] of Object.entries(REGIONS)) regions.push(`| \`${k}\` | ${r.label} | ${r.term} | ${r.photo.resume} / ${r.photo.cv} | ${r.personalDataHurts ? "yes" : "no"} | ${r.pages.early} / ${r.pages.experienced} / ${r.pages.cv} | ${r.dates} | en-${r.spelling.toUpperCase()} |`);
 writeFileSync(join(dest, "references/regions.md"), regions.join("\n") + "\n");
+const research = ["# Research behind the grader", "", "Generated from dokimasia-cv/dokimasia. Every study was checked by DOI. Cite these when you explain a finding; don't claim more than the finding says.", "", "The 7-second skim: Ladders' 2018 eye-tracking study found recruiters spend about 7.4 seconds on a first pass, on name, current and previous titles and companies, dates, and education. It is an industry study, not peer-reviewed.", ""];
+for (const st of [...STUDIES].sort((a, b) => b.year - a.year)) research.push(`## ${st.authors[0]?.split(",")[0]}${st.authors.length > 1 ? " et al." : ""} ${st.year}: ${st.title}`, "", `- ${st.venue}. https://doi.org/${st.doi}`, `- Who: ${st.population}`, `- Found: ${st.finding}`, `- For the grader: ${st.direction}. Rules: ${st.rules.map((r) => `\`${r}\``).join(", ")}`, "");
+writeFileSync(join(dest, "references/research.md"), research.join("\n"));
 console.log(`wrote plugin files to ${dest}`);

@@ -1,5 +1,12 @@
 // Command-line grader, bundled into the dokimasia-cv/skills plugin.
-// Usage: node grade.mjs resume.json [--region us] [--type resume|cv] [--stage early] [--json] [--fix out.json]
+// Usage:
+//   node grade.mjs resume.json [--region us] [--type resume|cv] [--stage early] [--json] [--fix out.json] [--job job.txt]
+//   node grade.mjs match  resume.json --job job.txt|job.json [--title T] [--company C]
+//   node grade.mjs fits   resume.json [--listings listings.json] [--n 10]
+//   node grade.mjs letter resume.json --job job.txt [--draft | --letter letter.txt] [--manager "Jane Doe"]
+//   node grade.mjs skim   resume.json
+//   node grade.mjs stories resume.json
+//   node grade.mjs answer answer.txt [--theme conflict] [--level "new grad"|mid|senior|staff]
 import { readFileSync, writeFileSync } from "node:fs";
 import { previewFixes } from "../lib/edit/fixes";
 import { grade } from "../lib/grade";
@@ -7,18 +14,25 @@ import { REGIONS, isRegion } from "../lib/grade/region";
 import { STAGES } from "../lib/grade/stage";
 import type { DocType, Stage } from "../lib/resume/types";
 import { parseResumeJson } from "../lib/resume/validate";
+import { answer, fits, letter, match, readJob, skimView, stories } from "./tools";
 
-const SCORES = ["professionalism", "personality", "hirability", "larp"] as const;
+const SCORES = ["match", "professionalism", "personality", "hirability", "larp"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
 }
 
+const COMMANDS = ["match", "fits", "letter", "skim", "stories", "answer"];
+const command = COMMANDS.includes(process.argv[2]) ? process.argv.splice(2, 1)[0] : "grade";
 const file = process.argv[2];
 if (!file || file.startsWith("--")) {
-  console.error("usage: grade.mjs resume.json [--region us] [--type resume|cv] [--stage early] [--json] [--fix out.json]");
+  console.error("usage: grade.mjs [match|fits|letter|skim|stories] resume.json | grade.mjs answer answer.txt --theme <id>; [--region us] [--type resume|cv] [--stage early] [--job job.txt] [--json]");
   process.exit(2);
+}
+if (command === "answer") {
+  answer(file, arg("theme"), arg("level"), process.argv.includes("--json"));
+  process.exit(0);
 }
 const parsed = parseResumeJson(readFileSync(file, "utf8"));
 if (!parsed.ok) {
@@ -32,6 +46,36 @@ const docType: DocType = (arg("type") ?? meta.docType) === "cv" ? "cv" : "resume
 const stageArg = (arg("stage") ?? meta.stage) as Stage | undefined;
 const stage = stageArg && stageArg in STAGES ? stageArg : undefined;
 
+const asJson = process.argv.includes("--json");
+const jobPath = arg("job");
+const job = jobPath ? readJob(jobPath, arg("title"), arg("company")) : undefined;
+const opts = { region, docType, stage };
+const needJob = () => {
+  if (job) return job;
+  console.error(`${command} needs --job <file>: a job description as text, or a JSON Resume job file`);
+  process.exit(2);
+};
+if (command === "match") {
+  match(parsed.resume, needJob(), opts, asJson);
+  process.exit(0);
+}
+if (command === "fits") {
+  await fits(parsed.resume, opts, arg("listings"), Number(arg("n") ?? 10), asJson);
+  process.exit(0);
+}
+if (command === "letter") {
+  letter(parsed.resume, needJob(), process.argv.includes("--draft") ? undefined : arg("letter"), arg("manager"), asJson);
+  process.exit(0);
+}
+if (command === "skim") {
+  skimView(parsed.resume, asJson);
+  process.exit(0);
+}
+if (command === "stories") {
+  stories(parsed.resume, asJson);
+  process.exit(0);
+}
+
 // --fix: apply the mechanical fixes (dates, casing, punctuation, order, links), write the result, grade that.
 const fixTo = arg("fix");
 let resume = parsed.resume;
@@ -44,20 +88,21 @@ if (fixTo) {
   writeFileSync(fixTo, `${JSON.stringify(resume, null, 2)}\n`);
 }
 
-const result = grade(resume, { region, docType, stage });
+const result = grade(resume, { region, docType, stage, job });
 
-if (process.argv.includes("--json")) {
+if (asJson) {
   console.log(JSON.stringify({ region, docType, ...result, ...(fixTo ? { fixed } : {}) }, null, 2));
 } else {
   const out = [`Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`, ""];
-  out.push(SCORES.map((s) => `${s} ${result[s].score}`).join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)");
+  out.push(SCORES.filter((s) => result[s]).map((s) => `${s} ${result[s]!.score}`).join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)");
   for (const s of SCORES) {
-    const fs = [...result[s].findings].filter((f) => f.delta !== 0).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    if (!result[s]) continue;
+    const fs = [...result[s]!.findings].filter((f) => f.delta !== 0).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
     if (!fs.length) continue;
     out.push("", `## ${s}`);
     for (const f of fs) out.push(`${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}${f.path ? `  @ ${f.path}` : ""}${f.fix ? `  (fixable: ${f.fix})` : ""}`);
   }
-  const tips = SCORES.flatMap((s) => result[s].findings).filter((f) => f.delta === 0 && f.path);
+  const tips = SCORES.flatMap((s) => result[s]?.findings ?? []).filter((f) => f.delta === 0 && f.path);
   if (tips.length) {
     out.push("", "## tips (no score change)");
     for (const f of tips) out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}  @ ${f.path}`);
