@@ -1,0 +1,469 @@
+{
+	"date": "2026-12-06T19:24:27.832Z",
+	"commit": "4e12615",
+	"build": {
+		"seconds": 6.6
+	},
+	"bundle": {
+		"routes": {
+			"/": {
+				"js": {
+					"raw": 886721,
+					"gzip": 282662
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/ats/": {
+				"js": {
+					"raw": 592466,
+					"gzip": 186333
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/behavioral/": {
+				"js": {
+					"raw": 643811,
+					"gzip": 204166
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/certs/": {
+				"js": {
+					"raw": 592466,
+					"gzip": 186333
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/oa/": {
+				"js": {
+					"raw": 804463,
+					"gzip": 258183
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/oa/grid-rovers/": {
+				"js": {
+					"raw": 851241,
+					"gzip": 273042
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/rules/": {
+				"js": {
+					"raw": 592466,
+					"gzip": 186333
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/sources/": {
+				"js": {
+					"raw": 592466,
+					"gzip": 186333
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/privacy/": {
+				"js": {
+					"raw": 592466,
+					"gzip": 186333
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			},
+			"/view/": {
+				"js": {
+					"raw": 848083,
+					"gzip": 268395
+				},
+				"css": {
+					"raw": 42521,
+					"gzip": 9250
+				}
+			}
+		},
+		"totals": {
+			"js": {
+				"raw": 3233652,
+				"gzip": 1099479
+			},
+			"css": {
+				"raw": 42521,
+				"gzip": 9250
+			},
+			"out": 9817480
+		}
+	},
+	"lighthouse": {
+		"/": {
+			"mobile": {
+				"scores": {
+					"performance": 74,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1352,
+					"lcp": 6213,
+					"tbt": 35,
+					"cls": 0.123,
+					"si": 1352
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 96,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 323,
+					"lcp": 1180,
+					"tbt": 0,
+					"cls": 0.086,
+					"si": 323
+				},
+				"failingA11y": []
+			}
+		},
+		"/ats/": {
+			"mobile": {
+				"scores": {
+					"performance": 85,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1351,
+					"lcp": 4421,
+					"tbt": 10,
+					"cls": 0,
+					"si": 1351
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 99,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 321,
+					"lcp": 898,
+					"tbt": 0,
+					"cls": 0,
+					"si": 321
+				},
+				"failingA11y": []
+			}
+		},
+		"/behavioral/": {
+			"mobile": {
+				"scores": {
+					"performance": 81,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1502,
+					"lcp": 5019,
+					"tbt": 9,
+					"cls": 0,
+					"si": 1502
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 99,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 362,
+					"lcp": 978,
+					"tbt": 0,
+					"cls": 0,
+					"si": 362
+				},
+				"failingA11y": []
+			}
+		},
+		"/certs/": {
+			"mobile": {
+				"scores": {
+					"performance": 72,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 3001,
+					"lcp": 6071,
+					"tbt": 10,
+					"cls": 0,
+					"si": 3001
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 98,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 601,
+					"lcp": 1139,
+					"tbt": 0,
+					"cls": 0,
+					"si": 601
+				},
+				"failingA11y": []
+			}
+		},
+		"/oa/": {
+			"mobile": {
+				"scores": {
+					"performance": 79,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1503,
+					"lcp": 5620,
+					"tbt": 9,
+					"cls": 0,
+					"si": 1503
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 98,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 362,
+					"lcp": 1137,
+					"tbt": 0,
+					"cls": 0,
+					"si": 362
+				},
+				"failingA11y": []
+			}
+		},
+		"/oa/grid-rovers/": {
+			"mobile": {
+				"scores": {
+					"performance": 75,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1352,
+					"lcp": 10656,
+					"tbt": 18,
+					"cls": 0.021,
+					"si": 1352
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 91,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 322,
+					"lcp": 1928,
+					"tbt": 0,
+					"cls": 0,
+					"si": 322
+				},
+				"failingA11y": []
+			}
+		},
+		"/rules/": {
+			"mobile": {
+				"scores": {
+					"performance": 77,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 2401,
+					"lcp": 5470,
+					"tbt": 10,
+					"cls": 0,
+					"si": 2401
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 99,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 521,
+					"lcp": 1018,
+					"tbt": 0,
+					"cls": 0,
+					"si": 521
+				},
+				"failingA11y": []
+			}
+		},
+		"/sources/": {
+			"mobile": {
+				"scores": {
+					"performance": 77,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 2401,
+					"lcp": 5472,
+					"tbt": 11,
+					"cls": 0,
+					"si": 2401
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 99,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 522,
+					"lcp": 1020,
+					"tbt": 0,
+					"cls": 0,
+					"si": 522
+				},
+				"failingA11y": []
+			}
+		},
+		"/privacy/": {
+			"mobile": {
+				"scores": {
+					"performance": 79,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 1352,
+					"lcp": 5704,
+					"tbt": 18,
+					"cls": 0,
+					"si": 1352
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 99,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 100
+				},
+				"metrics": {
+					"fcp": 321,
+					"lcp": 898,
+					"tbt": 0,
+					"cls": 0,
+					"si": 321
+				},
+				"failingA11y": []
+			}
+		},
+		"/view/": {
+			"mobile": {
+				"scores": {
+					"performance": 78,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 63
+				},
+				"metrics": {
+					"fcp": 1353,
+					"lcp": 5922,
+					"tbt": 45,
+					"cls": 0,
+					"si": 1353
+				},
+				"failingA11y": []
+			},
+			"desktop": {
+				"scores": {
+					"performance": 98,
+					"accessibility": 100,
+					"bestPractices": 100,
+					"seo": 63
+				},
+				"metrics": {
+					"fcp": 322,
+					"lcp": 1099,
+					"tbt": 0,
+					"cls": 0,
+					"si": 322
+				},
+				"failingA11y": []
+			}
+		}
+	},
+	"tests": {
+		"pass": 297,
+		"fail": 0,
+		"seconds": 0.8
+	}
+}

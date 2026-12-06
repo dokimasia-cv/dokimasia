@@ -51,3 +51,7 @@ next-env.d.ts
 /worker/wrangler.toml
 !.env.example
 /worker/wrangler.scan.toml
+
+# bench runs (baseline.json is committed)
+/bench/results/
+/.bench-tmp/

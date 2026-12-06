@@ -10,7 +10,8 @@
     "postbuild": "NODE_ENV=production bun scripts/postbuild.ts",
     "start": "next start",
     "lint": "eslint",
-    "test": "bun test"
+    "test": "bun test",
+    "bench": "bun scripts/bench.ts"
   },
   "dependencies": {
     "@dokimasia/render": "^0.3.0",
