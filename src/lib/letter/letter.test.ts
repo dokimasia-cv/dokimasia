@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { JobTarget } from "../jobs/types";
 import type { Resume } from "../resume/types";
 import { draftLetter } from "./draft";
@@ -7,10 +7,24 @@ import { gradeLetter } from "./grade";
 // Made-up person and job.
 const RESUME: Resume = {
   basics: { name: "Ada Example", label: "Backend Engineer | Payments" },
-  work: [{ name: "Example Pay", position: "Engineer", startDate: "2021-01", highlights: ["Built the refunds API in TypeScript", "Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning"] }],
+  work: [
+    {
+      name: "Example Pay",
+      position: "Engineer",
+      startDate: "2021-01",
+      highlights: [
+        "Built the refunds API in TypeScript",
+        "Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning",
+      ],
+    },
+  ],
   skills: [{ name: "Languages", keywords: ["TypeScript", "PostgreSQL"] }],
 };
-const JOB: JobTarget = { title: "Backend Engineer", company: "Acme", req: { required: ["TypeScript", "PostgreSQL", "Kubernetes"], preferred: [] } };
+const JOB: JobTarget = {
+  title: "Backend Engineer",
+  company: "Acme",
+  req: { required: ["TypeScript", "PostgreSQL", "Kubernetes"], preferred: [] },
+};
 const ids = (s: { findings: { id: string }[] }) => s.findings.map((f) => f.id);
 
 describe("draft", () => {
@@ -29,8 +43,20 @@ describe("draft", () => {
 });
 
 describe("related skills and spelling, shared with the resume grader", () => {
-  const R: Resume = { basics: { name: "Ada", label: "Software Architecture | Payments" }, work: [{ name: "Example Pay", highlights: ["Architected the payout service on Bun, serving 2M requests a day"] }] };
-  const J: JobTarget = { title: "Engineer", company: "Acme", req: { required: ["Node.js"], preferred: [] } };
+  const R: Resume = {
+    basics: { name: "Ada", label: "Software Architecture | Payments" },
+    work: [
+      {
+        name: "Example Pay",
+        highlights: ["Architected the payout service on Bun, serving 2M requests a day"],
+      },
+    ],
+  };
+  const J: JobTarget = {
+    title: "Engineer",
+    company: "Acme",
+    req: { required: ["Node.js"], preferred: [] },
+  };
 
   test("a resume showing Bun drafts proof for Node.js, and the letter covers it via Bun", () => {
     const d = draftLetter(R, J);
@@ -60,12 +86,15 @@ describe("grade", () => {
     const b = gradeLetter(bad, RESUME, JOB);
     expect(g.score).toBeGreaterThan(b.score + 30);
     expect(ids(g)).toEqual(expect.arrayContaining(["company", "role", "skills", "numbers", "ask"]));
-    expect(ids(b)).toEqual(expect.arrayContaining(["no-company", "generic", "buzzwords", "unbacked", "no-numbers"]));
+    expect(ids(b)).toEqual(
+      expect.arrayContaining(["no-company", "generic", "buzzwords", "unbacked", "no-numbers"]),
+    );
     expect(b.findings.find((f) => f.id === "unbacked")?.evidence).toBe("Rust, Kubernetes");
   });
 
   test("pasting the resume is flagged", () => {
-    const pasted = "Built the refunds API in TypeScript. Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning.";
+    const pasted =
+      "Built the refunds API in TypeScript. Cut settlement time from 2 days to 4 hours with PostgreSQL partitioning.";
     expect(ids(gradeLetter(pasted, RESUME, JOB))).toContain("copied");
   });
 });

@@ -1,6 +1,6 @@
 import { CERT, resumeCerts, satisfies } from "../certs";
 import type { GradeContext } from "../grade/context";
-import { RELATED, mentions } from "../grade/skills";
+import { mentions, RELATED } from "../grade/skills";
 import type { Finding, Score } from "../grade/types";
 import type { JobTarget, Seniority } from "./types";
 
@@ -12,10 +12,14 @@ const STACK_FULL = 5;
 // Below this many people a company tends to want someone who covers several areas (practitioner advice, not scored).
 const SMALL = 200;
 
-
-const words = (s?: string) => (s ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const words = (s?: string) =>
+  (s ?? "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
 // True when `needle` appears in `hay` as a run of whole words.
-const has = (hay: string[], needle: string[]) => needle.length > 0 && ` ${hay.join(" ")} `.includes(` ${needle.join(" ")} `);
+const has = (hay: string[], needle: string[]) =>
+  needle.length > 0 && ` ${hay.join(" ")} `.includes(` ${needle.join(" ")} `);
 
 function f(id: string, delta: number, message: string, evidence?: string): Finding {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
@@ -33,16 +37,25 @@ function candidateLevel(ctx: GradeContext, years: number): Seniority {
 // and the rest are scaled up, so a listing with no years still scores out of 100.
 // Years since the earliest dated job: the same rough count a recruiter makes.
 export function experienceYears(resume: GradeContext["resume"], nowYear: number): number {
-  const starts = (resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4))).filter((y) => y > 1900);
+  const starts = (resume.work ?? [])
+    .map((w) => Number(w.startDate?.slice(0, 4)))
+    .filter((y) => y > 1900);
   return starts.length ? Math.max(0, nowYear - Math.min(...starts)) : 0;
 }
 
 // How much of a skill the resume shows: 1 in experience, 0.6 only in the skills list,
 // or part credit through a close relative (`via`), whichever is most.
-export function skillCredit(ctx: GradeContext, skill: string): { credit: number; inBody: boolean; via?: string } {
+export function skillCredit(
+  ctx: GradeContext,
+  skill: string,
+): { credit: number; inBody: boolean; via?: string } {
   const listed = ctx.skills.terms.join("\n");
   const direct = (s: string) => (mentions(ctx.body, s) ? 1 : mentions(listed, s) ? 0.6 : 0);
-  let best = { credit: direct(skill), inBody: mentions(ctx.body, skill), via: undefined as string | undefined };
+  let best = {
+    credit: direct(skill),
+    inBody: mentions(ctx.body, skill),
+    via: undefined as string | undefined,
+  };
   for (const [other, factor] of RELATED[skill] ?? []) {
     const c = direct(other) * factor;
     if (c > best.credit) best = { credit: c, inBody: false, via: other };
@@ -60,7 +73,8 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     if (c.via) via.set(skill, c.via);
     return c.credit;
   };
-  const note = (skills: string[]) => skills.map((s) => (via.has(s) ? `${s} (via ${via.get(s)})` : s)).join(", ");
+  const note = (skills: string[]) =>
+    skills.map((s) => (via.has(s) ? `${s} (via ${via.get(s)})` : s)).join(", ");
 
   // Certs: listed under certificates earns full credit, named only in prose 60%,
   // like skills. A cert that stands in for the asked one counts, with a note.
@@ -82,7 +96,10 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   const certPref = req.certs?.preferred ?? [];
 
   if (req.required.length || certReq.length) {
-    const scored = [...req.required.map((s) => ({ s, c: credit(s) })), ...certReq.map((id) => ({ s: certName(id), c: certCredit(id) }))];
+    const scored = [
+      ...req.required.map((s) => ({ s, c: credit(s) })),
+      ...certReq.map((id) => ({ s: certName(id), c: certCredit(id) })),
+    ];
     const ratio = scored.reduce((n, x) => n + x.c, 0) / scored.length;
     const missing = scored.filter((x) => x.c === 0).map((x) => x.s);
     const listOnly = scored.filter((x) => x.c > 0 && x.c < 1).map((x) => x.s);
@@ -90,27 +107,52 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
       weight: WEIGHTS.required,
       ratio,
       finding: (pts) =>
-        f("required-skills", pts, `${scored.length - missing.length} of ${scored.length} required ${certReq.length ? "skills and certs" : "skills"}.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`, missing.length ? `missing: ${missing.join(", ")}` : undefined),
+        f(
+          "required-skills",
+          pts,
+          `${scored.length - missing.length} of ${scored.length} required ${certReq.length ? "skills and certs" : "skills"}.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`,
+          missing.length ? `missing: ${missing.join(", ")}` : undefined,
+        ),
     });
   }
   if (req.preferred.length || certPref.length) {
     const wanted = [...req.preferred, ...certPref.map(certName)];
-    const found = [...req.preferred.filter((s) => credit(s) > 0), ...certPref.filter((id) => certCredit(id) > 0).map(certName)];
+    const found = [
+      ...req.preferred.filter((s) => credit(s) > 0),
+      ...certPref.filter((id) => certCredit(id) > 0).map(certName),
+    ];
     parts.push({
       weight: WEIGHTS.preferred,
       ratio: found.length / wanted.length,
-      finding: (pts) => f("preferred-skills", pts, `${found.length} of ${wanted.length} nice-to-have ${certPref.length ? "skills and certs" : "skills"}.`, wanted.filter((s) => !found.includes(s)).join(", ") || undefined),
+      finding: (pts) =>
+        f(
+          "preferred-skills",
+          pts,
+          `${found.length} of ${wanted.length} nice-to-have ${certPref.length ? "skills and certs" : "skills"}.`,
+          wanted.filter((s) => !found.includes(s)).join(", ") || undefined,
+        ),
     });
   }
 
   // The company's stack: the skills its own engineering posts name most, beyond this listing.
-  const stack = (job.stack ?? []).slice(0, STACK_TOP).filter((s) => !req.required.includes(s) && !req.preferred.includes(s));
+  const stack = (job.stack ?? [])
+    .slice(0, STACK_TOP)
+    .filter((s) => !req.required.includes(s) && !req.preferred.includes(s));
   if (stack.length) {
     const shown = stack.filter((s) => credit(s) > 0);
     parts.push({
       weight: WEIGHTS.stack,
-      ratio: Math.min(1, shown.reduce((n, s) => n + credit(s), 0) / Math.min(STACK_FULL, stack.length)),
-      finding: (pts) => f("company-stack", pts, `${shown.length} of ${stack.length} other tools ${job.company ?? "the company"} names most in its job posts.`, shown.length ? note(shown) : undefined),
+      ratio: Math.min(
+        1,
+        shown.reduce((n, s) => n + credit(s), 0) / Math.min(STACK_FULL, stack.length),
+      ),
+      finding: (pts) =>
+        f(
+          "company-stack",
+          pts,
+          `${shown.length} of ${stack.length} other tools ${job.company ?? "the company"} names most in its job posts.`,
+          shown.length ? note(shown) : undefined,
+        ),
     });
   }
 
@@ -119,25 +161,58 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     parts.push({
       weight: WEIGHTS.years,
       ratio: Math.min(1, years / req.years),
-      finding: (pts) => f("years", pts, `About ${years} years of experience vs ${req.years}+ asked.`),
+      finding: (pts) =>
+        f("years", pts, `About ${years} years of experience vs ${req.years}+ asked.`),
     });
   }
   if (req.seniority) {
-    const gap = Math.abs(LEVELS.indexOf(candidateLevel(ctx, years)) - LEVELS.indexOf(req.seniority));
+    const gap = Math.abs(
+      LEVELS.indexOf(candidateLevel(ctx, years)) - LEVELS.indexOf(req.seniority),
+    );
     parts.push({
       weight: WEIGHTS.level,
       ratio: gap === 0 ? 1 : gap === 1 ? 0.6 : 0.2,
-      finding: (pts) => f("level", pts, gap === 0 ? `Level fits a ${req.seniority} role.` : `This is a ${req.seniority} role; your experience reads as ${candidateLevel(ctx, years)}.`),
+      finding: (pts) =>
+        f(
+          "level",
+          pts,
+          gap === 0
+            ? `Level fits a ${req.seniority} role.`
+            : `This is a ${req.seniority} role; your experience reads as ${candidateLevel(ctx, years)}.`,
+        ),
     });
   }
 
   if (!parts.length) {
-    return { score: 50, findings: [f("no-requirements", 0, "This listing names no tools, years or level we can check. Read it yourself.")] };
+    return {
+      score: 50,
+      findings: [
+        f(
+          "no-requirements",
+          0,
+          "This listing names no tools, years or level we can check. Read it yourself.",
+        ),
+      ],
+    };
   }
   const total = parts.reduce((n, p) => n + p.weight, 0);
-  const findings: Finding[] = parts.map((p) => ({ ...p.finding((p.weight / total) * 100 * p.ratio), max: Math.round((p.weight / total) * 1000) / 10 }));
-  if (req.degree === "required" && !(ctx.resume.education ?? []).some((e) => /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`))) {
-    findings.push(f("degree", 0, "Listing asks for a degree; none found. Apply anyway if you have equivalent experience."));
+  const findings: Finding[] = parts.map((p) => ({
+    ...p.finding((p.weight / total) * 100 * p.ratio),
+    max: Math.round((p.weight / total) * 1000) / 10,
+  }));
+  if (
+    req.degree === "required" &&
+    !(ctx.resume.education ?? []).some((e) =>
+      /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`),
+    )
+  ) {
+    findings.push(
+      f(
+        "degree",
+        0,
+        "Listing asks for a degree; none found. Apply anyway if you have equivalent experience.",
+      ),
+    );
   }
   // Whole words only, so "CA" is not found inside "Chicago" and "San Francisco" is not "San Diego".
   const city = words(ctx.resume.basics.location?.city);
@@ -147,16 +222,36 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
     const p = words(part);
     return has(p, city) || has(p, region) || has(where, p);
   };
-  if (job.location && !job.remote && !(where.length && job.location.split(/[,;/]| or /i).some(local)))
-    findings.push(f("location", 0, `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`));
+  if (
+    job.location &&
+    !job.remote &&
+    !(where.length && job.location.split(/[,;/]| or /i).some(local))
+  )
+    findings.push(
+      f(
+        "location",
+        0,
+        `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`,
+      ),
+    );
   if (job.employees && job.employees < SMALL)
-    findings.push(f("company-size", 0, `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`));
+    findings.push(
+      f(
+        "company-size",
+        0,
+        `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`,
+      ),
+    );
   // A missing required cert can rule an application out (a licence, DoD 8140), so it leads.
   const gaps = certReq.filter((id) => certCredit(id) === 0);
   if (gaps.length) {
     const law = gaps.map((id) => CERT.get(id)?.required?.by).filter(Boolean);
     findings.unshift(
-      f("cert-required", 0, `The listing requires ${gaps.map(certName).join(", ")}, and your resume doesn't show ${gaps.length > 1 ? "them" : "it"}.${law.length ? ` Required by ${[...new Set(law)].join("; ")}.` : ""} If you hold ${gaps.length > 1 ? "them" : "it"}, list ${gaps.length > 1 ? "them" : "it"} under certifications with the date.`),
+      f(
+        "cert-required",
+        0,
+        `The listing requires ${gaps.map(certName).join(", ")}, and your resume doesn't show ${gaps.length > 1 ? "them" : "it"}.${law.length ? ` Required by ${[...new Set(law)].join("; ")}.` : ""} If you hold ${gaps.length > 1 ? "them" : "it"}, list ${gaps.length > 1 ? "them" : "it"} under certifications with the date.`,
+      ),
     );
   }
   const score = Math.round(findings.reduce((n, x) => n + x.delta, 0));

@@ -11,7 +11,8 @@ const MAX_JSON_BYTES = 500_000;
 
 function toBase64Url(bytes: Uint8Array): string {
   let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
@@ -22,7 +23,11 @@ function fromBase64Url(text: string): Uint8Array {
   return out;
 }
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity): Promise<Uint8Array> {
+async function pipe(
+  bytes: Uint8Array,
+  stream: CompressionStream | DecompressionStream,
+  limit = Infinity,
+): Promise<Uint8Array> {
   const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
   const parts: Uint8Array[] = [];
   let size = 0;
@@ -56,10 +61,16 @@ export type Decoded = { ok: true; resume: Resume } | { ok: false; error: string 
 export async function decodeShare(fragment: string): Promise<Decoded> {
   const text = fragment.replace(/^#/, "");
   if (!text) return { ok: false, error: "This link has no resume in it." };
-  if (!text.startsWith(PREFIX)) return { ok: false, error: "This link isn't a Dokimasia share link." };
-  if (text.length > MAX_SHARE_CHARS) return { ok: false, error: "This link is too long to be a resume." };
+  if (!text.startsWith(PREFIX))
+    return { ok: false, error: "This link isn't a Dokimasia share link." };
+  if (text.length > MAX_SHARE_CHARS)
+    return { ok: false, error: "This link is too long to be a resume." };
   try {
-    const bytes = await pipe(fromBase64Url(text.slice(PREFIX.length)), new DecompressionStream("deflate-raw"), MAX_JSON_BYTES);
+    const bytes = await pipe(
+      fromBase64Url(text.slice(PREFIX.length)),
+      new DecompressionStream("deflate-raw"),
+      MAX_JSON_BYTES,
+    );
     return { ok: true, resume: cleanResume(JSON.parse(new TextDecoder().decode(bytes))) };
   } catch {
     return { ok: false, error: "This link is damaged or cut off. Ask for it again." };

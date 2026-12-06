@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import { parseDateRange } from "./dates";
 import { isKnownHeading } from "./sections";
@@ -21,7 +21,12 @@ const resume = pdfToResume({
     item("Senior Software Engineer", 360, 60, 12),
     item("Email: alex@example.com", 40, 75, 12),
     item("Background Information", 120, 110, 30, true),
-    item("I build web platforms and the infrastructure under them for retail clients.", 40, 140, 11),
+    item(
+      "I build web platforms and the infrastructure under them for retail clients.",
+      40,
+      140,
+      11,
+    ),
     item("Software Skills", 60, 170, 16, true),
     item("Platform Skills", 360, 170, 16, true),
     item("• Frontend", 40, 190, 11),
@@ -48,7 +53,11 @@ const resume = pdfToResume({
 });
 
 test("day-first dates read as year and month", () => {
-  expect(parseDateRange("26/08/2025-Now")).toEqual({ start: "2025-08", end: undefined, current: true });
+  expect(parseDateRange("26/08/2025-Now")).toEqual({
+    start: "2025-08",
+    end: undefined,
+    current: true,
+  });
   expect(parseDateRange("08/26/2025 - 01/03/2026")?.start).toBe("2025-08");
 });
 
@@ -65,7 +74,9 @@ test("side-by-side headings split their rows into two sections", () => {
     ["Cloud", ["Terraform", "AWS"]],
   ]);
   expect(resume.certificates).toEqual([{ name: "Cloud Architect Associate", date: "2022-02" }]);
-  expect(resume.education).toEqual([{ institution: "Example University", studyType: "BSc - Computing" }]);
+  expect(resume.education).toEqual([
+    { institution: "Example University", studyType: "BSc - Computing" },
+  ]);
 });
 
 test("stacked company, title and dates make one job; one-line and same-employer roles keep their text", () => {
@@ -79,11 +90,21 @@ test("stacked company, title and dates make one job; one-line and same-employer 
 
 describe("headings and wrapped words (Dec 2026)", () => {
   test("student sections and joined names are known headings", () => {
-    for (const h of ["LEADERSHIP & ACTIVITIES", "Student Organizations", "Community Service", "Extracurriculars", "Education and qualifications", "Clubs and Societies"]) expect(isKnownHeading(h)).toBe(true);
+    for (const h of [
+      "LEADERSHIP & ACTIVITIES",
+      "Student Organizations",
+      "Community Service",
+      "Extracurriculars",
+      "Education and qualifications",
+      "Clubs and Societies",
+    ])
+      expect(isKnownHeading(h)).toBe(true);
     expect(isKnownHeading("Leadership & Lunch")).toBe(false);
   });
   test("a word split at the line end is rejoined", () => {
-    expect(joinWrapped(["experience in backend engi-", "neering and cloud"])).toBe("experience in backend engineering and cloud");
+    expect(joinWrapped(["experience in backend engi-", "neering and cloud"])).toBe(
+      "experience in backend engineering and cloud",
+    );
     expect(joinWrapped(["worked with", "Go."])).toBe("worked with Go.");
     expect(joinWrapped(["Python -", "and Go"])).toBe("Python - and Go");
   });

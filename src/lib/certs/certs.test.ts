@@ -1,12 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { Resume } from "../resume/types";
+import { CERT, CERTS, expiresAt, findCerts, resumeCerts } from ".";
 import DATA from "./data.json";
 import { EQUIVALENT, REQUIRED } from "./signal";
-import { CERT, CERTS, expiresAt, findCerts, resumeCerts } from ".";
 
 describe("findCerts", () => {
   test("common spellings", () => {
-    expect(findCerts("AWS Certified Solutions Architect - Associate")).toContain("aws-solutions-architect-associate");
+    expect(findCerts("AWS Certified Solutions Architect - Associate")).toContain(
+      "aws-solutions-architect-associate",
+    );
     expect(findCerts("passed SAA-C03 last year")).toContain("aws-solutions-architect-associate");
     expect(findCerts("CompTIA Security+ (SY0-701)")).toContain("comptia-security-plus");
     expect(findCerts("Security+ required")).toContain("comptia-security-plus");
@@ -23,11 +25,13 @@ describe("findCerts", () => {
   });
   test("every name and alias belongs to one cert", () => {
     const owner = new Map<string, string>();
-    for (const c of DATA) for (const t of [c.name, ...c.aliases]) {
-      const k = t.toLowerCase();
-      if (owner.has(k) && owner.get(k) !== c.id) throw new Error(`${t}: ${owner.get(k)} and ${c.id}`);
-      owner.set(k, c.id);
-    }
+    for (const c of DATA)
+      for (const t of [c.name, ...c.aliases]) {
+        const k = t.toLowerCase();
+        if (owner.has(k) && owner.get(k) !== c.id)
+          throw new Error(`${t}: ${owner.get(k)} and ${c.id}`);
+        owner.set(k, c.id);
+      }
   });
   test("each cert finds itself by name", () => {
     const misses = CERTS.filter((c) => !findCerts(c.name).includes(c.id)).map((c) => c.id);
@@ -59,7 +63,8 @@ describe("expiresAt", () => {
     expect(expiresAt("spring 2023", 3)).toBeUndefined();
   });
   test("data: required certs carry a source", () => {
-    for (const c of CERTS.filter((c) => c.signal === "required")) expect(c.required?.source).toMatch(/^https:/);
+    for (const c of CERTS.filter((c) => c.signal === "required"))
+      expect(c.required?.source).toMatch(/^https:/);
     expect(CERT.get("comptia-security-plus")?.signal).toBe("required");
     const ids = [...Object.keys(REQUIRED), ...Object.entries(EQUIVALENT).flat(2)];
     expect(ids.filter((id) => !CERT.has(id))).toEqual([]);

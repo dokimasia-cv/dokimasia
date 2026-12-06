@@ -8,7 +8,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en">
       <body className="mx-auto max-w-prose space-y-g3 p-g5">
-        <h1 className="text-lg font-semibold">Dokimasia hit an error.</h1>
+        <h1 className="font-semibold text-lg">Dokimasia hit an error.</h1>
         <p>Your saved resumes are still in this browser. Try again, or reload the page.</p>
         <p className="break-words text-xs">{detail}</p>
         <button type="button" className="border px-g3 py-g1" onClick={retry}>

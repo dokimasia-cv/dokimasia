@@ -10,7 +10,8 @@ let conn: Promise<IDBDatabase> | undefined;
 function open(): Promise<IDBDatabase> {
   conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" }).createIndex("briefId", "briefId");
+    req.onupgradeneeded = () =>
+      req.result.createObjectStore(STORE, { keyPath: "id" }).createIndex("briefId", "briefId");
     req.onsuccess = () => {
       req.result.onclose = req.result.onversionchange = () => {
         req.result.close();
@@ -28,7 +29,10 @@ function open(): Promise<IDBDatabase> {
 }
 
 // Resolves once the transaction has committed, not just when the request succeeded.
-async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function run<T>(
+  mode: IDBTransactionMode,
+  fn: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, mode);
@@ -41,7 +45,11 @@ async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => I
 const newest = (all: Attempt[]) => all.sort((a, b) => b.updatedAt - a.updatedAt);
 
 export async function listAttempts(briefId?: string): Promise<Attempt[]> {
-  return newest(await run<Attempt[]>("readonly", (s) => (briefId ? s.index("briefId").getAll(briefId) : s.getAll())));
+  return newest(
+    await run<Attempt[]>("readonly", (s) =>
+      briefId ? s.index("briefId").getAll(briefId) : s.getAll(),
+    ),
+  );
 }
 
 export function putAttempt(a: Attempt): Promise<IDBValidKey> {

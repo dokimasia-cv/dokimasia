@@ -8,7 +8,9 @@ const listeners = new Set<() => void>();
 export function requestJump(path: string | undefined) {
   if (!path) return;
   target = path;
-  listeners.forEach((l) => l());
+  listeners.forEach((l) => {
+    l();
+  });
 }
 
 export function pendingJump(): string | null {
@@ -42,7 +44,12 @@ export function focusPath(root: ParentNode, path: string, scroll = true): boolea
   return false;
 }
 
-const pick = (el: HTMLElement) => (el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>("[data-focus]") ?? el.querySelector<HTMLElement>(FOCUSABLE) ?? el);
+const pick = (el: HTMLElement) =>
+  el.matches(FOCUSABLE)
+    ? el
+    : (el.querySelector<HTMLElement>("[data-focus]") ??
+      el.querySelector<HTMLElement>(FOCUSABLE) ??
+      el);
 
 // Focus after the next paint, for a control that an edit is about to create or move. Selectors are tried in
 // order; the first that matches wins. Keeps the keyboard somewhere sensible after add, remove, reorder and fix.
@@ -53,7 +60,8 @@ export function focusSoon(selectors: string[], caret?: number, tries = 4) {
       if (!el) continue;
       const to = pick(el);
       to.focus();
-      if (caret !== undefined && to instanceof HTMLTextAreaElement) to.setSelectionRange(caret, caret);
+      if (caret !== undefined && to instanceof HTMLTextAreaElement)
+        to.setSelectionRange(caret, caret);
       return;
     }
     if (tries > 1) focusSoon(selectors, caret, tries - 1);

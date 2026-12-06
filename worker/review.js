@@ -23,14 +23,22 @@ const SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { original: { type: "string" }, rewrite: { type: "string" }, why: { type: "string" } },
+        properties: {
+          original: { type: "string" },
+          rewrite: { type: "string" },
+          why: { type: "string" },
+        },
         required: ["original", "rewrite", "why"],
       },
     },
     questions: { type: "array", items: { type: "string" } },
     cuts: {
       type: "array",
-      items: { type: "object", properties: { text: { type: "string" }, why: { type: "string" } }, required: ["text", "why"] },
+      items: {
+        type: "object",
+        properties: { text: { type: "string" }, why: { type: "string" } },
+        required: ["text", "why"],
+      },
     },
   },
   required: ["headline", "bullets", "questions", "cuts"],
@@ -46,15 +54,27 @@ Return JSON only, matching the schema:
 - cuts: up to 5 things to remove or shorten (filler, buzzwords, duplicated skills, irrelevant roles), each copied exactly, with a one-sentence why.
 Write plainly. No buzzwords like spearheaded, leveraged, synergy, robust, seamless.`;
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: this pattern exists to strip control and invisible characters.
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g;
 const LINK = /(?:https?:\/\/|www\.)\S|\S@\S+\.\S/i;
 const PHONE = /\+?\d[\d\s().-]{7,}\d/;
-const norm = (s) => (typeof s === "string" ? s : "").replace(CONTROL, "").replace(/[‐-―−]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+const norm = (s) =>
+  (typeof s === "string" ? s : "")
+    .replace(CONTROL, "")
+    .replace(/[‐-―−]/g, "-")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
 const clip = (s, n) => norm(s).slice(0, n);
-const numbers = (s) => (norm(s).match(/\d[\d,.]*/g) ?? []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, ""));
+const numbers = (s) =>
+  (norm(s).match(/\d[\d,.]*/g) ?? []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, ""));
 const list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
 const str = (v, n) => (typeof v === "string" && v ? v.slice(0, n) : undefined);
-const strs = (v, n, len) => list(v, n).map((s) => str(s, len)).filter(Boolean);
+const strs = (v, n, len) =>
+  list(v, n)
+    .map((s) => str(s, len))
+    .filter(Boolean);
 
 function trimWork(w, deep) {
   const o = w && typeof w === "object" ? w : {};
@@ -66,7 +86,12 @@ function trimWork(w, deep) {
     endDate: str(o.endDate, 20),
     summary: str(o.summary, 2000),
     highlights: strs(o.highlights, 30, 1000),
-    ...(deep ? { engagementsTitle: str(o.engagementsTitle, 200), engagements: list(o.engagements, 20).map((e) => trimWork(e, false)) } : {}),
+    ...(deep
+      ? {
+          engagementsTitle: str(o.engagementsTitle, 200),
+          engagements: list(o.engagements, 20).map((e) => trimWork(e, false)),
+        }
+      : {}),
   };
 }
 
@@ -79,10 +104,27 @@ export function trimResume(r) {
   return {
     basics: { label: str(b.label, 300), summary: str(b.summary, 3000) },
     work: each(o.work, 30, (w) => trimWork(w, true)),
-    projects: each(o.projects, 30, (p) => ({ name: str(p.name, 200), description: str(p.description, 2000), url: str(p.url, 300), keywords: strs(p.keywords, 40, 60), highlights: strs(p.highlights, 30, 1000) })),
-    education: each(o.education, 10, (e) => ({ institution: str(e.institution, 200), area: str(e.area, 200), studyType: str(e.studyType, 100), endDate: str(e.endDate, 20) })),
-    skills: each(o.skills, 40, (s) => ({ name: str(s.name, 100), keywords: strs(s.keywords, 60, 60) })),
-    awards: each(o.awards, 20, (a) => ({ title: str(a.title, 200), summary: str(a.summary, 1000) })),
+    projects: each(o.projects, 30, (p) => ({
+      name: str(p.name, 200),
+      description: str(p.description, 2000),
+      url: str(p.url, 300),
+      keywords: strs(p.keywords, 40, 60),
+      highlights: strs(p.highlights, 30, 1000),
+    })),
+    education: each(o.education, 10, (e) => ({
+      institution: str(e.institution, 200),
+      area: str(e.area, 200),
+      studyType: str(e.studyType, 100),
+      endDate: str(e.endDate, 20),
+    })),
+    skills: each(o.skills, 40, (s) => ({
+      name: str(s.name, 100),
+      keywords: strs(s.keywords, 60, 60),
+    })),
+    awards: each(o.awards, 20, (a) => ({
+      title: str(a.title, 200),
+      summary: str(a.summary, 1000),
+    })),
   };
 }
 
@@ -90,8 +132,12 @@ export function trimResume(r) {
 export function contactValues(r) {
   const b = r && typeof r === "object" && r.basics && typeof r.basics === "object" ? r.basics : {};
   const loc = b.location && typeof b.location === "object" ? b.location : {};
-  const profiles = list(b.profiles, 20).flatMap((p) => (p && typeof p === "object" ? [p.url, p.username] : []));
-  return [b.name, b.email, b.phone, b.url, loc.address, loc.city, loc.region, ...profiles].filter((v) => typeof v === "string" && v.trim().length >= 3).map((v) => v.trim().toLowerCase());
+  const profiles = list(b.profiles, 20).flatMap((p) =>
+    p && typeof p === "object" ? [p.url, p.username] : [],
+  );
+  return [b.name, b.email, b.phone, b.url, loc.address, loc.city, loc.region, ...profiles]
+    .filter((v) => typeof v === "string" && v.trim().length >= 3)
+    .map((v) => v.trim().toLowerCase());
 }
 
 // Grader findings quote the resume, contact details included ("Email on your
@@ -100,7 +146,13 @@ export function contactValues(r) {
 export function safeEvidence(evidence, contact = []) {
   const t = clip(evidence, 120);
   const low = t.toLowerCase();
-  return !t || LINK.test(t) || PHONE.test(t) || /\b[\w-]+\.[a-z]{2,}\//i.test(t) || contact.some((c) => low.includes(c)) ? "" : t;
+  return !t ||
+    LINK.test(t) ||
+    PHONE.test(t) ||
+    /\b[\w-]+\.[a-z]{2,}\//i.test(t) ||
+    contact.some((c) => low.includes(c))
+    ? ""
+    : t;
 }
 
 // The sentences a rewrite may replace (summaries, descriptions, highlights),
@@ -112,7 +164,10 @@ export function resumeStrings(trimmed) {
     if (typeof v === "string") {
       all.push(norm(v));
       if (key === "summary" || key === "description" || key === "highlights") bullets.push(norm(v));
-    } else if (Array.isArray(v)) v.forEach((x) => walk(x, key));
+    } else if (Array.isArray(v))
+      v.forEach((x) => {
+        walk(x, key);
+      });
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, k);
   };
   walk(trimmed, "");
@@ -141,10 +196,13 @@ export function cleanReview(raw, strings) {
     if (LINK.test(rewrite) && !LINK.test(original)) continue;
     out.bullets.push({ original, rewrite, why: safe(b?.why, 300) });
   }
-  out.questions = list(r.questions, 5).map((q) => safe(q, 300)).filter(Boolean);
+  out.questions = list(r.questions, 5)
+    .map((q) => safe(q, 300))
+    .filter(Boolean);
   for (const c of list(r.cuts, 5)) {
     const t = norm(c?.text);
-    if (t && t.length <= 1000 && strings.text.includes(t)) out.cuts.push({ text: t, why: safe(c?.why, 300) });
+    if (t && t.length <= 1000 && strings.text.includes(t))
+      out.cuts.push({ text: t, why: safe(c?.why, 300) });
   }
   return out;
 }
@@ -165,7 +223,11 @@ async function turnstile(token, ip, secret, hosts) {
   form.append("response", token);
   if (ip !== "unknown") form.append("remoteip", ip);
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form, signal: AbortSignal.timeout(5000) });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(5000),
+    });
     return turnstileOk(await res.json(), hosts);
   } catch {
     return false;
@@ -174,7 +236,10 @@ async function turnstile(token, ip, secret, hosts) {
 
 async function sha(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(d)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return [...new Uint8Array(d)]
+    .slice(0, 16)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 // Counts in KV. Reads are eventually consistent and there is no compare and
@@ -197,7 +262,8 @@ function parse(result) {
 }
 
 export async function review(req, env, ip, origins = []) {
-  if (!/^application\/json\b/i.test(req.headers.get("Content-Type") ?? "")) return { status: 415, body: { error: "send JSON" } };
+  if (!/^application\/json\b/i.test(req.headers.get("Content-Type") ?? ""))
+    return { status: 415, body: { error: "send JSON" } };
   const raw = await readCapped(req, MAX_BODY);
   if (raw === null) return { status: 413, body: { error: "resume too large for review" } };
   let input;
@@ -206,12 +272,17 @@ export async function review(req, env, ip, origins = []) {
   } catch {
     return { status: 400, body: { error: "bad JSON" } };
   }
-  if (!input || typeof input !== "object" || Array.isArray(input)) return { status: 400, body: { error: "bad JSON" } };
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    return { status: 400, body: { error: "bad JSON" } };
 
   // Everything is shaped and checked before a token or any quota is spent.
   const resume = trimResume(input.resume);
   const strings = resumeStrings(resume);
-  if (!strings.bullets.size) return { status: 400, body: { error: "nothing to review: add a summary or some bullets first" } };
+  if (!strings.bullets.size)
+    return {
+      status: 400,
+      body: { error: "nothing to review: add a summary or some bullets first" },
+    };
   const contact = contactValues(input.resume);
   const findings = list(input.findings, 40)
     .filter((f) => f && typeof f === "object")
@@ -221,28 +292,38 @@ export async function review(req, env, ip, origins = []) {
     });
 
   const hosts = origins.map((o) => new URL(o).hostname);
-  if (!(await turnstile(input.token, ip, env.TURNSTILE_SECRET, hosts))) return { status: 403, body: { error: "verification failed, reload and try again" } };
+  if (!(await turnstile(input.token, ip, env.TURNSTILE_SECRET, hosts)))
+    return { status: 403, body: { error: "verification failed, reload and try again" } };
 
   // The address is hashed with the day so KV never holds a raw IP.
   const day = new Date().toISOString().slice(0, 10);
   const ipKey = `ip:${day}:${await sha(`${day}:${ip}`)}`;
   const allKey = `all:${day}`;
   const [mine, all] = await Promise.all([count(env.KV, ipKey), count(env.KV, allKey)]);
-  if (mine >= PER_IP_DAY) return { status: 429, body: { error: `limit is ${PER_IP_DAY} reviews a day` } };
-  if (all >= GLOBAL_DAY) return { status: 429, body: { error: "daily review budget used up, try tomorrow" } };
-  await Promise.all([env.KV.put(ipKey, String(mine + 1), { expirationTtl: 172_800 }), env.KV.put(allKey, String(all + 1), { expirationTtl: 172_800 })]);
+  if (mine >= PER_IP_DAY)
+    return { status: 429, body: { error: `limit is ${PER_IP_DAY} reviews a day` } };
+  if (all >= GLOBAL_DAY)
+    return { status: 429, body: { error: "daily review budget used up, try tomorrow" } };
+  await Promise.all([
+    env.KV.put(ipKey, String(mine + 1), { expirationTtl: 172_800 }),
+    env.KV.put(allKey, String(all + 1), { expirationTtl: 172_800 }),
+  ]);
 
   // "<" is escaped so resume text cannot close the tags it sits in.
   const data = (v) => v.replace(/</g, "\\u003c");
   const result = await env.AI.run(MODEL, {
     messages: [
       { role: "system", content: SYSTEM },
-      { role: "user", content: `<resume>\n${data(JSON.stringify(resume))}\n</resume>\n<findings>\n${data(findings.join("\n"))}\n</findings>` },
+      {
+        role: "user",
+        content: `<resume>\n${data(JSON.stringify(resume))}\n</resume>\n<findings>\n${data(findings.join("\n"))}\n</findings>`,
+      },
     ],
     response_format: { type: "json_schema", json_schema: SCHEMA },
     max_tokens: 3000,
   });
   const parsed = parse(result);
-  if (!parsed) return { status: 502, body: { error: "the model returned something unreadable, try again" } };
+  if (!parsed)
+    return { status: 502, body: { error: "the model returned something unreadable, try again" } };
   return { status: 200, body: { model: MODEL, ...cleanReview(parsed, strings) } };
 }

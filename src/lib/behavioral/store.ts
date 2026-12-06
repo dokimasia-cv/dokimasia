@@ -1,7 +1,16 @@
 import type { Level } from "./questions";
 import type { Story } from "./stories";
 
-export type Answer = { id: string; questionId: string; level: Level; text: string; score: number; seconds: number; storyId?: string; at: number };
+export type Answer = {
+  id: string;
+  questionId: string;
+  level: Level;
+  text: string;
+  score: number;
+  seconds: number;
+  storyId?: string;
+  at: number;
+};
 
 type Kind = { stories: Story; answers: Answer };
 
@@ -32,7 +41,11 @@ function open(): Promise<IDBDatabase> {
   return conn;
 }
 
-async function run<T>(store: keyof Kind, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function run<T>(
+  store: keyof Kind,
+  mode: IDBTransactionMode,
+  fn: (s: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, mode);
@@ -42,6 +55,9 @@ async function run<T>(store: keyof Kind, mode: IDBTransactionMode, fn: (s: IDBOb
   });
 }
 
-export const listAll = <K extends keyof Kind>(store: K) => run<Kind[K][]>(store, "readonly", (s) => s.getAll());
-export const putOne = <K extends keyof Kind>(store: K, value: Kind[K]) => run(store, "readwrite", (s) => s.put(value));
-export const deleteOne = (store: keyof Kind, id: string) => run(store, "readwrite", (s) => s.delete(id));
+export const listAll = <K extends keyof Kind>(store: K) =>
+  run<Kind[K][]>(store, "readonly", (s) => s.getAll());
+export const putOne = <K extends keyof Kind>(store: K, value: Kind[K]) =>
+  run(store, "readwrite", (s) => s.put(value));
+export const deleteOne = (store: keyof Kind, id: string) =>
+  run(store, "readwrite", (s) => s.delete(id));

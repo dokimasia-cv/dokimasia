@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { SAMPLE_RESUME } from "../sample";
 import { grade } from ".";
 import { pathTo100 } from "./path";
@@ -15,9 +15,19 @@ test("the steps cover the whole gap of every score", () => {
 });
 
 test("an unearned win becomes a step, an earned one does not", () => {
-  const bare = pathTo100(grade({ basics: { name: "Ada", email: "ada@gmail.com" } }, opts), "resume");
+  const bare = pathTo100(
+    grade({ basics: { name: "Ada", email: "ada@gmail.com" } }, opts),
+    "resume",
+  );
   const steps = bare.find((p) => p.key === "professionalism")!.steps.map((s) => s.text);
   expect(steps.some((t) => /website/.test(t))).toBe(true);
-  const site = pathTo100(grade({ basics: { name: "Ada", email: "ada@gmail.com", url: "https://ada.dev" } }, opts), "resume");
-  expect(site.find((p) => p.key === "professionalism")!.steps.some((s) => /personal website/.test(s.text))).toBe(false);
+  const site = pathTo100(
+    grade({ basics: { name: "Ada", email: "ada@gmail.com", url: "https://ada.dev" } }, opts),
+    "resume",
+  );
+  expect(
+    site
+      .find((p) => p.key === "professionalism")!
+      .steps.some((s) => /personal website/.test(s.text)),
+  ).toBe(false);
 });

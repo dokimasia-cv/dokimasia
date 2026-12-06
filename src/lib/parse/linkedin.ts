@@ -12,22 +12,40 @@ type Row = { text: string; size: number; x: number; y: number; page: number };
 const SIDEBAR_MAX_X = 200;
 const FOOTER = /^Page \d+ of \d+$/;
 const DURATION = /^\(?\s*(?:less than a year|\d+ years?(?: \d+ months?)?|\d+ months?)\s*\)?$/i;
-const CONTACT_LABEL = /\((LinkedIn|Personal|Company|Portfolio|Blog|RSS Feed|Other|Mobile|Home|Work)\)$/;
+const CONTACT_LABEL =
+  /\((LinkedIn|Personal|Company|Portfolio|Blog|RSS Feed|Other|Mobile|Home|Work)\)$/;
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
 const BULLET = /^\s*[•●▪◦‣∙*–-]\s+/;
-const MAIN_HEADINGS = ["Summary", "Experience", "Education", "Volunteer Experience", "Licenses & Certifications"];
+const MAIN_HEADINGS = [
+  "Summary",
+  "Experience",
+  "Education",
+  "Volunteer Experience",
+  "Licenses & Certifications",
+];
 // Company names (12pt) and role titles (11.5pt) differ by half a point.
 const near = (a: number, b: number) => Math.abs(a - b) < 0.2;
 
-const ENTITY: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
+const ENTITY: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  "#39": "'",
+};
 // LinkedIn writes some characters as HTML entities ("CS &amp; Math").
-const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITY[e]);
+const decode = (s: string) =>
+  s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITY[e]);
 
 // Items that share a baseline become one row, left to right. The sidebar and the main
 // column are read apart first: "Languages" in the sidebar can sit on the same baseline
 // as a company name in the main column.
 function rows(items: PdfItem[]): Row[] {
-  return [...rowsOf(items.filter((i) => i.x < SIDEBAR_MAX_X)), ...rowsOf(items.filter((i) => i.x >= SIDEBAR_MAX_X))];
+  return [
+    ...rowsOf(items.filter((i) => i.x < SIDEBAR_MAX_X)),
+    ...rowsOf(items.filter((i) => i.x >= SIDEBAR_MAX_X)),
+  ];
 }
 
 function rowsOf(items: PdfItem[]): Row[] {
@@ -38,7 +56,8 @@ function rowsOf(items: PdfItem[]): Row[] {
     if (last && last.page === i.page && Math.abs(last.y - i.y) < 2) {
       last.text = decode(`${last.text} ${i.str}`.replace(/\s+/g, " ").trim());
       last.size = Math.max(last.size, i.size);
-    } else if (i.str.trim()) out.push({ text: decode(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
+    } else if (i.str.trim())
+      out.push({ text: decode(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
   return out.filter((r) => !FOOTER.test(r.text));
 }
@@ -47,7 +66,10 @@ export function isLinkedIn(doc: PdfDoc): boolean {
   const all = rows(doc.items);
   const side = all.filter((r) => r.page === 1 && r.x < SIDEBAR_MAX_X).map((r) => r.text);
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X).map((r) => r.text);
-  const footer = doc.items.filter((i) => i.page === 1).map((i) => i.str).join(" ");
+  const footer = doc.items
+    .filter((i) => i.page === 1)
+    .map((i) => i.str)
+    .join(" ");
   return (
     /Page 1 of \d+/.test(footer) &&
     (side.includes("Contact") || side.includes("Top Skills")) &&
@@ -105,8 +127,6 @@ function readExperience(list: Row[]): Work[] {
       close();
       role = { work: { name: company, position: r.text }, dated: false, body: [] };
     } else if (!role) {
-      // The company's total time ("3 years 2 months") sits above its first role.
-      continue;
     } else if (!role.dated) {
       const range = parseDateRange(r.text.replace(/\(.*\)$/, ""));
       if (range) {
@@ -115,7 +135,13 @@ function readExperience(list: Row[]): Work[] {
         if (range.end) role.work.endDate = range.end;
         role.last = r;
       } else if (!DURATION.test(r.text)) role.body.push(r);
-    } else if (role.last && !role.body.length && r.page === role.last.page && r.y - role.last.y < r.size * 1.7 && !/[.!?]$/.test(r.text)) {
+    } else if (
+      role.last &&
+      !role.body.length &&
+      r.page === role.last.page &&
+      r.y - role.last.y < r.size * 1.7 &&
+      !/[.!?]$/.test(r.text)
+    ) {
       // A short line right under the dates is the role's location.
       role.work.location = r.text;
       role.last = r;
@@ -165,11 +191,16 @@ function readContact(list: Row[], resume: Resume) {
     pending = "";
     const value = text.replace(CONTACT_LABEL, "").replace(/\s+/g, "").trim();
     const kind = label[1];
-    if (["Mobile", "Home", "Work"].includes(kind)) basics.phone = text.replace(CONTACT_LABEL, "").trim();
+    if (["Mobile", "Home", "Work"].includes(kind))
+      basics.phone = text.replace(CONTACT_LABEL, "").trim();
     else if (kind === "LinkedIn") {
       const url = `https://${value.replace(/^https?:\/\//, "")}`;
       const username = url.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1];
-      (basics.profiles ??= []).push({ network: "LinkedIn", url, ...(username ? { username } : {}) });
+      (basics.profiles ??= []).push({
+        network: "LinkedIn",
+        url,
+        ...(username ? { username } : {}),
+      });
     } else if (value) {
       const url = /^https?:\/\//.test(value) ? value : `https://${value}`;
       if (!basics.url) basics.url = url;
@@ -184,9 +215,18 @@ export function readLinkedIn(doc: PdfDoc): Resume {
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X);
   const resume: Resume = { basics: {} };
 
-  const headingSize = Math.max(...main.filter((r) => MAIN_HEADINGS.includes(r.text)).map((r) => r.size), 0);
-  const { head, sections } = sectionsOf(main, (r) => MAIN_HEADINGS.includes(r.text) && near(r.size, headingSize));
-  const nameRow = head.reduce<Row | undefined>((a, b) => (!a || b.size > a.size ? b : a), undefined);
+  const headingSize = Math.max(
+    ...main.filter((r) => MAIN_HEADINGS.includes(r.text)).map((r) => r.size),
+    0,
+  );
+  const { head, sections } = sectionsOf(
+    main,
+    (r) => MAIN_HEADINGS.includes(r.text) && near(r.size, headingSize),
+  );
+  const nameRow = head.reduce<Row | undefined>(
+    (a, b) => (!a || b.size > a.size ? b : a),
+    undefined,
+  );
   if (nameRow) {
     resume.basics.name = nameRow.text;
     const rest = head.filter((r) => r !== nameRow && r.y > nameRow.y);

@@ -1,28 +1,50 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { newAttempt } from "./attempt";
 import { BRIEFS } from "./briefs";
 import { buildCustomBrief, detectMinutes, detectTopics } from "./custom";
 import { decisionLog } from "./markdown";
 import { budgetHours, canReveal, gaps, readiness, scopeDiff, scopeTotals } from "./score";
-import { coarseLabel, currentPhase, defaultPhases, elapsedMs, formatClock, idleTimer, pause, phaseSpans, remainingMs, start } from "./timer";
+import {
+  coarseLabel,
+  currentPhase,
+  defaultPhases,
+  elapsedMs,
+  formatClock,
+  idleTimer,
+  pause,
+  phaseSpans,
+  remainingMs,
+  start,
+} from "./timer";
 import type { RubricItem, ScopeItem } from "./types";
 
 describe("detectTopics", () => {
   test("picks topics from keywords", () => {
-    const text = "Build a dashboard where users log in, filter and sort a table of invoices, and pay with Stripe. Deploy it to a public URL.";
+    const text =
+      "Build a dashboard where users log in, filter and sort a table of invoices, and pay with Stripe. Deploy it to a public URL.";
     expect(detectTopics(text)).toEqual(["auth", "payments", "lists", "deployment"]);
   });
   test("finds search, forms, database and external API", () => {
     expect(detectTopics("Add autocomplete over a Postgres table.")).toEqual(["search", "database"]);
-    expect(detectTopics("A multi-step form with validation that calls a third-party weather service using an API key.")).toEqual(["external-api", "forms"]);
+    expect(
+      detectTopics(
+        "A multi-step form with validation that calls a third-party weather service using an API key.",
+      ),
+    ).toEqual(["external-api", "forms"]);
   });
   test("does not match inside other words", () => {
-    expect(detectTopics("Write a function that authors a research summary and returns the checklist.")).toEqual([]);
+    expect(
+      detectTopics("Write a function that authors a research summary and returns the checklist."),
+    ).toEqual([]);
     expect(detectTopics("Print the shortest path between two nodes.")).toEqual([]);
   });
   test("custom brief gets base decisions plus one per topic", () => {
     const plain = buildCustomBrief({ title: "", text: "Reverse a linked structure.", minutes: 60 });
-    const rich = buildCustomBrief({ title: "", text: "Users sign in and search products.", minutes: 60 });
+    const rich = buildCustomBrief({
+      title: "",
+      text: "Users sign in and search products.",
+      minutes: 60,
+    });
     expect(rich.decisions.length).toBe(plain.decisions.length + 2);
     expect(rich.decisions.map((d) => d.id)).toContain("t-auth");
   });
@@ -61,7 +83,11 @@ describe("score", () => {
     { id: "z", feature: "", hours: 0.5, tier: "should", why: "" },
   ];
   test("scope totals track the budget", () => {
-    const t = scopeTotals(items, { x: { tier: "must", why: "" }, y: { tier: "must", why: "" } }, 120);
+    const t = scopeTotals(
+      items,
+      { x: { tier: "must", why: "" }, y: { tier: "must", why: "" } },
+      120,
+    );
     expect(t).toMatchObject({ must: 2.5, should: 0, cut: 0, unsorted: 0.5, budget: 2, over: 0.5 });
   });
   test("multi-day budget counts focused hours, not wall time", () => {
@@ -69,8 +95,15 @@ describe("score", () => {
     expect(budgetHours(7 * 1440)).toBe(42);
   });
   test("scope diff lists disagreements by effort", () => {
-    const d = scopeDiff(items, { x: { tier: "should", why: "" }, y: { tier: "must", why: "" }, z: { tier: "should", why: "" } });
-    expect(d.map((r) => [r.item.id, r.yours, r.ours])).toEqual([["x", "should", "must"], ["y", "must", "cut"]]);
+    const d = scopeDiff(items, {
+      x: { tier: "should", why: "" },
+      y: { tier: "must", why: "" },
+      z: { tier: "should", why: "" },
+    });
+    expect(d.map((r) => [r.item.id, r.yours, r.ours])).toEqual([
+      ["x", "should", "must"],
+      ["y", "must", "cut"],
+    ]);
   });
   test("reveal needs a pick and a real justification", () => {
     expect(canReveal(undefined, "x".repeat(100))).toBe(false);
@@ -104,8 +137,17 @@ describe("timer", () => {
     expect(coarseLabel(5 * 86_400_000 + 1)).toBe("6 days left");
   });
   test("phases fill the limit by share", () => {
-    const spans = phaseSpans([{ id: "a", name: "", share: 1 }, { id: "b", name: "", share: 3 }], 120);
-    expect(spans.map((s) => [s.startMin, s.endMin])).toEqual([[0, 30], [30, 120]]);
+    const spans = phaseSpans(
+      [
+        { id: "a", name: "", share: 1 },
+        { id: "b", name: "", share: 3 },
+      ],
+      120,
+    );
+    expect(spans.map((s) => [s.startMin, s.endMin])).toEqual([
+      [0, 30],
+      [30, 120],
+    ]);
     expect(currentPhase(spans, 29)).toBe(0);
     expect(currentPhase(spans, 30)).toBe(1);
     expect(currentPhase(spans, 500)).toBe(1);
@@ -114,7 +156,14 @@ describe("timer", () => {
 });
 
 describe("briefs", () => {
-  const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
+  const strings = (v: unknown): string[] =>
+    typeof v === "string"
+      ? [v]
+      : Array.isArray(v)
+        ? v.flatMap(strings)
+        : v && typeof v === "object"
+          ? Object.values(v).flatMap(strings)
+          : [];
 
   test("ids are unique within each brief and across briefs", () => {
     expect(new Set(BRIEFS.map((b) => b.id)).size).toBe(BRIEFS.length);
@@ -123,7 +172,8 @@ describe("briefs", () => {
         const ids = list.map((x) => x.id);
         expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
       }
-      for (const d of b.decisions) expect(new Set(d.options.map((o) => o.id)).size).toBe(d.options.length);
+      for (const d of b.decisions)
+        expect(new Set(d.options.map((o) => o.id)).size).toBe(d.options.length);
     }
   });
   test("every brief has enough Socratic content", () => {
@@ -138,13 +188,24 @@ describe("briefs", () => {
   test("our own must list fits the budget", () => {
     for (const b of BRIEFS) {
       const must = b.scope.filter((s) => s.tier === "must").reduce((s, x) => s + x.hours, 0);
-      expect({ id: b.id, fits: must <= budgetHours(b.timeLimit) }).toEqual({ id: b.id, fits: true });
+      expect({ id: b.id, fits: must <= budgetHours(b.timeLimit) }).toEqual({
+        id: b.id,
+        fits: true,
+      });
       expect(b.scope.some((s) => s.tier === "cut")).toBe(true);
     }
   });
   test("copy has no em dashes", () => {
     for (const b of BRIEFS) expect(strings(b).filter((s) => /[—–]/.test(s))).toEqual([]);
-    expect(strings(buildCustomBrief({ title: "", text: "auth pay search api form list database deploy", minutes: 60 })).filter((s) => /[—–]/.test(s))).toEqual([]);
+    expect(
+      strings(
+        buildCustomBrief({
+          title: "",
+          text: "auth pay search api form list database deploy",
+          minutes: 60,
+        }),
+      ).filter((s) => /[—–]/.test(s)),
+    ).toEqual([]);
   });
 });
 
@@ -156,7 +217,12 @@ describe("decisionLog", () => {
     a.assumptions = "- sellers are seeded";
     a.assumptionsRevealed = true;
     a.scope[brief.scope[0].id] = { tier: "cut", why: "no time for it" };
-    a.decisions[d.id] = { pick: d.options[0].id, why: "because it fits a week", revealed: true, followUp: "the others still render" };
+    a.decisions[d.id] = {
+      pick: d.options[0].id,
+      why: "because it fits a week",
+      revealed: true,
+      followUp: "the others still render",
+    };
     a.rubric[brief.rubric[0].id] = true;
     const md = decisionLog(brief, a);
     expect(md).toContain("2026-01-02");

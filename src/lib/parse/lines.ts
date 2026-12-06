@@ -43,7 +43,8 @@ function buildCell(items: PdfItem[]): Cell {
     if (it.bold !== open && str.trim()) {
       // Markers hug the words, never the spaces around them.
       const lead = str.match(/^\s*/)![0];
-      rich = (open ? rich.trimEnd() + "**" + (rich.match(/\s*$/)![0]) : rich) + lead + (open ? "" : "**");
+      rich =
+        (open ? rich.trimEnd() + "**" + rich.match(/\s*$/)![0] : rich) + lead + (open ? "" : "**");
       rich += str.slice(lead.length);
       open = it.bold;
     } else rich += str;
@@ -59,7 +60,11 @@ function buildCell(items: PdfItem[]): Cell {
     size: Math.max(...items.map((i) => i.size)),
     bold,
   };
-  if (!bold && boldChars > 0) cell.rich = rich.replace(/\s+/g, " ").replace(/\*\*(\s*[^\s\w*]?)\*\*/g, "$1").trim();
+  if (!bold && boldChars > 0)
+    cell.rich = rich
+      .replace(/\s+/g, " ")
+      .replace(/\*\*(\s*[^\s\w*]?)\*\*/g, "$1")
+      .trim();
   return cell;
 }
 
@@ -71,42 +76,52 @@ export function toLines(doc: PdfDoc): Line[] {
   for (const it of sorted) {
     const row = rows[rows.length - 1];
     const ref = row?.[0];
-    if (ref && ref.page === it.page && Math.abs(ref.y - it.y) <= Math.max(ref.size, it.size) * 0.4) {
+    if (
+      ref &&
+      ref.page === it.page &&
+      Math.abs(ref.y - it.y) <= Math.max(ref.size, it.size) * 0.4
+    ) {
       row.push(it);
     } else {
       rows.push([it]);
     }
   }
 
-  return rows.map((row) => {
-    row.sort((a, b) => a.x - b.x);
-    const groups: PdfItem[][] = [[row[0]]];
-    for (let i = 1; i < row.length; i++) {
-      const prev = row[i - 1];
-      const it = row[i];
-      const gap = it.x - (prev.x + prev.w);
-      const current = groups[groups.length - 1];
-      const styleShift = prev.bold !== it.bold && Math.abs(prev.size - it.size) >= 1;
-      // "Kaunas University of Technology BSc Software Systems": a bold run of
-      // two or more words followed by a capitalised plain run is two fields.
-      const boldPrefixEnds =
-        groups.length === 1 &&
-        current.every((c) => c.bold) &&
-        !it.bold &&
-        current.map((c) => c.str).join(" ").trim().split(/\s+/).length >= 2 &&
-        /^[A-Z0-9]/.test(it.str.trim());
-      if (gap > it.size * 1.5 || ((styleShift || boldPrefixEnds) && gap > 1)) groups.push([it]);
-      else groups[groups.length - 1].push(it);
-    }
-    const cells = groups.map(buildCell).filter((c) => c.text);
-    return {
-      text: cells.map((c) => c.text).join(" | "),
-      cells,
-      x: cells[0]?.x ?? row[0].x,
-      y: row[0].y,
-      size: Math.max(...cells.map((c) => c.size)),
-      bold: cells[0]?.bold ?? false,
-      page: row[0].page,
-    };
-  }).filter((l) => l.cells.length > 0);
+  return rows
+    .map((row) => {
+      row.sort((a, b) => a.x - b.x);
+      const groups: PdfItem[][] = [[row[0]]];
+      for (let i = 1; i < row.length; i++) {
+        const prev = row[i - 1];
+        const it = row[i];
+        const gap = it.x - (prev.x + prev.w);
+        const current = groups[groups.length - 1];
+        const styleShift = prev.bold !== it.bold && Math.abs(prev.size - it.size) >= 1;
+        // "Kaunas University of Technology BSc Software Systems": a bold run of
+        // two or more words followed by a capitalised plain run is two fields.
+        const boldPrefixEnds =
+          groups.length === 1 &&
+          current.every((c) => c.bold) &&
+          !it.bold &&
+          current
+            .map((c) => c.str)
+            .join(" ")
+            .trim()
+            .split(/\s+/).length >= 2 &&
+          /^[A-Z0-9]/.test(it.str.trim());
+        if (gap > it.size * 1.5 || ((styleShift || boldPrefixEnds) && gap > 1)) groups.push([it]);
+        else groups[groups.length - 1].push(it);
+      }
+      const cells = groups.map(buildCell).filter((c) => c.text);
+      return {
+        text: cells.map((c) => c.text).join(" | "),
+        cells,
+        x: cells[0]?.x ?? row[0].x,
+        y: row[0].y,
+        size: Math.max(...cells.map((c) => c.size)),
+        bold: cells[0]?.bold ?? false,
+        page: row[0].page,
+      };
+    })
+    .filter((l) => l.cells.length > 0);
 }

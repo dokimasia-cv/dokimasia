@@ -8,7 +8,8 @@ export default {
     if (g.response) return g.response;
     const { pathname } = new URL(req.url);
     try {
-      if (req.method === "GET" && pathname === "/portfolio") return await portfolio(req, env, ctx, g.origin, g.ip);
+      if (req.method === "GET" && pathname === "/portfolio")
+        return await portfolio(req, env, ctx, g.origin, g.ip);
     } catch {
       return json({ error: "check failed, try again" }, 502, g.origin);
     }

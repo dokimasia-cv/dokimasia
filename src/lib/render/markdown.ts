@@ -4,7 +4,13 @@ import { showDate, showRange } from "./dates";
 import { emphasisTerms, emphasizeMarkdown } from "./emphasis";
 
 // "- **Title**, detail (date) · url: summary"
-function item(title?: string, detail?: string, date?: string, url?: string, summary?: string): string {
+function item(
+  title?: string,
+  detail?: string,
+  date?: string,
+  url?: string,
+  summary?: string,
+): string {
   const head = [title ? `**${title}**` : "", detail].filter(Boolean).join(", ");
   return `- ${head}${date ? ` (${showDate(date)})` : ""}${url ? ` · ${url}` : ""}${summary ? `: ${summary}` : ""}`;
 }
@@ -16,7 +22,13 @@ export function toMarkdown(r: Resume): string {
   const out: string[] = [];
   if (b.name) out.push(`# ${b.name}`);
   if (b.label) out.push(`**${b.label}**`);
-  const contact = [b.email, b.phone, b.url, ...(b.profiles ?? []).map((p) => p.url ?? p.username), b.location?.address ?? b.location?.city]
+  const contact = [
+    b.email,
+    b.phone,
+    b.url,
+    ...(b.profiles ?? []).map((p) => p.url ?? p.username),
+    b.location?.address ?? b.location?.city,
+  ]
     .filter(Boolean)
     .join(" · ");
   if (contact) out.push(contact);
@@ -28,13 +40,21 @@ export function toMarkdown(r: Resume): string {
       out.push("", "## Experience");
       for (const w of r.work) {
         const title = [w.position, w.name].filter(Boolean).join(", ");
-        out.push("", `### ${title}`, [showRange(w.startDate, w.endDate), w.url].filter(Boolean).join(" · "));
+        out.push(
+          "",
+          `### ${title}`,
+          [showRange(w.startDate, w.endDate), w.url].filter(Boolean).join(" · "),
+        );
         if (w.summary) out.push("", em(w.summary));
         if (w.highlights?.length) out.push("", ...w.highlights.map((h) => `- ${em(h)}`));
         if (w.engagements?.length) {
           if (w.engagementsTitle) out.push("", `**${w.engagementsTitle}**`);
           for (const e of w.engagements) {
-            out.push("", `#### ${[e.position, e.name].filter(Boolean).join(", ")}`, [showRange(e.startDate, e.endDate), e.url].filter(Boolean).join(" · "));
+            out.push(
+              "",
+              `#### ${[e.position, e.name].filter(Boolean).join(", ")}`,
+              [showRange(e.startDate, e.endDate), e.url].filter(Boolean).join(" · "),
+            );
             if (e.summary) out.push("", em(e.summary));
             if (e.highlights?.length) out.push("", ...e.highlights.map((h) => `- ${em(h)}`));
           }
@@ -45,7 +65,11 @@ export function toMarkdown(r: Resume): string {
       if (!r.projects?.length) return;
       out.push("", "## Projects");
       for (const p of r.projects) {
-        out.push("", `### ${p.name ?? ""}`, [p.url, p.keywords?.join(", ")].filter(Boolean).join(" · "));
+        out.push(
+          "",
+          `### ${p.name ?? ""}`,
+          [p.url, p.keywords?.join(", ")].filter(Boolean).join(" · "),
+        );
         if (p.description) out.push("", em(p.description));
         if (p.highlights?.length) out.push("", ...p.highlights.map((h) => `- ${em(h)}`));
       }
@@ -53,7 +77,10 @@ export function toMarkdown(r: Resume): string {
     skills() {
       if (!r.skills?.length) return;
       out.push("", "## Skills", "");
-      for (const s of r.skills) out.push(`- ${s.name ? `**${s.name}${s.keywords?.length ? ":" : ""}** ` : ""}${(s.keywords ?? []).join(", ")}`.trimEnd());
+      for (const s of r.skills)
+        out.push(
+          `- ${s.name ? `**${s.name}${s.keywords?.length ? ":" : ""}** ` : ""}${(s.keywords ?? []).join(", ")}`.trimEnd(),
+        );
     },
     education() {
       if (!r.education?.length) return;
@@ -61,14 +88,20 @@ export function toMarkdown(r: Resume): string {
       for (const e of r.education) {
         const degree = [e.studyType, e.area].filter(Boolean).join(", ");
         const dates = showRange(e.startDate, e.endDate);
-        out.push(`- **${e.institution ?? ""}**${degree ? `, ${degree}` : ""}${e.score ? `, ${/[a-z%/:]/i.test(e.score) ? e.score : `GPA ${e.score}`}` : ""}${dates ? ` (${dates})` : ""}`);
+        out.push(
+          `- **${e.institution ?? ""}**${degree ? `, ${degree}` : ""}${e.score ? `, ${/[a-z%/:]/i.test(e.score) ? e.score : `GPA ${e.score}`}` : ""}${dates ? ` (${dates})` : ""}`,
+        );
       }
     },
     volunteer() {
       if (!r.volunteer?.length) return;
       out.push("", "## Volunteering");
       for (const v of r.volunteer) {
-        out.push("", `### ${[v.position, v.organization].filter(Boolean).join(", ")}`, [showRange(v.startDate, v.endDate), v.url].filter(Boolean).join(" · "));
+        out.push(
+          "",
+          `### ${[v.position, v.organization].filter(Boolean).join(", ")}`,
+          [showRange(v.startDate, v.endDate), v.url].filter(Boolean).join(" · "),
+        );
         if (v.summary) out.push("", em(v.summary));
         if (v.highlights?.length) out.push("", ...v.highlights.map((h) => `- ${em(h)}`));
       }
@@ -86,19 +119,50 @@ export function toMarkdown(r: Resume): string {
     publications() {
       if (!r.publications?.length) return;
       out.push("", "## Publications", "");
-      for (const p of r.publications) out.push(item(p.name, p.publisher, p.releaseDate, p.url, p.summary));
+      for (const p of r.publications)
+        out.push(item(p.name, p.publisher, p.releaseDate, p.url, p.summary));
     },
     languages() {
       if (!r.languages?.length) return;
-      out.push("", "## Languages", "", r.languages.filter((l) => l.language).map((l) => `${l.language}${l.fluency ? ` (${l.fluency})` : ""}`).join(", "));
+      out.push(
+        "",
+        "## Languages",
+        "",
+        r.languages
+          .filter((l) => l.language)
+          .map((l) => `${l.language}${l.fluency ? ` (${l.fluency})` : ""}`)
+          .join(", "),
+      );
     },
     interests() {
       if (!r.interests?.length) return;
-      out.push("", "## Interests", "", r.interests.filter((n) => n.name || n.keywords?.length).map((n) => [n.name, n.keywords?.length ? (n.name ? `(${n.keywords.join(", ")})` : n.keywords.join(", ")) : ""].filter(Boolean).join(" ")).join(", "));
+      out.push(
+        "",
+        "## Interests",
+        "",
+        r.interests
+          .filter((n) => n.name || n.keywords?.length)
+          .map((n) =>
+            [
+              n.name,
+              n.keywords?.length
+                ? n.name
+                  ? `(${n.keywords.join(", ")})`
+                  : n.keywords.join(", ")
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
+          )
+          .join(", "),
+      );
     },
   };
   for (const key of sectionOrder(r)) sections[key]();
-  return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
+  return `${out
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()}\n`;
 }
 
 // For application forms that want a resume pasted into a text box: the markdown

@@ -82,12 +82,29 @@ export type Volunteer = {
 
 export type Award = { title?: string; date?: string; awarder?: string; summary?: string };
 export type Certificate = { name?: string; issuer?: string; date?: string; url?: string };
-export type Publication = { name?: string; publisher?: string; releaseDate?: string; url?: string; summary?: string };
+export type Publication = {
+  name?: string;
+  publisher?: string;
+  releaseDate?: string;
+  url?: string;
+  summary?: string;
+};
 export type Language = { language?: string; fluency?: string };
 export type Interest = { name?: string; keywords?: string[] };
 
 /** Sections the renderers can order. */
-export const SECTIONS = ["work", "projects", "skills", "education", "volunteer", "awards", "certificates", "publications", "languages", "interests"] as const;
+export const SECTIONS = [
+  "work",
+  "projects",
+  "skills",
+  "education",
+  "volunteer",
+  "awards",
+  "certificates",
+  "publications",
+  "languages",
+  "interests",
+] as const;
 export type SectionKey = (typeof SECTIONS)[number];
 
 export type Resume = {

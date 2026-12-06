@@ -34,7 +34,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={() => window.dokimasiaTheme?.set(NEXT[pref])}
     >
       <span aria-hidden="true">theme:</span>
-      <span aria-hidden="true" className="inline-block min-w-[5ch] text-left text-fg">{LABEL[pref]}</span>
+      <span aria-hidden="true" className="inline-block min-w-[5ch] text-left text-fg">
+        {LABEL[pref]}
+      </span>
     </button>
   );
 }

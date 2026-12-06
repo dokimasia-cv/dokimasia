@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteOne, listAll, putOne, type Answer } from "./store";
+import { type Answer, deleteOne, listAll, putOne } from "./store";
 import type { Story } from "./stories";
 
 // Stories and past answers from IndexedDB. Story edits save after a short pause.
@@ -41,7 +41,9 @@ export function useBehavioral() {
 
   const saveStory = useCallback(
     (s: Story, immediate = false) => {
-      setStories((prev) => (prev.some((x) => x.id === s.id) ? prev.map((x) => (x.id === s.id ? s : x)) : [s, ...prev]));
+      setStories((prev) =>
+        prev.some((x) => x.id === s.id) ? prev.map((x) => (x.id === s.id ? s : x)) : [s, ...prev],
+      );
       pending.current.set(s.id, s);
       clearTimeout(timer.current);
       if (immediate) flush();

@@ -18,7 +18,11 @@ export function clamp(v: unknown, depth = 0): unknown {
   if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
   if (typeof v === "boolean" || v === null) return v;
   if (typeof v !== "object" || depth >= MAX_DEPTH) return undefined;
-  if (Array.isArray(v)) return v.slice(0, MAX_ARRAY).map((x) => clamp(x, depth + 1)).filter((x) => x !== undefined);
+  if (Array.isArray(v))
+    return v
+      .slice(0, MAX_ARRAY)
+      .map((x) => clamp(x, depth + 1))
+      .filter((x) => x !== undefined);
   const out: Record<string, unknown> = {};
   let n = 0;
   for (const k of Object.keys(v)) {
@@ -32,38 +36,89 @@ export function clamp(v: unknown, depth = 0): unknown {
 type Spec = "s" | "n" | "b" | [Spec] | { [key: string]: Spec };
 
 const S = "s";
-const ROLE: { [key: string]: Spec } = { name: S, position: S, location: S, url: S, startDate: S, endDate: S, summary: S, highlights: [S], engagementsTitle: S };
+const ROLE: { [key: string]: Spec } = {
+  name: S,
+  position: S,
+  location: S,
+  url: S,
+  startDate: S,
+  endDate: S,
+  summary: S,
+  highlights: [S],
+  engagementsTitle: S,
+};
 const RESUME: Spec = {
-  basics: { name: S, label: S, image: S, email: S, phone: S, url: S, summary: S, location: { city: S, region: S, countryCode: S, address: S }, profiles: [{ network: S, username: S, url: S }] },
+  basics: {
+    name: S,
+    label: S,
+    image: S,
+    email: S,
+    phone: S,
+    url: S,
+    summary: S,
+    location: { city: S, region: S, countryCode: S, address: S },
+    profiles: [{ network: S, username: S, url: S }],
+  },
   work: [{ ...ROLE, engagements: [{ ...ROLE }] }],
   education: [{ institution: S, area: S, studyType: S, startDate: S, endDate: S, score: S }],
   skills: [{ name: S, level: S, keywords: [S] }],
-  projects: [{ name: S, description: S, url: S, keywords: [S], highlights: [S], startDate: S, endDate: S }],
+  projects: [
+    { name: S, description: S, url: S, keywords: [S], highlights: [S], startDate: S, endDate: S },
+  ],
   awards: [{ title: S, date: S, summary: S }],
   certificates: [{ name: S, issuer: S, date: S }],
   languages: [{ language: S, fluency: S }],
   interests: [{ name: S, keywords: [S] }],
   meta: {
     dokimasia: {
-      docType: S, region: S, stage: S, hasPhoto: "b", emphasis: [S], githubOrgs: [S], template: { id: S, hash: S },
-      job: { id: S, title: S, company: S, url: S, location: S, remote: "b", stack: [S], employees: "n", employeesAsOf: S, req: { required: [S], preferred: [S], years: "n", seniority: S, degree: S } },
+      docType: S,
+      region: S,
+      stage: S,
+      hasPhoto: "b",
+      emphasis: [S],
+      githubOrgs: [S],
+      template: { id: S, hash: S },
+      job: {
+        id: S,
+        title: S,
+        company: S,
+        url: S,
+        location: S,
+        remote: "b",
+        stack: [S],
+        employees: "n",
+        employeesAsOf: S,
+        req: { required: [S], preferred: [S], years: "n", seniority: S, degree: S },
+      },
     },
   },
 };
-const LAYOUT: Spec = { pages: "n", columns: "b", contactInMargin: "b", imageOnly: "b", hasPhoto: "b", tinyText: "n", skillGraphics: "b" };
+const LAYOUT: Spec = {
+  pages: "n",
+  columns: "b",
+  contactInMargin: "b",
+  imageOnly: "b",
+  hasPhoto: "b",
+  tinyText: "n",
+  skillGraphics: "b",
+};
 
 // Forces every field the app reads into the type it expects and drops what
 // does not fit. Fields the app does not know are kept as they are.
-function fit(v: unknown, spec: Spec): unknown {
-  if (spec === "s") return typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined;
+function fitShape(v: unknown, spec: Spec): unknown {
+  if (spec === "s")
+    return typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined;
   if (spec === "n") return typeof v === "number" ? v : undefined;
   if (spec === "b") return typeof v === "boolean" ? v : undefined;
-  if (Array.isArray(spec)) return Array.isArray(v) ? v.map((x) => fit(x, spec[0])).filter((x) => x !== undefined) : undefined;
+  if (Array.isArray(spec))
+    return Array.isArray(v)
+      ? v.map((x) => fitShape(x, spec[0])).filter((x) => x !== undefined)
+      : undefined;
   if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
   const out: Record<string, unknown> = { ...v };
   for (const k of Object.keys(spec)) {
     if (!(k in out)) continue;
-    const f = fit(out[k], spec[k]);
+    const f = fitShape(out[k], spec[k]);
     if (f === undefined) delete out[k];
     else out[k] = f;
   }
@@ -72,13 +127,18 @@ function fit(v: unknown, spec: Spec): unknown {
 
 // A resume from a file, the JSON box or storage, made safe to grade and render.
 export function cleanResume(raw: unknown): Resume {
-  const r = (fit(clamp(raw), RESUME) ?? {}) as Resume;
+  const r = (fitShape(clamp(raw), RESUME) ?? {}) as Resume;
   r.basics ??= {};
   const or = r.meta?.dokimasia;
   if (or?.job) {
     const { job } = or;
     const url = safeHref(job.url);
-    if (typeof job.title !== "string" || !Array.isArray(job.req?.required) || !Array.isArray(job.req?.preferred)) delete or.job;
+    if (
+      typeof job.title !== "string" ||
+      !Array.isArray(job.req?.required) ||
+      !Array.isArray(job.req?.preferred)
+    )
+      delete or.job;
     else if (url) job.url = url;
     else delete job.url;
   }
@@ -87,7 +147,14 @@ export function cleanResume(raw: unknown): Resume {
 
 // The stored PDF is kept only when it is a PDF blob within the upload cap, with its key.
 function keepOriginal(o: Record<string, unknown>): boolean {
-  return typeof Blob !== "undefined" && o.original instanceof Blob && o.original.type === "application/pdf" && o.original.size <= MAX_ORIGINAL_BYTES && typeof o.originalKey === "string" && o.originalKey.length <= 40;
+  return (
+    typeof Blob !== "undefined" &&
+    o.original instanceof Blob &&
+    o.original.type === "application/pdf" &&
+    o.original.size <= MAX_ORIGINAL_BYTES &&
+    typeof o.originalKey === "string" &&
+    o.originalKey.length <= 40
+  );
 }
 
 export const MAX_ORIGINAL_BYTES = 20_000_000;
@@ -97,16 +164,32 @@ export const MAX_ORIGINAL_BYTES = 20_000_000;
 export function cleanRecord(raw: unknown): SavedResume | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
-  if (typeof o.id !== "string" || !o.id || o.id.length > 100 || !o.resume || typeof o.resume !== "object" || Array.isArray(o.resume)) return null;
-  const layout = fit(clamp(o.layout), LAYOUT) as LayoutFacts | undefined;
-  const whole = layout && typeof layout.pages === "number" && (["columns", "contactInMargin", "imageOnly", "hasPhoto"] as const).every((k) => typeof layout[k] === "boolean");
+  if (
+    typeof o.id !== "string" ||
+    !o.id ||
+    o.id.length > 100 ||
+    !o.resume ||
+    typeof o.resume !== "object" ||
+    Array.isArray(o.resume)
+  )
+    return null;
+  const layout = fitShape(clamp(o.layout), LAYOUT) as LayoutFacts | undefined;
+  const whole =
+    layout &&
+    typeof layout.pages === "number" &&
+    (["columns", "contactInMargin", "imageOnly", "hasPhoto"] as const).every(
+      (k) => typeof layout[k] === "boolean",
+    );
   return {
     id: o.id,
     name: typeof o.name === "string" && o.name ? o.name.slice(0, 200) : "untitled",
     resume: cleanResume(o.resume),
     layout: whole ? layout : undefined,
-    sourceFileName: typeof o.sourceFileName === "string" ? o.sourceFileName.slice(0, 255) : undefined,
-    ...(keepOriginal(o) ? { original: o.original as Blob, originalKey: o.originalKey as string } : {}),
+    sourceFileName:
+      typeof o.sourceFileName === "string" ? o.sourceFileName.slice(0, 255) : undefined,
+    ...(keepOriginal(o)
+      ? { original: o.original as Blob, originalKey: o.originalKey as string }
+      : {}),
     updatedAt: typeof o.updatedAt === "number" && Number.isFinite(o.updatedAt) ? o.updatedAt : 0,
   };
 }

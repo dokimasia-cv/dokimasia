@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
-import { RULES } from "./rules";
+import { expect, test } from "vitest";
 import { pointsByRule } from "./points";
+import { RULES } from "./rules";
 import { W } from "./weights";
 
 test("every weight belongs to a rule, so the public rule list shows all points", () => {

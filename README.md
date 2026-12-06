@@ -27,7 +27,7 @@ Every point value lives in `src/lib/grade/weights.ts`. `src/data/studies.json` h
 ```sh
 bun install
 bun dev        # http://localhost:3000
-bun test
+bun run test
 bun run build  # static export to out/
 ```
 

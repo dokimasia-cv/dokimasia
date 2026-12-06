@@ -14,13 +14,22 @@ export type Company = {
   headquarters?: { city: string };
   /** Skills named in the company's own engineering posts, and in how many. Empty when it has no public job board. */
   technologies: { name: string; posts: number }[];
-  meta: { wikidata?: string; aliases: string[]; sp500: boolean; stackPosts?: number; fetchedAt: string };
+  meta: {
+    wikidata?: string;
+    aliases: string[];
+    sp500: boolean;
+    stackPosts?: number;
+    fetchedAt: string;
+  };
 };
 
 const norm = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[,.]|\b(inc|corp|corporation|co|ltd|llc|plc|platforms|technologies|holdings|group|markets|the)\b/g, "")
+    .replace(
+      /[,.]|\b(inc|corp|corporation|co|ltd|llc|plc|platforms|technologies|holdings|group|markets|the)\b/g,
+      "",
+    )
     .replace(/\s+/g, " ")
     .trim();
 
@@ -28,5 +37,7 @@ export const sameCompany = (a: string, b: string) => norm(a) === norm(b);
 
 export function findCompany(companies: Company[], name: string | undefined): Company | undefined {
   if (!name?.trim()) return undefined;
-  return companies.find((c) => sameCompany(c.name, name) || c.meta.aliases.some((a) => sameCompany(a, name)));
+  return companies.find(
+    (c) => sameCompany(c.name, name) || c.meta.aliases.some((a) => sameCompany(a, name)),
+  );
 }

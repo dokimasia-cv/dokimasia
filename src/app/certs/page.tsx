@@ -24,12 +24,25 @@ const FIELDS: [string, string][] = [
 // How many snapshot listings name each cert. The snapshot is tech companies only.
 const listings = LISTINGS as { req?: { certs?: { required: string[]; preferred: string[] } } }[];
 const named = new Map<string, number>();
-for (const l of listings) for (const id of new Set([...(l.req?.certs?.required ?? []), ...(l.req?.certs?.preferred ?? [])])) named.set(id, (named.get(id) ?? 0) + 1);
+for (const l of listings)
+  for (const id of new Set([...(l.req?.certs?.required ?? []), ...(l.req?.certs?.preferred ?? [])]))
+    named.set(id, (named.get(id) ?? 0) + 1);
 const share = (id: string) => (named.get(id) ?? 0) / Math.max(1, listings.length);
 
 const usd = (n?: number) => (n === undefined ? "cost varies" : `$${n.toLocaleString("en-US")}`);
-const renew = (c: Cert) => (c.renewYears === undefined ? "never expires" : c.renewYears === 1 ? "renew yearly" : `renew every ${c.renewYears} years`);
-const sorted = (cs: Cert[]) => [...cs].sort((a, b) => share(b.id) - share(a.id) || Number(b.signal === "required") - Number(a.signal === "required") || a.name.localeCompare(b.name));
+const renew = (c: Cert) =>
+  c.renewYears === undefined
+    ? "never expires"
+    : c.renewYears === 1
+      ? "renew yearly"
+      : `renew every ${c.renewYears} years`;
+const sorted = (cs: Cert[]) =>
+  [...cs].sort(
+    (a, b) =>
+      share(b.id) - share(a.id) ||
+      Number(b.signal === "required") - Number(a.signal === "required") ||
+      a.name.localeCompare(b.name),
+  );
 const OLDEST = CERTS.map((c) => c.checked).sort()[0];
 const REQUIRED = CERTS.filter((c) => c.signal === "required").length;
 
@@ -44,7 +57,13 @@ const LD = {
   itemListElement: CERTS.map((c, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    item: { "@type": "EducationalOccupationalCredential", name: c.name, url: c.url, credentialCategory: "certification", recognizedBy: { "@type": "Organization", name: c.issuer } },
+    item: {
+      "@type": "EducationalOccupationalCredential",
+      name: c.name,
+      url: c.url,
+      credentialCategory: "certification",
+      recognizedBy: { "@type": "Organization", name: c.issuer },
+    },
   })),
 };
 
@@ -52,24 +71,40 @@ export default function Certs() {
   return (
     <>
       <JsonLd data={LD} />
-      <h1 className="text-xl font-semibold tracking-tight">Certifications</h1>
+      <h1 className="font-semibold text-xl tracking-tight">Certifications</h1>
       <p className="mt-g3 leading-relaxed">
-        Most certs barely move hiring. They matter in three cases: a law or contract requires one, the posting names one, or you are early in your career with little else to show.
-        In a trial with 6,891 job seekers, certificates employers could check raised employment from 31% to 36%. The average IT cert pay premium fell to 6.8% of base in 2025, its lowest in seven years.
+        Most certs barely move hiring. They matter in three cases: a law or contract requires one,
+        the posting names one, or you are early in your career with little else to show. In a trial
+        with 6,891 job seekers, certificates employers could check raised employment from 31% to
+        36%. The average IT cert pay premium fell to 6.8% of base in 2025, its lowest in seven
+        years.
       </p>
       <p className="mt-g2 leading-relaxed">
-        Dokimasia uses this list two ways. In job match, a cert the listing requires and your resume lacks is flagged first, and a cert the listing doesn&apos;t name adds nothing.
-        In grading, a cert never earns points: the <Link href="/rules/#certs" className="underline underline-offset-2">cert rules</Link> only check that each one is current, dated and easy to find.
+        Dokimasia uses this list two ways. In job match, a cert the listing requires and your resume
+        lacks is flagged first, and a cert the listing doesn&apos;t name adds nothing. In grading, a
+        cert never earns points: the{" "}
+        <Link href="/rules/#certs" className="underline underline-offset-2">
+          cert rules
+        </Link>{" "}
+        only check that each one is current, dated and easy to find.
       </p>
-      <p className="mt-g2 text-xs text-muted">
-        {CERTS.length} certs, {REQUIRED} of them required by a law or contract for some jobs. Cost is the exam fee in US dollars from the issuer&apos;s page, checked{" "}
-        <time dateTime={OLDEST}>{new Date(OLDEST).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time>. Prices change often; follow the link before you pay.
-        {named.size > 0 && ` "Listings" is the share of the ${listings.length} tech job listings in our snapshot that name the cert, not a market figure.`}
+      <p className="mt-g2 text-muted text-xs">
+        {CERTS.length} certs, {REQUIRED} of them required by a law or contract for some jobs. Cost
+        is the exam fee in US dollars from the issuer&apos;s page, checked{" "}
+        <time dateTime={OLDEST}>
+          {new Date(OLDEST).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
+        </time>
+        . Prices change often; follow the link before you pay.
+        {named.size > 0 &&
+          ` "Listings" is the share of the ${listings.length} tech job listings in our snapshot that name the cert, not a market figure.`}
       </p>
       <nav aria-label="Fields" className="mt-g5 flex flex-wrap gap-g2 text-xs">
         {FIELDS.map(([f, label]) => (
           <a key={f} href={`#${f}`} className="border border-line px-g2 py-g1 hover:text-fg">
-            {label} <span className="tabular-nums text-muted">{CERTS.filter((c) => c.field === f).length}</span>
+            {label}{" "}
+            <span className="text-muted tabular-nums">
+              {CERTS.filter((c) => c.field === f).length}
+            </span>
           </a>
         ))}
       </nav>
@@ -78,15 +113,30 @@ export default function Certs() {
         if (!certs.length) return null;
         return (
           <section key={f} id={f} className="mt-g6 scroll-mt-g5">
-            <h2 className="border-t border-line pt-g4 text-base font-semibold">{label}</h2>
+            <h2 className="border-line border-t pt-g4 font-semibold text-base">{label}</h2>
             <ol className="mt-g4 divide-y divide-line">
               {certs.map((c) => (
-                <li key={c.id} id={c.id} className="scroll-mt-g5 py-g3 first:pt-0 target:bg-surface">
+                <li
+                  key={c.id}
+                  id={c.id}
+                  className="scroll-mt-g5 py-g3 first:pt-0 target:bg-surface"
+                >
                   <h3 className="font-medium leading-snug">
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{c.name}</a>
-                    {c.signal === "required" && <span className="ml-g2 border border-line px-g2 py-0.5 text-xs font-normal">required for some jobs</span>}
+                    <a
+                      href={c.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {c.name}
+                    </a>
+                    {c.signal === "required" && (
+                      <span className="ml-g2 border border-line px-g2 py-0.5 font-normal text-xs">
+                        required for some jobs
+                      </span>
+                    )}
                   </h3>
-                  <p className="mt-g1 text-xs text-muted">
+                  <p className="mt-g1 text-muted text-xs">
                     {c.issuer} · {c.level} · {usd(c.costUsd)} · {renew(c)}
                     {named.has(c.id) && ` · in ${Math.round(share(c.id) * 1000) / 10}% of listings`}
                     {!c.verified && " · price not confirmed on the issuer's page"}
@@ -94,7 +144,14 @@ export default function Certs() {
                   {c.required && (
                     <p className="mt-g1 text-sm leading-relaxed">
                       Required by {c.required.by}.{c.required.note && ` ${c.required.note}`}{" "}
-                      <a href={c.required.source} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline underline-offset-2">source</a>
+                      <a
+                        href={c.required.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-muted text-xs underline underline-offset-2"
+                      >
+                        source
+                      </a>
                     </p>
                   )}
                 </li>

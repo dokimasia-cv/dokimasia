@@ -1,7 +1,13 @@
 import type { Finding } from "./types";
 
 export type RepoFacts = {
-  repo: { full_name: string; homepage: string | null; license: { spdx_id: string | null; name: string } | null; default_branch: string; description: string | null };
+  repo: {
+    full_name: string;
+    homepage: string | null;
+    license: { spdx_id: string | null; name: string } | null;
+    default_branch: string;
+    description: string | null;
+  };
   /** Raw README text, or null when the repo has none. */
   readme: string | null;
   /** File paths on the default branch. */
@@ -15,7 +21,10 @@ export type RepoFacts = {
 // "https://github.com/owner/repo", "github.com/owner/repo.git", "owner/repo", with or without a trailing path.
 export function parseRepoUrl(input: string): { owner: string; repo: string } | null {
   const s = input.trim().replace(/^git@github\.com:/i, "github.com/");
-  const m = s.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/i) ?? s.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/);
+  const m =
+    s.match(
+      /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/i,
+    ) ?? s.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/);
   return m ? { owner: m[1], repo: m[2] } : null;
 }
 
@@ -28,10 +37,15 @@ async function gh(path: string, accept = "application/vnd.github+json"): Promise
   } catch {
     throw new RepoError("Could not reach GitHub. Check your connection.");
   }
-  if (res.status === 429 || (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0")) {
+  if (
+    res.status === 429 ||
+    (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0")
+  ) {
     const reset = Number(res.headers.get("x-ratelimit-reset"));
     const mins = reset ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000)) : 0;
-    throw new RepoError(`GitHub rate limit hit (60 requests an hour per IP without sign-in). ${mins ? `Try again in about ${mins} min.` : "Try again later."}`);
+    throw new RepoError(
+      `GitHub rate limit hit (60 requests an hour per IP without sign-in). ${mins ? `Try again in about ${mins} min.` : "Try again later."}`,
+    );
   }
   return res;
 }
@@ -49,8 +63,14 @@ export async function fetchRepo(owner: string, repo: string): Promise<RepoFacts>
     gh(`${base}/commits?per_page=100`),
   ]);
   // An empty repo answers 409 for the tree and commits.
-  const tree = treeRes.ok ? ((await treeRes.json()) as { tree: { path: string; type: string }[]; truncated: boolean }) : { tree: [], truncated: false };
-  const commits = commitsRes.ok ? ((await commitsRes.json()) as { commit: { message: string; author: { date: string } | null } }[]) : [];
+  const tree = treeRes.ok
+    ? ((await treeRes.json()) as { tree: { path: string; type: string }[]; truncated: boolean })
+    : { tree: [], truncated: false };
+  const commits = commitsRes.ok
+    ? ((await commitsRes.json()) as {
+        commit: { message: string; author: { date: string } | null };
+      }[])
+    : [];
   return {
     repo: info,
     readme: readmeRes.ok ? await readmeRes.text() : null,
@@ -60,14 +80,25 @@ export async function fetchRepo(owner: string, repo: string): Promise<RepoFacts>
   };
 }
 
-const f = (id: string, delta: number, message: string, evidence?: string): Finding => ({ id, delta, message, evidence });
-const list = (items: string[], max = 4) => items.slice(0, max).join(", ") + (items.length > max ? `, +${items.length - max} more` : "");
+const f = (id: string, delta: number, message: string, evidence?: string): Finding => ({
+  id,
+  delta,
+  message,
+  evidence,
+});
+const list = (items: string[], max = 4) =>
+  items.slice(0, max).join(", ") + (items.length > max ? `, +${items.length - max} more` : "");
 
-const RUN_HEADING = /^#{1,4}\s.*\b(install\w*|set ?up|getting started|quick ?start|run(ning)?|usage|development|how to (run|start|use)|build(ing)?)\b/im;
-const RUN_COMMAND = /(^|[\s`$])(npm (i|ci|install|run|start)|yarn( \w+)?$|pnpm \w+|bun (i|install|run|dev)|npx \w+|docker(-| )compose|docker (build|run)|make( \w+)?$|go (run|build)|pip3? install|python3? \S+\.py|cargo (run|build)|composer install|php artisan|\.\/gradlew|mvn \w+|dotnet run|bundle (install|exec)|flutter run|uv (run|sync))/im;
-const DECISIONS = /^#{1,4}\s.*\b(decisions?|trade-?offs?|assumptions?|design( notes| choices)?|architecture|approach|rationale|scope|limitations|next steps|future (work|improvements)|with more time|what i would|improvements|notes)\b/im;
-const DEPLOY_HOST = /https?:\/\/[\w.-]+\.(vercel\.app|netlify\.app|pages\.dev|github\.io|onrender\.com|fly\.dev|herokuapp\.com|railway\.app|web\.app|firebaseapp\.com|workers\.dev|surge\.sh|azurewebsites\.net)[^\s)>\]"']*/i;
-const DEPLOY_LINE = /\b(live|demo|deployed|deployment|production|hosted)\b[^\n]*?(https?:\/\/(?!github\.com|localhost|127\.0\.0\.1)[^\s)>\]"']+)/i;
+const RUN_HEADING =
+  /^#{1,4}\s.*\b(install\w*|set ?up|getting started|quick ?start|run(ning)?|usage|development|how to (run|start|use)|build(ing)?)\b/im;
+const RUN_COMMAND =
+  /(^|[\s`$])(npm (i|ci|install|run|start)|yarn( \w+)?$|pnpm \w+|bun (i|install|run|dev)|npx \w+|docker(-| )compose|docker (build|run)|make( \w+)?$|go (run|build)|pip3? install|python3? \S+\.py|cargo (run|build)|composer install|php artisan|\.\/gradlew|mvn \w+|dotnet run|bundle (install|exec)|flutter run|uv (run|sync))/im;
+const DECISIONS =
+  /^#{1,4}\s.*\b(decisions?|trade-?offs?|assumptions?|design( notes| choices)?|architecture|approach|rationale|scope|limitations|next steps|future (work|improvements)|with more time|what i would|improvements|notes)\b/im;
+const DEPLOY_HOST =
+  /https?:\/\/[\w.-]+\.(vercel\.app|netlify\.app|pages\.dev|github\.io|onrender\.com|fly\.dev|herokuapp\.com|railway\.app|web\.app|firebaseapp\.com|workers\.dev|surge\.sh|azurewebsites\.net)[^\s)>\]"']*/i;
+const DEPLOY_LINE =
+  /\b(live|demo|deployed|deployment|production|hosted)\b[^\n]*?(https?:\/\/(?!github\.com|localhost|127\.0\.0\.1)[^\s)>\]"']+)/i;
 
 export function readmeFacts(readme: string | null) {
   const text = readme ?? "";
@@ -80,19 +111,45 @@ export function readmeFacts(readme: string | null) {
   };
 }
 
-const TEST_PATH = [/(^|\/)(__tests__|tests?|specs?|e2e|cypress|playwright)\//i, /\.(test|spec)\.[cm]?[jt]sx?$/i, /_test\.(go|py|dart|rs)$/, /(^|\/)test_[^/]+\.py$/, /Tests?\.(java|kt|php|cs|swift)$/, /_spec\.rb$/];
-export const testFiles = (paths: string[]) => paths.filter((p) => !/(^|\/)node_modules\//.test(p) && TEST_PATH.some((re) => re.test(p)));
+const TEST_PATH = [
+  /(^|\/)(__tests__|tests?|specs?|e2e|cypress|playwright)\//i,
+  /\.(test|spec)\.[cm]?[jt]sx?$/i,
+  /_test\.(go|py|dart|rs)$/,
+  /(^|\/)test_[^/]+\.py$/,
+  /Tests?\.(java|kt|php|cs|swift)$/,
+  /_spec\.rb$/,
+];
+export const testFiles = (paths: string[]) =>
+  paths.filter((p) => !/(^|\/)node_modules\//.test(p) && TEST_PATH.some((re) => re.test(p)));
 
-const SECRET_PATH = [/(^|\/)\.env(\.(?!example$|sample$|template$|dist$|defaults?$|test$)[\w-]+)*$/i, /\.pem$/i, /(^|\/)id_(rsa|ed25519|ecdsa)$/, /(^|\/)credentials\.json$/i, /(^|\/)service[-_]?account[\w.-]*\.json$/i, /(^|\/)\.npmrc$/, /\.p12$/i, /(^|\/)secrets?\.(json|ya?ml|txt)$/i];
+const SECRET_PATH = [
+  /(^|\/)\.env(\.(?!example$|sample$|template$|dist$|defaults?$|test$)[\w-]+)*$/i,
+  /\.pem$/i,
+  /(^|\/)id_(rsa|ed25519|ecdsa)$/,
+  /(^|\/)credentials\.json$/i,
+  /(^|\/)service[-_]?account[\w.-]*\.json$/i,
+  /(^|\/)\.npmrc$/,
+  /\.p12$/i,
+  /(^|\/)secrets?\.(json|ya?ml|txt)$/i,
+];
 // CI config is not a secret store: a workflow called secrets.yml is usually a secret scan.
-export const secretFiles = (paths: string[]) => paths.filter((p) => !/^\.(github|gitlab|circleci)\//.test(p) && SECRET_PATH.some((re) => re.test(p)));
+export const secretFiles = (paths: string[]) =>
+  paths.filter(
+    (p) => !/^\.(github|gitlab|circleci)\//.test(p) && SECRET_PATH.some((re) => re.test(p)),
+  );
 
 const MANIFEST_LOCK: [RegExp, RegExp][] = [
-  [/(^|\/)package\.json$/, /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|npm-shrinkwrap\.json)$/],
+  [
+    /(^|\/)package\.json$/,
+    /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|npm-shrinkwrap\.json)$/,
+  ],
   [/(^|\/)go\.mod$/, /(^|\/)go\.sum$/],
   [/(^|\/)composer\.json$/, /(^|\/)composer\.lock$/],
   [/(^|\/)Cargo\.toml$/, /(^|\/)Cargo\.lock$/],
-  [/(^|\/)(pyproject\.toml|Pipfile)$/, /(^|\/)(poetry\.lock|uv\.lock|Pipfile\.lock|pdm\.lock|requirements[\w.-]*\.txt)$/],
+  [
+    /(^|\/)(pyproject\.toml|Pipfile)$/,
+    /(^|\/)(poetry\.lock|uv\.lock|Pipfile\.lock|pdm\.lock|requirements[\w.-]*\.txt)$/,
+  ],
   [/(^|\/)Gemfile$/, /(^|\/)Gemfile\.lock$/],
   [/(^|\/)pubspec\.yaml$/, /(^|\/)pubspec\.lock$/],
 ];
@@ -105,11 +162,14 @@ export function missingLocks(paths: string[]): string[] {
     return m && !real.some((p) => lock.test(p)) ? [m] : [];
   });
 }
-const hasManifest = (paths: string[]) => MANIFEST_LOCK.some(([manifest]) => paths.some((p) => manifest.test(p)));
+const hasManifest = (paths: string[]) =>
+  MANIFEST_LOCK.some(([manifest]) => paths.some((p) => manifest.test(p)));
 
-const CI_PATH = /^(\.github\/workflows\/[^/]+\.ya?ml|\.gitlab-ci\.yml|\.circleci\/config\.yml|azure-pipelines\.yml|bitbucket-pipelines\.yml|Jenkinsfile)$/;
+const CI_PATH =
+  /^(\.github\/workflows\/[^/]+\.ya?ml|\.gitlab-ci\.yml|\.circleci\/config\.yml|azure-pipelines\.yml|bitbucket-pipelines\.yml|Jenkinsfile)$/;
 const JUNK_PATH = /(^|\/)(node_modules\/|\.DS_Store$|\.idea\/|__pycache__\/)/;
-const VAGUE_MESSAGE = /^(initial commit|init|first commit|update|updates|wip|fix|fixes|changes|done|final|commit|\.+|add files via upload|asdf?)$/i;
+const VAGUE_MESSAGE =
+  /^(initial commit|init|first commit|update|updates|wip|fix|fixes|changes|done|final|commit|\.+|add files via upload|asdf?)$/i;
 
 // Pure: facts in, findings out. Base 50, clamped 0 to 100.
 export function checkRepo(facts: RepoFacts): { score: number; findings: Finding[] } {
@@ -117,50 +177,158 @@ export function checkRepo(facts: RepoFacts): { score: number; findings: Finding[
   const { paths, commits, repo } = facts;
   const rm = readmeFacts(facts.readme);
 
-  if (!rm.exists) out.push(f("no-readme", -15, "No README. The reviewer has nothing to start from."));
+  if (!rm.exists)
+    out.push(f("no-readme", -15, "No README. The reviewer has nothing to start from."));
   else {
     out.push(f("readme", 5, "README exists.", `${rm.length} characters`));
     if (rm.length < 300) out.push(f("readme-thin", -4, "README is very short."));
-    out.push(rm.runSteps ? f("run-steps", 8, "README has setup or run steps.") : f("no-run-steps", -10, "No setup or run steps found in the README.", "Looked for a setup, install, run or usage heading, or a run command."));
-    out.push(rm.decisions ? f("decisions", 8, "README has a decisions, trade-offs or assumptions section.") : f("no-decisions", -6, "No decisions or trade-offs section in the README.", "The decision log export from this page is a starting point."));
+    out.push(
+      rm.runSteps
+        ? f("run-steps", 8, "README has setup or run steps.")
+        : f(
+            "no-run-steps",
+            -10,
+            "No setup or run steps found in the README.",
+            "Looked for a setup, install, run or usage heading, or a run command.",
+          ),
+    );
+    out.push(
+      rm.decisions
+        ? f("decisions", 8, "README has a decisions, trade-offs or assumptions section.")
+        : f(
+            "no-decisions",
+            -6,
+            "No decisions or trade-offs section in the README.",
+            "The decision log export from this page is a starting point.",
+          ),
+    );
   }
 
   const n = commits.length;
   const span = n > 1 ? Date.parse(commits[0].date) - Date.parse(commits[n - 1].date) : 0;
   const count = n >= 100 ? "100+" : String(n);
   if (n === 0) out.push(f("no-commits", -15, "No commits on the default branch."));
-  else if (n === 1) out.push(f("one-commit", -10, "The whole history is one commit. Reviewers cannot see how the work progressed.", commits[0].message.split("\n")[0]));
+  else if (n === 1)
+    out.push(
+      f(
+        "one-commit",
+        -10,
+        "The whole history is one commit. Reviewers cannot see how the work progressed.",
+        commits[0].message.split("\n")[0],
+      ),
+    );
   else if (n <= 3) out.push(f("few-commits", -4, "Very few commits.", `${count} commits`));
-  else out.push(f("commits", n >= 8 ? 8 : 5, "History shows the work in steps.", `${count} commits over ${span >= 86_400_000 ? `${Math.round(span / 86_400_000)} days` : `${Math.max(1, Math.round(span / 3_600_000))} hours`}`));
-  const vague = commits.map((c) => c.message.split("\n")[0].trim()).filter((m) => VAGUE_MESSAGE.test(m));
-  if (n > 3 && vague.length / n > 0.4) out.push(f("vague-commits", -3, "Many commit messages say nothing about the change.", list([...new Set(vague)])));
+  else
+    out.push(
+      f(
+        "commits",
+        n >= 8 ? 8 : 5,
+        "History shows the work in steps.",
+        `${count} commits over ${span >= 86_400_000 ? `${Math.round(span / 86_400_000)} days` : `${Math.max(1, Math.round(span / 3_600_000))} hours`}`,
+      ),
+    );
+  const vague = commits
+    .map((c) => c.message.split("\n")[0].trim())
+    .filter((m) => VAGUE_MESSAGE.test(m));
+  if (n > 3 && vague.length / n > 0.4)
+    out.push(
+      f(
+        "vague-commits",
+        -3,
+        "Many commit messages say nothing about the change.",
+        list([...new Set(vague)]),
+      ),
+    );
 
   const tests = testFiles(paths);
-  out.push(tests.length ? f("tests", 8, "Test files found.", list(tests, 3)) : f("no-tests", -8, "No test files found.", facts.truncated ? "The file list was cut short by GitHub, so this may be wrong." : "Looked for test or spec folders and file names."));
+  out.push(
+    tests.length
+      ? f("tests", 8, "Test files found.", list(tests, 3))
+      : f(
+          "no-tests",
+          -8,
+          "No test files found.",
+          facts.truncated
+            ? "The file list was cut short by GitHub, so this may be wrong."
+            : "Looked for test or spec folders and file names.",
+        ),
+  );
 
   const secrets = secretFiles(paths);
-  if (secrets.length) out.push(f("secrets", -15, "Env or key files are committed. Check them for secrets and rotate anything real.", list(secrets)));
-  else out.push(f("no-secrets", 3, "No env or key files in the tree.", "File names only. This does not scan file contents or history."));
-  if (paths.some((p) => /(^|\/)\.env\.(example|sample|template|dist)$/i.test(p))) out.push(f("env-example", 3, "An example env file documents the configuration."));
+  if (secrets.length)
+    out.push(
+      f(
+        "secrets",
+        -15,
+        "Env or key files are committed. Check them for secrets and rotate anything real.",
+        list(secrets),
+      ),
+    );
+  else
+    out.push(
+      f(
+        "no-secrets",
+        3,
+        "No env or key files in the tree.",
+        "File names only. This does not scan file contents or history.",
+      ),
+    );
+  if (paths.some((p) => /(^|\/)\.env\.(example|sample|template|dist)$/i.test(p)))
+    out.push(f("env-example", 3, "An example env file documents the configuration."));
 
   const noLock = missingLocks(paths);
-  if (noLock.length) out.push(f("no-lockfile", -4, "A dependency manifest has no lockfile, so installs are not repeatable.", list(noLock)));
+  if (noLock.length)
+    out.push(
+      f(
+        "no-lockfile",
+        -4,
+        "A dependency manifest has no lockfile, so installs are not repeatable.",
+        list(noLock),
+      ),
+    );
   else if (hasManifest(paths)) out.push(f("lockfile", 3, "Lockfile committed."));
 
   const ci = paths.filter((p) => CI_PATH.test(p));
-  out.push(ci.length ? f("ci", 4, "CI workflow present.", list(ci, 2)) : f("no-ci", 0, "No CI workflow. Optional, but a passing check is cheap proof that tests run."));
+  out.push(
+    ci.length
+      ? f("ci", 4, "CI workflow present.", list(ci, 2))
+      : f(
+          "no-ci",
+          0,
+          "No CI workflow. Optional, but a passing check is cheap proof that tests run.",
+        ),
+  );
 
   const live = repo.homepage?.trim() || rm.deployUrl;
-  out.push(live ? f("deployed", 5, "A deployed URL is linked.", live) : f("no-deploy", 0, "No deployed URL in the repo homepage or README. Needed if the brief asks for one."));
+  out.push(
+    live
+      ? f("deployed", 5, "A deployed URL is linked.", live)
+      : f(
+          "no-deploy",
+          0,
+          "No deployed URL in the repo homepage or README. Needed if the brief asks for one.",
+        ),
+  );
 
   const licenceFile = paths.find((p) => /^(LICEN[CS]E|COPYING)(\.\w+)?$/i.test(p));
-  if (repo.license || licenceFile) out.push(f("licence", 1, "Licence present.", repo.license?.spdx_id ?? licenceFile));
+  if (repo.license || licenceFile)
+    out.push(f("licence", 1, "Licence present.", repo.license?.spdx_id ?? licenceFile));
   else out.push(f("no-licence", 0, "No licence file. Rarely required for a take-home."));
 
-  if (!repo.description?.trim()) out.push(f("no-description", -1, "Repository has no description."));
+  if (!repo.description?.trim())
+    out.push(f("no-description", -1, "Repository has no description."));
   const junk = paths.filter((p) => JUNK_PATH.test(p));
-  if (junk.length) out.push(f("junk", -5, "Files that should be ignored are committed.", list([...new Set(junk.map((p) => p.match(JUNK_PATH)![2].replace(/\/$/, "")))])));
-  if (paths.length && !paths.includes(".gitignore")) out.push(f("no-gitignore", -2, "No .gitignore at the repo root."));
+  if (junk.length)
+    out.push(
+      f(
+        "junk",
+        -5,
+        "Files that should be ignored are committed.",
+        list([...new Set(junk.map((p) => p.match(JUNK_PATH)![2].replace(/\/$/, "")))]),
+      ),
+    );
+  if (paths.length && !paths.includes(".gitignore"))
+    out.push(f("no-gitignore", -2, "No .gitignore at the repo root."));
 
   const score = Math.max(0, Math.min(100, 50 + out.reduce((s, x) => s + x.delta, 0)));
   return { score, findings: out };

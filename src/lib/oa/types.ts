@@ -2,7 +2,15 @@ export type Track = "frontend" | "backend" | "fullstack" | "data" | "mobile" | "
 export type Level = "intern" | "junior" | "mid" | "senior" | "any";
 export type Tier = "must" | "should" | "cut";
 
-export const TRACKS: Track[] = ["frontend", "backend", "fullstack", "data", "mobile", "devops", "algo"];
+export const TRACKS: Track[] = [
+  "frontend",
+  "backend",
+  "fullstack",
+  "data",
+  "mobile",
+  "devops",
+  "algo",
+];
 export const LEVELS: Level[] = ["intern", "junior", "mid", "senior", "any"];
 export const TIERS: Tier[] = ["must", "should", "cut"];
 
@@ -45,9 +53,26 @@ export type Decision = {
 
 export type Trap = { id: string; text: string; fix: string };
 
-export type RubricGroup = "correctness" | "code quality" | "error and loading states" | "tests" | "readme and setup" | "security" | "accessibility" | "deliverables";
+export type RubricGroup =
+  | "correctness"
+  | "code quality"
+  | "error and loading states"
+  | "tests"
+  | "readme and setup"
+  | "security"
+  | "accessibility"
+  | "deliverables";
 
-export const RUBRIC_GROUPS: RubricGroup[] = ["correctness", "code quality", "error and loading states", "tests", "readme and setup", "security", "accessibility", "deliverables"];
+export const RUBRIC_GROUPS: RubricGroup[] = [
+  "correctness",
+  "code quality",
+  "error and loading states",
+  "tests",
+  "readme and setup",
+  "security",
+  "accessibility",
+  "deliverables",
+];
 
 export type RubricItem = { id: string; group: RubricGroup; text: string; weight: number };
 

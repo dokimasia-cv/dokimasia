@@ -1,5 +1,5 @@
-import { CERTS } from "@/lib/certs";
 import { STUDIES } from "@/data/studies";
+import { CERTS } from "@/lib/certs";
 import { RULES } from "@/lib/grade";
 import { REGIONS } from "@/lib/grade/region";
 import { REPO, ROUTES, url } from "@/lib/seo";

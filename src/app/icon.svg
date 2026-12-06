@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Dokimasia</title>
   <rect width="32" height="32" fill="#0f0e0d"/>
   <path d="M9 25V9h14" fill="none" stroke="#e7e5e4" stroke-width="3"/>
   <rect x="15" y="15" width="8" height="10" fill="#7ab4fb"/>

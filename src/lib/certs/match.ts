@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@/lib/utils/regex";
 import type { Resume } from "../resume/types";
 import DATA from "./data.json";
 
@@ -9,8 +10,6 @@ export type CertHit = {
   index?: number;
 };
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 // One pattern per cert. Short aliases ("CPA", "RN", "A+") match only as written in
 // capitals, so "pe" or "rn" in prose don't count. Names and exam codes ignore case.
 // Boundaries allow "+" and "-" inside a name but not letters or digits around it,
@@ -19,8 +18,13 @@ const PATTERNS = (DATA as { id: string; name: string; aliases: string[] }[]).map
   const terms = [c.name, ...c.aliases];
   const loose = terms.filter((t) => t.length > 4 || /\d/.test(t));
   const strict = terms.filter((t) => !loose.includes(t));
-  const alt = (ts: string[]) => ts.sort((a, b) => b.length - a.length).map((t) => escape(t).replace(/[\s-]+/g, "[\\s-]+")).join("|");
-  const wrap = (body: string, flags: string) => (body ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}+])`, flags) : null);
+  const alt = (ts: string[]) =>
+    ts
+      .sort((a, b) => b.length - a.length)
+      .map((t) => escapeRegExp(t).replace(/[\s-]+/g, "[\\s-]+"))
+      .join("|");
+  const wrap = (body: string, flags: string) =>
+    body ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}+])`, flags) : null;
   return { id: c.id, loose: wrap(alt(loose), "iu"), strict: wrap(alt(strict), "u") };
 });
 
@@ -45,7 +49,9 @@ export function resumeCerts(r: Resume): CertHit[] {
     ...(r.work ?? []).flatMap((w) => [w.summary, ...(w.highlights ?? [])]),
     ...(r.skills ?? []).flatMap((s) => [s.name, ...(s.keywords ?? [])]),
     ...(r.education ?? []).flatMap((e) => [e.area, e.studyType]),
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
   for (const id of findCerts(prose)) {
     if (seen.has(id)) continue;
     hits.push({ id, from: "prose" });
@@ -55,7 +61,10 @@ export function resumeCerts(r: Resume): CertHit[] {
 }
 
 /** "YYYY", "YYYY-MM" or "YYYY-MM-DD" plus whole years, as YYYY-MM. Undefined when it never expires or the date is unreadable. */
-export function expiresAt(issued: string | undefined, renewYears: number | undefined): string | undefined {
+export function expiresAt(
+  issued: string | undefined,
+  renewYears: number | undefined,
+): string | undefined {
   const m = /^(\d{4})(?:-(\d{2}))?/.exec(issued ?? "");
   if (!m || !renewYears) return undefined;
   return `${Number(m[1]) + renewYears}-${m[2] ?? "12"}`;

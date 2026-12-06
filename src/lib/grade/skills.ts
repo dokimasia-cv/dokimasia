@@ -1,3 +1,5 @@
+import { escapeRegExp } from "@/lib/utils/regex";
+
 // Small built-in skill dictionary. Format per row:
 // name | aliases (comma) | kind | domain | first release year (optional)
 const RAW = `
@@ -222,37 +224,82 @@ export const SKILLS: SkillDef[] = RAW.trim()
     };
   });
 
-export const AMBIGUOUS = new Set(["spring", "express", "swift", "rust", "excel", "helm", "remix", "solid", "astro", "next", "node", "react", "vue", "cursor", "claude", "workers", "mongo", "elastic", "fly", "crypto", "unity", "communication", "leadership", "creativity", "organization"]);
+export const AMBIGUOUS = new Set([
+  "spring",
+  "express",
+  "swift",
+  "rust",
+  "excel",
+  "helm",
+  "remix",
+  "solid",
+  "astro",
+  "next",
+  "node",
+  "react",
+  "vue",
+  "cursor",
+  "claude",
+  "workers",
+  "mongo",
+  "elastic",
+  "fly",
+  "crypto",
+  "unity",
+  "communication",
+  "leadership",
+  "creativity",
+  "organization",
+]);
 
 // Infra and tooling people list but rarely describe in bullets.
 export const TOOLING_DOMAINS = new Set(["devops", "ai-tools", "testing", "tooling"]);
 // Domains everyone touches; they do not make a skill list scattered.
-export const UNIVERSAL_DOMAINS = new Set(["lang", "devops", "testing", "ai-tools", "cloud", "tooling"]);
+export const UNIVERSAL_DOMAINS = new Set([
+  "lang",
+  "devops",
+  "testing",
+  "ai-tools",
+  "cloud",
+  "tooling",
+]);
 
 const INDEX = new Map<string, SkillDef>();
 for (const s of SKILLS) for (const k of [s.name, ...s.aliases]) INDEX.set(k.toLowerCase(), s);
 
 export function findSkill(term: string): SkillDef | undefined {
   const t = term.toLowerCase().trim();
-  return INDEX.get(t) ?? INDEX.get(t.replace(/\s*\(.*\)$/, "")) ?? INDEX.get(t.replace(/\s+\d+$/, ""));
-}
-
-function escape(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return (
+    INDEX.get(t) ?? INDEX.get(t.replace(/\s*\(.*\)$/, "")) ?? INDEX.get(t.replace(/\s+\d+$/, ""))
+  );
 }
 
 // True when any name or alias of the skill (or the raw term) appears in text.
 export function mentions(text: string, term: string): boolean {
   const def = findSkill(term);
   // "HTML / CSS" or "JVM bytecode (ASM)": any piece counts.
-  const pieces = term.split(/\s*\/\s*|\s*\(|\)/).map((p) => p.trim()).filter((p) => p.length > 1);
+  const pieces = term
+    .split(/\s*\/\s*|\s*\(|\)/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 1);
   // "SQL (Postgres)": the dictionary entry and the bracketed piece both count.
-  const words = def ? [def.name, ...def.aliases, ...pieces.flatMap((p) => { const d = findSkill(p); return d ? [d.name, ...d.aliases] : []; })] : pieces;
+  const words = def
+    ? [
+        def.name,
+        ...def.aliases,
+        ...pieces.flatMap((p) => {
+          const d = findSkill(p);
+          return d ? [d.name, ...d.aliases] : [];
+        }),
+      ]
+    : pieces;
   return words.some((w) => {
     // Short or everyday words ("Go", "C", "Spring", "Excel") must match case.
     const strict = w.length <= 3 || AMBIGUOUS.has(w.toLowerCase());
     const forms = strict ? [...new Set([w, w.toUpperCase()])] : [w];
-    return forms.some((f) => new RegExp(`(?<![\\w+#])${escape(f)}(?![\\w+#])`, strict ? "" : "i").test(text));
+    return forms.some((f) =>
+      new RegExp(`(?<![\\w+#])${escapeRegExp(f)}(?![\\w+#])`, strict ? "" : "i").test(text),
+    );
   });
 }
 
@@ -260,10 +307,30 @@ export function mentions(text: string, term: string): boolean {
 // multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
 // calling a model API is building with LLMs; using an AI coding tool is not, so it earns little.
 export const RELATED: Record<string, [string, number][]> = {
-  "Node.js": [["Bun", 0.8], ["Deno", 0.6]],
-  LLMs: [["OpenAI API", 1], ["Anthropic API", 1], ["LangChain", 1], ["Hugging Face", 0.8], ["Claude Code", 0.3], ["GitHub Copilot", 0.3], ["Cursor", 0.3], ["OpenAI Codex", 0.3]],
-  "Machine Learning": [["PyTorch", 1], ["TensorFlow", 1], ["scikit-learn", 1], ["Keras", 1]],
-  Deno: [["Node.js", 0.6], ["Bun", 0.6]],
+  "Node.js": [
+    ["Bun", 0.8],
+    ["Deno", 0.6],
+  ],
+  LLMs: [
+    ["OpenAI API", 1],
+    ["Anthropic API", 1],
+    ["LangChain", 1],
+    ["Hugging Face", 0.8],
+    ["Claude Code", 0.3],
+    ["GitHub Copilot", 0.3],
+    ["Cursor", 0.3],
+    ["OpenAI Codex", 0.3],
+  ],
+  "Machine Learning": [
+    ["PyTorch", 1],
+    ["TensorFlow", 1],
+    ["scikit-learn", 1],
+    ["Keras", 1],
+  ],
+  Deno: [
+    ["Node.js", 0.6],
+    ["Bun", 0.6],
+  ],
 };
 
 /**

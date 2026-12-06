@@ -8,5 +8,10 @@ export function download(data: Blob, fileName: string) {
 }
 
 export function slug(name?: string): string {
-  return (name ?? "resume").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "resume";
+  return (
+    (name ?? "resume")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "") || "resume"
+  );
 }

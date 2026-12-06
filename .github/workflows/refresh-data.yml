@@ -36,7 +36,7 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           test "$(bun -e 'console.log(JSON.parse(await Bun.file("public/data/listings.json").text()).length)')" -ge 100
-          bun test
+          bun run test
           bun run build
       - name: Commit to main and deploy
         if: steps.diff.outputs.changed == 'true'

@@ -1,22 +1,34 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Alert, Button, HINT, Textarea, cx } from "@/components/ui";
+import { Alert, Button, cx, HINT, Textarea } from "@/components/ui";
 import { textToResume } from "@/lib/parse/text";
 import type { Resume } from "@/lib/resume/types";
 
 // Paste the plain text of a resume and get a JSON Resume back, read by the same parser as PDFs.
-export function PasteImport({ onImport, open = false }: { onImport: (resume: Resume) => void; open?: boolean }) {
+export function PasteImport({
+  onImport,
+  open = false,
+}: {
+  onImport: (resume: Resume) => void;
+  open?: boolean;
+}) {
   const id = useId();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
   function run() {
     const resume = textToResume(text);
-    const found = (resume.work?.length ?? 0) + (resume.education?.length ?? 0) + (resume.projects?.length ?? 0) + (resume.skills?.length ?? 0);
+    const found =
+      (resume.work?.length ?? 0) +
+      (resume.education?.length ?? 0) +
+      (resume.projects?.length ?? 0) +
+      (resume.skills?.length ?? 0);
     // A name needs letters: a line of punctuation is not a resume.
     if (!/\p{L}{2}/u.test(resume.basics.name ?? "") && !found) {
-      setError("Nothing could be read from that text. Keep the section headings (Experience, Education, Skills) on their own lines.");
+      setError(
+        "Nothing could be read from that text. Keep the section headings (Experience, Education, Skills) on their own lines.",
+      );
       return;
     }
     setError("");
@@ -26,16 +38,31 @@ export function PasteImport({ onImport, open = false }: { onImport: (resume: Res
 
   return (
     <details open={open}>
-      <summary className="disclosure flex min-h-10 items-center sm:min-h-8">paste resume text</summary>
+      <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
+        paste resume text
+      </summary>
       <div className="mt-g2 flex flex-col gap-g2">
         <label htmlFor={id} className={cx(HINT)}>
-          Headings on their own lines, one bullet per line, dates at the end of the title line. Check the result afterwards: plain text has no layout to go on.
+          Headings on their own lines, one bullet per line, dates at the end of the title line.
+          Check the result afterwards: plain text has no layout to go on.
         </label>
         {/* Keeps its own text, so the browser's undo applies here, not the editor's. */}
-        <Textarea id={id} data-native-undo className="h-40 text-xs! leading-normal!" spellCheck={false} placeholder={"Jane Doe\njane@example.com\n\nExperience\nSoftware Engineer, Acme  2022-03 to present\n- Cut build time from 12 minutes to 4"} value={text} onChange={(e) => setText(e.target.value)} />
+        <Textarea
+          id={id}
+          data-native-undo
+          className="h-40 text-xs! leading-normal!"
+          spellCheck={false}
+          placeholder={
+            "Jane Doe\njane@example.com\n\nExperience\nSoftware Engineer, Acme  2022-03 to present\n- Cut build time from 12 minutes to 4"
+          }
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         <Alert>{error}</Alert>
         <div>
-          <Button disabled={!text.trim()} onClick={run}>import text</Button>
+          <Button disabled={!text.trim()} onClick={run}>
+            import text
+          </Button>
         </div>
       </div>
     </details>

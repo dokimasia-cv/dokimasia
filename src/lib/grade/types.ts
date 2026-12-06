@@ -62,4 +62,10 @@ export type GradeResult = {
   flags: Finding[];
 };
 
-export const BASE: Record<ScoreKey, number> = { ats: 100, professionalism: 60, personality: 40, hirability: 40, larp: 0 };
+export const BASE: Record<ScoreKey, number> = {
+  ats: 100,
+  professionalism: 60,
+  personality: 40,
+  hirability: 40,
+  larp: 0,
+};

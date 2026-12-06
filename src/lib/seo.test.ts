@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import sitemap from "@/app/sitemap";
 import { jsonLd, pageMeta, ROUTES, SITE } from "./seo";
 

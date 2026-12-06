@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { SAMPLE_RESUME } from "../sample";
 import { decodeShare, encodeShare } from "./link";
 
@@ -12,13 +12,20 @@ describe("share links", () => {
 
   test("garbage, other hashes and cut-off links are refused", async () => {
     const link = await encodeShare(SAMPLE_RESUME);
-    for (const bad of ["", "#grade", "v1.!!!", link.slice(0, link.length / 2)]) expect((await decodeShare(bad)).ok).toBe(false);
+    for (const bad of ["", "#grade", "v1.!!!", link.slice(0, link.length / 2)])
+      expect((await decodeShare(bad)).ok).toBe(false);
   });
 
   test("a small link that inflates past the cap is refused", async () => {
     // Built by hand: encodeShare trims a resume before it compresses it.
-    const json = new TextEncoder().encode(JSON.stringify({ basics: { summary: "a".repeat(2_000_000) } }));
-    const deflated = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    const json = new TextEncoder().encode(
+      JSON.stringify({ basics: { summary: "a".repeat(2_000_000) } }),
+    );
+    const deflated = new Uint8Array(
+      await new Response(
+        new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw")),
+      ).arrayBuffer(),
+    );
     const link = `v1.${Buffer.from(deflated).toString("base64url")}`;
     expect(link.length).toBeLessThan(60_000);
     expect((await decodeShare(link)).ok).toBe(false);

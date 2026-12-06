@@ -1,7 +1,18 @@
 import { sectionOrder as order } from "@dokimasia/render";
 import type { Resume, SectionKey } from "./types";
 
-const ARRAYS = ["work", "education", "skills", "projects", "volunteer", "awards", "certificates", "publications", "languages", "interests"] as const;
+const ARRAYS = [
+  "work",
+  "education",
+  "skills",
+  "projects",
+  "volunteer",
+  "awards",
+  "certificates",
+  "publications",
+  "languages",
+  "interests",
+] as const;
 
 export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
 
@@ -18,7 +29,7 @@ export function parseResumeJson(text: string): ParseResult {
   }
   const obj = data as Record<string, unknown>;
   if (!obj.basics || typeof obj.basics !== "object" || Array.isArray(obj.basics)) {
-    return { ok: false, error: "Missing \"basics\" object. Is this a JSON Resume file?" };
+    return { ok: false, error: 'Missing "basics" object. Is this a JSON Resume file?' };
   }
   for (const key of ARRAYS) {
     if (key in obj && !Array.isArray(obj[key])) {

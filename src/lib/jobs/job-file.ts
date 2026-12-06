@@ -9,36 +9,67 @@ export const MAX_JOB_BYTES = 200_000;
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 20_000) : "");
 const strs = (v: unknown) => (Array.isArray(v) ? v.slice(0, 200).map(str).filter(Boolean) : []);
-const LEVEL: [RegExp, Seniority][] = [[/intern/i, "intern"], [/junior|entry|graduate/i, "junior"], [/mid/i, "mid"], [/staff|principal/i, "staff"], [/senior|lead/i, "senior"]];
+const LEVEL: [RegExp, Seniority][] = [
+  [/intern/i, "intern"],
+  [/junior|entry|graduate/i, "junior"],
+  [/mid/i, "mid"],
+  [/staff|principal/i, "staff"],
+  [/senior|lead/i, "senior"],
+];
 
 /** Parses the text of a job file. Throws a message fit to show when it is not one. */
 export function parseJobFile(text: string): JobTarget {
-  if (text.length > MAX_JOB_BYTES) throw new Error("That file is too large to be a job description.");
+  if (text.length > MAX_JOB_BYTES)
+    throw new Error("That file is too large to be a job description.");
   let d: unknown;
   try {
     d = JSON.parse(text);
   } catch {
     throw new Error("That file is not valid JSON.");
   }
-  if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("That file is not a JSON Resume job.");
+  if (!d || typeof d !== "object" || Array.isArray(d))
+    throw new Error("That file is not a JSON Resume job.");
   const j = d as Record<string, unknown>;
   const title = str(j.title);
   if (!title) throw new Error("That job file has no title.");
 
   const skills = Array.isArray(j.skills) ? j.skills : [];
-  const named = skills.flatMap((s) => (s && typeof s === "object" ? [str((s as Record<string, unknown>).name), ...strs((s as Record<string, unknown>).keywords)] : []));
-  const fromSkills = [...new Set(named.map((n) => findSkill(n)?.name).filter((n): n is string => !!n))];
-  const text2 = [str(j.description), "Requirements:", ...strs(j.qualifications), "Responsibilities:", ...strs(j.responsibilities)].join("\n");
+  const named = skills.flatMap((s) =>
+    s && typeof s === "object"
+      ? [str((s as Record<string, unknown>).name), ...strs((s as Record<string, unknown>).keywords)]
+      : [],
+  );
+  const fromSkills = [
+    ...new Set(named.map((n) => findSkill(n)?.name).filter((n): n is string => !!n)),
+  ];
+  const text2 = [
+    str(j.description),
+    "Requirements:",
+    ...strs(j.qualifications),
+    "Responsibilities:",
+    ...strs(j.responsibilities),
+  ].join("\n");
   const req = extractRequirements(title, text2);
   req.required = [...new Set([...fromSkills, ...req.required])];
   req.preferred = req.preferred.filter((p) => !req.required.includes(p));
   const level = LEVEL.find(([re]) => re.test(str(j.experience)))?.[1];
   if (level) req.seniority = level;
 
-  const loc = j.location && typeof j.location === "object" ? (j.location as Record<string, unknown>) : {};
+  const loc =
+    j.location && typeof j.location === "object" ? (j.location as Record<string, unknown>) : {};
   // city/region/countryCode when given; else the free-text address, which toJobFile writes.
-  const location = [str(loc.city), str(loc.region), str(loc.countryCode)].filter(Boolean).join(", ") || str(loc.address) || undefined;
-  return { title, company: str(j.company) || undefined, url: safeHref(str(j.url), ["https:"]), location, remote: str(j.remote) === "Full" ? true : undefined, req };
+  const location =
+    [str(loc.city), str(loc.region), str(loc.countryCode)].filter(Boolean).join(", ") ||
+    str(loc.address) ||
+    undefined;
+  return {
+    title,
+    company: str(j.company) || undefined,
+    url: safeHref(str(j.url), ["https:"]),
+    location,
+    remote: str(j.remote) === "Full" ? true : undefined,
+    req,
+  };
 }
 
 /** A JobTarget as a job-schema file. Only fields we know; requirements become skills. */
@@ -54,7 +85,14 @@ export function toJobFile(t: JobTarget): object {
       ...(t.req.required.length ? [{ name: "Required", keywords: t.req.required }] : []),
       ...(t.req.preferred.length ? [{ name: "Nice to have", keywords: t.req.preferred }] : []),
     ],
-    qualifications: [t.req.years && `${t.req.years}+ years of experience`, t.req.degree && `Degree ${t.req.degree}`, ...(t.req.certs?.required ?? []).map((id) => CERT.get(id)?.name), ...(t.req.certs?.preferred ?? []).map((id) => CERT.get(id) && `${CERT.get(id)!.name} preferred`)].filter(Boolean),
+    qualifications: [
+      t.req.years && `${t.req.years}+ years of experience`,
+      t.req.degree && `Degree ${t.req.degree}`,
+      ...(t.req.certs?.required ?? []).map((id) => CERT.get(id)?.name),
+      ...(t.req.certs?.preferred ?? []).map(
+        (id) => CERT.get(id) && `${CERT.get(id)!.name} preferred`,
+      ),
+    ].filter(Boolean),
     meta: { generator: "dokimasia" },
   };
 }

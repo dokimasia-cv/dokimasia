@@ -49,5 +49,9 @@ export function yearOf(iso?: string): number | undefined {
 // The text around a date range, for one-line entries ("Acme- Engineer 01/2022-06/2022 (note)").
 export function withoutDates(s: string): string {
   const r = s.match(RANGE) ?? s.match(BARE);
-  return r ? (s.slice(0, r.index) + " " + s.slice((r.index ?? 0) + r[0].length)).replace(/\s+/g, " ").trim() : s;
+  return r
+    ? (s.slice(0, r.index) + " " + s.slice((r.index ?? 0) + r[0].length))
+        .replace(/\s+/g, " ")
+        .trim()
+    : s;
 }

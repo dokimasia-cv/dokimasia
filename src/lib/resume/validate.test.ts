@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { parseResumeJson } from "./validate";
 
 test("rejects invalid JSON", () => {
@@ -16,5 +16,8 @@ test("rejects non-array sections", () => {
 });
 
 test("accepts a minimal resume", () => {
-  expect(parseResumeJson('{"basics":{"name":"A"}}')).toEqual({ ok: true, resume: { basics: { name: "A" } } });
+  expect(parseResumeJson('{"basics":{"name":"A"}}')).toEqual({
+    ok: true,
+    resume: { basics: { name: "A" } },
+  });
 });

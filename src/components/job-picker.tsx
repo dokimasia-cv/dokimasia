@@ -2,19 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { CERT } from "@/lib/certs";
-import { findCompany, type Company } from "@/lib/jobs/company";
-import { bestFits } from "@/lib/jobs/best-fits";
-import { extractRequirements } from "@/lib/jobs/extract";
-import { experienceYears, matchScore, skillCredit } from "@/lib/jobs/match";
 import { buildContext } from "@/lib/grade/context";
-import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
 import type { GradeOptions } from "@/lib/grade/types";
+import { bestFits } from "@/lib/jobs/best-fits";
+import { type Company, findCompany } from "@/lib/jobs/company";
+import { extractRequirements } from "@/lib/jobs/extract";
 import { MAX_JOB_BYTES, parseJobFile, toJobFile } from "@/lib/jobs/job-file";
+import { experienceYears, matchScore, skillCredit } from "@/lib/jobs/match";
 import type { JobListing, JobTarget } from "@/lib/jobs/types";
-import { download } from "@/lib/render/download";
 import { safeHref } from "@/lib/portfolio/url";
+import { download } from "@/lib/render/download";
 import type { Resume } from "@/lib/resume/types";
-import { Badge, Button, Empty, ERROR, Field, FileButton, HINT, Input, LINK, Loading, Textarea, cx } from "./ui";
+import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
+import {
+  Badge,
+  Button,
+  cx,
+  Empty,
+  ERROR,
+  Field,
+  FileButton,
+  HINT,
+  Input,
+  LINK,
+  Loading,
+  Textarea,
+} from "./ui";
 
 type Target = NonNullable<NonNullable<Resume["meta"]>["dokimasia"]>["job"];
 
@@ -27,13 +40,18 @@ const MODES = [
 
 let cached: Promise<JobListing[]> | null = null;
 function loadListings(): Promise<JobListing[]> {
-  cached ??= fetch(`${BASE_PATH}/data/listings.json`).then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : []));
+  cached ??= fetch(`${BASE_PATH}/data/listings.json`)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((l) => (Array.isArray(l) ? l : []));
   return cached;
 }
 
 let companiesCached: Promise<Company[]> | null = null;
 function loadCompanies(): Promise<Company[]> {
-  companiesCached ??= fetch(`${BASE_PATH}/data/companies.json`).then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : [])).catch(() => []);
+  companiesCached ??= fetch(`${BASE_PATH}/data/companies.json`)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((l) => (Array.isArray(l) ? l : []))
+    .catch(() => []);
   return companiesCached;
 }
 
@@ -41,23 +59,42 @@ function loadCompanies(): Promise<Company[]> {
 function withCompany(job: JobTarget, companies: Company[]): JobTarget {
   const c = findCompany(companies, job.company);
   if (!c) return job;
-  return { ...job, stack: c.technologies.slice(0, 10).map((t) => t.name), employees: c.employees, employeesAsOf: c.employeesAsOf };
+  return {
+    ...job,
+    stack: c.technologies.slice(0, 10).map((t) => t.name),
+    employees: c.employees,
+    employeesAsOf: c.employeesAsOf,
+  };
 }
 
-function CompanyCard({ company, state }: { company: Company; state: (skill: string) => SkillState }) {
+function CompanyCard({
+  company,
+  state,
+}: {
+  company: Company;
+  state: (skill: string) => SkillState;
+}) {
   const facts = [
     company.industry,
-    company.employees && `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
+    company.employees &&
+      `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
     company.headquarters?.city && `based in ${company.headquarters.city}`,
     company.founded && `founded ${company.founded}`,
     company.stage === "public" && "S&P 500",
   ].filter(Boolean);
   return (
-    <div className="border-t border-line pt-g4">
-      <p className="text-xs text-muted">company</p>
+    <div className="border-line border-t pt-g4">
+      <p className="text-muted text-xs">company</p>
       <p className="mt-g1">
         {safeHref(company.url) ? (
-          <a className={LINK} href={safeHref(company.url)} target="_blank" rel="noopener noreferrer">{company.name} ↗</a>
+          <a
+            className={LINK}
+            href={safeHref(company.url)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {company.name} ↗
+          </a>
         ) : (
           company.name
         )}
@@ -65,19 +102,41 @@ function CompanyCard({ company, state }: { company: Company; state: (skill: stri
       {facts.length > 0 && <p className="mt-g1 text-muted">{facts.join(" · ")}</p>}
       {company.technologies.length > 0 ? (
         <>
-          <p className="mt-g4 text-xs text-muted">what they build with, from their {company.meta.stackPosts} engineering job posts</p>
+          <p className="mt-g4 text-muted text-xs">
+            what they build with, from their {company.meta.stackPosts} engineering job posts
+          </p>
           <table className="mt-g2 w-full text-sm">
             <tbody>
               {company.technologies.slice(0, 10).map((t) => {
                 const s = state(t.name);
                 return (
-                  <tr key={t.name} className="border-b border-line last:border-b-0">
+                  <tr key={t.name} className="border-line border-b last:border-b-0">
                     <td className="py-g1 pr-g3">{t.name}</td>
                     <td className="w-full py-g1 pr-g3" aria-hidden="true">
-                      <span className="block h-1.5 bg-line"><span className="block h-full bg-muted" style={{ width: `${(t.posts / (company.meta.stackPosts || t.posts)) * 100}%` }} /></span>
+                      <span className="block h-1.5 bg-line">
+                        <span
+                          className="block h-full bg-muted"
+                          style={{
+                            width: `${(t.posts / (company.meta.stackPosts || t.posts)) * 100}%`,
+                          }}
+                        />
+                      </span>
                     </td>
-                    <td className="whitespace-nowrap py-g1 pr-g3 text-xs tabular-nums text-muted">in {t.posts} of {company.meta.stackPosts} posts</td>
-                    <td className={cx("whitespace-nowrap py-g1 text-xs", s === "have" ? "text-good" : s === "partly" ? "text-warn" : "text-muted")}>{s === "have" ? "in your experience" : s === "partly" ? "only in skills list" : "not on your resume"}</td>
+                    <td className="whitespace-nowrap py-g1 pr-g3 text-muted text-xs tabular-nums">
+                      in {t.posts} of {company.meta.stackPosts} posts
+                    </td>
+                    <td
+                      className={cx(
+                        "whitespace-nowrap py-g1 text-xs",
+                        s === "have" ? "text-good" : s === "partly" ? "text-warn" : "text-muted",
+                      )}
+                    >
+                      {s === "have"
+                        ? "in your experience"
+                        : s === "partly"
+                          ? "only in skills list"
+                          : "not on your resume"}
+                    </td>
                   </tr>
                 );
               })}
@@ -88,7 +147,17 @@ function CompanyCard({ company, state }: { company: Company; state: (skill: stri
         <p className={cx(HINT, "mt-g3")}>No public job board to read a stack from.</p>
       )}
       <p className={cx(HINT, "mt-g3")}>
-        From <a className={LINK} href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> and the company&apos;s job posts, fetched {company.meta.fetchedAt}. Figures can be out of date.
+        From{" "}
+        <a
+          className={LINK}
+          href="https://www.wikidata.org"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Wikidata
+        </a>{" "}
+        and the company&apos;s job posts, fetched {company.meta.fetchedAt}. Figures can be out of
+        date.
       </p>
     </div>
   );
@@ -129,7 +198,8 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
     if (!file) return;
     setFileError("");
     try {
-      if (file.size > MAX_JOB_BYTES) throw new Error("That file is too large to be a job description.");
+      if (file.size > MAX_JOB_BYTES)
+        throw new Error("That file is too large to be a job description.");
       choose(parseJobFile(await file.text()));
     } catch (e) {
       setFileError(e instanceof Error ? e.message : "Could not read that file.");
@@ -148,62 +218,104 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
   const viaOf = (k: string) => credit(k).via;
 
   const q = query.trim().toLowerCase();
-  const shown = q ? listings.filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q)).slice(0, 60) : [];
+  const shown = q
+    ? listings
+        .filter((l) => `${l.company} ${l.title} ${l.location ?? ""}`.toLowerCase().includes(q))
+        .slice(0, 60)
+    : [];
   // Ranked only when no search is typed and no job is set: the list a person sees first.
   const fits = !q && !value && listings.length ? bestFits(resume, opts, listings) : [];
-  const pick = (l: JobListing) => choose({ id: l.id, title: l.title, company: l.company, url: l.url, location: l.location, remote: l.remote, req: l.req });
+  const pick = (l: JobListing) =>
+    choose({
+      id: l.id,
+      title: l.title,
+      company: l.company,
+      url: l.url,
+      location: l.location,
+      remote: l.remote,
+      req: l.req,
+    });
 
   if (value) {
     return (
       <div className="space-y-g4">
         <div>
-          <p className="text-base font-semibold">{value.title}</p>
+          <p className="font-semibold text-base">{value.title}</p>
           <p className="text-muted">
             {value.company ?? "pasted description"}
             {safeHref(value.url) && (
               <>
                 {" · "}
-                <a className={LINK} href={safeHref(value.url)} target="_blank" rel="noopener noreferrer">listing ↗</a>
+                <a
+                  className={LINK}
+                  href={safeHref(value.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  listing ↗
+                </a>
               </>
             )}
           </p>
         </div>
         {fit && fit.findings.some((f) => f.max) && (
-          <div className="border-t border-line pt-g4">
+          <div className="border-line border-t pt-g4">
             <FitBreakdown score={fit.score} findings={fit.findings} />
           </div>
         )}
-        <dl className="space-y-g3 border-t border-line pt-g4">
+        <dl className="space-y-g3 border-line border-t pt-g4">
           <div>
-            <dt className="text-xs text-muted">required</dt>
+            <dt className="text-muted text-xs">required</dt>
             <dd className="mt-g2 flex flex-wrap gap-g2">
-              {value.req.required.length ? value.req.required.map((k) => <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />) : <span className="text-muted">none named</span>}
+              {value.req.required.length ? (
+                value.req.required.map((k) => (
+                  <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
+                ))
+              ) : (
+                <span className="text-muted">none named</span>
+              )}
             </dd>
           </div>
           {value.req.certs && (
             <div>
-              <dt className="text-xs text-muted">certifications</dt>
+              <dt className="text-muted text-xs">certifications</dt>
               <dd className="mt-g1 flex flex-wrap gap-g2">
-                {value.req.certs.required.map((id) => <Badge key={id} className="text-fg">{CERT.get(id)?.name ?? id}</Badge>)}
-                {value.req.certs.preferred.map((id) => <Badge key={id}>{CERT.get(id)?.name ?? id} (nice to have)</Badge>)}
+                {value.req.certs.required.map((id) => (
+                  <Badge key={id} className="text-fg">
+                    {CERT.get(id)?.name ?? id}
+                  </Badge>
+                ))}
+                {value.req.certs.preferred.map((id) => (
+                  <Badge key={id}>{CERT.get(id)?.name ?? id} (nice to have)</Badge>
+                ))}
               </dd>
             </div>
           )}
           {value.req.preferred.length > 0 && (
             <div>
-              <dt className="text-xs text-muted">nice to have</dt>
+              <dt className="text-muted text-xs">nice to have</dt>
               <dd className="mt-g2 flex flex-wrap gap-g2">
-                {value.req.preferred.map((k) => <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />)}
+                {value.req.preferred.map((k) => (
+                  <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
+                ))}
               </dd>
             </div>
           )}
           {(value.req.years || value.req.seniority) && (
             <div>
-              <dt className="text-xs text-muted">level</dt>
+              <dt className="text-muted text-xs">level</dt>
               <dd className="mt-g1">
-                {[value.req.years && `${value.req.years}+ years asked`, value.req.seniority].filter(Boolean).join(" · ")}
-                <span className={cx("block text-xs", value.req.years && mine < value.req.years ? "text-bad" : "text-muted")}>
-                  your resume shows about {mine} {mine === 1 ? "year" : "years"}, counted from your first dated job
+                {[value.req.years && `${value.req.years}+ years asked`, value.req.seniority]
+                  .filter(Boolean)
+                  .join(" · ")}
+                <span
+                  className={cx(
+                    "block text-xs",
+                    value.req.years && mine < value.req.years ? "text-bad" : "text-muted",
+                  )}
+                >
+                  your resume shows about {mine} {mine === 1 ? "year" : "years"}, counted from your
+                  first dated job
                 </span>
               </dd>
             </div>
@@ -213,7 +325,14 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
         <p className={HINT}>The match score and its findings are on the grade tab.</p>
         <div className="flex flex-wrap gap-g2">
           <Button onClick={() => onChange(undefined)}>clear job</Button>
-          <Button onClick={() => download(new Blob([JSON.stringify(toJobFile(value), null, 2)], { type: "application/json" }), `${value.title.replace(/[^\w-]+/g, "-").toLowerCase()}.job.json`)}>
+          <Button
+            onClick={() =>
+              download(
+                new Blob([JSON.stringify(toJobFile(value), null, 2)], { type: "application/json" }),
+                `${value.title.replace(/[^\w-]+/g, "-").toLowerCase()}.job.json`,
+              )
+            }
+          >
             download job file
           </Button>
         </div>
@@ -223,14 +342,22 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
 
   return (
     <div className="space-y-g4">
-      <p className={HINT}>Pick one of your best fits, or search for a specific job to tailor toward. It adds a match score to the grade tab.</p>
+      <p className={HINT}>
+        Pick one of your best fits, or search for a specific job to tailor toward. It adds a match
+        score to the grade tab.
+      </p>
       <div role="group" aria-label="How to choose a job" className="flex flex-wrap gap-g2">
         {MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             aria-pressed={mode === m.id}
-            className={cx("min-h-10 cursor-pointer border px-g3 sm:min-h-8", mode === m.id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}
+            className={cx(
+              "min-h-10 cursor-pointer border px-g3 sm:min-h-8",
+              mode === m.id
+                ? "border-fg bg-fg text-bg"
+                : "border-line text-muted hover:border-fg hover:text-fg",
+            )}
             onClick={() => setMode(m.id)}
           >
             {m.label}
@@ -239,24 +366,49 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
       </div>
       {mode === "pick" ? (
         <>
-          <Field label={status === "ready" ? `search ${listings.length} listings` : "search listings"}>
-            <Input type="search" placeholder="or search: company, title or location" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <Field
+            label={status === "ready" ? `search ${listings.length} listings` : "search listings"}
+          >
+            <Input
+              type="search"
+              placeholder="or search: company, title or location"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </Field>
           {status === "loading" && <Loading>loading listings</Loading>}
-          {status === "failed" && <Empty>Could not load the listings. Paste a job description instead.</Empty>}
-          {status === "ready" && q && shown.length === 0 && <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>}
+          {status === "failed" && (
+            <Empty>Could not load the listings. Paste a job description instead.</Empty>
+          )}
+          {status === "ready" && q && shown.length === 0 && (
+            <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>
+          )}
           {fits.length > 0 && (
             <div>
-              <p className="text-xs text-muted">best fits for this resume, out of {listings.length}</p>
+              <p className="text-muted text-xs">
+                best fits for this resume, out of {listings.length}
+              </p>
               <ul className="mt-g2 divide-y divide-line border border-line">
                 {fits.map(({ listing: l, score, gaps }) => (
                   <li key={l.id}>
-                    <button type="button" className="grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] gap-x-g3 px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => pick(l)}>
+                    <button
+                      type="button"
+                      className="grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] gap-x-g3 px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+                      onClick={() => pick(l)}
+                    >
                       <span className="text-right tabular-nums">{score}</span>
                       <span className="min-w-0">
                         <span className="block">{l.title}</span>
-                        <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}{l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}</span>
-                        {gaps.length > 0 && <span className="mt-g1 block text-xs">{gaps.join(" · ")}</span>}
+                        <span className="block text-muted text-xs">
+                          {l.company}
+                          {l.location ? ` · ${l.location}` : ""}
+                          {l.req.years
+                            ? ` · ${l.req.years}+ years asked, you have about ${mine}`
+                            : ""}
+                        </span>
+                        {gaps.length > 0 && (
+                          <span className="mt-g1 block text-xs">{gaps.join(" · ")}</span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -274,21 +426,44 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
                     onClick={() => pick(l)}
                   >
                     <span className="block">{l.title}</span>
-                    <span className="block text-xs text-muted">{l.company}{l.location ? ` · ${l.location}` : ""}{l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}</span>
+                    <span className="block text-muted text-xs">
+                      {l.company}
+                      {l.location ? ` · ${l.location}` : ""}
+                      {l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}
+                    </span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {listings[0]?.fetchedAt && <p className={HINT}>Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.</p>}
+          {listings[0]?.fetchedAt && (
+            <p className={HINT}>
+              Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.
+            </p>
+          )}
         </>
       ) : mode === "file" ? (
         <>
           <p className={HINT}>
-            A job in the <a className={LINK} href="https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/job-schema.json" target="_blank" rel="noopener noreferrer">JSON Resume job schema</a>. It is read in this browser.
+            A job in the{" "}
+            <a
+              className={LINK}
+              href="https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/job-schema.json"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              JSON Resume job schema
+            </a>
+            . It is read in this browser.
           </p>
-          <FileButton accept=".json,application/json" onFile={onJobFile}>choose a job file</FileButton>
-          {fileError && <p role="alert" className={ERROR}>{fileError}</p>}
+          <FileButton accept=".json,application/json" onFile={onJobFile}>
+            choose a job file
+          </FileButton>
+          {fileError && (
+            <p role="alert" className={ERROR}>
+              {fileError}
+            </p>
+          )}
         </>
       ) : (
         <>
@@ -299,12 +474,23 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
             <Input value={pasteTitle} onChange={(e) => setPasteTitle(e.target.value)} />
           </Field>
           <Field label="job description">
-            <Textarea rows={10} placeholder="paste the full job description" value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+            <Textarea
+              rows={10}
+              placeholder="paste the full job description"
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+            />
           </Field>
           <Button
             variant="primary"
             disabled={!pasteText.trim()}
-            onClick={() => choose({ title: pasteTitle || "Pasted job", company: pasteCompany.trim() || undefined, req: extractRequirements(pasteTitle, pasteText) })}
+            onClick={() =>
+              choose({
+                title: pasteTitle || "Pasted job",
+                company: pasteCompany.trim() || undefined,
+                req: extractRequirements(pasteTitle, pasteText),
+              })
+            }
           >
             use this job
           </Button>

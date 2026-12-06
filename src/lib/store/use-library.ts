@@ -5,8 +5,8 @@ import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
 import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
 import { cleanResume } from "./guard";
-import { contentKey } from "./original";
 import { registerOffline } from "./offline";
+import { contentKey } from "./original";
 
 const CURRENT = "dokimasia:current";
 
@@ -95,7 +95,13 @@ export function useLibrary() {
   );
 
   const create = useCallback(
-    (resume: Resume, name: string, layout?: LayoutFacts, sourceFileName?: string, original?: Blob) => {
+    (
+      resume: Resume,
+      name: string,
+      layout?: LayoutFacts,
+      sourceFileName?: string,
+      original?: Blob,
+    ) => {
       const clean = cleanResume(resume);
       const record: SavedResume = {
         id: crypto.randomUUID(),
@@ -117,7 +123,12 @@ export function useLibrary() {
     (patch: Partial<Omit<SavedResume, "id">>) => {
       if (!current) return;
       // Resumes also arrive here from the JSON box, so the shape is checked again.
-      save({ ...current, ...patch, ...(patch.resume ? { resume: cleanResume(patch.resume) } : {}), updatedAt: Date.now() });
+      save({
+        ...current,
+        ...patch,
+        ...(patch.resume ? { resume: cleanResume(patch.resume) } : {}),
+        updatedAt: Date.now(),
+      });
     },
     [current, save],
   );

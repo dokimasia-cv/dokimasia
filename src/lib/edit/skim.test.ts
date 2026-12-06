@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { skim } from "./skim";
 
 test("keeps the two latest roles and names what is missing", () => {

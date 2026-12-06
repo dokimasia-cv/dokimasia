@@ -4,26 +4,34 @@ import { LetterPdf } from "@dokimasia/render";
 import { pdf } from "@react-pdf/renderer";
 import { useState } from "react";
 import { buildContext } from "@/lib/grade/context";
-import type { SpellCheck } from "@/lib/grade/types";
+import { covers } from "@/lib/grade/skills";
 import { wordCount } from "@/lib/grade/text";
+import type { SpellCheck } from "@/lib/grade/types";
 import { skillCredit } from "@/lib/jobs/match";
 import type { JobTarget } from "@/lib/jobs/types";
 import { draftLetter, greeting } from "@/lib/letter/draft";
 import { gradeLetter } from "@/lib/letter/grade";
-import { covers } from "@/lib/grade/skills";
 import { download, slug } from "@/lib/render/download";
 import type { Resume } from "@/lib/resume/types";
 import { FindingList } from "./findings";
 import { SkillChip } from "./job-fit";
 import { Panel } from "./panel";
 import { rate } from "./scores";
-import { Alert, Button, Field, HINT, Input, Textarea, cx, toneClass, useToast } from "./ui";
+import { Alert, Button, cx, Field, HINT, Input, Textarea, toneClass, useToast } from "./ui";
 
 export type LetterDraft = { text: string; manager?: string };
 
-const today = () => new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const today = () =>
+  new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
+export function Letter({
+  resume,
+  job,
+  letter,
+  onChange,
+  spell,
+  onPickJob,
+}: {
   resume: Resume;
   job?: JobTarget;
   letter?: LetterDraft;
@@ -39,8 +47,13 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
   if (!job)
     return (
       <Panel title="cover letter" className="max-w-3xl">
-        <p className="max-w-prose">A cover letter is written for one job. Pick the job first, and the draft and the checks will use what it asks for.</p>
-        <Button className="mt-g4" variant="primary" onClick={onPickJob}>pick a job</Button>
+        <p className="max-w-prose">
+          A cover letter is written for one job. Pick the job first, and the draft and the checks
+          will use what it asks for.
+        </p>
+        <Button className="mt-g4" variant="primary" onClick={onPickJob}>
+          pick a job
+        </Button>
       </Panel>
     );
 
@@ -54,7 +67,10 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
   // A new name swaps the greeting line when it is still the one we wrote.
   const setManager = (next: string) => {
     const first = text.split("\n")[0];
-    const fresh = first === greeting(job, manager) ? [greeting(job, next), ...text.split("\n").slice(1)].join("\n") : text;
+    const fresh =
+      first === greeting(job, manager)
+        ? [greeting(job, next), ...text.split("\n").slice(1)].join("\n")
+        : text;
     onChange({ text: fresh, manager: next });
   };
 
@@ -69,7 +85,10 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
     setBusy(true);
     setError("");
     try {
-      download(await pdf(<LetterPdf resume={resume} body={text} date={today()} />).toBlob(), `${file}.pdf`);
+      download(
+        await pdf(<LetterPdf resume={resume} body={text} date={today()} />).toBlob(),
+        `${file}.pdf`,
+      );
       toast(`saved ${file}.pdf`);
     } catch (e) {
       setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
@@ -86,22 +105,44 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
   return (
     <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <Panel title="cover letter">
-        <p className="mb-g4 text-sm text-muted">for <span className="text-fg">{job.title}</span>{job.company && <> at <span className="text-fg">{job.company}</span></>}</p>
+        <p className="mb-g4 text-muted text-sm">
+          for <span className="text-fg">{job.title}</span>
+          {job.company && (
+            <>
+              {" "}
+              at <span className="text-fg">{job.company}</span>
+            </>
+          )}
+        </p>
         <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
           <Field label="hiring manager (optional)" className="flex-1 basis-48">
-            <Input value={manager} placeholder="Jane Doe" onChange={(e) => setManager(e.target.value)} />
+            <Input
+              value={manager}
+              placeholder="Jane Doe"
+              onChange={(e) => setManager(e.target.value)}
+            />
           </Field>
           {text.trim() && !confirm ? (
             <Button onClick={() => setConfirm(true)}>redraft</Button>
           ) : !text.trim() ? (
-            <Button variant="primary" onClick={draft}>draft from resume</Button>
+            <Button variant="primary" onClick={draft}>
+              draft from resume
+            </Button>
           ) : null}
         </div>
         {confirm && (
-          <div role="alertdialog" aria-label="Confirm redraft" className="animate-enter mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-warn px-g3 py-g2">
-            <p className="min-w-0 flex-1 basis-56 text-sm">Replace what you wrote with a new draft?</p>
+          <div
+            role="alertdialog"
+            aria-label="Confirm redraft"
+            className="mt-g3 flex animate-enter flex-wrap items-center gap-x-g4 gap-y-g2 border border-warn px-g3 py-g2"
+          >
+            <p className="min-w-0 flex-1 basis-56 text-sm">
+              Replace what you wrote with a new draft?
+            </p>
             <div className="flex gap-g2">
-              <Button autoFocus onClick={draft}>replace</Button>
+              <Button autoFocus onClick={draft}>
+                replace
+              </Button>
               <Button onClick={() => setConfirm(false)}>cancel</Button>
             </div>
           </div>
@@ -114,30 +155,53 @@ export function Letter({ resume, job, letter, onChange, spell, onPickJob }: {
           onChange={(e) => set({ text: e.target.value })}
         />
         <div className="mt-g3 flex flex-wrap items-center gap-g2">
-          <Button variant="primary" busy={busy} disabled={!text.trim()} onClick={() => void savePdf()}>download pdf</Button>
-          <Button disabled={!text.trim()} onClick={copy}>copy text</Button>
-          <span className="ml-auto text-xs tabular-nums text-muted">{words} words</span>
+          <Button
+            variant="primary"
+            busy={busy}
+            disabled={!text.trim()}
+            onClick={() => void savePdf()}
+          >
+            download pdf
+          </Button>
+          <Button disabled={!text.trim()} onClick={copy}>
+            copy text
+          </Button>
+          <span className="ml-auto text-muted text-xs tabular-nums">{words} words</span>
         </div>
-        <p className={cx(HINT, "mt-g3")}>The draft only uses what is on your resume. Lines in [brackets] are for you to write. Saved with this resume, in this browser.</p>
+        <p className={cx(HINT, "mt-g3")}>
+          The draft only uses what is on your resume. Lines in [brackets] are for you to write.
+          Saved with this resume, in this browser.
+        </p>
         <Alert className="mt-g3">{error}</Alert>
       </Panel>
 
       <Panel title="checks" className="lg:sticky lg:top-g7">
         {text.trim() ? (
           <p className="flex items-baseline gap-g2">
-            <span className={cx("text-2xl font-semibold tabular-nums", toneClass(tone))}>{score.score}</span>
-            <span className="text-xs text-muted">{word}</span>
+            <span className={cx("font-semibold text-2xl tabular-nums", toneClass(tone))}>
+              {score.score}
+            </span>
+            <span className="text-muted text-xs">{word}</span>
           </p>
         ) : (
           <p className="text-muted">Nothing to check yet.</p>
         )}
         {shown.length > 0 && (
           <div className="mt-g4">
-            <p className="text-xs text-muted">skills they ask for that your resume shows: ✓ once the letter names them</p>
+            <p className="text-muted text-xs">
+              skills they ask for that your resume shows: ✓ once the letter names them
+            </p>
             <div className="mt-g2 flex flex-wrap gap-g1">
               {shown.map((s) => {
                 const c = covers(text, s);
-                return <SkillChip key={s} name={s} state={c.hit ? (c.via ? "partly" : "have") : "missing"} via={c.via} />;
+                return (
+                  <SkillChip
+                    key={s}
+                    name={s}
+                    state={c.hit ? (c.via ? "partly" : "have") : "missing"}
+                    via={c.via}
+                  />
+                );
               })}
             </div>
           </div>

@@ -1,7 +1,7 @@
+import { ResumePdf } from "@dokimasia/render";
 import { pdf } from "@react-pdf/renderer";
 import { layoutFacts } from "@/lib/grade/layout";
 import type { LayoutFacts } from "@/lib/grade/types";
-import { ResumePdf } from "@dokimasia/render";
 import type { Resume } from "@/lib/resume/types";
 import { extractPdf } from "./extract";
 

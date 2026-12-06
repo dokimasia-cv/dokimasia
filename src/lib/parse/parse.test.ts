@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import { parseDateRange } from "./dates";
 import { toLines } from "./lines";
@@ -15,13 +15,25 @@ function doc(items: PdfItem[]): PdfDoc {
 
 describe("parseDateRange", () => {
   test("month name to present", () => {
-    expect(parseDateRange("May 2025 – present")).toEqual({ start: "2025-05", end: undefined, current: true });
+    expect(parseDateRange("May 2025 – present")).toEqual({
+      start: "2025-05",
+      end: undefined,
+      current: true,
+    });
   });
   test("ISO months with trailing duration", () => {
-    expect(parseDateRange("2021-03 - 2023-03 · 2 yrs")).toEqual({ start: "2021-03", end: "2023-03", current: false });
+    expect(parseDateRange("2021-03 - 2023-03 · 2 yrs")).toEqual({
+      start: "2021-03",
+      end: "2023-03",
+      current: false,
+    });
   });
   test("years with trailing note", () => {
-    expect(parseDateRange("2024 - 2027 · Expected")).toEqual({ start: "2024", end: "2027", current: false });
+    expect(parseDateRange("2024 - 2027 · Expected")).toEqual({
+      start: "2024",
+      end: "2027",
+      current: false,
+    });
   });
   test("capitalised Present", () => {
     expect(parseDateRange("Oct 2026 - Present")?.current).toBe(true);
@@ -36,7 +48,9 @@ describe("toLines", () => {
     expect(toLines(doc([item("S K I L L S", 30, 100, 10, true)]))[0].text).toBe("SKILLS");
   });
   test("splits a far-right date into its own cell", () => {
-    const [line] = toLines(doc([item("Engineer | Acme", 30, 100, 10, true), item("2020 - 2022", 480, 101)]));
+    const [line] = toLines(
+      doc([item("Engineer | Acme", 30, 100, 10, true), item("2020 - 2022", 480, 101)]),
+    );
     expect(line.cells.map((c) => c.text)).toEqual(["Engineer | Acme", "2020 - 2022"]);
   });
 });
@@ -92,7 +106,12 @@ describe("template layouts", () => {
         item("• Built a REST API with Flask for 200 users", 40, 166, 10),
       ]),
     );
-    expect(r.work?.[0]).toMatchObject({ position: "Research Assistant", name: "Texas A&M University", location: "College Station, TX", startDate: "2020-06" });
+    expect(r.work?.[0]).toMatchObject({
+      position: "Research Assistant",
+      name: "Texas A&M University",
+      location: "College Station, TX",
+      startDate: "2020-06",
+    });
   });
 
   test("Jake style education: school and location, then degree and dates", () => {
@@ -106,7 +125,13 @@ describe("template layouts", () => {
         item("Aug. 2018 - May 2021", 470, 152, 10),
       ]),
     );
-    expect(r.education?.[0]).toMatchObject({ institution: "Southwestern University", studyType: "Bachelor of Arts", area: "Computer Science", startDate: "2018-08", endDate: "2021-05" });
+    expect(r.education?.[0]).toMatchObject({
+      institution: "Southwestern University",
+      studyType: "Bachelor of Arts",
+      area: "Computer Science",
+      startDate: "2018-08",
+      endDate: "2021-05",
+    });
   });
 
   test("RenderCV style: 'Company, Role' header and dates beside the first bullet", () => {
@@ -120,7 +145,12 @@ describe("template layouts", () => {
         item("June 2023 – present", 470, 152, 10),
       ]),
     );
-    expect(r.work?.[0]).toMatchObject({ position: "Co-Founder & CTO", name: "Nexus AI", startDate: "2023-06", highlights: ["Raised $18M Series A led by Sequoia Capital"] });
+    expect(r.work?.[0]).toMatchObject({
+      position: "Co-Founder & CTO",
+      name: "Nexus AI",
+      startDate: "2023-06",
+      highlights: ["Raised $18M Series A led by Sequoia Capital"],
+    });
   });
 
   test("client engagements nest under the role above them", () => {
@@ -145,7 +175,10 @@ describe("template layouts", () => {
     );
     expect(r.work?.map((w) => w.name)).toEqual(["Acme Studio", "Big Corp"]);
     expect(r.work?.[0].engagementsTitle).toBe("Select Client Engagements");
-    expect(r.work?.[0].engagements?.map((e) => [e.name, e.startDate])).toEqual([["Shop Co", "2026-10"], ["Gym Co", "2026-05"]]);
+    expect(r.work?.[0].engagements?.map((e) => [e.name, e.startDate])).toEqual([
+      ["Shop Co", "2026-10"],
+      ["Gym Co", "2026-05"],
+    ]);
   });
 
   test("bold words inside body text become emphasis keywords", () => {

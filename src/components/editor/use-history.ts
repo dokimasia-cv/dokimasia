@@ -22,7 +22,13 @@ type History = {
   sent: Resume[];
 };
 
-const fresh = (resume: Resume): History => ({ past: [], future: [], current: resume, seen: resume, sent: [] });
+const fresh = (resume: Resume): History => ({
+  past: [],
+  future: [],
+  current: resume,
+  seen: resume,
+  sent: [],
+});
 
 // Undo and redo for the editor. The editor draws from `current` at once and hands each edit to the owner
 // in a transition, so the owner's slower work (grading, saving) never holds up a keystroke.
@@ -33,13 +39,18 @@ export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
     const echo = echoOf(hist.sent, resume);
     if (echo >= 0) setHist({ ...hist, seen: resume, sent: hist.sent.slice(echo + 1) });
     // A new copy of what is already on screen changes nothing: keep the history.
-    else if (!hist.sent.length && sameResume(resume, hist.current)) setHist({ ...hist, seen: resume });
+    else if (!hist.sent.length && sameResume(resume, hist.current))
+      setHist({ ...hist, seen: resume });
     else setHist(fresh(resume));
   }
 
   const latest = useRef(hist.current);
   const emit = useRef(onChange);
-  const burst = useRef<{ at: number; from: number; el: Element | null }>({ at: 0, from: 0, el: null });
+  const burst = useRef<{ at: number; from: number; el: Element | null }>({
+    at: 0,
+    from: 0,
+    el: null,
+  });
   useEffect(() => {
     latest.current = hist.current;
     emit.current = onChange;
@@ -50,18 +61,29 @@ export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
     startTransition(() => emit.current(next));
   }, []);
 
-  const update = useCallback<Update>((fn, step = false) => {
-    const prev = latest.current;
-    const next = fn(prev);
-    if (next === prev) return;
-    const now = Date.now();
-    const b = burst.current;
-    const el = document.activeElement;
-    const fold = !step && el === b.el && now - b.at < BURST && now - b.from < BURST_MAX;
-    burst.current = step ? { at: 0, from: 0, el: null } : { at: now, from: fold ? b.from : now, el };
-    setHist((h) => ({ ...h, past: fold && h.past.length ? h.past : [...h.past, prev].slice(-LIMIT), future: [], current: next, sent: [...h.sent, next] }));
-    send(next);
-  }, [send]);
+  const update = useCallback<Update>(
+    (fn, step = false) => {
+      const prev = latest.current;
+      const next = fn(prev);
+      if (next === prev) return;
+      const now = Date.now();
+      const b = burst.current;
+      const el = document.activeElement;
+      const fold = !step && el === b.el && now - b.at < BURST && now - b.from < BURST_MAX;
+      burst.current = step
+        ? { at: 0, from: 0, el: null }
+        : { at: now, from: fold ? b.from : now, el };
+      setHist((h) => ({
+        ...h,
+        past: fold && h.past.length ? h.past : [...h.past, prev].slice(-LIMIT),
+        future: [],
+        current: next,
+        sent: [...h.sent, next],
+      }));
+      send(next);
+    },
+    [send],
+  );
 
   const replace = useCallback((next: Resume) => update(() => next, true), [update]);
 
@@ -70,12 +92,34 @@ export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
     if (!from.length) return false;
     const next = back ? from[from.length - 1] : from[0];
     burst.current = { at: 0, from: 0, el: null };
-    setHist(back
-      ? { ...hist, past: from.slice(0, -1), future: [hist.current, ...hist.future], current: next, sent: [...hist.sent, next] }
-      : { ...hist, past: [...hist.past, hist.current], future: from.slice(1), current: next, sent: [...hist.sent, next] });
+    setHist(
+      back
+        ? {
+            ...hist,
+            past: from.slice(0, -1),
+            future: [hist.current, ...hist.future],
+            current: next,
+            sent: [...hist.sent, next],
+          }
+        : {
+            ...hist,
+            past: [...hist.past, hist.current],
+            future: from.slice(1),
+            current: next,
+            sent: [...hist.sent, next],
+          },
+    );
     send(next);
     return true;
   };
 
-  return { current: hist.current, update, replace, undo: () => move(true), redo: () => move(false), undoSteps: hist.past.length, redoSteps: hist.future.length };
+  return {
+    current: hist.current,
+    update,
+    replace,
+    undo: () => move(true),
+    redo: () => move(false),
+    undoSteps: hist.past.length,
+    redoSteps: hist.future.length,
+  };
 }

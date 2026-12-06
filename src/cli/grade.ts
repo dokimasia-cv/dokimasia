@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { previewFixes } from "../lib/edit/fixes";
 import { grade } from "../lib/grade";
-import { REGIONS, isRegion } from "../lib/grade/region";
+import { isRegion, REGIONS } from "../lib/grade/region";
 import { STAGES } from "../lib/grade/stage";
 import type { DocType, Stage } from "../lib/resume/types";
 import { parseResumeJson } from "../lib/resume/validate";
@@ -27,7 +27,9 @@ const COMMANDS = ["match", "fits", "letter", "skim", "stories", "answer"];
 const command = COMMANDS.includes(process.argv[2]) ? process.argv.splice(2, 1)[0] : "grade";
 const file = process.argv[2];
 if (!file || file.startsWith("--")) {
-  console.error("usage: grade.mjs [match|fits|letter|skim|stories] resume.json | grade.mjs answer answer.txt --theme <id>; [--region us] [--type resume|cv] [--stage early] [--job job.txt] [--json]");
+  console.error(
+    "usage: grade.mjs [match|fits|letter|skim|stories] resume.json | grade.mjs answer answer.txt --theme <id>; [--region us] [--type resume|cv] [--stage early] [--job job.txt] [--json]",
+  );
   process.exit(2);
 }
 if (command === "answer") {
@@ -52,7 +54,9 @@ const job = jobPath ? readJob(jobPath, arg("title"), arg("company")) : undefined
 const opts = { region, docType, stage };
 const needJob = () => {
   if (job) return job;
-  console.error(`${command} needs --job <file>: a job description as text, or a JSON Resume job file`);
+  console.error(
+    `${command} needs --job <file>: a job description as text, or a JSON Resume job file`,
+  );
   process.exit(2);
 };
 if (command === "match") {
@@ -64,7 +68,13 @@ if (command === "fits") {
   process.exit(0);
 }
 if (command === "letter") {
-  letter(parsed.resume, needJob(), process.argv.includes("--draft") ? undefined : arg("letter"), arg("manager"), asJson);
+  letter(
+    parsed.resume,
+    needJob(),
+    process.argv.includes("--draft") ? undefined : arg("letter"),
+    arg("manager"),
+    asJson,
+  );
   process.exit(0);
 }
 if (command === "skim") {
@@ -83,7 +93,8 @@ const fixed: string[] = [];
 if (fixTo) {
   for (const { fix, changes } of previewFixes(resume)) {
     resume = fix.run(resume).resume;
-    for (const c of changes) fixed.push(`${fix.id}  ${c.path}: ${c.before} -> ${c.after || "(removed)"}`);
+    for (const c of changes)
+      fixed.push(`${fix.id}  ${c.path}: ${c.before} -> ${c.after || "(removed)"}`);
   }
   writeFileSync(fixTo, `${JSON.stringify(resume, null, 2)}\n`);
 }
@@ -93,23 +104,39 @@ const result = grade(resume, { region, docType, stage, job });
 if (asJson) {
   console.log(JSON.stringify({ region, docType, ...result, ...(fixTo ? { fixed } : {}) }, null, 2));
 } else {
-  const out = [`Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`, ""];
-  out.push(SCORES.filter((s) => result[s]).map((s) => `${s} ${result[s]!.score}`).join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)");
+  const out = [
+    `Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`,
+    "",
+  ];
+  out.push(
+    SCORES.filter((s) => result[s])
+      .map((s) => `${s} ${result[s]!.score}`)
+      .join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)",
+  );
   for (const s of SCORES) {
     if (!result[s]) continue;
-    const fs = [...result[s]!.findings].filter((f) => f.delta !== 0).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    const fs = [...result[s]!.findings]
+      .filter((f) => f.delta !== 0)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
     if (!fs.length) continue;
     out.push("", `## ${s}`);
-    for (const f of fs) out.push(`${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}${f.path ? `  @ ${f.path}` : ""}${f.fix ? `  (fixable: ${f.fix})` : ""}`);
+    for (const f of fs)
+      out.push(
+        `${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}${f.path ? `  @ ${f.path}` : ""}${f.fix ? `  (fixable: ${f.fix})` : ""}`,
+      );
   }
-  const tips = SCORES.flatMap((s) => result[s]?.findings ?? []).filter((f) => f.delta === 0 && f.path);
+  const tips = SCORES.flatMap((s) => result[s]?.findings ?? []).filter(
+    (f) => f.delta === 0 && f.path,
+  );
   if (tips.length) {
     out.push("", "## tips (no score change)");
-    for (const f of tips) out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}  @ ${f.path}`);
+    for (const f of tips)
+      out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}  @ ${f.path}`);
   }
   if (result.flags.length) {
     out.push("", "## flags (no score change)");
-    for (const f of result.flags) out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`);
+    for (const f of result.flags)
+      out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`);
   }
   if (fixTo) out.push("", `## fixed (${fixed.length} changes written to ${fixTo})`, ...fixed);
   console.log(out.join("\n"));

@@ -2,7 +2,10 @@ import type { Resume } from "./types";
 
 // Visits every string in the resume except `meta`, with its path ("work[1].highlights[2]").
 // Returning a string from `fn` replaces the value; the input is never mutated.
-export function mapStrings(resume: Resume, fn: (value: string, path: string) => string | void): Resume {
+export function mapStrings(
+  resume: Resume,
+  fn: (value: string, path: string) => string | void,
+): Resume {
   const walk = (v: unknown, path: string): unknown => {
     if (typeof v === "string") return fn(v, path) ?? v;
     if (Array.isArray(v)) {

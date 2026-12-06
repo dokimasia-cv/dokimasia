@@ -2,10 +2,23 @@ import { readiness } from "./score";
 import { defaultPhases, idleTimer } from "./timer";
 import type { Attempt, Brief } from "./types";
 
-export const STAGES = ["brief", "clarify", "scope", "decisions", "build", "review", "explain"] as const;
+export const STAGES = [
+  "brief",
+  "clarify",
+  "scope",
+  "decisions",
+  "build",
+  "review",
+  "explain",
+] as const;
 export type Stage = (typeof STAGES)[number];
 
-export function newAttempt(briefId: string, limitMinutes: number, custom?: Attempt["custom"], now = Date.now()): Attempt {
+export function newAttempt(
+  briefId: string,
+  limitMinutes: number,
+  custom?: Attempt["custom"],
+  now = Date.now(),
+): Attempt {
   return {
     id: crypto.randomUUID(),
     briefId,

@@ -15,23 +15,165 @@ export type SectionName =
   | "other";
 
 const NAMES: [SectionName, string[]][] = [
-  ["summary", ["summary", "profile", "about", "about me", "professional summary", "objective", "bio", "background", "background information", "personal statement", "personal profile"]],
-  ["work", ["experience", "work experience", "professional experience", "career", "employment", "work history", "employment history", "relevant experience", "technical experience", "research experience", "industry experience", "internships", "prior experience", "previous experience", "earlier experience", "earlier roles"]],
-  ["education", ["education", "academics", "academic background", "qualifications", "academic qualifications", "education and training"]],
-  ["skills", ["skills", "technical skills", "technologies", "tech stack", "core skills", "competencies", "tools", "programming skills", "skills & tools", "technical proficiencies", "languages and technologies", "skills summary"]],
-  ["projects", ["projects", "select projects", "selected projects", "personal projects", "side projects", "open source", "portfolio", "technical projects", "academic projects"]],
-  ["certificates", ["certifications", "certificates", "certification", "licenses", "licenses & certifications", "certifications & training", "certification training", "certifications training", "certifications and training"]],
-  ["awards", ["awards", "honors", "achievements", "honors & awards", "awards & honors", "honors and awards", "awards and honors"]],
+  [
+    "summary",
+    [
+      "summary",
+      "profile",
+      "about",
+      "about me",
+      "professional summary",
+      "objective",
+      "bio",
+      "background",
+      "background information",
+      "personal statement",
+      "personal profile",
+    ],
+  ],
+  [
+    "work",
+    [
+      "experience",
+      "work experience",
+      "professional experience",
+      "career",
+      "employment",
+      "work history",
+      "employment history",
+      "relevant experience",
+      "technical experience",
+      "research experience",
+      "industry experience",
+      "internships",
+      "prior experience",
+      "previous experience",
+      "earlier experience",
+      "earlier roles",
+    ],
+  ],
+  [
+    "education",
+    [
+      "education",
+      "academics",
+      "academic background",
+      "qualifications",
+      "academic qualifications",
+      "education and training",
+    ],
+  ],
+  [
+    "skills",
+    [
+      "skills",
+      "technical skills",
+      "technologies",
+      "tech stack",
+      "core skills",
+      "competencies",
+      "tools",
+      "programming skills",
+      "skills & tools",
+      "technical proficiencies",
+      "languages and technologies",
+      "skills summary",
+    ],
+  ],
+  [
+    "projects",
+    [
+      "projects",
+      "select projects",
+      "selected projects",
+      "personal projects",
+      "side projects",
+      "open source",
+      "portfolio",
+      "technical projects",
+      "academic projects",
+    ],
+  ],
+  [
+    "certificates",
+    [
+      "certifications",
+      "certificates",
+      "certification",
+      "licenses",
+      "licenses & certifications",
+      "certifications & training",
+      "certification training",
+      "certifications training",
+      "certifications and training",
+    ],
+  ],
+  [
+    "awards",
+    [
+      "awards",
+      "honors",
+      "achievements",
+      "honors & awards",
+      "awards & honors",
+      "honors and awards",
+      "awards and honors",
+    ],
+  ],
   ["languages", ["languages", "spoken languages"]],
   ["interests", ["interests", "hobbies"]],
   // Student activities fit JSON Resume's volunteer entries: an organisation, a role, dates, bullets.
-  ["volunteer", ["volunteer", "volunteering", "volunteer experience", "volunteer work", "leadership", "leadership experience", "activities", "extracurricular activities", "extracurriculars", "extra-curricular activities", "student activities", "student organizations", "student organisations", "student involvement", "campus involvement", "involvement", "community service", "community involvement", "service", "clubs", "societies", "clubs and societies", "positions of responsibility"]],
+  [
+    "volunteer",
+    [
+      "volunteer",
+      "volunteering",
+      "volunteer experience",
+      "volunteer work",
+      "leadership",
+      "leadership experience",
+      "activities",
+      "extracurricular activities",
+      "extracurriculars",
+      "extra-curricular activities",
+      "student activities",
+      "student organizations",
+      "student organisations",
+      "student involvement",
+      "campus involvement",
+      "involvement",
+      "community service",
+      "community involvement",
+      "service",
+      "clubs",
+      "societies",
+      "clubs and societies",
+      "positions of responsibility",
+    ],
+  ],
   ["publications", ["publications", "papers", "research"]],
   // Known headings the model has no place for. Their lines are dropped, not glued onto the section above.
-  ["other", ["coursework", "relevant coursework", "courses", "references", "additional information", "talks", "presentations", "patents", "teaching", "teaching experience", "committees", "writing", "memberships", "affiliations", "training"]],
+  [
+    "other",
+    [
+      "coursework",
+      "relevant coursework",
+      "courses",
+      "references",
+      "additional information",
+      "talks",
+      "presentations",
+      "patents",
+      "teaching",
+      "teaching experience",
+      "committees",
+      "writing",
+      "memberships",
+      "affiliations",
+      "training",
+    ],
+  ],
 ];
-
-
 
 const LOOKUP = new Map<string, SectionName>();
 for (const [name, words] of NAMES) for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
@@ -48,7 +190,11 @@ const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|o
 const SKILLS_TAIL = /^[\p{L}/&+ -]{0,40}\bskills$/iu;
 
 function single(t: string): SectionName | undefined {
-  return LOOKUP.get(normalise(t)) ?? LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ?? (SKILLS_TAIL.test(t) ? "skills" : undefined);
+  return (
+    LOOKUP.get(normalise(t)) ??
+    LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ??
+    (SKILLS_TAIL.test(t) ? "skills" : undefined)
+  );
 }
 
 // "Leadership & Activities", "Education and Qualifications": two known names joined.
@@ -78,7 +224,9 @@ export function headingName(line: Line, bodySize: number): SectionName | null {
 // Two headings side by side ("Certification ║ Education"): each names a column of the rows below.
 function headingPair(line: Line, bodySize: number): [SectionName, SectionName] | null {
   if (line.cells.length !== 2) return null;
-  const names = line.cells.map((c) => (styled(c.text, c.bold, c.size, bodySize) ? lookup(c.text) : undefined));
+  const names = line.cells.map((c) =>
+    styled(c.text, c.bold, c.size, bodySize) ? lookup(c.text) : undefined,
+  );
   return names[0] && names[1] ? [names[0], names[1]] : null;
 }
 
@@ -124,7 +272,14 @@ export function splitSections(lines: Line[]): Sections {
 
 function part(line: Line, cells: Line["cells"]): Line {
   if (cells.length === line.cells.length) return line;
-  return { ...line, cells, text: cells.map((c) => c.text).join(" "), x: cells[0].x, size: Math.max(...cells.map((c) => c.size)), bold: cells.every((c) => c.bold) };
+  return {
+    ...line,
+    cells,
+    text: cells.map((c) => c.text).join(" "),
+    x: cells[0].x,
+    size: Math.max(...cells.map((c) => c.size)),
+    bold: cells.every((c) => c.bold),
+  };
 }
 
 export function isKnownHeading(text: string): boolean {

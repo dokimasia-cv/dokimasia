@@ -1,7 +1,18 @@
 import type { GradeContext } from "../context";
 import type { Finding, ScoreKey } from "../types";
 
-export type RuleGroup = "ats" | "contact" | "dates" | "bullets" | "skills" | "structure" | "consistency" | "honesty" | "summary" | "region" | "certs";
+export type RuleGroup =
+  | "ats"
+  | "contact"
+  | "dates"
+  | "bullets"
+  | "skills"
+  | "structure"
+  | "consistency"
+  | "honesty"
+  | "summary"
+  | "region"
+  | "certs";
 
 export type RuleMeta = {
   id: string;
@@ -20,7 +31,13 @@ export function rule(meta: RuleMeta, run: Rule["run"]): Rule {
   return { meta, run };
 }
 
-export function finding(id: string, delta: number, message: string, evidence?: string, at?: { paths?: string[]; fix?: string }): Finding {
+export function finding(
+  id: string,
+  delta: number,
+  message: string,
+  evidence?: string,
+  at?: { paths?: string[]; fix?: string },
+): Finding {
   const f: Finding = { id, delta: Math.round(delta * 10) / 10, message, evidence };
   if (at?.paths?.length) {
     f.path = at.paths[0];

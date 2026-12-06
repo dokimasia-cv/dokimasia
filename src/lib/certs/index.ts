@@ -30,4 +30,4 @@ export const CERT = new Map(CERTS.map((c) => [c.id, c]));
 /** The cert itself plus every cert that stands in for it. */
 export const satisfies = (id: string): string[] => [id, ...(EQUIVALENT[id] ?? [])];
 
-export { findCerts, resumeCerts, expiresAt, type CertHit } from "./match";
+export { type CertHit, expiresAt, findCerts, resumeCerts } from "./match";

@@ -5,10 +5,30 @@ import { useEffect, useMemo, useState } from "react";
 import { FindingList } from "@/components/findings";
 import { Check, Confirm, ScoreLine, Segmented, useRevealFocus } from "@/components/oa/ui";
 import { Panel } from "@/components/panel";
-import { Alert, Badge, Button, Empty, Field, HINT, Input, LINK, Select, Textarea, cx } from "@/components/ui";
-import { checkAnswer, WPM, type AnswerCheck } from "@/lib/behavioral/check";
-import { LEVELS, QUESTIONS, SOURCES, THEMES, themeOf, type Level, type ThemeId } from "@/lib/behavioral/questions";
-import { draftFrom, newStory, STAR, storyIdeas, type Story } from "@/lib/behavioral/stories";
+import {
+  Alert,
+  Badge,
+  Button,
+  cx,
+  Empty,
+  Field,
+  HINT,
+  Input,
+  LINK,
+  Select,
+  Textarea,
+} from "@/components/ui";
+import { type AnswerCheck, checkAnswer, WPM } from "@/lib/behavioral/check";
+import {
+  LEVELS,
+  type Level,
+  QUESTIONS,
+  SOURCES,
+  THEMES,
+  type ThemeId,
+  themeOf,
+} from "@/lib/behavioral/questions";
+import { draftFrom, newStory, STAR, type Story, storyIdeas } from "@/lib/behavioral/stories";
 import { useBehavioral } from "@/lib/behavioral/use-behavioral";
 import { useLibrary } from "@/lib/store/use-library";
 
@@ -22,9 +42,23 @@ export function Behavioral() {
   const [view, setView] = useState<View>("practice");
   return (
     <div>
-      <Segmented name="view" legend="View" options={VIEWS} value={view} onChange={setView} className="max-w-sm" />
-      {data.error && <Alert className="mt-g4">Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is kept once this tab closes.</Alert>}
-      <div className="mt-g5">{view === "practice" ? <Practice data={data} /> : <Stories data={data} />}</div>
+      <Segmented
+        name="view"
+        legend="View"
+        options={VIEWS}
+        value={view}
+        onChange={setView}
+        className="max-w-sm"
+      />
+      {data.error && (
+        <Alert className="mt-g4">
+          Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is
+          kept once this tab closes.
+        </Alert>
+      )}
+      <div className="mt-g5">
+        {view === "practice" ? <Practice data={data} /> : <Stories data={data} />}
+      </div>
     </div>
   );
 }
@@ -34,7 +68,11 @@ type Data = ReturnType<typeof useBehavioral>;
 function Practice({ data }: { data: Data }) {
   const [level, setLevel] = useState<Level>("mid");
   const [theme, setTheme] = useState<ThemeId | "any">("any");
-  const pool = useMemo(() => QUESTIONS.filter((q) => q.levels.includes(level) && (theme === "any" || q.theme === theme)), [level, theme]);
+  const pool = useMemo(
+    () =>
+      QUESTIONS.filter((q) => q.levels.includes(level) && (theme === "any" || q.theme === theme)),
+    [level, theme],
+  );
   const [questionId, setQuestionId] = useState(QUESTIONS[0].id);
   const question = pool.find((q) => q.id === questionId) ?? pool[0];
   const [text, setText] = useState("");
@@ -65,7 +103,16 @@ function Practice({ data }: { data: Data }) {
     setRunning(false);
     const r = checkAnswer(text, { theme: question.theme, level });
     setResult(r);
-    if (r.words >= 20) data.addAnswer({ id: crypto.randomUUID(), questionId: question.id, level, text, score: r.score, seconds, at: Date.now() });
+    if (r.words >= 20)
+      data.addAnswer({
+        id: crypto.randomUUID(),
+        questionId: question.id,
+        level,
+        text,
+        score: r.score,
+        seconds,
+        at: Date.now(),
+      });
   };
 
   const words = text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
@@ -78,62 +125,144 @@ function Practice({ data }: { data: Data }) {
     <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="min-w-0">
         <div className="flex flex-wrap items-end gap-g3">
-          <Segmented name="level" legend="Level you are interviewing for" options={LEVELS} value={level} onChange={(l) => { setLevel(l); reset(); }} className="min-w-0 basis-full sm:basis-auto" />
+          <Segmented
+            name="level"
+            legend="Level you are interviewing for"
+            options={LEVELS}
+            value={level}
+            onChange={(l) => {
+              setLevel(l);
+              reset();
+            }}
+            className="min-w-0 basis-full sm:basis-auto"
+          />
           <Field label="theme" className="w-44">
-            <Select value={theme} onChange={(e) => { setTheme(e.target.value as ThemeId | "any"); reset(); }}>
+            <Select
+              value={theme}
+              onChange={(e) => {
+                setTheme(e.target.value as ThemeId | "any");
+                reset();
+              }}
+            >
               <option value="any">any</option>
-              {THEMES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              {THEMES.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
             </Select>
           </Field>
-          <Button onClick={another} disabled={pool.length < 2}>another question</Button>
+          <Button onClick={another} disabled={pool.length < 2}>
+            another question
+          </Button>
         </div>
 
         {question && t && (
           <>
-            <p className="mt-g5 text-lg leading-snug sm:text-xl" aria-live="polite">{question.text}</p>
-            <p className="mt-g2 text-xs text-muted">
+            <p className="mt-g5 text-lg leading-snug sm:text-xl" aria-live="polite">
+              {question.text}
+            </p>
+            <p className="mt-g2 text-muted text-xs">
               {t.name}
               {question.askedBy.length > 0 && <> · reported at {question.askedBy.join(", ")}</>}
-              {src && <> · <a className={LINK} href={src.url} target="_blank" rel="noreferrer">{src.by}</a></>}
+              {src && (
+                <>
+                  {" "}
+                  ·{" "}
+                  <a className={LINK} href={src.url} target="_blank" rel="noreferrer">
+                    {src.by}
+                  </a>
+                </>
+              )}
             </p>
 
             {matching.length > 0 && !text && (
               <div className="mt-g4 flex flex-wrap items-center gap-g2 text-sm">
                 <span className="text-muted">start from a story:</span>
-                {matching.map((s) => <Button key={s.id} variant="ghost" onClick={() => setText(draftFrom(s))}>{s.title}</Button>)}
+                {matching.map((s) => (
+                  <Button key={s.id} variant="ghost" onClick={() => setText(draftFrom(s))}>
+                    {s.title}
+                  </Button>
+                ))}
               </div>
             )}
 
             <div className="mt-g4 flex flex-wrap items-center gap-g3">
-              <Button onClick={() => setRunning((r) => !r)}>{running ? "pause" : seconds ? "resume" : "start timer"}</Button>
-              <span className={cx("tabular-nums", seconds > 180 ? "text-bad" : seconds >= 120 ? "text-good" : "text-muted")} role="timer" aria-label="time talking">{clock(seconds)}</span>
-              <span className={HINT}>Say it out loud first, then type what you said. Aim for two to three minutes.</span>
+              <Button onClick={() => setRunning((r) => !r)}>
+                {running ? "pause" : seconds ? "resume" : "start timer"}
+              </Button>
+              <span
+                className={cx(
+                  "tabular-nums",
+                  seconds > 180 ? "text-bad" : seconds >= 120 ? "text-good" : "text-muted",
+                )}
+                role="timer"
+                aria-label="time talking"
+              >
+                {clock(seconds)}
+              </span>
+              <span className={HINT}>
+                Say it out loud first, then type what you said. Aim for two to three minutes.
+              </span>
             </div>
 
-            <Field label="your answer" className="mt-g4" hint={`${words} words · about ${clock(Math.round((words / WPM) * 60))} spoken at ${WPM} words a minute`}>
-              <Textarea rows={12} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} placeholder="What happened, what you were on the hook for, what you did, how it ended, what you do differently now." />
+            <Field
+              label="your answer"
+              className="mt-g4"
+              hint={`${words} words · about ${clock(Math.round((words / WPM) * 60))} spoken at ${WPM} words a minute`}
+            >
+              <Textarea
+                rows={12}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setResult(null);
+                }}
+                placeholder="What happened, what you were on the hook for, what you did, how it ended, what you do differently now."
+              />
             </Field>
             <div className="mt-g3 flex gap-g2">
-              <Button variant="primary" onClick={check} disabled={words < 20}>check answer</Button>
-              {text && <Button variant="ghost" onClick={reset}>clear</Button>}
+              <Button variant="primary" onClick={check} disabled={words < 20}>
+                check answer
+              </Button>
+              {text && (
+                <Button variant="ghost" onClick={reset}>
+                  clear
+                </Button>
+              )}
             </div>
 
             {result && (
               <div ref={resultRef} tabIndex={-1} className="mt-g5 space-y-g5 outline-none">
-                <ScoreLine label="answer" score={result.score} hint="from the checks below; the interviewer's follow-ups matter more" />
+                <ScoreLine
+                  label="answer"
+                  score={result.score}
+                  hint="from the checks below; the interviewer's follow-ups matter more"
+                />
                 <FindingList findings={result.findings} />
                 <Panel title="what they listen for">
                   <p className="max-w-prose">{t.listensFor}</p>
                 </Panel>
                 <Panel title="now answer these out loud">
-                  <p className={HINT}>Most of a behavioral round is follow-ups. Meta spends 35 minutes on 5 or 6 questions.</p>
-                  <ol className="mt-g3 list-decimal space-y-g2 pl-g4">{t.followUps.map((f) => <li key={f}>{f}</li>)}</ol>
+                  <p className={HINT}>
+                    Most of a behavioral round is follow-ups. Meta spends 35 minutes on 5 or 6
+                    questions.
+                  </p>
+                  <ol className="mt-g3 list-decimal space-y-g2 pl-g4">
+                    {t.followUps.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ol>
                 </Panel>
               </div>
             )}
           </>
         )}
-        {!question && <Empty className="mt-g5">No question fits that level and theme. Pick another theme.</Empty>}
+        {!question && (
+          <Empty className="mt-g5">
+            No question fits that level and theme. Pick another theme.
+          </Empty>
+        )}
       </div>
 
       <aside className="min-w-0 space-y-g5 self-start">
@@ -143,9 +272,26 @@ function Practice({ data }: { data: Data }) {
               {past.map((a) => (
                 <li key={a.id} className="flex items-center gap-g2">
                   <span className="tabular-nums">{a.score}</span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-muted">{new Date(a.at).toLocaleDateString()} · {a.level}{a.seconds ? ` · ${clock(a.seconds)}` : ""}</span>
-                  <Button variant="ghost" onClick={() => { setText(a.text); setResult(null); }}>load</Button>
-                  <Button variant="ghost" aria-label="Delete this answer" onClick={() => data.removeAnswer(a.id)}><span aria-hidden="true">✕</span></Button>
+                  <span className="min-w-0 flex-1 truncate text-muted text-xs">
+                    {new Date(a.at).toLocaleDateString()} · {a.level}
+                    {a.seconds ? ` · ${clock(a.seconds)}` : ""}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setText(a.text);
+                      setResult(null);
+                    }}
+                  >
+                    load
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    aria-label="Delete this answer"
+                    onClick={() => data.removeAnswer(a.id)}
+                  >
+                    <span aria-hidden="true">✕</span>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -173,7 +319,10 @@ function Coverage({ stories }: { stories: Story[] }) {
           );
         })}
       </ul>
-      <p className={cx(HINT, "mt-g3")}>A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets the number.</p>
+      <p className={cx(HINT, "mt-g3")}>
+        A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets
+        the number.
+      </p>
     </Panel>
   );
 }
@@ -195,41 +344,85 @@ function Stories({ data }: { data: Data }) {
     <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="min-w-0 space-y-g4">
         <div className="flex flex-wrap items-center gap-g3">
-          <Button variant="primary" onClick={() => add(newStory())}>new story</Button>
-          <span className={HINT}>Write each story once in parts. Practice pulls them in as a starting draft.</span>
+          <Button variant="primary" onClick={() => add(newStory())}>
+            new story
+          </Button>
+          <span className={HINT}>
+            Write each story once in parts. Practice pulls them in as a starting draft.
+          </span>
         </div>
-        {data.ready && !data.stories.length && <Empty>No stories yet. Start from a resume bullet on the right, or a blank one.</Empty>}
+        {data.ready && !data.stories.length && (
+          <Empty>No stories yet. Start from a resume bullet on the right, or a blank one.</Empty>
+        )}
         {data.stories.map((s) => (
-          <details key={s.id} open={open === s.id} onToggle={(e) => e.currentTarget.open && setOpen(s.id)} className="border border-line">
+          <details
+            key={s.id}
+            open={open === s.id}
+            onToggle={(e) => e.currentTarget.open && setOpen(s.id)}
+            className="border border-line"
+          >
             <summary className="flex cursor-pointer flex-wrap items-center gap-g2 px-g3 py-g2">
               <span className="min-w-0 flex-1 font-medium">{s.title || "untitled"}</span>
-              {s.themes.map((t) => <Badge key={t}>{themeOf(t).name}</Badge>)}
+              {s.themes.map((t) => (
+                <Badge key={t}>{themeOf(t).name}</Badge>
+              ))}
             </summary>
-            <div className="space-y-g4 border-t border-line px-g3 py-g4">
+            <div className="space-y-g4 border-line border-t px-g3 py-g4">
               <Field label="title">
-                <Input value={s.title} onChange={(e) => data.saveStory({ ...s, title: e.target.value, updatedAt: Date.now() })} />
+                <Input
+                  value={s.title}
+                  onChange={(e) =>
+                    data.saveStory({ ...s, title: e.target.value, updatedAt: Date.now() })
+                  }
+                />
               </Field>
               {STAR.map((f) => (
                 <Field key={f.key} label={f.label} hint={f.hint}>
-                  <Textarea rows={f.key === "action" ? 5 : 2} value={s[f.key]} onChange={(e) => data.saveStory({ ...s, [f.key]: e.target.value, updatedAt: Date.now() })} />
+                  <Textarea
+                    rows={f.key === "action" ? 5 : 2}
+                    value={s[f.key]}
+                    onChange={(e) =>
+                      data.saveStory({ ...s, [f.key]: e.target.value, updatedAt: Date.now() })
+                    }
+                  />
                 </Field>
               ))}
               <fieldset>
-                <legend className="text-xs text-muted">questions it answers</legend>
+                <legend className="text-muted text-xs">questions it answers</legend>
                 <div className="mt-g1 grid grid-cols-2 sm:grid-cols-3">
                   {THEMES.map((t) => (
-                    <Check key={t.id} checked={s.themes.includes(t.id)} onChange={(on) => data.saveStory({ ...s, themes: on ? [...s.themes, t.id] : s.themes.filter((x) => x !== t.id), updatedAt: Date.now() })}>
+                    <Check
+                      key={t.id}
+                      checked={s.themes.includes(t.id)}
+                      onChange={(on) =>
+                        data.saveStory({
+                          ...s,
+                          themes: on ? [...s.themes, t.id] : s.themes.filter((x) => x !== t.id),
+                          updatedAt: Date.now(),
+                        })
+                      }
+                    >
                       {t.name}
                     </Check>
                   ))}
                 </div>
               </fieldset>
               {deleting === s.id ? (
-                <Confirm label="Delete story" action="delete" onConfirm={() => { data.removeStory(s.id); setDeleting(null); }} onCancel={() => setDeleting(null)}>
+                <Confirm
+                  label="Delete story"
+                  action="delete"
+                  onConfirm={() => {
+                    data.removeStory(s.id);
+                    setDeleting(null);
+                  }}
+                  onCancel={() => setDeleting(null)}
+                >
                   Delete &ldquo;{s.title}&rdquo;? This cannot be undone.
                 </Confirm>
               ) : (
-                <Button variant="ghost" onClick={() => setDeleting(s.id)}>delete story</Button>
+                <Button variant="ghost" onClick={() => setDeleting(s.id)}>
+                  delete story
+                </Button>
               )}
             </div>
           </details>
@@ -240,23 +433,38 @@ function Stories({ data }: { data: Data }) {
         <Panel title="ideas from your resume">
           {!lib.ready ? null : !resume ? (
             <p className={HINT}>
-              <Link className={LINK} href="/">Open a resume</Link> and its strongest bullets show up here as story starters.
+              <Link className={LINK} href="/">
+                Open a resume
+              </Link>{" "}
+              and its strongest bullets show up here as story starters.
             </p>
           ) : ideas.length ? (
             <ul className="space-y-g3">
               {ideas.map((i) => (
                 <li key={i.bullet}>
-                  <p className="text-xs text-muted">{i.title}</p>
+                  <p className="text-muted text-xs">{i.title}</p>
                   <p className="break-words">{i.bullet}</p>
                   <div className="mt-g1 flex flex-wrap items-center gap-g1">
-                    {i.themes.slice(0, 3).map((t) => <Badge key={t}>{themeOf(t).name}</Badge>)}
-                    <Button variant="ghost" className="ml-auto" disabled={used.has(i.bullet)} onClick={() => add(newStory(i))}>{used.has(i.bullet) ? "added" : "add"}</Button>
+                    {i.themes.slice(0, 3).map((t) => (
+                      <Badge key={t}>{themeOf(t).name}</Badge>
+                    ))}
+                    <Button
+                      variant="ghost"
+                      className="ml-auto"
+                      disabled={used.has(i.bullet)}
+                      onClick={() => add(newStory(i))}
+                    >
+                      {used.has(i.bullet) ? "added" : "add"}
+                    </Button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={HINT}>No bullet in &ldquo;{lib.current?.name}&rdquo; reads like a story yet. Bullets with an action and a number make the best ones.</p>
+            <p className={HINT}>
+              No bullet in &ldquo;{lib.current?.name}&rdquo; reads like a story yet. Bullets with an
+              action and a number make the best ones.
+            </p>
           )}
         </Panel>
       </aside>

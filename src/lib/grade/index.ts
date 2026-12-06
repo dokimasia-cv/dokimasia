@@ -1,52 +1,92 @@
-import type { Resume } from "../resume/types";
 import { matchScore } from "../jobs/match";
+import type { Resume } from "../resume/types";
 import { buildContext } from "./context";
 import { RULES } from "./rules";
 import { hirabilityCeiling } from "./rules/impact";
 import { personalityCeiling } from "./rules/summary";
-import { BASE, type Finding, type GradeOptions, type GradeResult, type Score, type ScoreKey } from "./types";
+import {
+  BASE,
+  type Finding,
+  type GradeOptions,
+  type GradeResult,
+  type Score,
+  type ScoreKey,
+} from "./types";
 import { W } from "./weights";
 
 // `scale` stretches the base and every finding alike, so the points shown still add up to the score.
 function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
-  const scaled = scale === 1 ? findings : findings.map((f) => ({ ...f, delta: Math.round(f.delta * scale * 10) / 10 }));
+  const scaled =
+    scale === 1
+      ? findings
+      : findings.map((f) => ({ ...f, delta: Math.round(f.delta * scale * 10) / 10 }));
   const start = Math.round(BASE[key] * scale * 10) / 10;
   const sum = scaled.reduce((n, f) => n + f.delta, start);
   const score = Math.max(0, Math.min(100, Math.round(sum)));
   // Points past the 0 to 100 range get their own line, so the list always adds up.
   // Only a real clamp, not rounding (96.5 shown as 97).
   const over = Math.round((score - Math.round(sum)) * 10) / 10;
-  if (over !== 0) scaled.push({ id: "capped", delta: over, message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.` });
+  if (over !== 0)
+    scaled.push({
+      id: "capped",
+      delta: over,
+      message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.`,
+    });
   return { score, findings: scaled, start };
 }
 
 export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeResult {
   const ctx = buildContext(resume, opts);
-  const by: Record<ScoreKey | "flag", Finding[]> = { ats: [], professionalism: [], personality: [], hirability: [], larp: [], flag: [] };
+  const by: Record<ScoreKey | "flag", Finding[]> = {
+    ats: [],
+    professionalism: [],
+    personality: [],
+    hirability: [],
+    larp: [],
+    flag: [],
+  };
   for (const r of rules) {
     if (r.meta.score === "ats" && !ctx.layout) continue;
     // One broken check must not take down the grade: skip it and say so.
     try {
       by[r.meta.score].push(...r.run(ctx));
     } catch {
-      by.flag.push({ id: "check-failed", delta: 0, message: `A check failed to run and was skipped: ${r.meta.title}.`, evidence: r.meta.id });
+      by.flag.push({
+        id: "check-failed",
+        delta: 0,
+        message: `A check failed to run and was skipped: ${r.meta.title}.`,
+        evidence: r.meta.id,
+      });
     }
   }
   // Most writing checks only take points away, so a clean resume needs a win for being clean
   // or it can never reach 100.
-  if (!by.professionalism.some((f) => f.delta < 0)) by.professionalism.push({ id: "clean", delta: W.clean, message: "No writing or format slips found." });
+  if (!by.professionalism.some((f) => f.delta < 0))
+    by.professionalism.push({
+      id: "clean",
+      delta: W.clean,
+      message: "No writing or format slips found.",
+    });
   let match: GradeResult["match"];
   try {
     match = opts.job ? matchScore(ctx, opts.job) : undefined;
   } catch {
-    by.flag.push({ id: "check-failed", delta: 0, message: "The job match failed to run and was skipped." });
+    by.flag.push({
+      id: "check-failed",
+      delta: 0,
+      message: "The job match failed to run and was skipped.",
+    });
   }
   return {
     stage: ctx.stage,
     early: ctx.early,
     ats: ctx.layout ? total("ats", by.ats) : undefined,
     professionalism: total("professionalism", by.professionalism),
-    personality: total("personality", by.personality, 100 / personalityCeiling(opts.docType, ctx.stage)),
+    personality: total(
+      "personality",
+      by.personality,
+      100 / personalityCeiling(opts.docType, ctx.stage),
+    ),
     hirability: total("hirability", by.hirability, 100 / hirabilityCeiling(ctx.early)),
     larp: total("larp", by.larp),
     match,
@@ -54,6 +94,15 @@ export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeR
   };
 }
 
-export type { Finding, GradeOptions, GradeResult, JobTarget, LayoutFacts, Score, ScoreKey, SpellCheck } from "./types";
 export { layoutFacts } from "./layout";
 export { RULES } from "./rules";
+export type {
+  Finding,
+  GradeOptions,
+  GradeResult,
+  JobTarget,
+  LayoutFacts,
+  Score,
+  ScoreKey,
+  SpellCheck,
+} from "./types";

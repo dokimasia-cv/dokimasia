@@ -1,7 +1,8 @@
 // Pure request guards shared by both Worker entrypoints: target URL checks,
 // private address ranges, DNS answers and capped body reads.
 
-const BLOCKED_TLDS = /\.(?:local|localhost|internal|intranet|lan|home|corp|private|test|example|invalid|onion|arpa|localdomain)$/;
+const BLOCKED_TLDS =
+  /\.(?:local|localhost|internal|intranet|lan|home|corp|private|test|example|invalid|onion|arpa|localdomain)$/;
 const MAX_URL = 2000;
 
 // Blocks non-http schemes, credentials, odd ports, every IP literal (the URL
@@ -37,7 +38,10 @@ function v4(ip) {
 
 function privateV4([a, b, c]) {
   return (
-    a === 0 || a === 10 || a === 127 || a >= 224 ||
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    a >= 224 ||
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
@@ -52,7 +56,10 @@ function privateV4([a, b, c]) {
 
 // Eight 16-bit groups, or null when the text is not an IPv6 address.
 function v6(ip) {
-  let s = ip.replace(/^\[|\]$/g, "").split("%")[0].toLowerCase();
+  let s = ip
+    .replace(/^\[|\]$/g, "")
+    .split("%")[0]
+    .toLowerCase();
   const tail = s.match(/(\d+\.\d+\.\d+\.\d+)$/);
   if (tail) {
     const q = v4(tail[1]);
@@ -79,7 +86,8 @@ export function isPrivateIp(ip) {
   const g = v6(ip);
   if (!g) return true;
   const embedded = (hi, lo) => privateV4([hi >> 8, hi & 255, lo >> 8, lo & 255]);
-  if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0)) return g[5] === 0 && g[6] === 0 && g[7] <= 1 ? true : embedded(g[6], g[7]);
+  if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0))
+    return g[5] === 0 && g[6] === 0 && g[7] <= 1 ? true : embedded(g[6], g[7]);
   if (g[0] === 0x64 && g[1] === 0xff9b) return embedded(g[6], g[7]); // NAT64
   if (g[0] === 0x2002) return embedded(g[1], g[2]); // 6to4
   if (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8)) return true; // Teredo, documentation
@@ -95,7 +103,8 @@ export function publicAnswers(...replies) {
   const ips = [];
   for (const r of replies) {
     if (!r || typeof r !== "object" || r.Status !== 0) continue;
-    for (const a of Array.isArray(r.Answer) ? r.Answer : []) if (a?.type === 1 || a?.type === 28) ips.push(String(a.data));
+    for (const a of Array.isArray(r.Answer) ? r.Answer : [])
+      if (a?.type === 1 || a?.type === 28) ips.push(String(a.data));
   }
   return ips.length > 0 && !ips.some(isPrivateIp);
 }
@@ -105,7 +114,10 @@ export function publicAnswers(...replies) {
 // between this lookup and the request; Cloudflare's egress is the backstop.
 export async function resolvesPublic(host, signal, doh = fetch) {
   const ask = async (type) => {
-    const res = await doh(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { Accept: "application/dns-json" }, signal });
+    const res = await doh(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`,
+      { headers: { Accept: "application/dns-json" }, signal },
+    );
     return res.ok ? res.json() : null;
   };
   try {
@@ -117,7 +129,10 @@ export async function resolvesPublic(host, signal, doh = fetch) {
 
 // Exact-match origin allowlist from the comma-separated ALLOWED_ORIGINS var.
 export function parseOrigins(value) {
-  return String(value ?? "").split(",").map((o) => o.trim().replace(/\/+$/, "")).filter((o) => /^https?:\/\/[^/*\s]+$/.test(o));
+  return String(value ?? "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter((o) => /^https?:\/\/[^/*\s]+$/.test(o));
 }
 
 // Reads a request body as text, giving up as soon as it passes `max` bytes.

@@ -2,14 +2,19 @@ import type { PdfDoc, PdfItem } from "../pdf/types";
 
 // Finds a vertical gutter: an x range in the middle of the page that no text
 // crosses. Returns its centre, or undefined for single-column pages.
-export function findGutter(items: PdfItem[], pageWidth: number, pageHeight = Infinity): number | undefined {
+export function findGutter(
+  items: PdfItem[],
+  pageWidth: number,
+  pageHeight = Infinity,
+): number | undefined {
   // Skip the top band: a centred name and contact row often span both columns.
   const top = Number.isFinite(pageHeight) ? pageHeight * 0.18 : 0;
   const body = items.filter((i) => i.str.trim() && i.y > top);
   if (body.length < 30) return undefined;
   const covered = new Uint16Array(Math.ceil(pageWidth) + 1);
   for (const i of body) {
-    for (let x = Math.max(0, Math.floor(i.x)); x <= Math.min(pageWidth, Math.ceil(i.x + i.w)); x++) covered[x]++;
+    for (let x = Math.max(0, Math.floor(i.x)); x <= Math.min(pageWidth, Math.ceil(i.x + i.w)); x++)
+      covered[x]++;
   }
   let best: [number, number] | undefined;
   let start = -1;
@@ -45,7 +50,11 @@ export function splitColumns(doc: PdfDoc): PdfDoc[] {
     const rows = [...new Set(items.map((i) => Math.round(i.y)))].sort((a, b) => a - b);
     const split = rows.find((y) => {
       const row = items.filter((i) => Math.abs(i.y - y) <= 2);
-      return row.some((i) => i.x + i.w < gutter) && row.some((i) => i.x > gutter) && !row.some((i) => i.x < gutter && i.x + i.w > gutter);
+      return (
+        row.some((i) => i.x + i.w < gutter) &&
+        row.some((i) => i.x > gutter) &&
+        !row.some((i) => i.x < gutter && i.x + i.w > gutter)
+      );
     });
     const top = (split ?? doc.pageHeight * 0.18) - 3;
     out.push({ ...doc, items: items.filter((i) => i.y <= top) });

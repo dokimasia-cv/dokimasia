@@ -14,10 +14,15 @@ export type Skim = {
 
 export function skim(r: Resume): Skim {
   const work = r.work ?? [];
-  const roles = work.slice(0, 2).map((w) => ({ title: w.position ?? "", company: w.name, dates: showRange(w.startDate, w.endDate) }));
+  const roles = work.slice(0, 2).map((w) => ({
+    title: w.position ?? "",
+    company: w.name,
+    dates: showRange(w.startDate, w.endDate),
+  }));
   const gaps: string[] = [];
   if (!r.basics.name) gaps.push("No name at the top.");
-  if (!work.length) gaps.push("No job titles to read. The skim lands on projects or education instead.");
+  if (!work.length)
+    gaps.push("No job titles to read. The skim lands on projects or education instead.");
   roles.forEach((x, i) => {
     const which = i === 0 ? "current" : "previous";
     if (!x.title) gaps.push(`The ${which} role has no title.`);
@@ -31,7 +36,10 @@ export function skim(r: Resume): Skim {
     skipped: {
       bullets: work.reduce((n, w) => n + (w.highlights?.length ?? 0), 0),
       summary: !!r.basics.summary,
-      skills: (r.skills ?? []).reduce((n, s) => n + (s.keywords?.length ?? 0) + (s.name ? 1 : 0), 0),
+      skills: (r.skills ?? []).reduce(
+        (n, s) => n + (s.keywords?.length ?? 0) + (s.name ? 1 : 0),
+        0,
+      ),
       projects: r.projects?.length ?? 0,
     },
     gaps,

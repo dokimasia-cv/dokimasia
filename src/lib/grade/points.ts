@@ -15,8 +15,17 @@ export function pointsByRule(): Map<string, { key: Key; points: number }[]> {
     const starts = [...src.matchAll(/rule\(\s*\{\s*id:\s*"([^"]+)"/g)];
     starts.forEach((m, i) => {
       const body = src.slice(m.index, starts[i + 1]?.index ?? src.length);
-      const keys = [...new Set([...body.matchAll(/W(?:\["([^"]+)"\]|\.([A-Za-z_$][\w$]*))/g)].map((k) => (k[1] ?? k[2]) as Key))].filter((k) => k in W);
-      out.set(m[1], keys.map((key) => ({ key, points: W[key] })));
+      const keys = [
+        ...new Set(
+          [...body.matchAll(/W(?:\["([^"]+)"\]|\.([A-Za-z_$][\w$]*))/g)].map(
+            (k) => (k[1] ?? k[2]) as Key,
+          ),
+        ),
+      ].filter((k) => k in W);
+      out.set(
+        m[1],
+        keys.map((key) => ({ key, points: W[key] })),
+      );
     });
   }
   return out;

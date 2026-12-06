@@ -23,11 +23,23 @@ type Win = { id: string; max: number; how: string };
 function wins(key: ScoreKey, r: GradeResult, docType: DocType): Win[] {
   if (key === "professionalism")
     return [
-      { id: "email-own-domain", max: W["email-own-domain"], how: "Use an email on a domain you own." },
-      { id: "email-matches-site", max: W["email-matches-site"], how: "Use an email on the same domain as your website." },
+      {
+        id: "email-own-domain",
+        max: W["email-own-domain"],
+        how: "Use an email on a domain you own.",
+      },
+      {
+        id: "email-matches-site",
+        max: W["email-matches-site"],
+        how: "Use an email on the same domain as your website.",
+      },
       { id: "location", max: W.location, how: "Add a city, or a city and country." },
       { id: "website", max: W.website, how: "Add a personal website." },
-      { id: "profiles", max: 2 * W.profile, how: "Link two profiles, such as GitHub and LinkedIn." },
+      {
+        id: "profiles",
+        max: 2 * W.profile,
+        how: "Link two profiles, such as GitHub and LinkedIn.",
+      },
     ];
   if (key === "personality") {
     const summary = docType === "cv" || r.stage === "changer";
@@ -38,18 +50,38 @@ function wins(key: ScoreKey, r: GradeResult, docType: DocType): Win[] {
       ...(summary
         ? [
             { id: "summary", max: W.summary, how: "Add a short summary." },
-            { id: "summary-concrete", max: W["summary-concrete"], how: "Put three specifics in the summary: names, numbers or tools." },
+            {
+              id: "summary-concrete",
+              max: W["summary-concrete"],
+              how: "Put three specifics in the summary: names, numbers or tools.",
+            },
           ]
         : []),
     ];
   }
   if (key === "hirability")
     return [
-      { id: "xyz", max: W["quantified-cap"], how: `Give bullets a number and how you got it: each is worth ${W.xyz}, a number alone ${W["metric-only"]}.` },
-      { id: "real-figures", max: W["real-figures-cap"] * (r.early ? W["early-multiplier"] : 1), how: "Name real revenue, users or clients, a different figure in each bullet." },
-      { id: "action-verbs", max: W["action-verbs"], how: "Start at least 6 in 10 bullets with an action verb." },
+      {
+        id: "xyz",
+        max: W["quantified-cap"],
+        how: `Give bullets a number and how you got it: each is worth ${W.xyz}, a number alone ${W["metric-only"]}.`,
+      },
+      {
+        id: "real-figures",
+        max: W["real-figures-cap"] * (r.early ? W["early-multiplier"] : 1),
+        how: "Name real revenue, users or clients, a different figure in each bullet.",
+      },
+      {
+        id: "action-verbs",
+        max: W["action-verbs"],
+        how: "Start at least 6 in 10 bullets with an action verb.",
+      },
       { id: "live-links", max: W["live-links"], how: "Link a shipped project or product." },
-      { id: "hard-skills", max: W["hard-skill-cap"], how: `List ${W["hard-skill-cap"] / W["hard-skill"]} hard skills.` },
+      {
+        id: "hard-skills",
+        max: W["hard-skill-cap"],
+        how: `List ${W["hard-skill-cap"] / W["hard-skill"]} hard skills.`,
+      },
     ];
   return [];
 }
@@ -72,10 +104,18 @@ export function pathTo100(r: GradeResult, docType: DocType): Path[] {
     for (const w of wins(key, r, docType)) {
       const got = real.find((f) => f.id === w.id)?.delta ?? 0;
       const gap = round1(w.max * scale - got);
-      if (gap >= 0.5) steps.push({ gain: gap, text: w.how, evidence: got ? `${round1(got)} of ${round1(w.max * scale)} earned` : undefined });
+      if (gap >= 0.5)
+        steps.push({
+          gain: gap,
+          text: w.how,
+          evidence: got ? `${round1(got)} of ${round1(w.max * scale)} earned` : undefined,
+        });
     }
     if (key === "professionalism" && !real.some((f) => f.id === "clean"))
-      steps.push({ gain: W.clean, text: "Clear every writing and format slip above for the clean bonus." });
+      steps.push({
+        gain: W.clean,
+        text: "Clear every writing and format slip above for the clean bonus.",
+      });
     if (s.score === target) return [{ key, score: s.score, target, steps: [] }];
     return [{ key, score: s.score, target, steps: steps.sort((a, b) => b.gain - a.gain) }];
   });

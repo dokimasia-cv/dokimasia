@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { lineDiff } from "./diff";
 
 test("line diff keeps shared lines and marks the rest", () => {

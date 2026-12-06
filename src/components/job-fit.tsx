@@ -16,18 +16,32 @@ export function FitBreakdown({ score, findings }: { score: number; findings: Fin
   return (
     <div className="grid gap-g4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-g5">
       <p className="flex items-baseline gap-g2">
-        <span className={cx("text-2xl font-semibold tabular-nums", tone)}>{score}</span>
-        <span className="text-xs text-muted">match</span>
+        <span className={cx("font-semibold text-2xl tabular-nums", tone)}>{score}</span>
+        <span className="text-muted text-xs">match</span>
       </p>
       <dl className="space-y-g2">
         {parts.map((f) => (
-          <div key={f.id} className="grid grid-cols-[12ch_minmax(0,1fr)_7ch] items-center gap-x-g3 text-xs">
+          <div
+            key={f.id}
+            className="grid grid-cols-[12ch_minmax(0,1fr)_7ch] items-center gap-x-g3 text-xs"
+          >
             <dt className="text-muted">{LABELS[f.id]}</dt>
             <dd aria-hidden="true" className="h-1.5 bg-line">
-              <span className={cx("block h-full", f.delta >= f.max! * 0.75 ? "bg-good" : f.delta >= f.max! * 0.4 ? "bg-warn" : "bg-bad")} style={{ width: `${Math.min(100, (f.delta / f.max!) * 100)}%` }} />
+              <span
+                className={cx(
+                  "block h-full",
+                  f.delta >= f.max! * 0.75
+                    ? "bg-good"
+                    : f.delta >= f.max! * 0.4
+                      ? "bg-warn"
+                      : "bg-bad",
+                )}
+                style={{ width: `${Math.min(100, (f.delta / f.max!) * 100)}%` }}
+              />
             </dd>
             <dd className="text-right tabular-nums">
-              {Math.round(f.delta)}<span className="text-muted">/{Math.round(f.max!)}</span>
+              {Math.round(f.delta)}
+              <span className="text-muted">/{Math.round(f.max!)}</span>
               <span className="sr-only"> points: {f.message}</span>
             </dd>
           </div>
@@ -41,10 +55,24 @@ export type SkillState = "have" | "partly" | "missing";
 
 // A skill the job names, marked by what the resume shows.
 export function SkillChip({ name, state, via }: { name: string; state: SkillState; via?: string }) {
-  const look = { have: "border-good text-good", partly: "border-warn text-warn", missing: "border-bad/60 text-muted line-through decoration-bad/60" }[state];
-  const said = via ? `counted through ${via}` : { have: "on your resume", partly: "only in your skills list", missing: "not on your resume" }[state];
+  const look = {
+    have: "border-good text-good",
+    partly: "border-warn text-warn",
+    missing: "border-bad/60 text-muted line-through decoration-bad/60",
+  }[state];
+  const said = via
+    ? `counted through ${via}`
+    : { have: "on your resume", partly: "only in your skills list", missing: "not on your resume" }[
+        state
+      ];
   return (
-    <span title={said} className={cx("inline-flex items-center gap-g1 whitespace-nowrap border px-g2 text-xs leading-6", look)}>
+    <span
+      title={said}
+      className={cx(
+        "inline-flex items-center gap-g1 whitespace-nowrap border px-g2 text-xs leading-6",
+        look,
+      )}
+    >
       <span aria-hidden="true">{state === "have" ? "✓" : state === "partly" ? "~" : "×"}</span>
       {name}
       {via && <span className="text-muted">via {via}</span>}

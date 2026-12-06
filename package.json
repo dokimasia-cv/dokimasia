@@ -9,9 +9,12 @@
     "build": "next build",
     "postbuild": "NODE_ENV=production bun scripts/postbuild.ts",
     "start": "next start",
-    "lint": "eslint",
-    "test": "bun test",
-    "bench": "bun scripts/bench.ts"
+    "test": "bun --bun vitest run",
+    "bench": "bun scripts/bench.ts",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "test:watch": "bun --bun vitest",
+    "test:coverage": "bun --bun vitest run --coverage"
   },
   "dependencies": {
     "@dokimasia/render": "^0.3.0",
@@ -25,6 +28,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.15",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/bun": "^1.4.5",
     "@types/mdx": "^2.0.14",
@@ -33,10 +37,9 @@
     "@types/react-dom": "^19",
     "dictionary-en": "^4.0.0",
     "dictionary-en-gb": "^3.0.0",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.5",
-    "typescript": "^6"
+    "typescript": "^6",
+    "vitest": "5.0.3"
   },
   "packageManager": "bun@1.4.2",
   "ignoreScripts": [

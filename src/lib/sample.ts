@@ -17,7 +17,11 @@ export const SAMPLE_RESUME: Resume = {
     location: { city: "Portland", region: "OR", countryCode: "US" },
     profiles: [
       { network: "GitHub", username: "maralindqvist", url: "https://github.com/maralindqvist" },
-      { network: "LinkedIn", username: "maralindqvist", url: "https://www.linkedin.com/in/maralindqvist" },
+      {
+        network: "LinkedIn",
+        username: "maralindqvist",
+        url: "https://www.linkedin.com/in/maralindqvist",
+      },
     ],
   },
   work: [
@@ -57,7 +61,10 @@ export const SAMPLE_RESUME: Resume = {
   ],
   skills: [
     { name: "Languages", keywords: ["Go", "Python", "SQL", "TypeScript"] },
-    { name: "Infrastructure", keywords: ["PostgreSQL", "Redis", "Kafka", "Docker", "AWS", "Terraform"] },
+    {
+      name: "Infrastructure",
+      keywords: ["PostgreSQL", "Redis", "Kafka", "Docker", "AWS", "Terraform"],
+    },
     { name: "Practices", keywords: ["API design", "Observability", "On-call"] },
   ],
   projects: [
@@ -66,7 +73,10 @@ export const SAMPLE_RESUME: Resume = {
       description: "Command-line checker for double-entry ledger files",
       url: "https://github.com/maralindqvist/ledgerlint",
       keywords: ["Go"],
-      highlights: ["Parses 1M-line ledgers in under 2 seconds", "Used by 3 small bookkeeping teams"],
+      highlights: [
+        "Parses 1M-line ledgers in under 2 seconds",
+        "Used by 3 small bookkeeping teams",
+      ],
     },
   ],
   meta: { dokimasia: { region: "us", docType: "resume" } },

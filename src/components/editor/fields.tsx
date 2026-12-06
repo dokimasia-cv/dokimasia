@@ -1,8 +1,16 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useState, type ComponentType, type ReactNode } from "react";
+import {
+  type ComponentType,
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { Panel } from "@/components/panel";
-import { Badge, Button, Input, LABEL, Textarea, cx, useToast } from "@/components/ui";
+import { Badge, Button, cx, Input, LABEL, Textarea, useToast } from "@/components/ui";
 import { readDate } from "@/lib/edit/dates";
 import { getFix } from "@/lib/edit/fixes";
 import { checkDate } from "@/lib/edit/validate";
@@ -10,15 +18,36 @@ import { useHelp } from "./context";
 import { focusSoon, jumpsInto, onJump } from "./jump";
 
 // Square icon button: quiet until hovered, 40px on touch screens. aria-disabled keeps focus where `disabled` drops it.
-export const ICON = "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center border border-transparent text-xs text-muted transition-colors duration-100 hover:border-edge hover:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-transparent aria-disabled:hover:text-muted sm:min-h-6 sm:min-w-6";
+export const ICON =
+  "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center border border-transparent text-xs text-muted transition-colors duration-100 hover:border-edge hover:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-transparent aria-disabled:hover:text-muted sm:min-h-6 sm:min-w-6";
 const TONE = { good: "text-good", bad: "text-bad", warn: "text-warn", muted: "text-muted" };
 const WIDE = "sm:col-span-2";
 // Grader findings that repeat what a field check (email, phone, link) already says.
 const SAME = new Set(["email-syntax", "phone-format", "url-http", "url-malformed"]);
 
-export function IconButton({ label, off, onClick, children, act }: { label: string; off?: boolean; onClick: () => void; children: ReactNode; act?: string }) {
+export function IconButton({
+  label,
+  off,
+  onClick,
+  children,
+  act,
+}: {
+  label: string;
+  off?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  act?: string;
+}) {
   return (
-    <button type="button" className={ICON} aria-label={label} title={label} aria-disabled={off || undefined} data-act={act} onClick={() => !off && onClick()}>
+    <button
+      type="button"
+      className={ICON}
+      aria-label={label}
+      title={label}
+      aria-disabled={off || undefined}
+      data-act={act}
+      onClick={() => !off && onClick()}
+    >
       <span aria-hidden="true">{children}</span>
     </button>
   );
@@ -27,8 +56,10 @@ export function IconButton({ label, off, onClick, children, act }: { label: stri
 // A problem with what was typed, found by the field itself. Same line shape as a finding, with "!" for the mark.
 function Problem({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-xs text-warn">
-      <span aria-hidden="true" className="text-right">!</span>
+    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-warn text-xs">
+      <span aria-hidden="true" className="text-right">
+        !
+      </span>
       <span>{children}</span>
     </p>
   );
@@ -36,7 +67,17 @@ function Problem({ id, children }: { id: string; children: ReactNode }) {
 
 // Grader findings for one path in the grade tab's language: the points, the message, and the fix when one exists.
 // Ids in `skip` are already shown another way. `focus` is where the keyboard goes once a fix removes the button.
-export function Notes({ path, skip, focus = path, className }: { path: string; skip?: ReadonlySet<string>; focus?: string; className?: string }) {
+export function Notes({
+  path,
+  skip,
+  focus = path,
+  className,
+}: {
+  path: string;
+  skip?: ReadonlySet<string>;
+  focus?: string;
+  className?: string;
+}) {
   const help = useHelp();
   const notes = help.at(path).filter((n) => !skip?.has(n.f.id));
   if (!notes.length) return null;
@@ -46,13 +87,16 @@ export function Notes({ path, skip, focus = path, className }: { path: string; s
         const fix = f.fix ? getFix(f.fix) : undefined;
         return (
           <li key={`${f.id}-${i}`} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
-            <span className={cx("text-right tabular-nums", TONE[tone])}><span aria-hidden="true">{mark}</span><span className="sr-only">{label}:</span></span>
+            <span className={cx("text-right tabular-nums", TONE[tone])}>
+              <span aria-hidden="true">{mark}</span>
+              <span className="sr-only">{label}:</span>
+            </span>
             <span className="min-w-0">
               <span className="block text-muted">{f.message}</span>
               {fix && (
                 <Button
                   variant="small"
-                  className="mt-g1 whitespace-normal! text-left"
+                  className="whitespace-normal! mt-g1 text-left"
                   onClick={() => {
                     help.fix(fix.id, f.paths);
                     focusSoon([`[data-path="${focus}"]`]);
@@ -83,15 +127,39 @@ type FieldProps = {
   placeholder?: string;
 };
 
-export function Text({ label, value, onChange, wide, path, check, type, autoComplete = "off", placeholder }: FieldProps) {
+export function Text({
+  label,
+  value,
+  onChange,
+  wide,
+  path,
+  check,
+  type,
+  autoComplete = "off",
+  placeholder,
+}: FieldProps) {
   const id = useId();
   const help = useHelp();
   // The grader says the same thing a moment later, with a fix button. Then its line stands in for this one.
-  const problem = value && check && !help.at(path).some((n) => SAME.has(n.f.id)) ? check(value) : undefined;
+  const problem =
+    value && check && !help.at(path).some((n) => SAME.has(n.f.id)) ? check(value) : undefined;
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", wide && WIDE)}>
-      <label htmlFor={id} className={LABEL}>{label}</label>
-      <Input id={id} data-path={path} type={type} inputMode={type === "url" ? "url" : undefined} autoComplete={autoComplete} placeholder={placeholder} value={value ?? ""} aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-p` : undefined} onChange={(e) => onChange(e.target.value || undefined)} />
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <Input
+        id={id}
+        data-path={path}
+        type={type}
+        inputMode={type === "url" ? "url" : undefined}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value ?? ""}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problem ? `${id}-p` : undefined}
+        onChange={(e) => onChange(e.target.value || undefined)}
+      />
       {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
       <Notes path={path} />
     </div>
@@ -99,7 +167,19 @@ export function Text({ label, value, onChange, wide, path, check, type, autoComp
 }
 
 // Accepts "Mar 2024", "03/2024", "2024" or "present" and stores YYYY-MM when the field loses focus.
-export function DateField({ label, value, onChange, path, open }: { label: string; value?: string; onChange: (v: string | undefined) => void; path: string; /** An empty value means "still going", so say so. */ open?: boolean }) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  path,
+  open,
+}: {
+  label: string;
+  value?: string;
+  onChange: (v: string | undefined) => void;
+  path: string /** An empty value means "still going", so say so. */;
+  open?: boolean;
+}) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value ?? "";
@@ -113,7 +193,9 @@ export function DateField({ label, value, onChange, path, open }: { label: strin
   };
   return (
     <div className="flex min-w-0 flex-col gap-g1">
-      <label htmlFor={id} className={LABEL}>{label}</label>
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
       <Input
         id={id}
         data-path={path}
@@ -134,23 +216,57 @@ export function DateField({ label, value, onChange, path, open }: { label: strin
   );
 }
 
-export function Area({ label, value, onChange, rows = 3, path }: { label: string; value?: string; onChange: (v: string | undefined) => void; rows?: number; path: string }) {
+export function Area({
+  label,
+  value,
+  onChange,
+  rows = 3,
+  path,
+}: {
+  label: string;
+  value?: string;
+  onChange: (v: string | undefined) => void;
+  rows?: number;
+  path: string;
+}) {
   const id = useId();
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
-      <label htmlFor={id} className={LABEL}>{label}</label>
-      <Textarea id={id} data-path={path} rows={rows} style={{ fieldSizing: "content" } as React.CSSProperties} className="max-h-60 resize-none" value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)} />
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <Textarea
+        id={id}
+        data-path={path}
+        rows={rows}
+        style={{ fieldSizing: "content" } as React.CSSProperties}
+        className="max-h-60 resize-none"
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value || undefined)}
+      />
       <Notes path={path} />
     </div>
   );
 }
 
 // Comma separated.
-export function List({ label, value, onChange, path }: { label: string; value?: string[]; onChange: (v: string[] | undefined) => void; path: string }) {
+export function List({
+  label,
+  value,
+  onChange,
+  path,
+}: {
+  label: string;
+  value?: string[];
+  onChange: (v: string[] | undefined) => void;
+  path: string;
+}) {
   const id = useId();
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
-      <label htmlFor={id} className={LABEL}>{label} <span aria-hidden="true">·</span> comma separated</label>
+      <label htmlFor={id} className={LABEL}>
+        {label} <span aria-hidden="true">·</span> comma separated
+      </label>
       <Input
         id={id}
         data-path={path}
@@ -168,7 +284,15 @@ export function List({ label, value, onChange, path }: { label: string; value?: 
 
 /** `step` makes the change its own undo step. */
 export type SetList<T> = (fn: (list: T[]) => T[], step?: boolean) => void;
-export type BodyProps<T> = { item: T; path: string; put: (fn: (item: T) => T, step?: boolean) => void; /** "role 2, Engineer @ Acme": names the entry in labels. */ what: string };
+export type BodyProps<T> = {
+  item: T;
+  path: string;
+  put: (
+    fn: (item: T) => T,
+    step?: boolean,
+  ) => void /** "role 2, Engineer @ Acme": names the entry in labels. */;
+  what: string;
+};
 
 const NONE: never[] = [];
 let nextKey = 0;
@@ -196,9 +320,31 @@ function useKeys<T>(list: T[]): string[] {
   return keys;
 }
 
-type RowProps<T> = { item: T; index: number; count: number; path: string; noun: string; setList: SetList<T>; label: (item: T) => string; sub?: (item: T) => string; Body: ComponentType<BodyProps<T>>; onRemove: (index: number, name: string) => void };
+type RowProps<T> = {
+  item: T;
+  index: number;
+  count: number;
+  path: string;
+  noun: string;
+  setList: SetList<T>;
+  label: (item: T) => string;
+  sub?: (item: T) => string;
+  Body: ComponentType<BodyProps<T>>;
+  onRemove: (index: number, name: string) => void;
+};
 
-function RowInner<T>({ item, index, count, path, noun, setList, label, sub, Body, onRemove }: RowProps<T>) {
+function RowInner<T>({
+  item,
+  index,
+  count,
+  path,
+  noun,
+  setList,
+  label,
+  sub,
+  Body,
+  onRemove,
+}: RowProps<T>) {
   const help = useHelp();
   const id = useId();
   const name = label(item);
@@ -206,41 +352,87 @@ function RowInner<T>({ item, index, count, path, noun, setList, label, sub, Body
   // Open state lives here so typing a title does not collapse the entry.
   const [open, setOpen] = useState(() => !name || jumpsInto(path));
   useEffect(() => onJump(() => jumpsInto(path) && setOpen(true)), [path]);
-  const put = useCallback((fn: (item: T) => T, step?: boolean) => setList((list) => list.map((x, j) => (j === index ? fn(x) : x)), step), [index, setList]);
+  const put = useCallback(
+    (fn: (item: T) => T, step?: boolean) =>
+      setList((list) => list.map((x, j) => (j === index ? fn(x) : x)), step),
+    [index, setList],
+  );
   const move = (d: number) => {
     setList((list) => {
       const next = [...list];
       [next[index], next[index + d]] = [next[index + d], next[index]];
       return next;
     }, true);
-    focusSoon([`[data-path="${path.replace(/\[\d+\]$/, `[${index + d}]`)}"] > div > [data-act="${d < 0 ? "up" : "down"}"]`]);
+    focusSoon([
+      `[data-path="${path.replace(/\[\d+\]$/, `[${index + d}]`)}"] > div > [data-act="${d < 0 ? "up" : "down"}"]`,
+    ]);
   };
   const notes = help.under(path);
   const what = `${noun} ${index + 1}${name ? `, ${name}` : ""}`;
   return (
     <li className="min-w-0 border border-line" data-path={path}>
       <div className={cx("flex items-center gap-g1 pr-g1", open && "bg-surface")}>
-        <button type="button" data-focus aria-expanded={open} aria-controls={id} className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-g2 px-g2 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2" onClick={() => setOpen(!open)}>
-          <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">{open ? "-" : "+"}</span>
-          <span className="min-w-0 flex-1">
-            <span className={cx("block truncate", !name && "text-muted")}>{name || `new ${noun}`}</span>
-            {detail && <span className="block truncate text-xs text-muted">{detail}</span>}
+        <button
+          type="button"
+          data-focus
+          aria-expanded={open}
+          aria-controls={id}
+          className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-g2 px-g2 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">
+            {open ? "-" : "+"}
           </span>
-          {notes > 0 && <Badge tone="warn" className="shrink-0">{notes} {notes === 1 ? "note" : "notes"}</Badge>}
+          <span className="min-w-0 flex-1">
+            <span className={cx("block truncate", !name && "text-muted")}>
+              {name || `new ${noun}`}
+            </span>
+            {detail && <span className="block truncate text-muted text-xs">{detail}</span>}
+          </span>
+          {notes > 0 && (
+            <Badge tone="warn" className="shrink-0">
+              {notes} {notes === 1 ? "note" : "notes"}
+            </Badge>
+          )}
         </button>
         {count > 1 && (
           <>
-            <IconButton act="up" label={`move ${what} up`} off={index === 0} onClick={() => move(-1)}>↑</IconButton>
-            <IconButton act="down" label={`move ${what} down`} off={index === count - 1} onClick={() => move(1)}>↓</IconButton>
+            <IconButton
+              act="up"
+              label={`move ${what} up`}
+              off={index === 0}
+              onClick={() => move(-1)}
+            >
+              ↑
+            </IconButton>
+            <IconButton
+              act="down"
+              label={`move ${what} down`}
+              off={index === count - 1}
+              onClick={() => move(1)}
+            >
+              ↓
+            </IconButton>
           </>
         )}
       </div>
       {open && (
-        <div id={id} role="group" aria-label={what} className="animate-enter grid gap-x-g3 gap-y-g3 border-t border-line p-g3 sm:grid-cols-2">
+        <div
+          id={id}
+          role="group"
+          aria-label={what}
+          className="grid animate-enter gap-x-g3 gap-y-g3 border-line border-t p-g3 sm:grid-cols-2"
+        >
           <Notes path={path} className={WIDE} />
           <Body item={item} path={path} put={put} what={what} />
           <div className={cx("flex justify-end", WIDE)}>
-            <Button variant="ghost" className="text-xs! hover:border-bad hover:text-bad" onClick={() => onRemove(index, name)}>remove {noun}</Button>
+            <Button
+              variant="ghost"
+              className="text-xs! hover:border-bad hover:text-bad"
+              onClick={() => onRemove(index, name)}
+            >
+              remove {noun}
+            </Button>
           </div>
         </div>
       )}
@@ -266,7 +458,17 @@ type EntriesProps<T> = {
   nested?: boolean;
 };
 
-function EntriesInner<T>({ title, noun, path, items, setList, label, sub, Body, nested }: EntriesProps<T>) {
+function EntriesInner<T>({
+  title,
+  noun,
+  path,
+  items,
+  setList,
+  label,
+  sub,
+  Body,
+  nested,
+}: EntriesProps<T>) {
   const toast = useToast();
   const list = items ?? (NONE as T[]);
   const keys = useKeys(list);
@@ -274,35 +476,59 @@ function EntriesInner<T>({ title, noun, path, items, setList, label, sub, Body, 
     setList((l) => [...l, {} as T], true);
     focusSoon([`[data-path="${path}[${list.length}]"] [role="group"] :is(input, textarea)`]);
   };
-  const remove = useCallback((index: number, name: string) => {
-    setList((l) => l.filter((_, j) => j !== index), true);
-    // The entry that takes its place, the one before it, then the add button.
-    focusSoon([`[data-path="${path}[${index}]"] [data-focus]`, `[data-path="${path}[${index - 1}]"] [data-focus]`, `[data-add="${path}"]`]);
-    toast(`removed ${name || noun}. undo brings it back`);
-  }, [setList, path, noun, toast]);
+  const remove = useCallback(
+    (index: number, name: string) => {
+      setList((l) => l.filter((_, j) => j !== index), true);
+      // The entry that takes its place, the one before it, then the add button.
+      focusSoon([
+        `[data-path="${path}[${index}]"] [data-focus]`,
+        `[data-path="${path}[${index - 1}]"] [data-focus]`,
+        `[data-add="${path}"]`,
+      ]);
+      toast(`removed ${name || noun}. undo brings it back`);
+    },
+    [setList, path, noun, toast],
+  );
   const body = (
     <div data-path={path} className="min-w-0 space-y-g2">
       <Notes path={path} />
       {list.length > 0 ? (
         <ol className="space-y-g2">
           {list.map((item, i) => (
-            <Row key={keys[i]} item={item} index={i} count={list.length} path={`${path}[${i}]`} noun={noun} setList={setList} label={label} sub={sub} Body={Body} onRemove={remove} />
+            <Row
+              key={keys[i]}
+              item={item}
+              index={i}
+              count={list.length}
+              path={`${path}[${i}]`}
+              noun={noun}
+              setList={setList}
+              label={label}
+              sub={sub}
+              Body={Body}
+              onRemove={remove}
+            />
           ))}
         </ol>
       ) : null}
-      <Button variant="small" data-add={path} data-focus className="sm:min-h-7!" onClick={add}>+ add {noun}</Button>
+      <Button variant="small" data-add={path} data-focus className="sm:min-h-7!" onClick={add}>
+        + add {noun}
+      </Button>
     </div>
   );
   if (nested) {
     return (
-      <div className={cx("min-w-0 space-y-g2 border-t border-line pt-g3", WIDE)}>
+      <div className={cx("min-w-0 space-y-g2 border-line border-t pt-g3", WIDE)}>
         <h3 className={LABEL}>{title}</h3>
         {body}
       </div>
     );
   }
   return (
-    <Panel title={title} aside={list.length > 0 ? <span className="tabular-nums">{list.length}</span> : undefined}>
+    <Panel
+      title={title}
+      aside={list.length > 0 ? <span className="tabular-nums">{list.length}</span> : undefined}
+    >
       {body}
     </Panel>
   );

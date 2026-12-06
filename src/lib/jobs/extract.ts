@@ -1,24 +1,41 @@
 import { findCerts } from "../certs/match";
-import { SKILLS, mentions } from "../grade/skills";
+import { mentions, SKILLS } from "../grade/skills";
 import type { JobRequirements, Seniority } from "./types";
 
-const PREFERRED_HEAD = /^(?:nice[- ]to[- ]haves?|bonus(?: points)?|preferred(?: qualifications| skills)?|pluses|it'?s a plus|extra credit|ideally|good to have|exceptional candidates|you might also have|even better)\b/i;
-const REQUIRED_HEAD = /^(?:requirements|required(?: skills| qualifications)?|qualifications|minimum (?:qualifications|requirements)|basic qualifications|what you(?:'ll)? (?:need|bring)|you have|you(?:'ll)? have|about you|who you are|must[- ]haves?|what we(?:'re)? look(?:ing)? for|skills|tools \+ tech stack|tech stack|our stack)\b/i;
-const OTHER_HEAD = /^(?:about (?:us|the (?:team|company|role)|[A-Z]\w+)|who we are|benefits|full-time employee benefits|perks|compensation|salary|what we offer|why join|why you'?ll love|our (?:mission|values)|the role|responsibilities|what you(?:'ll)? do|you will|in this role|this role may not be a fit|job alerts|want to learn|interviewing)\b/i;
-const PREFERRED_LINE = /\b(?:nice to have|bonus|a plus|is a plus|preferred|ideally|familiarity with)\b/i;
+const PREFERRED_HEAD =
+  /^(?:nice[- ]to[- ]haves?|bonus(?: points)?|preferred(?: qualifications| skills)?|pluses|it'?s a plus|extra credit|ideally|good to have|exceptional candidates|you might also have|even better)\b/i;
+const REQUIRED_HEAD =
+  /^(?:requirements|required(?: skills| qualifications)?|qualifications|minimum (?:qualifications|requirements)|basic qualifications|what you(?:'ll)? (?:need|bring)|you have|you(?:'ll)? have|about you|who you are|must[- ]haves?|what we(?:'re)? look(?:ing)? for|skills|tools \+ tech stack|tech stack|our stack)\b/i;
+const OTHER_HEAD =
+  /^(?:about (?:us|the (?:team|company|role)|[A-Z]\w+)|who we are|benefits|full-time employee benefits|perks|compensation|salary|what we offer|why join|why you'?ll love|our (?:mission|values)|the role|responsibilities|what you(?:'ll)? do|you will|in this role|this role may not be a fit|job alerts|want to learn|interviewing)\b/i;
+const PREFERRED_LINE =
+  /\b(?:nice to have|bonus|a plus|is a plus|preferred|ideally|familiarity with)\b/i;
 
 const MAX_TEXT = 60_000;
 
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", rsquo: "'", lsquo: "'", nbsp: " ", mdash: "-", ndash: "-" };
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+  rsquo: "'",
+  lsquo: "'",
+  nbsp: " ",
+  mdash: "-",
+  ndash: "-",
+};
 
 // One pass, so "&amp;lt;" becomes "&lt;" and not "<".
 function decode(s: string): string {
-  return s.replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e).replace(/\u00a0/g, " ");
+  return s
+    .replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e)
+    .replace(/\u00a0/g, " ");
 }
 
 // Removes tags until none are left, so a tag split by another cannot survive.
 function stripTags(s: string): string {
-  let prev;
+  let prev: string;
   do {
     prev = s;
     s = s.replace(/<[^<>]*>/g, "");
@@ -40,7 +57,8 @@ export function htmlToText(html: string): string {
 
 export function seniorityOf(title: string): Seniority | undefined {
   if (/\bintern(?:ship)?\b/i.test(title)) return "intern";
-  if (/\b(?:new grad|graduate|junior|jr\.?|entry|associate|early career|i)\b/i.test(title)) return "junior";
+  if (/\b(?:new grad|graduate|junior|jr\.?|entry|associate|early career|i)\b/i.test(title))
+    return "junior";
   if (/\b(?:staff|principal|distinguished|architect)\b/i.test(title)) return "staff";
   if (/\b(?:senior|sr\.?|lead|iii|iv)\b/i.test(title)) return "senior";
   return undefined;
@@ -73,18 +91,30 @@ export function extractRequirements(title: string, full: string): JobRequirement
   const pref = parts.preferred.join("\n");
   const hard = SKILLS.filter((s) => s.kind === "hard");
   const required = hard.filter((s) => mentions(req, s.name)).map((s) => s.name);
-  const preferred = hard.filter((s) => !required.includes(s.name) && mentions(pref, s.name)).map((s) => s.name);
+  const preferred = hard
+    .filter((s) => !required.includes(s.name) && mentions(pref, s.name))
+    .map((s) => s.name);
 
   const certReq = findCerts(req);
   const certPref = findCerts(pref).filter((c) => !certReq.includes(c));
-  const years = [...req.matchAll(/(\d{1,2})\+?\s*(?:-\s*\d+\s*)?years?/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n < 20);
+  const years = [...req.matchAll(/(\d{1,2})\+?\s*(?:-\s*\d+\s*)?years?/gi)]
+    .map((m) => Number(m[1]))
+    .filter((n) => n > 0 && n < 20);
   const degree = /\b(?:bachelor'?s|bs|b\.s\.|degree in|computer science degree)\b/i;
   return {
     required,
     preferred,
     years: years.length ? Math.min(...years) : undefined,
     seniority: seniorityOf(title),
-    ...((certReq.length || certPref.length) && { certs: { required: certReq, preferred: certPref } }),
-    degree: degree.test(req) ? (/or equivalent/i.test(req) ? "preferred" : "required") : degree.test(pref) ? "preferred" : undefined,
+    ...((certReq.length || certPref.length) && {
+      certs: { required: certReq, preferred: certPref },
+    }),
+    degree: degree.test(req)
+      ? /or equivalent/i.test(req)
+        ? "preferred"
+        : "required"
+      : degree.test(pref)
+        ? "preferred"
+        : undefined,
   };
 }

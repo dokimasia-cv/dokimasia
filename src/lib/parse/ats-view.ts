@@ -21,7 +21,12 @@ function role(w: Work): AtsGroup {
       { label: "company", value: w.name },
       { label: "dates", value: range(w.startDate, w.endDate) },
       { label: "location", value: w.location },
-      { label: "description", value: [w.summary, ...(w.highlights ?? []).map((h) => `• ${h}`)].filter(Boolean).join("\n") || undefined },
+      {
+        label: "description",
+        value:
+          [w.summary, ...(w.highlights ?? []).map((h) => `• ${h}`)].filter(Boolean).join("\n") ||
+          undefined,
+      },
     ],
   };
 }
@@ -37,9 +42,19 @@ export function atsFields(r: Resume): AtsGroup[] {
         { label: "name", value: b.name },
         { label: "email", value: b.email },
         { label: "phone", value: b.phone },
-        { label: "location", value: [loc?.address, loc?.city, loc?.region, loc?.countryCode].filter(Boolean).join(", ") || undefined },
+        {
+          label: "location",
+          value:
+            [loc?.address, loc?.city, loc?.region, loc?.countryCode].filter(Boolean).join(", ") ||
+            undefined,
+        },
         { label: "website", value: b.url },
-        { label: "profiles", value: (b.profiles ?? []).map((p) => p.url ?? `${p.network}: ${p.username}`).join("\n") || undefined },
+        {
+          label: "profiles",
+          value:
+            (b.profiles ?? []).map((p) => p.url ?? `${p.network}: ${p.username}`).join("\n") ||
+            undefined,
+        },
       ],
     },
     ...(r.work ?? []).flatMap((w) => [role(w), ...(w.engagements ?? []).map(role)]),
@@ -52,7 +67,19 @@ export function atsFields(r: Resume): AtsGroup[] {
         { label: "dates", value: range(e.startDate, e.endDate) },
       ],
     })),
-    { title: "skills", fields: [{ label: "skills", value: (r.skills ?? []).flatMap((s) => [s.name, ...(s.keywords ?? [])]).filter(Boolean).join(", ") || undefined }] },
+    {
+      title: "skills",
+      fields: [
+        {
+          label: "skills",
+          value:
+            (r.skills ?? [])
+              .flatMap((s) => [s.name, ...(s.keywords ?? [])])
+              .filter(Boolean)
+              .join(", ") || undefined,
+        },
+      ],
+    },
   ];
 }
 
@@ -68,7 +95,8 @@ export function readingOrder(doc: PdfDoc, r: Resume): ReadLine[] {
   return splitColumns(doc)
     .flatMap(toLines)
     .map((l) => {
-      if (isKnownHeading(l.text) || parseDateRange(l.text)) return { text: l.text, page: l.page, kept: true };
+      if (isKnownHeading(l.text) || parseDateRange(l.text))
+        return { text: l.text, page: l.page, kept: true };
       const w = words(l.text);
       const hit = w.filter((x) => known.has(x)).length;
       return { text: l.text, page: l.page, kept: !w.length || hit / w.length >= 0.5 };

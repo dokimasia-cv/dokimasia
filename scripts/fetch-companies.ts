@@ -2,23 +2,59 @@
 // Wikidata (CC0, keyless) plus the stacks fetch-listings.ts counted from job posts.
 // Run after fetch-listings.ts: bun scripts/fetch-companies.ts
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { stackOnly, toCompany, type Row } from "../src/lib/jobs/company-build";
+import { type Row, stackOnly, toCompany } from "../src/lib/jobs/company-build";
 
-const UA = { "User-Agent": "dokimasia-build/0.1 (https://github.com/dokimasia-cv/dokimasia)", Accept: "application/json" };
+const UA = {
+  "User-Agent": "dokimasia-build/0.1 (https://github.com/dokimasia-cv/dokimasia)",
+  Accept: "application/json",
+};
 const SP500 = "Q242345";
 // Named companies, pinned to their Wikidata ids: name search picked an asteroid survey for
 // Linear and a trade union for Figma. null: no Wikidata item, so only the job-post stack is kept.
 const NAMED: [string | null, string, string[]][] = [
-  ["Q380", "Meta", ["Meta", "Facebook"]], ["Q312", "Apple", ["Apple"]], ["Q3884", "Amazon", ["Amazon", "AWS"]], ["Q907311", "Netflix", []],
-  ["Q95", "Google", ["Alphabet"]], ["Q2283", "Microsoft", []], ["Q182477", "Nvidia", []],
-  ["Q21708200", "OpenAI", []], ["Q116758847", "Anthropic", []], ["Q15733006", "Google DeepMind", ["DeepMind"]], ["Q119718658", "Mistral AI", ["Mistral"]],
-  ["Q110363143", "Cohere", []], ["Q124333951", "Perplexity", ["Perplexity AI"]], ["Q112629176", "Scale AI", []], ["Q108943604", "Hugging Face", []],
-  ["Q120599684", "xAI", []], ["Q116798355", "ElevenLabs", []], ["Q123367593", "Runway", []],
-  ["Q56069184", "Vercel", []], ["Q7624104", "Stripe", []], ["Q138548226", "Figma", []], ["Q30753174", "Discord", []], ["Q4778915", "Cloudflare", []],
-  ["Q16248637", "Datadog", []], ["Q55589254", "GitLab", []], ["Q2918660", "Duolingo", []], ["Q111759432", "Reddit", []], ["Q142539", "Dropbox", []],
-  [null, "Linear", []], ["Q136776342", "Supabase", []], [null, "Ramp", []], ["Q89269703", "Notion", []], ["Q135439180", "Vanta", []], ["Q60768699", "Replit", []],
-  ["Q18350420", "Databricks", []], ["Q63327", "Airbnb", []], ["Q96095585", "Pinterest", []], ["Q22909236", "Instacart", []], ["Q18155123", "Robinhood", []],
-  ["Q16972754", "Coinbase", []], ["Q17077936", "Lyft", []], ["Q2047336", "Palantir", []], ["Q689141", "Spotify", []],
+  ["Q380", "Meta", ["Meta", "Facebook"]],
+  ["Q312", "Apple", ["Apple"]],
+  ["Q3884", "Amazon", ["Amazon", "AWS"]],
+  ["Q907311", "Netflix", []],
+  ["Q95", "Google", ["Alphabet"]],
+  ["Q2283", "Microsoft", []],
+  ["Q182477", "Nvidia", []],
+  ["Q21708200", "OpenAI", []],
+  ["Q116758847", "Anthropic", []],
+  ["Q15733006", "Google DeepMind", ["DeepMind"]],
+  ["Q119718658", "Mistral AI", ["Mistral"]],
+  ["Q110363143", "Cohere", []],
+  ["Q124333951", "Perplexity", ["Perplexity AI"]],
+  ["Q112629176", "Scale AI", []],
+  ["Q108943604", "Hugging Face", []],
+  ["Q120599684", "xAI", []],
+  ["Q116798355", "ElevenLabs", []],
+  ["Q123367593", "Runway", []],
+  ["Q56069184", "Vercel", []],
+  ["Q7624104", "Stripe", []],
+  ["Q138548226", "Figma", []],
+  ["Q30753174", "Discord", []],
+  ["Q4778915", "Cloudflare", []],
+  ["Q16248637", "Datadog", []],
+  ["Q55589254", "GitLab", []],
+  ["Q2918660", "Duolingo", []],
+  ["Q111759432", "Reddit", []],
+  ["Q142539", "Dropbox", []],
+  [null, "Linear", []],
+  ["Q136776342", "Supabase", []],
+  [null, "Ramp", []],
+  ["Q89269703", "Notion", []],
+  ["Q135439180", "Vanta", []],
+  ["Q60768699", "Replit", []],
+  ["Q18350420", "Databricks", []],
+  ["Q63327", "Airbnb", []],
+  ["Q96095585", "Pinterest", []],
+  ["Q22909236", "Instacart", []],
+  ["Q18155123", "Robinhood", []],
+  ["Q16972754", "Coinbase", []],
+  ["Q17077936", "Lyft", []],
+  ["Q2047336", "Palantir", []],
+  ["Q689141", "Spotify", []],
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -31,22 +67,29 @@ async function json(url: string): Promise<Sparql> {
   }
   throw new Error(`failed: ${url.slice(0, 120)}`);
 }
-const sparql = (q: string) => json(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`);
+const sparql = (q: string) =>
+  json(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`);
 
 const aliases = new Map<string, string[]>();
 const display = new Map<string, string>();
-for (const [id, name, names] of NAMED) if (id) {
-  aliases.set(id, [...new Set([name, ...names])]);
-  display.set(id, name);
-}
+for (const [id, name, names] of NAMED)
+  if (id) {
+    aliases.set(id, [...new Set([name, ...names])]);
+    display.set(id, name);
+  }
 
-const members = await sparql(`SELECT ?c WHERE { ?c p:P361 ?st . ?st ps:P361 wd:${SP500} . FILTER NOT EXISTS { ?st pq:P582 ?end } }`);
+const members = await sparql(
+  `SELECT ?c WHERE { ?c p:P361 ?st . ?st ps:P361 wd:${SP500} . FILTER NOT EXISTS { ?st pq:P582 ?end } }`,
+);
 const sp = new Set<string>(members.results.bindings.map((b) => b.c.value.split("/").pop()!));
 const ids = [...new Set([...aliases.keys(), ...sp])];
 
 const rows: Row[] = [];
 for (let i = 0; i < ids.length; i += 80) {
-  const values = ids.slice(i, i + 80).map((id) => `wd:${id}`).join(" ");
+  const values = ids
+    .slice(i, i + 80)
+    .map((id) => `wd:${id}`)
+    .join(" ");
   const d = await sparql(`SELECT ?c ?label ?web ?inc ?emp ?empAt ?hq ?ind ?exch ?logo WHERE {
     VALUES ?c { ${values} }
     ?c rdfs:label ?label FILTER(lang(?label) = "en")
@@ -58,18 +101,38 @@ for (let i = 0; i < ids.length; i += 80) {
     OPTIONAL { ?c wdt:P414 ?exch }
     OPTIONAL { ?c wdt:P154 ?logo }
   }`);
-  for (const b of d.results.bindings) rows.push(Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])) as unknown as Row);
+  for (const b of d.results.bindings)
+    rows.push(
+      Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])) as unknown as Row,
+    );
   await sleep(1000);
 }
 
-const stacks: Record<string, { posts: number; fetchedAt: string; skills: { name: string; posts: number }[] }> = existsSync("scripts/data/stacks.json") ? JSON.parse(readFileSync("scripts/data/stacks.json", "utf8")) : {};
+const stacks: Record<
+  string,
+  { posts: number; fetchedAt: string; skills: { name: string; posts: number }[] }
+> = existsSync("scripts/data/stacks.json")
+  ? JSON.parse(readFileSync("scripts/data/stacks.json", "utf8"))
+  : {};
 const fetchedAt = new Date().toISOString().slice(0, 10);
 const byId = Map.groupBy(rows, (r) => r.c.split("/").pop()!);
 const out = [
-  ...[...byId].map(([id, rs]) => toCompany(id, rs, { name: display.get(id), aliases: aliases.get(id) ?? [], sp500: sp.has(id), stacks, fetchedAt })),
+  ...[...byId].map(([id, rs]) =>
+    toCompany(id, rs, {
+      name: display.get(id),
+      aliases: aliases.get(id) ?? [],
+      sp500: sp.has(id),
+      stacks,
+      fetchedAt,
+    }),
+  ),
   // No Wikidata item, or one with no English label: keep what the job posts say.
-  ...NAMED.filter(([id]) => !id || !byId.has(id)).map(([, name, names]) => stackOnly(name, names, stacks, fetchedAt)),
+  ...NAMED.filter(([id]) => !id || !byId.has(id)).map(([, name, names]) =>
+    stackOnly(name, names, stacks, fetchedAt),
+  ),
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 writeFileSync("public/data/companies.json", `${JSON.stringify(out)}\n`);
-console.log(`${out.length} companies, ${out.filter((c) => c.technologies.length).length} with a stack`);
+console.log(
+  `${out.length} companies, ${out.filter((c) => c.technologies.length).length} with a stack`,
+);

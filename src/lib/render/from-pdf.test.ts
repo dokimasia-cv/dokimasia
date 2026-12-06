@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { fontFamily } from "./from-pdf";
 
 test("upload fonts map to the nearest standard family", () => {

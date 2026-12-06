@@ -29,7 +29,8 @@ const TIMEOUT_MS = 30_000;
 
 // Browser entry: pdf.js needs a worker, served from public/ on the same origin.
 export async function extractPdf(data: ArrayBuffer): Promise<PdfDoc> {
-  if (data.byteLength > MAX_PDF_BYTES) throw new Error(`PDF is over ${MAX_PDF_BYTES / 1_000_000} MB`);
+  if (data.byteLength > MAX_PDF_BYTES)
+    throw new Error(`PDF is over ${MAX_PDF_BYTES / 1_000_000} MB`);
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdf.worker.min.mjs`;
   return extractWith(pdfjs, data);

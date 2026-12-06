@@ -1,6 +1,6 @@
-import { parseDateRange } from "../parse/dates";
 import { findGutter } from "../parse/columns";
-import { toLines, type Line } from "../parse/lines";
+import { parseDateRange } from "../parse/dates";
+import { type Line, toLines } from "../parse/lines";
 import { bodySize, headingName, isKnownHeading } from "../parse/sections";
 import type { PdfDoc } from "../pdf/types";
 import type { LayoutFacts } from "./types";
@@ -10,7 +10,8 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 // Lines set like the recognised section headings (same size, weight and case) whose name is not a known one.
 function oddHeadings(lines: Line[]): string[] {
   const size = bodySize(lines);
-  const style = (l: Line) => `${Math.round(l.size * 2) / 2}|${l.bold}|${l.text === l.text.toUpperCase()}`;
+  const style = (l: Line) =>
+    `${Math.round(l.size * 2) / 2}|${l.bold}|${l.text === l.text.toUpperCase()}`;
   const known = lines.filter((l) => headingName(l, size));
   if (known.length < 2) return [];
   const counts = new Map<string, number>();
@@ -21,13 +22,34 @@ function oddHeadings(lines: Line[]): string[] {
   const distinct = sample.size > size + 0.5 || sample.text === sample.text.toUpperCase();
   if (n < 2 || !distinct) return [];
   const first = lines.indexOf(known[0]);
-  return [...new Set(lines.slice(first).filter((l) => l.cells.length === 1 && style(l) === common && !isKnownHeading(l.text) && l.text.split(/\s+/).length <= 4 && /[A-Za-z]{3}/.test(l.text) && !/\d{4}|[@,.:]/.test(l.text)).map((l) => l.text))];
+  return [
+    ...new Set(
+      lines
+        .slice(first)
+        .filter(
+          (l) =>
+            l.cells.length === 1 &&
+            style(l) === common &&
+            !isKnownHeading(l.text) &&
+            l.text.split(/\s+/).length <= 4 &&
+            /[A-Za-z]{3}/.test(l.text) &&
+            !/\d{4}|[@,.:]/.test(l.text),
+        )
+        .map((l) => l.text),
+    ),
+  ];
 }
 
 export function layoutFacts(doc: PdfDoc): LayoutFacts {
   const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
   const lines = toLines(doc);
-  const gutter = Array.from({ length: doc.pages }, (_, i) => findGutter(doc.items.filter((it) => it.page === i + 1), doc.pageWidth, doc.pageHeight)).some((g) => g !== undefined);
+  const gutter = Array.from({ length: doc.pages }, (_, i) =>
+    findGutter(
+      doc.items.filter((it) => it.page === i + 1),
+      doc.pageWidth,
+      doc.pageHeight,
+    ),
+  ).some((g) => g !== undefined);
   const mid = doc.pageWidth * 0.35;
   // A second column shows up as long prose cells that start right of centre.
   const rightProse = lines.filter((l) =>
@@ -43,11 +65,16 @@ export function layoutFacts(doc: PdfDoc): LayoutFacts {
   });
   // Hidden-keyword tricks: text under 2pt, or placed outside the page box.
   const tinyText = doc.items.filter(
-    (i) => i.str.trim() && (i.size < 2 || i.x < -5 || i.x > doc.pageWidth || i.y < -5 || i.y > doc.pageHeight + 5),
+    (i) =>
+      i.str.trim() &&
+      (i.size < 2 || i.x < -5 || i.x > doc.pageWidth || i.y < -5 || i.y > doc.pageHeight + 5),
   ).length;
   // Skill bars: several thin, wide images.
   const bars = doc.images.filter((img) => img.h < 12 && img.w > 30 && img.w / img.h > 4).length;
-  const glyphs = doc.items.reduce((n, i) => n + (i.str.match(/[\uE000-\uF8FF\uFFFD]/g)?.length ?? 0), 0);
+  const glyphs = doc.items.reduce(
+    (n, i) => n + (i.str.match(/[\uE000-\uF8FF\uFFFD]/g)?.length ?? 0),
+    0,
+  );
   return {
     glyphs,
     oddHeadings: oddHeadings(lines),

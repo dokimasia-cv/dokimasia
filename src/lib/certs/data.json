@@ -1,2746 +1,2278 @@
 [
- {
-  "id": "aws-cloud-practitioner",
-  "name": "AWS Certified Cloud Practitioner",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "AWS CCP",
-   "CLF-C02",
-   "AWS Cloud Practitioner"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 100,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-cloud-practitioner/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-ai-practitioner",
-  "name": "AWS Certified AI Practitioner",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "AIF-C01",
-   "AWS AI Practitioner"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 100,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-ai-practitioner/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-solutions-architect-associate",
-  "name": "AWS Certified Solutions Architect - Associate",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "AWS SAA",
-   "SAA-C03",
-   "AWS CSA-A",
-   "AWS Solutions Architect Associate"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-developer-associate",
-  "name": "AWS Certified Developer - Associate",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "AWS DVA",
-   "DVA-C02",
-   "AWS Developer Associate"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-developer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-sysops-associate",
-  "name": "AWS Certified SysOps Administrator - Associate",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "SOA-C02",
-   "SOA-C03",
-   "AWS SysOps"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-cloudops-engineer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-data-engineer-associate",
-  "name": "AWS Certified Data Engineer - Associate",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "DEA-C01",
-   "AWS Data Engineer"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-data-engineer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-ml-engineer-associate",
-  "name": "AWS Certified Machine Learning Engineer - Associate",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "MLA-C01",
-   "AWS ML Engineer"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-solutions-architect-professional",
-  "name": "AWS Certified Solutions Architect - Professional",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "AWS SAP",
-   "SAP-C02",
-   "AWS CSA-P"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-solutions-architect-professional/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-devops-professional",
-  "name": "AWS Certified DevOps Engineer - Professional",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "DOP-C02",
-   "AWS DevOps Pro"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-devops-engineer-professional/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-security-specialty",
-  "name": "AWS Certified Security - Specialty",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "SCS-C02",
-   "AWS Security Specialty"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-security-specialty/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-advanced-networking-specialty",
-  "name": "AWS Certified Advanced Networking - Specialty",
-  "issuer": "Amazon Web Services",
-  "aliases": [
-   "ANS-C01",
-   "AWS ANS"
-  ],
-  "field": "networking",
-  "level": "professional",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://aws.amazon.com/certification/certified-advanced-networking-specialty/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-900",
-  "name": "Microsoft Certified: Azure Fundamentals",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-900",
-   "Azure Fundamentals"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/",
-  "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ai-900",
-  "name": "Microsoft Certified: Azure AI Fundamentals",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AI-900"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/",
-  "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "dp-900",
-  "name": "Microsoft Certified: Azure Data Fundamentals",
-  "issuer": "Microsoft",
-  "aliases": [
-   "DP-900"
-  ],
-  "field": "data",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
-  "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-104",
-  "name": "Microsoft Certified: Azure Administrator Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-104",
-   "Azure Administrator"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-204",
-  "name": "Microsoft Certified: Azure Developer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-204",
-   "Azure Developer"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-500",
-  "name": "Microsoft Certified: Azure Security Engineer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-500"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-700",
-  "name": "Microsoft Certified: Azure Network Engineer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-700"
-  ],
-  "field": "networking",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-network-engineer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ai-102",
-  "name": "Microsoft Certified: Azure AI Engineer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AI-102"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "dp-203",
-  "name": "Microsoft Certified: Azure Data Engineer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "DP-203"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-engineer/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-305",
-  "name": "Microsoft Certified: Azure Solutions Architect Expert",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-305",
-   "AZ-303",
-   "AZ-304"
-  ],
-  "field": "cloud",
-  "level": "expert",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "az-400",
-  "name": "Microsoft Certified: DevOps Engineer Expert",
-  "issuer": "Microsoft",
-  "aliases": [
-   "AZ-400"
-  ],
-  "field": "cloud",
-  "level": "expert",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/devops-engineer/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "sc-900",
-  "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals",
-  "issuer": "Microsoft",
-  "aliases": [
-   "SC-900"
-  ],
-  "field": "security",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/",
-  "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "sc-200",
-  "name": "Microsoft Certified: Security Operations Analyst Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "SC-200"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/security-operations-analyst/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "sc-100",
-  "name": "Microsoft Certified: Cybersecurity Architect Expert",
-  "issuer": "Microsoft",
-  "aliases": [
-   "SC-100"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ms-900",
-  "name": "Microsoft 365 Certified: Fundamentals",
-  "issuer": "Microsoft",
-  "aliases": [
-   "MS-900"
-  ],
-  "field": "it-support",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/microsoft-365-fundamentals/",
-  "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "md-102",
-  "name": "Microsoft 365 Certified: Endpoint Administrator Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "MD-102"
-  ],
-  "field": "it-support",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pl-300",
-  "name": "Microsoft Certified: Power BI Data Analyst Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "PL-300",
-   "DA-100",
-   "Power BI certification"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "dp-600",
-  "name": "Microsoft Certified: Fabric Analytics Engineer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "DP-600"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-cloud-digital-leader",
-  "name": "Google Cloud Certified Cloud Digital Leader",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "Cloud Digital Leader"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": 3,
-  "url": "https://cloud.google.com/learn/certification/cloud-digital-leader",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-associate-cloud-engineer",
-  "name": "Google Cloud Certified Associate Cloud Engineer",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "GCP ACE"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 125,
-  "renewYears": 3,
-  "url": "https://cloud.google.com/learn/certification/cloud-engineer",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-professional-cloud-architect",
-  "name": "Google Cloud Certified Professional Cloud Architect",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "GCP PCA"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://cloud.google.com/learn/certification/cloud-architect",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-professional-data-engineer",
-  "name": "Google Cloud Certified Professional Data Engineer",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "GCP PDE"
-  ],
-  "field": "data",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://cloud.google.com/learn/certification/data-engineer",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-professional-cloud-devops-engineer",
-  "name": "Google Cloud Certified Professional Cloud DevOps Engineer",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "PCDOE"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://cloud.google.com/learn/certification/cloud-devops-engineer",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-professional-cloud-security-engineer",
-  "name": "Google Cloud Certified Professional Cloud Security Engineer",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "PCSE"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://cloud.google.com/learn/certification/cloud-security-engineer",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcp-professional-ml-engineer",
-  "name": "Google Cloud Certified Professional Machine Learning Engineer",
-  "issuer": "Google Cloud",
-  "aliases": [
-   "PMLE"
-  ],
-  "field": "data",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cka",
-  "name": "Certified Kubernetes Administrator",
-  "issuer": "The Linux Foundation / CNCF",
-  "aliases": [
-   "CKA"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 445,
-  "renewYears": 2,
-  "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ckad",
-  "name": "Certified Kubernetes Application Developer",
-  "issuer": "The Linux Foundation / CNCF",
-  "aliases": [
-   "CKAD"
-  ],
-  "field": "cloud",
-  "level": "professional",
-  "costUsd": 445,
-  "renewYears": 2,
-  "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cks",
-  "name": "Certified Kubernetes Security Specialist",
-  "issuer": "The Linux Foundation / CNCF",
-  "aliases": [
-   "CKS"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 445,
-  "renewYears": 2,
-  "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "kcna",
-  "name": "Kubernetes and Cloud Native Associate",
-  "issuer": "The Linux Foundation / CNCF",
-  "aliases": [
-   "KCNA"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 250,
-  "renewYears": 2,
-  "url": "https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "lfcs",
-  "name": "Linux Foundation Certified System Administrator",
-  "issuer": "The Linux Foundation",
-  "aliases": [
-   "LFCS"
-  ],
-  "field": "it-support",
-  "level": "associate",
-  "costUsd": 445,
-  "renewYears": 2,
-  "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "terraform-associate",
-  "name": "HashiCorp Certified: Terraform Associate",
-  "issuer": "HashiCorp",
-  "aliases": [
-   "Terraform Associate",
-   "TA-003",
-   "TA-004"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 70.5,
-  "renewYears": 2,
-  "url": "https://developer.hashicorp.com/certifications/infrastructure-automation",
-  "source": "https://developer.hashicorp.com/certifications/terraform-associate",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "rhcsa",
-  "name": "Red Hat Certified System Administrator",
-  "issuer": "Red Hat",
-  "aliases": [
-   "RHCSA",
-   "EX200"
-  ],
-  "field": "it-support",
-  "level": "associate",
-  "costUsd": 500,
-  "renewYears": 3,
-  "url": "https://www.redhat.com/en/services/certification/rhcsa",
-  "source": "https://www.redhat.com/en/resources/recertification-policies",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "rhce",
-  "name": "Red Hat Certified Engineer",
-  "issuer": "Red Hat",
-  "aliases": [
-   "RHCE",
-   "EX294"
-  ],
-  "field": "it-support",
-  "level": "professional",
-  "costUsd": 500,
-  "renewYears": 3,
-  "url": "https://www.redhat.com/en/services/certification/rhce",
-  "source": "https://www.redhat.com/en/resources/recertification-policies",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-a-plus",
-  "name": "CompTIA A+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "A+",
-   "CompTIA A+ ce",
-   "220-1201",
-   "220-1202",
-   "220-1101",
-   "220-1102"
-  ],
-  "field": "it-support",
-  "level": "entry",
-  "costUsd": 548,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/a/",
-  "source": "https://www.comptia.org/en-us/certifications/a/core-1-v15/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-network-plus",
-  "name": "CompTIA Network+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Network+",
-   "Net+",
-   "N10-009",
-   "N10-008"
-  ],
-  "field": "networking",
-  "level": "entry",
-  "costUsd": 399,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/network/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-security-plus",
-  "name": "CompTIA Security+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Security+",
-   "Sec+",
-   "SY0-701",
-   "SY0-601",
-   "SY0-801"
-  ],
-  "field": "security",
-  "level": "entry",
-  "costUsd": 439,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/security/",
-  "source": "https://www.comptia.org/en-us/certifications/security/v8/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-cysa-plus",
-  "name": "CompTIA Cybersecurity Analyst (CySA+)",
-  "issuer": "CompTIA",
-  "aliases": [
-   "CySA+",
-   "CS0-003"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 439,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/",
-  "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-pentest-plus",
-  "name": "CompTIA PenTest+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "PenTest+",
-   "PT0-003",
-   "PT0-002"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 439,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/pentest/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-securityx",
-  "name": "CompTIA SecurityX (formerly CASP+)",
-  "issuer": "CompTIA",
-  "aliases": [
-   "SecurityX",
-   "CASP+",
-   "CAS-005",
-   "CAS-004"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 544,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/securityx/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-linux-plus",
-  "name": "CompTIA Linux+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Linux+",
-   "XK0-005",
-   "XK0-006"
-  ],
-  "field": "it-support",
-  "level": "associate",
-  "costUsd": 399,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/linux/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-cloud-plus",
-  "name": "CompTIA Cloud+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Cloud+",
-   "CV0-004"
-  ],
-  "field": "cloud",
-  "level": "associate",
-  "costUsd": 399,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/cloud/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-server-plus",
-  "name": "CompTIA Server+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Server+",
-   "SK0-005"
-  ],
-  "field": "it-support",
-  "level": "associate",
-  "costUsd": 399,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/server/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-data-plus",
-  "name": "CompTIA Data+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Data+",
-   "DA0-001",
-   "DA0-002"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 264,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/data/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-project-plus",
-  "name": "CompTIA Project+",
-  "issuer": "CompTIA",
-  "aliases": [
-   "Project+",
-   "PK0-005"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": 399,
-  "renewYears": 3,
-  "url": "https://www.comptia.org/en-us/certifications/project/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "comptia-itf-plus",
-  "name": "CompTIA Tech+ (formerly IT Fundamentals+)",
-  "issuer": "CompTIA",
-  "aliases": [
-   "ITF+",
-   "Tech+",
-   "FC0-U71",
-   "FC0-U61"
-  ],
-  "field": "it-support",
-  "level": "entry",
-  "costUsd": 129,
-  "renewYears": "none",
-  "url": "https://www.comptia.org/en-us/certifications/tech/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cissp",
-  "name": "Certified Information Systems Security Professional",
-  "issuer": "ISC2",
-  "aliases": [
-   "CISSP"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 749,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/cissp",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "isc2-cc",
-  "name": "ISC2 Certified in Cybersecurity",
-  "issuer": "ISC2",
-  "aliases": [
-   "ISC2 CC"
-  ],
-  "field": "security",
-  "level": "entry",
-  "costUsd": 199,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/cc",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "sscp",
-  "name": "Systems Security Certified Practitioner",
-  "issuer": "ISC2",
-  "aliases": [
-   "SSCP"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 249,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/sscp",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccsp",
-  "name": "Certified Cloud Security Professional",
-  "issuer": "ISC2",
-  "aliases": [
-   "CCSP"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 599,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/ccsp",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cgrc",
-  "name": "Certified in Governance, Risk and Compliance",
-  "issuer": "ISC2",
-  "aliases": [
-   "CGRC"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 599,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/cgrc",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "csslp",
-  "name": "Certified Secure Software Lifecycle Professional",
-  "issuer": "ISC2",
-  "aliases": [
-   "CSSLP"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 599,
-  "renewYears": 3,
-  "url": "https://www.isc2.org/certifications/csslp",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cisa",
-  "name": "Certified Information Systems Auditor",
-  "issuer": "ISACA",
-  "aliases": [
-   "CISA"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 760,
-  "renewYears": 3,
-  "url": "https://www.isaca.org/credentialing/cisa",
-  "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cism",
-  "name": "Certified Information Security Manager",
-  "issuer": "ISACA",
-  "aliases": [
-   "CISM"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 760,
-  "renewYears": 3,
-  "url": "https://www.isaca.org/credentialing/cism",
-  "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "crisc",
-  "name": "Certified in Risk and Information Systems Control",
-  "issuer": "ISACA",
-  "aliases": [
-   "CRISC"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 760,
-  "renewYears": 3,
-  "url": "https://www.isaca.org/credentialing/crisc",
-  "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cgeit",
-  "name": "Certified in the Governance of Enterprise IT",
-  "issuer": "ISACA",
-  "aliases": [
-   "CGEIT"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 760,
-  "renewYears": 3,
-  "url": "https://www.isaca.org/credentialing/cgeit",
-  "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cdpse",
-  "name": "Certified Data Privacy Solutions Engineer",
-  "issuer": "ISACA",
-  "aliases": [
-   "CDPSE"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 760,
-  "renewYears": 3,
-  "url": "https://www.isaca.org/credentialing/cdpse",
-  "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gsec",
-  "name": "GIAC Security Essentials",
-  "issuer": "GIAC",
-  "aliases": [
-   "GSEC"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 999,
-  "renewYears": 4,
-  "url": "https://www.giac.org/certifications/security-essentials-gsec/",
-  "source": "https://www.giac.org/pricing",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcih",
-  "name": "GIAC Certified Incident Handler",
-  "issuer": "GIAC",
-  "aliases": [
-   "GCIH"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 999,
-  "renewYears": 4,
-  "url": "https://www.giac.org/certifications/certified-incident-handler-gcih/",
-  "source": "https://www.giac.org/pricing",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gpen",
-  "name": "GIAC Penetration Tester",
-  "issuer": "GIAC",
-  "aliases": [
-   "GPEN"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 999,
-  "renewYears": 4,
-  "url": "https://www.giac.org/certifications/penetration-tester-gpen/",
-  "source": "https://www.giac.org/pricing",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gcfa",
-  "name": "GIAC Certified Forensic Analyst",
-  "issuer": "GIAC",
-  "aliases": [
-   "GCFA"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 999,
-  "renewYears": 4,
-  "url": "https://www.giac.org/certifications/certified-forensic-analyst-gcfa/",
-  "source": "https://www.giac.org/pricing",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "gwapt",
-  "name": "GIAC Web Application Penetration Tester",
-  "issuer": "GIAC",
-  "aliases": [
-   "GWAPT"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 999,
-  "renewYears": 4,
-  "url": "https://www.giac.org/certifications/web-application-penetration-tester-gwapt/",
-  "source": "https://www.giac.org/pricing",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oscp",
-  "name": "OffSec Certified Professional",
-  "issuer": "OffSec",
-  "aliases": [
-   "OSCP",
-   "OSCP+",
-   "PEN-200"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 1749,
-  "renewYears": 3,
-  "url": "https://www.offsec.com/courses/pen-200/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oswe",
-  "name": "OffSec Web Expert",
-  "issuer": "OffSec",
-  "aliases": [
-   "OSWE",
-   "WEB-300"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 1749,
-  "renewYears": "none",
-  "url": "https://www.offsec.com/courses/web-300/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oscp-osep",
-  "name": "OffSec Experienced Penetration Tester",
-  "issuer": "OffSec",
-  "aliases": [
-   "OSEP",
-   "PEN-300"
-  ],
-  "field": "security",
-  "level": "expert",
-  "costUsd": 1749,
-  "renewYears": "none",
-  "url": "https://www.offsec.com/courses/pen-300/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ceh",
-  "name": "Certified Ethical Hacker",
-  "issuer": "EC-Council",
-  "aliases": [
-   "CEH",
-   "C/EH",
-   "CEH v13",
-   "312-50"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 950,
-  "renewYears": 3,
-  "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
-  "source": "https://store.eccouncil.org/product/ceh-vue-exam-voucher/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "chfi",
-  "name": "Computer Hacking Forensic Investigator",
-  "issuer": "EC-Council",
-  "aliases": [
-   "CHFI",
-   "312-49"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 650,
-  "renewYears": 3,
-  "url": "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi/",
-  "source": "https://store.eccouncil.org/product/chfi-ecc-exam-voucher/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pnpt",
-  "name": "Practical Network Penetration Tester",
-  "issuer": "TCM Security",
-  "aliases": [
-   "PNPT"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 499,
-  "renewYears": "none",
-  "url": "https://certifications.tcm-sec.com/pnpt/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccna",
-  "name": "Cisco Certified Network Associate",
-  "issuer": "Cisco",
-  "aliases": [
-   "CCNA",
-   "200-301"
-  ],
-  "field": "networking",
-  "level": "associate",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccnp-enterprise",
-  "name": "Cisco Certified Network Professional Enterprise",
-  "issuer": "Cisco",
-  "aliases": [
-   "CCNP",
-   "CCNP Enterprise",
-   "ENCOR",
-   "350-401"
-  ],
-  "field": "networking",
-  "level": "professional",
-  "costUsd": 700,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccnp-security",
-  "name": "Cisco Certified Network Professional Security",
-  "issuer": "Cisco",
-  "aliases": [
-   "CCNP Security",
-   "SCOR",
-   "350-701"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 700,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/security/ccnp-security/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccie-enterprise-infrastructure",
-  "name": "CCIE Enterprise Infrastructure",
-  "issuer": "Cisco",
-  "aliases": [
-   "CCIE",
-   "CCIE EI"
-  ],
-  "field": "networking",
-  "level": "expert",
-  "costUsd": 2000,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccie-enterprise-infrastructure/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cisco-cybersecurity-associate",
-  "name": "Cisco Certified Cybersecurity Associate",
-  "issuer": "Cisco",
-  "aliases": [
-   "CyberOps Associate",
-   "CBROPS",
-   "200-201"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/cybersecurity-associate/index.html",
-  "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/ccna-cybersecurity/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ccst-networking",
-  "name": "Cisco Certified Support Technician Networking",
-  "issuer": "Cisco",
-  "aliases": [
-   "CCST Networking",
-   "100-150"
-  ],
-  "field": "networking",
-  "level": "entry",
-  "costUsd": 125,
-  "renewYears": 5,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/support-technician/ccst-networking/index.html",
-  "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/recertification/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "devnet-associate",
-  "name": "Cisco Certified DevNet Associate",
-  "issuer": "Cisco",
-  "aliases": [
-   "DevNet Associate",
-   "DEVASC",
-   "200-901",
-   "CCNAAUTO"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/devnet/index.html",
-  "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/automation/ccna-automation/index.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "jncia-junos",
-  "name": "Juniper Networks Certified Associate, Junos",
-  "issuer": "Juniper Networks",
-  "aliases": [
-   "JNCIA-Junos",
-   "JN0-105",
-   "JN0-106"
-  ],
-  "field": "networking",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 3,
-  "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "jncis-ent",
-  "name": "Juniper Networks Certified Specialist, Enterprise Routing and Switching",
-  "issuer": "Juniper Networks",
-  "aliases": [
-   "JNCIS-ENT",
-   "JN0-351"
-  ],
-  "field": "networking",
-  "level": "professional",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncis-ent.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "jncip-ent",
-  "name": "Juniper Networks Certified Professional, Enterprise Routing and Switching",
-  "issuer": "Juniper Networks",
-  "aliases": [
-   "JNCIP-ENT",
-   "JN0-650"
-  ],
-  "field": "networking",
-  "level": "professional",
-  "costUsd": 400,
-  "renewYears": 3,
-  "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncip-ent.html",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pcnse",
-  "name": "Palo Alto Networks Certified Network Security Engineer",
-  "issuer": "Palo Alto Networks",
-  "aliases": [
-   "PCNSE"
-  ],
-  "field": "security",
-  "level": "professional",
-  "costUsd": 250,
-  "renewYears": 2,
-  "url": "https://www.paloaltonetworks.com/services/education/certification",
-  "source": "https://paloaltostore.pearsonvue.com/p/PAV-NGFWE-CVCH",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "fortinet-nse4",
-  "name": "Fortinet NSE 4 / FCP - FortiGate Administrator",
-  "issuer": "Fortinet",
-  "aliases": [
-   "NSE 4",
-   "FCP FortiGate"
-  ],
-  "field": "security",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://www.fortinet.com/training-certification",
-  "source": "https://helpdesk.training.fortinet.com/support/solutions/articles/73000618563-exam-voucher-pricing-for-nse-certifications",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "google-it-support",
-  "name": "Google IT Support Professional Certificate",
-  "issuer": "Google (Coursera)",
-  "aliases": [
-   "Google IT Support Certificate"
-  ],
-  "field": "it-support",
-  "level": "entry",
-  "costUsd": "$49/mo subscription",
-  "renewYears": "none",
-  "url": "https://grow.google/certificates/it-support/",
-  "source": "https://www.coursera.org/professional-certificates/google-it-support",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "google-cybersecurity",
-  "name": "Google Cybersecurity Professional Certificate",
-  "issuer": "Google (Coursera)",
-  "aliases": [
-   "Google Cybersecurity Certificate"
-  ],
-  "field": "security",
-  "level": "entry",
-  "costUsd": "$49/mo subscription",
-  "renewYears": "none",
-  "url": "https://grow.google/certificates/cybersecurity/",
-  "source": "https://www.coursera.org/professional-certificates/google-cybersecurity",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "google-data-analytics",
-  "name": "Google Data Analytics Professional Certificate",
-  "issuer": "Google (Coursera)",
-  "aliases": [
-   "Google Data Analytics Certificate"
-  ],
-  "field": "data",
-  "level": "entry",
-  "costUsd": "$49/mo subscription",
-  "renewYears": "none",
-  "url": "https://grow.google/certificates/data-analytics/",
-  "source": "https://www.coursera.org/professional-certificates/google-data-analytics",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "google-project-management",
-  "name": "Google Project Management Professional Certificate",
-  "issuer": "Google (Coursera)",
-  "aliases": [
-   "Google PM Certificate"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": "$49/mo subscription",
-  "renewYears": "none",
-  "url": "https://grow.google/certificates/project-management/",
-  "source": "https://www.coursera.org/professional-certificates/google-project-management",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "databricks-data-engineer-associate",
-  "name": "Databricks Certified Data Engineer Associate",
-  "issuer": "Databricks",
-  "aliases": [
-   "Databricks DE Associate"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://www.databricks.com/learn/certification/data-engineer-associate",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "databricks-data-engineer-professional",
-  "name": "Databricks Certified Data Engineer Professional",
-  "issuer": "Databricks",
-  "aliases": [
-   "Databricks DE Professional"
-  ],
-  "field": "data",
-  "level": "professional",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://www.databricks.com/learn/certification/data-engineer-professional",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "databricks-ml-associate",
-  "name": "Databricks Certified Machine Learning Associate",
-  "issuer": "Databricks",
-  "aliases": [
-   "Databricks ML Associate"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://www.databricks.com/learn/certification/machine-learning-associate",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "databricks-spark-developer",
-  "name": "Databricks Certified Associate Developer for Apache Spark",
-  "issuer": "Databricks",
-  "aliases": [
-   "Spark Developer Associate"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 2,
-  "url": "https://www.databricks.com/learn/certification/apache-spark-developer-associate",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "snowpro-core",
-  "name": "SnowPro Core Certification",
-  "issuer": "Snowflake",
-  "aliases": [
-   "SnowPro Core",
-   "COF-C02",
-   "COF-C03"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 175,
-  "renewYears": 2,
-  "url": "https://learn.snowflake.com/en/certifications/snowpro-core-c03",
-  "source": "https://learn.snowflake.com/en/snowpro-continuing-education/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "snowpro-advanced-data-engineer",
-  "name": "SnowPro Advanced: Data Engineer",
-  "issuer": "Snowflake",
-  "aliases": [
-   "SnowPro Advanced Data Engineer"
-  ],
-  "field": "data",
-  "level": "professional",
-  "costUsd": 375,
-  "renewYears": 2,
-  "url": "https://learn.snowflake.com/en/certifications/snowpro-advanced-dataengineer/",
-  "source": "https://learn.snowflake.com/en/certifications/snowpro-advanced-dataengineer-C02/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "tableau-desktop-specialist",
-  "name": "Tableau Desktop Specialist",
-  "issuer": "Tableau (Salesforce)",
-  "aliases": [
-   "Tableau Specialist"
-  ],
-  "field": "data",
-  "level": "entry",
-  "costUsd": 100,
-  "renewYears": "none",
-  "url": "https://www.salesforce.com/trailblazer/tableau/",
-  "source": "https://www.tableau.com/tableau-certification-faq",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "tableau-certified-data-analyst",
-  "name": "Tableau Certified Data Analyst",
-  "issuer": "Tableau (Salesforce)",
-  "aliases": [
-   "Tableau Data Analyst"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 1,
-  "url": "https://www.salesforce.com/trailblazer/tableau/",
-  "source": "https://www.tableau.com/learn/certification/certified-data-analyst",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "salesforce-administrator",
-  "name": "Salesforce Certified Platform Administrator",
-  "issuer": "Salesforce",
-  "aliases": [
-   "Salesforce Admin",
-   "ADM-201"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 1,
-  "url": "https://trailhead.salesforce.com/credentials/administrator",
-  "source": "https://help.salesforce.com/s/articleView?id=005298966&language=en_US&type=1",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "salesforce-platform-developer-1",
-  "name": "Salesforce Certified Platform Developer I",
-  "issuer": "Salesforce",
-  "aliases": [
-   "Platform Developer I"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 200,
-  "renewYears": 1,
-  "url": "https://trailhead.salesforce.com/credentials/platformdeveloperi",
-  "source": "https://help.salesforce.com/s/articleView?id=005298916&language=en_US&type=1",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pmp",
-  "name": "Project Management Professional",
-  "issuer": "Project Management Institute",
-  "aliases": [
-   "PMP"
-  ],
-  "field": "project-management",
-  "level": "professional",
-  "costUsd": 675,
-  "renewYears": 3,
-  "url": "https://www.pmi.org/certifications/project-management-pmp",
-  "source": "https://agilefever.com/pmp-exam-fee/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "capm",
-  "name": "Certified Associate in Project Management",
-  "issuer": "Project Management Institute",
-  "aliases": [
-   "CAPM"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": 300,
-  "renewYears": 3,
-  "url": "https://www.pmi.org/certifications/certified-associate-capm",
-  "source": "https://www.rosemet.com/capm-certification-cost-breakdown/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pmi-acp",
-  "name": "PMI Agile Certified Practitioner",
-  "issuer": "Project Management Institute",
-  "aliases": [
-   "PMI-ACP"
-  ],
-  "field": "project-management",
-  "level": "professional",
-  "costUsd": 495,
-  "renewYears": 3,
-  "url": "https://www.pmi.org/certifications/agile-acp",
-  "source": "https://www.simplilearn.com/pmi-acp-certification-cost-article",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pgmp",
-  "name": "Program Management Professional",
-  "issuer": "Project Management Institute",
-  "aliases": [
-   "PgMP"
-  ],
-  "field": "project-management",
-  "level": "expert",
-  "costUsd": 1000,
-  "renewYears": 3,
-  "url": "https://www.pmi.org/certifications/program-management-pgmp",
-  "source": "https://www.simpliaxis.com/resources/pmi-certification-cost",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "prince2-foundation",
-  "name": "PRINCE2 Foundation",
-  "issuer": "PeopleCert (AXELOS)",
-  "aliases": [
-   "PRINCE2 7 Foundation"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": 701,
-  "renewYears": 3,
-  "url": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-Project-Management",
-  "source": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-2/PRINCE2-7-foundation-3579",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "prince2-practitioner",
-  "name": "PRINCE2 Practitioner",
-  "issuer": "PeopleCert (AXELOS)",
-  "aliases": [
-   "PRINCE2 7 Practitioner"
-  ],
-  "field": "project-management",
-  "level": "professional",
-  "costUsd": 755,
-  "renewYears": 3,
-  "url": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-Project-Management",
-  "source": "https://www.peoplecert.org/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "csm",
-  "name": "Certified ScrumMaster",
-  "issuer": "Scrum Alliance",
-  "aliases": [
-   "CSM",
-   "Scrum Master"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "renewYears": 2,
-  "url": "https://www.scrumalliance.org/get-certified/scrum-master-track/certified-scrummaster",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cspo",
-  "name": "Certified Scrum Product Owner",
-  "issuer": "Scrum Alliance",
-  "aliases": [
-   "CSPO"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "renewYears": 2,
-  "url": "https://www.scrumalliance.org/get-certified/product-owner-track/certified-scrum-product-owner",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "psm-1",
-  "name": "Professional Scrum Master I",
-  "issuer": "Scrum.org",
-  "aliases": [
-   "PSM I",
-   "PSM 1",
-   "PSM-I"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": 200,
-  "renewYears": "none",
-  "url": "https://www.scrum.org/assessments/professional-scrum-master-i-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "pspo-1",
-  "name": "Professional Scrum Product Owner I",
-  "issuer": "Scrum.org",
-  "aliases": [
-   "PSPO I",
-   "PSPO 1"
-  ],
-  "field": "project-management",
-  "level": "entry",
-  "costUsd": 200,
-  "url": "https://www.scrum.org/assessments/professional-scrum-product-owner-i-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "safe-agilist",
-  "name": "Certified SAFe Agilist",
-  "issuer": "Scaled Agile",
-  "aliases": [
-   "SAFe Agilist",
-   "Leading SAFe"
-  ],
-  "field": "project-management",
-  "level": "professional",
-  "renewYears": 1,
-  "url": "https://scaledagile.com/training/leading-safe/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "safe-ssm",
-  "name": "Certified SAFe Scrum Master",
-  "issuer": "Scaled Agile",
-  "aliases": [
-   "SAFe Scrum Master"
-  ],
-  "field": "project-management",
-  "level": "associate",
-  "renewYears": 1,
-  "url": "https://scaledagile.com/training/safe-scrum-master/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "lean-six-sigma-green-belt",
-  "name": "ASQ Certified Six Sigma Green Belt",
-  "issuer": "ASQ",
-  "aliases": [
-   "CSSGB",
-   "Six Sigma Green Belt",
-   "LSSGB"
-  ],
-  "field": "project-management",
-  "level": "associate",
-  "costUsd": 483,
-  "url": "https://www.asq.org/cert/six-sigma-green-belt",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "lean-six-sigma-black-belt",
-  "name": "ASQ Certified Six Sigma Black Belt",
-  "issuer": "ASQ",
-  "aliases": [
-   "CSSBB",
-   "Six Sigma Black Belt",
-   "LSSBB"
-  ],
-  "field": "project-management",
-  "level": "professional",
-  "costUsd": 585,
-  "renewYears": 3,
-  "url": "https://www.asq.org/cert/six-sigma-black-belt",
-  "source": "https://www.asq.org/cert/recertification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "itil-4-foundation",
-  "name": "ITIL 4 Foundation",
-  "issuer": "PeopleCert (AXELOS)",
-  "aliases": [
-   "ITIL",
-   "ITIL v4",
-   "ITIL Foundation",
-   "ITIL v3"
-  ],
-  "field": "it-service-management",
-  "level": "entry",
-  "costUsd": 690,
-  "renewYears": 3,
-  "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "itil-4-managing-professional",
-  "name": "ITIL 4 Managing Professional",
-  "issuer": "PeopleCert (AXELOS)",
-  "aliases": [
-   "ITIL MP",
-   "ITIL 4 MP"
-  ],
-  "field": "it-service-management",
-  "level": "professional",
-  "renewYears": 3,
-  "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "shrm-cp",
-  "name": "SHRM Certified Professional",
-  "issuer": "SHRM",
-  "aliases": [
-   "SHRM-CP"
-  ],
-  "field": "hr",
-  "level": "associate",
-  "costUsd": 499,
-  "renewYears": 3,
-  "url": "https://www.shrm.org/credentials/certification/shrm-cp",
-  "source": "https://www.shrm.org/credentials/certification/exam-options-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "shrm-scp",
-  "name": "SHRM Senior Certified Professional",
-  "issuer": "SHRM",
-  "aliases": [
-   "SHRM-SCP"
-  ],
-  "field": "hr",
-  "level": "professional",
-  "costUsd": 499,
-  "renewYears": 3,
-  "url": "https://www.shrm.org/credentials/certification/shrm-scp",
-  "source": "https://www.shrm.org/credentials/certification/exam-options-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "phr",
-  "name": "Professional in Human Resources",
-  "issuer": "HR Certification Institute",
-  "aliases": [
-   "PHR"
-  ],
-  "field": "hr",
-  "level": "associate",
-  "costUsd": 495,
-  "renewYears": 3,
-  "url": "https://www.hrci.org/certifications/phr",
-  "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "sphr",
-  "name": "Senior Professional in Human Resources",
-  "issuer": "HR Certification Institute",
-  "aliases": [
-   "SPHR"
-  ],
-  "field": "hr",
-  "level": "professional",
-  "costUsd": 595,
-  "renewYears": 3,
-  "url": "https://www.hrci.org/certifications/sphr",
-  "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aphr",
-  "name": "Associate Professional in Human Resources",
-  "issuer": "HR Certification Institute",
-  "aliases": [
-   "aPHR"
-  ],
-  "field": "hr",
-  "level": "entry",
-  "costUsd": 400,
-  "renewYears": 3,
-  "url": "https://www.hrci.org/certifications/aphr",
-  "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cfa",
-  "name": "Chartered Financial Analyst",
-  "issuer": "CFA Institute",
-  "aliases": [
-   "CFA",
-   "CFA Charterholder",
-   "CFA Level I",
-   "CFA Level II",
-   "CFA Level III"
-  ],
-  "field": "finance",
-  "level": "expert",
-  "renewYears": 1,
-  "url": "https://www.cfainstitute.org/programs/cfa-program",
-  "source": "https://cfainstitute.org/programs/cfa-program/dates-fees",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cpa",
-  "name": "Certified Public Accountant",
-  "issuer": "AICPA / NASBA (state boards)",
-  "aliases": [
-   "CPA"
-  ],
-  "field": "finance",
-  "level": "expert",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "https://www.aicpa-cima.com/resources/landing/cpa-exam",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cma",
-  "name": "Certified Management Accountant",
-  "issuer": "Institute of Management Accountants",
-  "aliases": [],
-  "field": "finance",
-  "level": "professional",
-  "renewYears": 1,
-  "url": "https://www.imanet.org/cma-certification",
-  "source": "https://accounting.uworld.com/cma-review/cma-exam/cost-fees/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cia",
-  "name": "Certified Internal Auditor",
-  "issuer": "Institute of Internal Auditors",
-  "aliases": [],
-  "field": "finance",
-  "level": "professional",
-  "costUsd": 1515,
-  "renewYears": 1,
-  "url": "https://www.theiia.org/en/certifications/cia/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "frm",
-  "name": "Financial Risk Manager",
-  "issuer": "GARP",
-  "aliases": [
-   "FRM"
-  ],
-  "field": "finance",
-  "level": "professional",
-  "costUsd": 1600,
-  "renewYears": 2,
-  "url": "https://www.garp.org/frm",
-  "source": "https://www.garp.org/frm/fees-payments",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cfp",
-  "name": "Certified Financial Planner",
-  "issuer": "CFP Board",
-  "aliases": [
-   "CFP"
-  ],
-  "field": "finance",
-  "level": "professional",
-  "costUsd": 925,
-  "renewYears": 1,
-  "url": "https://www.cfp.net/",
-  "source": "https://www.cfp.net/Exam",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "finra-sie",
-  "name": "Securities Industry Essentials Exam",
-  "issuer": "FINRA",
-  "aliases": [
-   "SIE"
-  ],
-  "field": "finance",
-  "level": "entry",
-  "costUsd": 100,
-  "renewYears": "none",
-  "url": "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "finra-series-7",
-  "name": "General Securities Representative Exam",
-  "issuer": "FINRA",
-  "aliases": [
-   "Series 7"
-  ],
-  "field": "finance",
-  "level": "associate",
-  "costUsd": 395,
-  "renewYears": "none",
-  "url": "https://www.finra.org/registration-exams-ce/qualification-exams/series7",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "finra-series-63",
-  "name": "Uniform Securities Agent State Law Exam",
-  "issuer": "NASAA (administered by FINRA)",
-  "aliases": [
-   "Series 63"
-  ],
-  "field": "finance",
-  "level": "associate",
-  "costUsd": 147,
-  "url": "https://www.nasaa.org/exams/",
-  "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "finra-series-65",
-  "name": "Uniform Investment Adviser Law Exam",
-  "issuer": "NASAA (administered by FINRA)",
-  "aliases": [
-   "Series 65"
-  ],
-  "field": "finance",
-  "level": "associate",
-  "costUsd": 187,
-  "url": "https://www.nasaa.org/exams/",
-  "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "finra-series-66",
-  "name": "Uniform Combined State Law Exam",
-  "issuer": "NASAA (administered by FINRA)",
-  "aliases": [
-   "Series 66"
-  ],
-  "field": "finance",
-  "level": "associate",
-  "costUsd": 177,
-  "url": "https://www.nasaa.org/exams/",
-  "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "nclex-rn",
-  "name": "Registered Nurse (NCLEX-RN)",
-  "issuer": "NCSBN / state boards of nursing",
-  "aliases": [
-   "RN",
-   "NCLEX-RN",
-   "NCLEX"
-  ],
-  "field": "healthcare",
-  "level": "professional",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "https://www.ncsbn.org/exams/nclex-rn.page",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "nclex-pn",
-  "name": "Licensed Practical/Vocational Nurse (NCLEX-PN)",
-  "issuer": "NCSBN / state boards of nursing",
-  "aliases": [
-   "LPN",
-   "LVN",
-   "NCLEX-PN"
-  ],
-  "field": "healthcare",
-  "level": "associate",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "https://www.ncsbn.org/exams/nclex-pn.page",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aha-bls",
-  "name": "Basic Life Support",
-  "issuer": "American Heart Association",
-  "aliases": [
-   "BLS",
-   "CPR",
-   "BLS Provider"
-  ],
-  "field": "healthcare",
-  "level": "entry",
-  "costUsd": "set by provider",
-  "renewYears": 2,
-  "url": "https://cpr.heart.org/en/courses/basic-life-support-course-options",
-  "source": "https://cpr.heart.org/en/courses/basic-life-support",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aha-acls",
-  "name": "Advanced Cardiovascular Life Support",
-  "issuer": "American Heart Association",
-  "aliases": [
-   "ACLS"
-  ],
-  "field": "healthcare",
-  "level": "professional",
-  "costUsd": "set by provider",
-  "renewYears": 2,
-  "url": "https://cpr.heart.org/en/courses/acls-course-options",
-  "source": "https://cpr.heart.org/en/courses/basic-life-support",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aha-pals",
-  "name": "Pediatric Advanced Life Support",
-  "issuer": "American Heart Association",
-  "aliases": [
-   "PALS"
-  ],
-  "field": "healthcare",
-  "level": "professional",
-  "costUsd": "set by provider",
-  "renewYears": 2,
-  "url": "https://cpr.heart.org/en/courses/pals-course-options",
-  "source": "https://cpr.heart.org/en/courses/basic-life-support",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aapc-cpc",
-  "name": "Certified Professional Coder",
-  "issuer": "AAPC",
-  "aliases": [
-   "CPC",
-   "CPC-A"
-  ],
-  "field": "healthcare",
-  "level": "associate",
-  "costUsd": 425,
-  "renewYears": 2,
-  "url": "https://www.aapc.com/certifications/cpc",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ahima-ccs",
-  "name": "Certified Coding Specialist",
-  "issuer": "AHIMA",
-  "aliases": [
-   "CCS"
-  ],
-  "field": "healthcare",
-  "level": "professional",
-  "costUsd": {
-   "member": 299,
-   "non_member": 399
+  {
+    "id": "aws-cloud-practitioner",
+    "name": "AWS Certified Cloud Practitioner",
+    "issuer": "Amazon Web Services",
+    "aliases": ["AWS CCP", "CLF-C02", "AWS Cloud Practitioner"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 100,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-cloud-practitioner/",
+    "verified": true,
+    "checked": "2026-12-03"
   },
-  "renewYears": 2,
-  "url": "https://www.ahima.org/certification-careers/certification-exams/ccs/",
-  "source": "https://www.ahima.org/certification/Recertification",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "nhanow-cpt",
-  "name": "Certified Phlebotomy Technician",
-  "issuer": "National Healthcareer Association",
-  "aliases": [
-   "NHA CPT"
-  ],
-  "field": "healthcare",
-  "level": "entry",
-  "costUsd": "unresolved (third-party: ~$117-125)",
-  "renewYears": 2,
-  "url": "https://www.nhanow.com/certifications/phlebotomy-technician",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "nha-ccma",
-  "name": "Certified Clinical Medical Assistant",
-  "issuer": "National Healthcareer Association",
-  "aliases": [
-   "CCMA"
-  ],
-  "field": "healthcare",
-  "level": "entry",
-  "costUsd": "unresolved (third-party: $155-169)",
-  "renewYears": 2,
-  "url": "https://www.nhanow.com/certifications/clinical-medical-assistant",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ptcb-cpht",
-  "name": "Certified Pharmacy Technician",
-  "issuer": "PTCB",
-  "aliases": [
-   "CPhT",
-   "PTCB CPhT"
-  ],
-  "field": "healthcare",
-  "level": "entry",
-  "costUsd": 129,
-  "renewYears": 2,
-  "url": "https://www.ptcb.org/credentials/certified-pharmacy-technician",
-  "source": "https://ptcb.org/renewal-requirements/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "nremt-emt",
-  "name": "Nationally Registered Emergency Medical Technician",
-  "issuer": "NREMT",
-  "aliases": [
-   "EMT",
-   "NREMT",
-   "EMT-B"
-  ],
-  "field": "healthcare",
-  "level": "entry",
-  "costUsd": 104,
-  "renewYears": 2,
-  "url": "https://www.nremt.org/",
-  "source": "https://nremt.org/Handbooks/EMT/Certification-Process",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cdl-class-a",
-  "name": "Commercial Driver's License Class A",
-  "issuer": "State DMV (FMCSA standards)",
-  "aliases": [
-   "CDL",
-   "CDL-A",
-   "Class A CDL"
-  ],
-  "field": "trades",
-  "level": "associate",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "https://www.fmcsa.dot.gov/registration/commercial-drivers-license",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "cdl-class-b",
-  "name": "Commercial Driver's License Class B",
-  "issuer": "State DMV (FMCSA standards)",
-  "aliases": [
-   "CDL-B",
-   "Class B CDL"
-  ],
-  "field": "trades",
-  "level": "associate",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "https://www.fmcsa.dot.gov/registration/commercial-drivers-license",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "journeyman-electrician",
-  "name": "Journeyman Electrician License",
-  "issuer": "State licensing boards",
-  "aliases": [
-   "Journeyman Electrician",
-   "Licensed Electrician"
-  ],
-  "field": "trades",
-  "level": "professional",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "varies by state",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "master-electrician",
-  "name": "Master Electrician License",
-  "issuer": "State licensing boards",
-  "aliases": [
-   "Master Electrician"
-  ],
-  "field": "trades",
-  "level": "expert",
-  "costUsd": "varies by state",
-  "renewYears": "varies by state",
-  "url": "varies by state",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "osha-10",
-  "name": "OSHA 10-Hour Outreach Training",
-  "issuer": "OSHA (U.S. Dept. of Labor)",
-  "aliases": [
-   "OSHA 10",
-   "OSHA-10",
-   "OSHA 10 Construction",
-   "OSHA 10 General Industry"
-  ],
-  "field": "trades",
-  "level": "entry",
-  "costUsd": "set by provider",
-  "renewYears": "none",
-  "url": "https://www.osha.gov/training/outreach",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "osha-30",
-  "name": "OSHA 30-Hour Outreach Training",
-  "issuer": "OSHA (U.S. Dept. of Labor)",
-  "aliases": [
-   "OSHA 30",
-   "OSHA-30"
-  ],
-  "field": "trades",
-  "level": "associate",
-  "costUsd": "set by provider",
-  "renewYears": "none",
-  "url": "https://www.osha.gov/training/outreach",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "epa-608",
-  "name": "EPA Section 608 Technician Certification",
-  "issuer": "U.S. EPA",
-  "aliases": [
-   "EPA 608",
-   "Universal EPA"
-  ],
-  "field": "trades",
-  "level": "entry",
-  "costUsd": "set by provider",
-  "renewYears": "lifetime",
-  "url": "https://www.epa.gov/section608/section-608-technician-certification",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "aws-certified-welder",
-  "name": "AWS Certified Welder",
-  "issuer": "American Welding Society",
-  "aliases": [],
-  "field": "trades",
-  "level": "associate",
-  "costUsd": "application $70 + test cost set by Accredited Test Facility",
-  "renewYears": 0.5,
-  "url": "https://www.aws.org/certification-and-education/professional-certification/certified-welder/",
-  "source": "https://www.aws.org/certification-and-education/program-price-list/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "ase-certification",
-  "name": "ASE Certification",
-  "issuer": "National Institute for Automotive Service Excellence",
-  "aliases": [
-   "ASE",
-   "ASE Master Technician"
-  ],
-  "field": "trades",
-  "level": "professional",
-  "costUsd": "$34 registration per order + $62 per test ($124 Advanced L1-L4)",
-  "renewYears": 5,
-  "url": "https://www.ase.com/",
-  "source": "https://www.ase.com/register-now",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "forklift-operator",
-  "name": "OSHA Forklift Operator Certification",
-  "issuer": "Employer (per OSHA 1910.178)",
-  "aliases": [
-   "Forklift Certified",
-   "PIT certification"
-  ],
-  "field": "trades",
-  "level": "entry",
-  "costUsd": "set by provider",
-  "renewYears": 3,
-  "url": "https://www.osha.gov/powered-industrial-trucks",
-  "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oracle-java-se-17",
-  "name": "Oracle Certified Professional: Java SE 17 Developer",
-  "issuer": "Oracle",
-  "aliases": [
-   "OCP Java 17",
-   "1Z0-829",
-   "OCPJP"
-  ],
-  "field": "software",
-  "level": "professional",
-  "costUsd": 245,
-  "renewYears": "none",
-  "url": "https://education.oracle.com/oracle-certified-professional-java-se-17-developer/trackp_OCPJSE17",
-  "source": "https://dumpsgate.com/oracle-certification-cost/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oracle-java-se-21",
-  "name": "Oracle Certified Professional: Java SE 21 Developer",
-  "issuer": "Oracle",
-  "aliases": [
-   "OCP Java 21",
-   "1Z0-830"
-  ],
-  "field": "software",
-  "level": "professional",
-  "costUsd": 245,
-  "renewYears": "none",
-  "url": "https://education.oracle.com/oracle-certified-professional-java-se-21-developer/trackp_OCPJSE21",
-  "source": "https://dumpsgate.com/oracle-certification-cost/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oracle-java-se-11",
-  "name": "Oracle Certified Professional: Java SE 11 Developer",
-  "issuer": "Oracle",
-  "aliases": [
-   "OCP Java 11",
-   "1Z0-819"
-  ],
-  "field": "software",
-  "level": "professional",
-  "costUsd": 245,
-  "renewYears": "none",
-  "url": "https://education.oracle.com/",
-  "source": "https://dumpsgate.com/oracle-certification-cost/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oracle-oci-foundations",
-  "name": "Oracle Cloud Infrastructure Foundations Associate",
-  "issuer": "Oracle",
-  "aliases": [
-   "OCI Foundations",
-   "1Z0-1085"
-  ],
-  "field": "cloud",
-  "level": "entry",
-  "costUsd": 0,
-  "renewYears": 2,
-  "url": "https://education.oracle.com/",
-  "source": "https://www.oracle.com/education/certification/guidelines/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "oracle-database-sql",
-  "name": "Oracle Database SQL Certified Associate",
-  "issuer": "Oracle",
-  "aliases": [
-   "1Z0-071",
-   "Oracle SQL"
-  ],
-  "field": "data",
-  "level": "associate",
-  "costUsd": 245,
-  "renewYears": "unknown",
-  "url": "https://education.oracle.com/",
-  "source": "https://dumpsgate.com/oracle-certification-cost/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "microsoft-gh-900",
-  "name": "GitHub Foundations",
-  "issuer": "GitHub (Microsoft)",
-  "aliases": [
-   "GH-900"
-  ],
-  "field": "software",
-  "level": "entry",
-  "costUsd": 99,
-  "renewYears": "none",
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/",
-  "source": "https://kodekloud.com/blog/github-actions-certification/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "github-actions",
-  "name": "GitHub Actions",
-  "issuer": "GitHub (Microsoft)",
-  "aliases": [
-   "GH-200"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 99,
-  "renewYears": 2,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/github-actions/",
-  "source": "https://kodekloud.com/blog/github-actions-certification/",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "microsoft-pl-400",
-  "name": "Microsoft Certified: Power Platform Developer Associate",
-  "issuer": "Microsoft",
-  "aliases": [
-   "PL-400"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "microsoft-dp-420",
-  "name": "Microsoft Certified: Azure Cosmos DB Developer Specialty",
-  "issuer": "Microsoft",
-  "aliases": [
-   "DP-420"
-  ],
-  "field": "software",
-  "level": "professional",
-  "costUsd": "region-based",
-  "renewYears": 1,
-  "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-cosmos-db-developer-specialty/",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "microsoft-mos",
-  "name": "Microsoft Office Specialist",
-  "issuer": "Microsoft (Certiport)",
-  "aliases": [
-   "MOS",
-   "MOS Excel",
-   "MOS Expert"
-  ],
-  "field": "it-support",
-  "level": "entry",
-  "costUsd": 104,
-  "renewYears": "none",
-  "url": "https://certiport.pearsonvue.com/Certifications/Microsoft/MOS/Overview",
-  "source": "https://www.coursera.org/articles/microsoft-office-certification",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "mongodb-associate-developer",
-  "name": "MongoDB Associate Developer",
-  "issuer": "MongoDB",
-  "aliases": [
-   "MongoDB Certified Developer"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 150,
-  "renewYears": "unknown",
-  "url": "https://learn.mongodb.com/pages/certification-program",
-  "source": "https://learn.mongodb.com/pages/mongodb-associate-developer-exam",
-  "verified": false,
-  "checked": "2026-12-03"
- },
- {
-  "id": "python-pcep",
-  "name": "PCEP - Certified Entry-Level Python Programmer",
-  "issuer": "Python Institute",
-  "aliases": [
-   "PCEP",
-   "PCEP-30-02"
-  ],
-  "field": "software",
-  "level": "entry",
-  "costUsd": 69,
-  "renewYears": 5,
-  "url": "https://pythoninstitute.org/pcep",
-  "verified": true,
-  "checked": "2026-12-03"
- },
- {
-  "id": "python-pcap",
-  "name": "PCAP - Certified Associate Python Programmer",
-  "issuer": "Python Institute",
-  "aliases": [
-   "PCAP",
-   "PCAP-31-03",
-   "PCAP-31-04"
-  ],
-  "field": "software",
-  "level": "associate",
-  "costUsd": 295,
-  "renewYears": 5,
-  "url": "https://pythoninstitute.org/pcap",
-  "verified": true,
-  "checked": "2026-12-03"
- }
+  {
+    "id": "aws-ai-practitioner",
+    "name": "AWS Certified AI Practitioner",
+    "issuer": "Amazon Web Services",
+    "aliases": ["AIF-C01", "AWS AI Practitioner"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 100,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-ai-practitioner/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-solutions-architect-associate",
+    "name": "AWS Certified Solutions Architect - Associate",
+    "issuer": "Amazon Web Services",
+    "aliases": ["AWS SAA", "SAA-C03", "AWS CSA-A", "AWS Solutions Architect Associate"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-developer-associate",
+    "name": "AWS Certified Developer - Associate",
+    "issuer": "Amazon Web Services",
+    "aliases": ["AWS DVA", "DVA-C02", "AWS Developer Associate"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-sysops-associate",
+    "name": "AWS Certified SysOps Administrator - Associate",
+    "issuer": "Amazon Web Services",
+    "aliases": ["SOA-C02", "SOA-C03", "AWS SysOps"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-cloudops-engineer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-data-engineer-associate",
+    "name": "AWS Certified Data Engineer - Associate",
+    "issuer": "Amazon Web Services",
+    "aliases": ["DEA-C01", "AWS Data Engineer"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-data-engineer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-ml-engineer-associate",
+    "name": "AWS Certified Machine Learning Engineer - Associate",
+    "issuer": "Amazon Web Services",
+    "aliases": ["MLA-C01", "AWS ML Engineer"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-solutions-architect-professional",
+    "name": "AWS Certified Solutions Architect - Professional",
+    "issuer": "Amazon Web Services",
+    "aliases": ["AWS SAP", "SAP-C02", "AWS CSA-P"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-solutions-architect-professional/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-devops-professional",
+    "name": "AWS Certified DevOps Engineer - Professional",
+    "issuer": "Amazon Web Services",
+    "aliases": ["DOP-C02", "AWS DevOps Pro"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-devops-engineer-professional/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-security-specialty",
+    "name": "AWS Certified Security - Specialty",
+    "issuer": "Amazon Web Services",
+    "aliases": ["SCS-C02", "AWS Security Specialty"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-security-specialty/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-advanced-networking-specialty",
+    "name": "AWS Certified Advanced Networking - Specialty",
+    "issuer": "Amazon Web Services",
+    "aliases": ["ANS-C01", "AWS ANS"],
+    "field": "networking",
+    "level": "professional",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://aws.amazon.com/certification/certified-advanced-networking-specialty/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-900",
+    "name": "Microsoft Certified: Azure Fundamentals",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-900", "Azure Fundamentals"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/",
+    "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ai-900",
+    "name": "Microsoft Certified: Azure AI Fundamentals",
+    "issuer": "Microsoft",
+    "aliases": ["AI-900"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/",
+    "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "dp-900",
+    "name": "Microsoft Certified: Azure Data Fundamentals",
+    "issuer": "Microsoft",
+    "aliases": ["DP-900"],
+    "field": "data",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
+    "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-104",
+    "name": "Microsoft Certified: Azure Administrator Associate",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-104", "Azure Administrator"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-204",
+    "name": "Microsoft Certified: Azure Developer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-204", "Azure Developer"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-500",
+    "name": "Microsoft Certified: Azure Security Engineer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-500"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-700",
+    "name": "Microsoft Certified: Azure Network Engineer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-700"],
+    "field": "networking",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-network-engineer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ai-102",
+    "name": "Microsoft Certified: Azure AI Engineer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["AI-102"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "dp-203",
+    "name": "Microsoft Certified: Azure Data Engineer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["DP-203"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-engineer/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-305",
+    "name": "Microsoft Certified: Azure Solutions Architect Expert",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-305", "AZ-303", "AZ-304"],
+    "field": "cloud",
+    "level": "expert",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "az-400",
+    "name": "Microsoft Certified: DevOps Engineer Expert",
+    "issuer": "Microsoft",
+    "aliases": ["AZ-400"],
+    "field": "cloud",
+    "level": "expert",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/devops-engineer/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "sc-900",
+    "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals",
+    "issuer": "Microsoft",
+    "aliases": ["SC-900"],
+    "field": "security",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/",
+    "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "sc-200",
+    "name": "Microsoft Certified: Security Operations Analyst Associate",
+    "issuer": "Microsoft",
+    "aliases": ["SC-200"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/security-operations-analyst/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "sc-100",
+    "name": "Microsoft Certified: Cybersecurity Architect Expert",
+    "issuer": "Microsoft",
+    "aliases": ["SC-100"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ms-900",
+    "name": "Microsoft 365 Certified: Fundamentals",
+    "issuer": "Microsoft",
+    "aliases": ["MS-900"],
+    "field": "it-support",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/microsoft-365-fundamentals/",
+    "source": "https://www.pearsonvue.com/content/dam/VUE/vue/en/vouchers/microsoft-pricelist-11012024.xlsx",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "md-102",
+    "name": "Microsoft 365 Certified: Endpoint Administrator Associate",
+    "issuer": "Microsoft",
+    "aliases": ["MD-102"],
+    "field": "it-support",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pl-300",
+    "name": "Microsoft Certified: Power BI Data Analyst Associate",
+    "issuer": "Microsoft",
+    "aliases": ["PL-300", "DA-100", "Power BI certification"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "dp-600",
+    "name": "Microsoft Certified: Fabric Analytics Engineer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["DP-600"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-cloud-digital-leader",
+    "name": "Google Cloud Certified Cloud Digital Leader",
+    "issuer": "Google Cloud",
+    "aliases": ["Cloud Digital Leader"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": 3,
+    "url": "https://cloud.google.com/learn/certification/cloud-digital-leader",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-associate-cloud-engineer",
+    "name": "Google Cloud Certified Associate Cloud Engineer",
+    "issuer": "Google Cloud",
+    "aliases": ["GCP ACE"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 125,
+    "renewYears": 3,
+    "url": "https://cloud.google.com/learn/certification/cloud-engineer",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-professional-cloud-architect",
+    "name": "Google Cloud Certified Professional Cloud Architect",
+    "issuer": "Google Cloud",
+    "aliases": ["GCP PCA"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://cloud.google.com/learn/certification/cloud-architect",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-professional-data-engineer",
+    "name": "Google Cloud Certified Professional Data Engineer",
+    "issuer": "Google Cloud",
+    "aliases": ["GCP PDE"],
+    "field": "data",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://cloud.google.com/learn/certification/data-engineer",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-professional-cloud-devops-engineer",
+    "name": "Google Cloud Certified Professional Cloud DevOps Engineer",
+    "issuer": "Google Cloud",
+    "aliases": ["PCDOE"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://cloud.google.com/learn/certification/cloud-devops-engineer",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-professional-cloud-security-engineer",
+    "name": "Google Cloud Certified Professional Cloud Security Engineer",
+    "issuer": "Google Cloud",
+    "aliases": ["PCSE"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://cloud.google.com/learn/certification/cloud-security-engineer",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcp-professional-ml-engineer",
+    "name": "Google Cloud Certified Professional Machine Learning Engineer",
+    "issuer": "Google Cloud",
+    "aliases": ["PMLE"],
+    "field": "data",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cka",
+    "name": "Certified Kubernetes Administrator",
+    "issuer": "The Linux Foundation / CNCF",
+    "aliases": ["CKA"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 445,
+    "renewYears": 2,
+    "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ckad",
+    "name": "Certified Kubernetes Application Developer",
+    "issuer": "The Linux Foundation / CNCF",
+    "aliases": ["CKAD"],
+    "field": "cloud",
+    "level": "professional",
+    "costUsd": 445,
+    "renewYears": 2,
+    "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cks",
+    "name": "Certified Kubernetes Security Specialist",
+    "issuer": "The Linux Foundation / CNCF",
+    "aliases": ["CKS"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 445,
+    "renewYears": 2,
+    "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "kcna",
+    "name": "Kubernetes and Cloud Native Associate",
+    "issuer": "The Linux Foundation / CNCF",
+    "aliases": ["KCNA"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 250,
+    "renewYears": 2,
+    "url": "https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "lfcs",
+    "name": "Linux Foundation Certified System Administrator",
+    "issuer": "The Linux Foundation",
+    "aliases": ["LFCS"],
+    "field": "it-support",
+    "level": "associate",
+    "costUsd": 445,
+    "renewYears": 2,
+    "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "terraform-associate",
+    "name": "HashiCorp Certified: Terraform Associate",
+    "issuer": "HashiCorp",
+    "aliases": ["Terraform Associate", "TA-003", "TA-004"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 70.5,
+    "renewYears": 2,
+    "url": "https://developer.hashicorp.com/certifications/infrastructure-automation",
+    "source": "https://developer.hashicorp.com/certifications/terraform-associate",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "rhcsa",
+    "name": "Red Hat Certified System Administrator",
+    "issuer": "Red Hat",
+    "aliases": ["RHCSA", "EX200"],
+    "field": "it-support",
+    "level": "associate",
+    "costUsd": 500,
+    "renewYears": 3,
+    "url": "https://www.redhat.com/en/services/certification/rhcsa",
+    "source": "https://www.redhat.com/en/resources/recertification-policies",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "rhce",
+    "name": "Red Hat Certified Engineer",
+    "issuer": "Red Hat",
+    "aliases": ["RHCE", "EX294"],
+    "field": "it-support",
+    "level": "professional",
+    "costUsd": 500,
+    "renewYears": 3,
+    "url": "https://www.redhat.com/en/services/certification/rhce",
+    "source": "https://www.redhat.com/en/resources/recertification-policies",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-a-plus",
+    "name": "CompTIA A+",
+    "issuer": "CompTIA",
+    "aliases": ["A+", "CompTIA A+ ce", "220-1201", "220-1202", "220-1101", "220-1102"],
+    "field": "it-support",
+    "level": "entry",
+    "costUsd": 548,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/a/",
+    "source": "https://www.comptia.org/en-us/certifications/a/core-1-v15/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-network-plus",
+    "name": "CompTIA Network+",
+    "issuer": "CompTIA",
+    "aliases": ["Network+", "Net+", "N10-009", "N10-008"],
+    "field": "networking",
+    "level": "entry",
+    "costUsd": 399,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/network/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-security-plus",
+    "name": "CompTIA Security+",
+    "issuer": "CompTIA",
+    "aliases": ["Security+", "Sec+", "SY0-701", "SY0-601", "SY0-801"],
+    "field": "security",
+    "level": "entry",
+    "costUsd": 439,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/security/",
+    "source": "https://www.comptia.org/en-us/certifications/security/v8/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-cysa-plus",
+    "name": "CompTIA Cybersecurity Analyst (CySA+)",
+    "issuer": "CompTIA",
+    "aliases": ["CySA+", "CS0-003"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 439,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/",
+    "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-pentest-plus",
+    "name": "CompTIA PenTest+",
+    "issuer": "CompTIA",
+    "aliases": ["PenTest+", "PT0-003", "PT0-002"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 439,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/pentest/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-securityx",
+    "name": "CompTIA SecurityX (formerly CASP+)",
+    "issuer": "CompTIA",
+    "aliases": ["SecurityX", "CASP+", "CAS-005", "CAS-004"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 544,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/securityx/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-linux-plus",
+    "name": "CompTIA Linux+",
+    "issuer": "CompTIA",
+    "aliases": ["Linux+", "XK0-005", "XK0-006"],
+    "field": "it-support",
+    "level": "associate",
+    "costUsd": 399,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/linux/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-cloud-plus",
+    "name": "CompTIA Cloud+",
+    "issuer": "CompTIA",
+    "aliases": ["Cloud+", "CV0-004"],
+    "field": "cloud",
+    "level": "associate",
+    "costUsd": 399,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/cloud/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-server-plus",
+    "name": "CompTIA Server+",
+    "issuer": "CompTIA",
+    "aliases": ["Server+", "SK0-005"],
+    "field": "it-support",
+    "level": "associate",
+    "costUsd": 399,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/server/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-data-plus",
+    "name": "CompTIA Data+",
+    "issuer": "CompTIA",
+    "aliases": ["Data+", "DA0-001", "DA0-002"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 264,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/data/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-project-plus",
+    "name": "CompTIA Project+",
+    "issuer": "CompTIA",
+    "aliases": ["Project+", "PK0-005"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": 399,
+    "renewYears": 3,
+    "url": "https://www.comptia.org/en-us/certifications/project/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "comptia-itf-plus",
+    "name": "CompTIA Tech+ (formerly IT Fundamentals+)",
+    "issuer": "CompTIA",
+    "aliases": ["ITF+", "Tech+", "FC0-U71", "FC0-U61"],
+    "field": "it-support",
+    "level": "entry",
+    "costUsd": 129,
+    "renewYears": "none",
+    "url": "https://www.comptia.org/en-us/certifications/tech/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cissp",
+    "name": "Certified Information Systems Security Professional",
+    "issuer": "ISC2",
+    "aliases": ["CISSP"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 749,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/cissp",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "isc2-cc",
+    "name": "ISC2 Certified in Cybersecurity",
+    "issuer": "ISC2",
+    "aliases": ["ISC2 CC"],
+    "field": "security",
+    "level": "entry",
+    "costUsd": 199,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/cc",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "sscp",
+    "name": "Systems Security Certified Practitioner",
+    "issuer": "ISC2",
+    "aliases": ["SSCP"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 249,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/sscp",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccsp",
+    "name": "Certified Cloud Security Professional",
+    "issuer": "ISC2",
+    "aliases": ["CCSP"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 599,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/ccsp",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cgrc",
+    "name": "Certified in Governance, Risk and Compliance",
+    "issuer": "ISC2",
+    "aliases": ["CGRC"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 599,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/cgrc",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "csslp",
+    "name": "Certified Secure Software Lifecycle Professional",
+    "issuer": "ISC2",
+    "aliases": ["CSSLP"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 599,
+    "renewYears": 3,
+    "url": "https://www.isc2.org/certifications/csslp",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cisa",
+    "name": "Certified Information Systems Auditor",
+    "issuer": "ISACA",
+    "aliases": ["CISA"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 760,
+    "renewYears": 3,
+    "url": "https://www.isaca.org/credentialing/cisa",
+    "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cism",
+    "name": "Certified Information Security Manager",
+    "issuer": "ISACA",
+    "aliases": ["CISM"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 760,
+    "renewYears": 3,
+    "url": "https://www.isaca.org/credentialing/cism",
+    "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "crisc",
+    "name": "Certified in Risk and Information Systems Control",
+    "issuer": "ISACA",
+    "aliases": ["CRISC"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 760,
+    "renewYears": 3,
+    "url": "https://www.isaca.org/credentialing/crisc",
+    "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cgeit",
+    "name": "Certified in the Governance of Enterprise IT",
+    "issuer": "ISACA",
+    "aliases": ["CGEIT"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 760,
+    "renewYears": 3,
+    "url": "https://www.isaca.org/credentialing/cgeit",
+    "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cdpse",
+    "name": "Certified Data Privacy Solutions Engineer",
+    "issuer": "ISACA",
+    "aliases": ["CDPSE"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 760,
+    "renewYears": 3,
+    "url": "https://www.isaca.org/credentialing/cdpse",
+    "source": "https://www.isaca.org/credentialing/cisa/maintain-cisa-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gsec",
+    "name": "GIAC Security Essentials",
+    "issuer": "GIAC",
+    "aliases": ["GSEC"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 999,
+    "renewYears": 4,
+    "url": "https://www.giac.org/certifications/security-essentials-gsec/",
+    "source": "https://www.giac.org/pricing",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcih",
+    "name": "GIAC Certified Incident Handler",
+    "issuer": "GIAC",
+    "aliases": ["GCIH"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 999,
+    "renewYears": 4,
+    "url": "https://www.giac.org/certifications/certified-incident-handler-gcih/",
+    "source": "https://www.giac.org/pricing",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gpen",
+    "name": "GIAC Penetration Tester",
+    "issuer": "GIAC",
+    "aliases": ["GPEN"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 999,
+    "renewYears": 4,
+    "url": "https://www.giac.org/certifications/penetration-tester-gpen/",
+    "source": "https://www.giac.org/pricing",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gcfa",
+    "name": "GIAC Certified Forensic Analyst",
+    "issuer": "GIAC",
+    "aliases": ["GCFA"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 999,
+    "renewYears": 4,
+    "url": "https://www.giac.org/certifications/certified-forensic-analyst-gcfa/",
+    "source": "https://www.giac.org/pricing",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "gwapt",
+    "name": "GIAC Web Application Penetration Tester",
+    "issuer": "GIAC",
+    "aliases": ["GWAPT"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 999,
+    "renewYears": 4,
+    "url": "https://www.giac.org/certifications/web-application-penetration-tester-gwapt/",
+    "source": "https://www.giac.org/pricing",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oscp",
+    "name": "OffSec Certified Professional",
+    "issuer": "OffSec",
+    "aliases": ["OSCP", "OSCP+", "PEN-200"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 1749,
+    "renewYears": 3,
+    "url": "https://www.offsec.com/courses/pen-200/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oswe",
+    "name": "OffSec Web Expert",
+    "issuer": "OffSec",
+    "aliases": ["OSWE", "WEB-300"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 1749,
+    "renewYears": "none",
+    "url": "https://www.offsec.com/courses/web-300/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oscp-osep",
+    "name": "OffSec Experienced Penetration Tester",
+    "issuer": "OffSec",
+    "aliases": ["OSEP", "PEN-300"],
+    "field": "security",
+    "level": "expert",
+    "costUsd": 1749,
+    "renewYears": "none",
+    "url": "https://www.offsec.com/courses/pen-300/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ceh",
+    "name": "Certified Ethical Hacker",
+    "issuer": "EC-Council",
+    "aliases": ["CEH", "C/EH", "CEH v13", "312-50"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 950,
+    "renewYears": 3,
+    "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
+    "source": "https://store.eccouncil.org/product/ceh-vue-exam-voucher/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "chfi",
+    "name": "Computer Hacking Forensic Investigator",
+    "issuer": "EC-Council",
+    "aliases": ["CHFI", "312-49"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 650,
+    "renewYears": 3,
+    "url": "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi/",
+    "source": "https://store.eccouncil.org/product/chfi-ecc-exam-voucher/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pnpt",
+    "name": "Practical Network Penetration Tester",
+    "issuer": "TCM Security",
+    "aliases": ["PNPT"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 499,
+    "renewYears": "none",
+    "url": "https://certifications.tcm-sec.com/pnpt/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccna",
+    "name": "Cisco Certified Network Associate",
+    "issuer": "Cisco",
+    "aliases": ["CCNA", "200-301"],
+    "field": "networking",
+    "level": "associate",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccnp-enterprise",
+    "name": "Cisco Certified Network Professional Enterprise",
+    "issuer": "Cisco",
+    "aliases": ["CCNP", "CCNP Enterprise", "ENCOR", "350-401"],
+    "field": "networking",
+    "level": "professional",
+    "costUsd": 700,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccnp-security",
+    "name": "Cisco Certified Network Professional Security",
+    "issuer": "Cisco",
+    "aliases": ["CCNP Security", "SCOR", "350-701"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 700,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/security/ccnp-security/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccie-enterprise-infrastructure",
+    "name": "CCIE Enterprise Infrastructure",
+    "issuer": "Cisco",
+    "aliases": ["CCIE", "CCIE EI"],
+    "field": "networking",
+    "level": "expert",
+    "costUsd": 2000,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccie-enterprise-infrastructure/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cisco-cybersecurity-associate",
+    "name": "Cisco Certified Cybersecurity Associate",
+    "issuer": "Cisco",
+    "aliases": ["CyberOps Associate", "CBROPS", "200-201"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/cybersecurity-associate/index.html",
+    "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/ccna-cybersecurity/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ccst-networking",
+    "name": "Cisco Certified Support Technician Networking",
+    "issuer": "Cisco",
+    "aliases": ["CCST Networking", "100-150"],
+    "field": "networking",
+    "level": "entry",
+    "costUsd": 125,
+    "renewYears": 5,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/support-technician/ccst-networking/index.html",
+    "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/recertification/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "devnet-associate",
+    "name": "Cisco Certified DevNet Associate",
+    "issuer": "Cisco",
+    "aliases": ["DevNet Associate", "DEVASC", "200-901", "CCNAAUTO"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/devnet/index.html",
+    "source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/automation/ccna-automation/index.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "jncia-junos",
+    "name": "Juniper Networks Certified Associate, Junos",
+    "issuer": "Juniper Networks",
+    "aliases": ["JNCIA-Junos", "JN0-105", "JN0-106"],
+    "field": "networking",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 3,
+    "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "jncis-ent",
+    "name": "Juniper Networks Certified Specialist, Enterprise Routing and Switching",
+    "issuer": "Juniper Networks",
+    "aliases": ["JNCIS-ENT", "JN0-351"],
+    "field": "networking",
+    "level": "professional",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncis-ent.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "jncip-ent",
+    "name": "Juniper Networks Certified Professional, Enterprise Routing and Switching",
+    "issuer": "Juniper Networks",
+    "aliases": ["JNCIP-ENT", "JN0-650"],
+    "field": "networking",
+    "level": "professional",
+    "costUsd": 400,
+    "renewYears": 3,
+    "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncip-ent.html",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pcnse",
+    "name": "Palo Alto Networks Certified Network Security Engineer",
+    "issuer": "Palo Alto Networks",
+    "aliases": ["PCNSE"],
+    "field": "security",
+    "level": "professional",
+    "costUsd": 250,
+    "renewYears": 2,
+    "url": "https://www.paloaltonetworks.com/services/education/certification",
+    "source": "https://paloaltostore.pearsonvue.com/p/PAV-NGFWE-CVCH",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "fortinet-nse4",
+    "name": "Fortinet NSE 4 / FCP - FortiGate Administrator",
+    "issuer": "Fortinet",
+    "aliases": ["NSE 4", "FCP FortiGate"],
+    "field": "security",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://www.fortinet.com/training-certification",
+    "source": "https://helpdesk.training.fortinet.com/support/solutions/articles/73000618563-exam-voucher-pricing-for-nse-certifications",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "google-it-support",
+    "name": "Google IT Support Professional Certificate",
+    "issuer": "Google (Coursera)",
+    "aliases": ["Google IT Support Certificate"],
+    "field": "it-support",
+    "level": "entry",
+    "costUsd": "$49/mo subscription",
+    "renewYears": "none",
+    "url": "https://grow.google/certificates/it-support/",
+    "source": "https://www.coursera.org/professional-certificates/google-it-support",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "google-cybersecurity",
+    "name": "Google Cybersecurity Professional Certificate",
+    "issuer": "Google (Coursera)",
+    "aliases": ["Google Cybersecurity Certificate"],
+    "field": "security",
+    "level": "entry",
+    "costUsd": "$49/mo subscription",
+    "renewYears": "none",
+    "url": "https://grow.google/certificates/cybersecurity/",
+    "source": "https://www.coursera.org/professional-certificates/google-cybersecurity",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "google-data-analytics",
+    "name": "Google Data Analytics Professional Certificate",
+    "issuer": "Google (Coursera)",
+    "aliases": ["Google Data Analytics Certificate"],
+    "field": "data",
+    "level": "entry",
+    "costUsd": "$49/mo subscription",
+    "renewYears": "none",
+    "url": "https://grow.google/certificates/data-analytics/",
+    "source": "https://www.coursera.org/professional-certificates/google-data-analytics",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "google-project-management",
+    "name": "Google Project Management Professional Certificate",
+    "issuer": "Google (Coursera)",
+    "aliases": ["Google PM Certificate"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": "$49/mo subscription",
+    "renewYears": "none",
+    "url": "https://grow.google/certificates/project-management/",
+    "source": "https://www.coursera.org/professional-certificates/google-project-management",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "databricks-data-engineer-associate",
+    "name": "Databricks Certified Data Engineer Associate",
+    "issuer": "Databricks",
+    "aliases": ["Databricks DE Associate"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://www.databricks.com/learn/certification/data-engineer-associate",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "databricks-data-engineer-professional",
+    "name": "Databricks Certified Data Engineer Professional",
+    "issuer": "Databricks",
+    "aliases": ["Databricks DE Professional"],
+    "field": "data",
+    "level": "professional",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://www.databricks.com/learn/certification/data-engineer-professional",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "databricks-ml-associate",
+    "name": "Databricks Certified Machine Learning Associate",
+    "issuer": "Databricks",
+    "aliases": ["Databricks ML Associate"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://www.databricks.com/learn/certification/machine-learning-associate",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "databricks-spark-developer",
+    "name": "Databricks Certified Associate Developer for Apache Spark",
+    "issuer": "Databricks",
+    "aliases": ["Spark Developer Associate"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 2,
+    "url": "https://www.databricks.com/learn/certification/apache-spark-developer-associate",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "snowpro-core",
+    "name": "SnowPro Core Certification",
+    "issuer": "Snowflake",
+    "aliases": ["SnowPro Core", "COF-C02", "COF-C03"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 175,
+    "renewYears": 2,
+    "url": "https://learn.snowflake.com/en/certifications/snowpro-core-c03",
+    "source": "https://learn.snowflake.com/en/snowpro-continuing-education/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "snowpro-advanced-data-engineer",
+    "name": "SnowPro Advanced: Data Engineer",
+    "issuer": "Snowflake",
+    "aliases": ["SnowPro Advanced Data Engineer"],
+    "field": "data",
+    "level": "professional",
+    "costUsd": 375,
+    "renewYears": 2,
+    "url": "https://learn.snowflake.com/en/certifications/snowpro-advanced-dataengineer/",
+    "source": "https://learn.snowflake.com/en/certifications/snowpro-advanced-dataengineer-C02/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "tableau-desktop-specialist",
+    "name": "Tableau Desktop Specialist",
+    "issuer": "Tableau (Salesforce)",
+    "aliases": ["Tableau Specialist"],
+    "field": "data",
+    "level": "entry",
+    "costUsd": 100,
+    "renewYears": "none",
+    "url": "https://www.salesforce.com/trailblazer/tableau/",
+    "source": "https://www.tableau.com/tableau-certification-faq",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "tableau-certified-data-analyst",
+    "name": "Tableau Certified Data Analyst",
+    "issuer": "Tableau (Salesforce)",
+    "aliases": ["Tableau Data Analyst"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 1,
+    "url": "https://www.salesforce.com/trailblazer/tableau/",
+    "source": "https://www.tableau.com/learn/certification/certified-data-analyst",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "salesforce-administrator",
+    "name": "Salesforce Certified Platform Administrator",
+    "issuer": "Salesforce",
+    "aliases": ["Salesforce Admin", "ADM-201"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 1,
+    "url": "https://trailhead.salesforce.com/credentials/administrator",
+    "source": "https://help.salesforce.com/s/articleView?id=005298966&language=en_US&type=1",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "salesforce-platform-developer-1",
+    "name": "Salesforce Certified Platform Developer I",
+    "issuer": "Salesforce",
+    "aliases": ["Platform Developer I"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 200,
+    "renewYears": 1,
+    "url": "https://trailhead.salesforce.com/credentials/platformdeveloperi",
+    "source": "https://help.salesforce.com/s/articleView?id=005298916&language=en_US&type=1",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pmp",
+    "name": "Project Management Professional",
+    "issuer": "Project Management Institute",
+    "aliases": ["PMP"],
+    "field": "project-management",
+    "level": "professional",
+    "costUsd": 675,
+    "renewYears": 3,
+    "url": "https://www.pmi.org/certifications/project-management-pmp",
+    "source": "https://agilefever.com/pmp-exam-fee/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "capm",
+    "name": "Certified Associate in Project Management",
+    "issuer": "Project Management Institute",
+    "aliases": ["CAPM"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": 300,
+    "renewYears": 3,
+    "url": "https://www.pmi.org/certifications/certified-associate-capm",
+    "source": "https://www.rosemet.com/capm-certification-cost-breakdown/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pmi-acp",
+    "name": "PMI Agile Certified Practitioner",
+    "issuer": "Project Management Institute",
+    "aliases": ["PMI-ACP"],
+    "field": "project-management",
+    "level": "professional",
+    "costUsd": 495,
+    "renewYears": 3,
+    "url": "https://www.pmi.org/certifications/agile-acp",
+    "source": "https://www.simplilearn.com/pmi-acp-certification-cost-article",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pgmp",
+    "name": "Program Management Professional",
+    "issuer": "Project Management Institute",
+    "aliases": ["PgMP"],
+    "field": "project-management",
+    "level": "expert",
+    "costUsd": 1000,
+    "renewYears": 3,
+    "url": "https://www.pmi.org/certifications/program-management-pgmp",
+    "source": "https://www.simpliaxis.com/resources/pmi-certification-cost",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "prince2-foundation",
+    "name": "PRINCE2 Foundation",
+    "issuer": "PeopleCert (AXELOS)",
+    "aliases": ["PRINCE2 7 Foundation"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": 701,
+    "renewYears": 3,
+    "url": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-Project-Management",
+    "source": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-2/PRINCE2-7-foundation-3579",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "prince2-practitioner",
+    "name": "PRINCE2 Practitioner",
+    "issuer": "PeopleCert (AXELOS)",
+    "aliases": ["PRINCE2 7 Practitioner"],
+    "field": "project-management",
+    "level": "professional",
+    "costUsd": 755,
+    "renewYears": 3,
+    "url": "https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-Project-Management",
+    "source": "https://www.peoplecert.org/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "csm",
+    "name": "Certified ScrumMaster",
+    "issuer": "Scrum Alliance",
+    "aliases": ["CSM", "Scrum Master"],
+    "field": "project-management",
+    "level": "entry",
+    "renewYears": 2,
+    "url": "https://www.scrumalliance.org/get-certified/scrum-master-track/certified-scrummaster",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cspo",
+    "name": "Certified Scrum Product Owner",
+    "issuer": "Scrum Alliance",
+    "aliases": ["CSPO"],
+    "field": "project-management",
+    "level": "entry",
+    "renewYears": 2,
+    "url": "https://www.scrumalliance.org/get-certified/product-owner-track/certified-scrum-product-owner",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "psm-1",
+    "name": "Professional Scrum Master I",
+    "issuer": "Scrum.org",
+    "aliases": ["PSM I", "PSM 1", "PSM-I"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": 200,
+    "renewYears": "none",
+    "url": "https://www.scrum.org/assessments/professional-scrum-master-i-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "pspo-1",
+    "name": "Professional Scrum Product Owner I",
+    "issuer": "Scrum.org",
+    "aliases": ["PSPO I", "PSPO 1"],
+    "field": "project-management",
+    "level": "entry",
+    "costUsd": 200,
+    "url": "https://www.scrum.org/assessments/professional-scrum-product-owner-i-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "safe-agilist",
+    "name": "Certified SAFe Agilist",
+    "issuer": "Scaled Agile",
+    "aliases": ["SAFe Agilist", "Leading SAFe"],
+    "field": "project-management",
+    "level": "professional",
+    "renewYears": 1,
+    "url": "https://scaledagile.com/training/leading-safe/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "safe-ssm",
+    "name": "Certified SAFe Scrum Master",
+    "issuer": "Scaled Agile",
+    "aliases": ["SAFe Scrum Master"],
+    "field": "project-management",
+    "level": "associate",
+    "renewYears": 1,
+    "url": "https://scaledagile.com/training/safe-scrum-master/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "lean-six-sigma-green-belt",
+    "name": "ASQ Certified Six Sigma Green Belt",
+    "issuer": "ASQ",
+    "aliases": ["CSSGB", "Six Sigma Green Belt", "LSSGB"],
+    "field": "project-management",
+    "level": "associate",
+    "costUsd": 483,
+    "url": "https://www.asq.org/cert/six-sigma-green-belt",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "lean-six-sigma-black-belt",
+    "name": "ASQ Certified Six Sigma Black Belt",
+    "issuer": "ASQ",
+    "aliases": ["CSSBB", "Six Sigma Black Belt", "LSSBB"],
+    "field": "project-management",
+    "level": "professional",
+    "costUsd": 585,
+    "renewYears": 3,
+    "url": "https://www.asq.org/cert/six-sigma-black-belt",
+    "source": "https://www.asq.org/cert/recertification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "itil-4-foundation",
+    "name": "ITIL 4 Foundation",
+    "issuer": "PeopleCert (AXELOS)",
+    "aliases": ["ITIL", "ITIL v4", "ITIL Foundation", "ITIL v3"],
+    "field": "it-service-management",
+    "level": "entry",
+    "costUsd": 690,
+    "renewYears": 3,
+    "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "itil-4-managing-professional",
+    "name": "ITIL 4 Managing Professional",
+    "issuer": "PeopleCert (AXELOS)",
+    "aliases": ["ITIL MP", "ITIL 4 MP"],
+    "field": "it-service-management",
+    "level": "professional",
+    "renewYears": 3,
+    "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "shrm-cp",
+    "name": "SHRM Certified Professional",
+    "issuer": "SHRM",
+    "aliases": ["SHRM-CP"],
+    "field": "hr",
+    "level": "associate",
+    "costUsd": 499,
+    "renewYears": 3,
+    "url": "https://www.shrm.org/credentials/certification/shrm-cp",
+    "source": "https://www.shrm.org/credentials/certification/exam-options-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "shrm-scp",
+    "name": "SHRM Senior Certified Professional",
+    "issuer": "SHRM",
+    "aliases": ["SHRM-SCP"],
+    "field": "hr",
+    "level": "professional",
+    "costUsd": 499,
+    "renewYears": 3,
+    "url": "https://www.shrm.org/credentials/certification/shrm-scp",
+    "source": "https://www.shrm.org/credentials/certification/exam-options-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "phr",
+    "name": "Professional in Human Resources",
+    "issuer": "HR Certification Institute",
+    "aliases": ["PHR"],
+    "field": "hr",
+    "level": "associate",
+    "costUsd": 495,
+    "renewYears": 3,
+    "url": "https://www.hrci.org/certifications/phr",
+    "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "sphr",
+    "name": "Senior Professional in Human Resources",
+    "issuer": "HR Certification Institute",
+    "aliases": ["SPHR"],
+    "field": "hr",
+    "level": "professional",
+    "costUsd": 595,
+    "renewYears": 3,
+    "url": "https://www.hrci.org/certifications/sphr",
+    "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aphr",
+    "name": "Associate Professional in Human Resources",
+    "issuer": "HR Certification Institute",
+    "aliases": ["aPHR"],
+    "field": "hr",
+    "level": "entry",
+    "costUsd": 400,
+    "renewYears": 3,
+    "url": "https://www.hrci.org/certifications/aphr",
+    "source": "https://sync.hrci.org/certifications/apply-for-certification/exam-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cfa",
+    "name": "Chartered Financial Analyst",
+    "issuer": "CFA Institute",
+    "aliases": ["CFA", "CFA Charterholder", "CFA Level I", "CFA Level II", "CFA Level III"],
+    "field": "finance",
+    "level": "expert",
+    "renewYears": 1,
+    "url": "https://www.cfainstitute.org/programs/cfa-program",
+    "source": "https://cfainstitute.org/programs/cfa-program/dates-fees",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cpa",
+    "name": "Certified Public Accountant",
+    "issuer": "AICPA / NASBA (state boards)",
+    "aliases": ["CPA"],
+    "field": "finance",
+    "level": "expert",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "https://www.aicpa-cima.com/resources/landing/cpa-exam",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cma",
+    "name": "Certified Management Accountant",
+    "issuer": "Institute of Management Accountants",
+    "aliases": [],
+    "field": "finance",
+    "level": "professional",
+    "renewYears": 1,
+    "url": "https://www.imanet.org/cma-certification",
+    "source": "https://accounting.uworld.com/cma-review/cma-exam/cost-fees/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cia",
+    "name": "Certified Internal Auditor",
+    "issuer": "Institute of Internal Auditors",
+    "aliases": [],
+    "field": "finance",
+    "level": "professional",
+    "costUsd": 1515,
+    "renewYears": 1,
+    "url": "https://www.theiia.org/en/certifications/cia/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "frm",
+    "name": "Financial Risk Manager",
+    "issuer": "GARP",
+    "aliases": ["FRM"],
+    "field": "finance",
+    "level": "professional",
+    "costUsd": 1600,
+    "renewYears": 2,
+    "url": "https://www.garp.org/frm",
+    "source": "https://www.garp.org/frm/fees-payments",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cfp",
+    "name": "Certified Financial Planner",
+    "issuer": "CFP Board",
+    "aliases": ["CFP"],
+    "field": "finance",
+    "level": "professional",
+    "costUsd": 925,
+    "renewYears": 1,
+    "url": "https://www.cfp.net/",
+    "source": "https://www.cfp.net/Exam",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finra-sie",
+    "name": "Securities Industry Essentials Exam",
+    "issuer": "FINRA",
+    "aliases": ["SIE"],
+    "field": "finance",
+    "level": "entry",
+    "costUsd": 100,
+    "renewYears": "none",
+    "url": "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finra-series-7",
+    "name": "General Securities Representative Exam",
+    "issuer": "FINRA",
+    "aliases": ["Series 7"],
+    "field": "finance",
+    "level": "associate",
+    "costUsd": 395,
+    "renewYears": "none",
+    "url": "https://www.finra.org/registration-exams-ce/qualification-exams/series7",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finra-series-63",
+    "name": "Uniform Securities Agent State Law Exam",
+    "issuer": "NASAA (administered by FINRA)",
+    "aliases": ["Series 63"],
+    "field": "finance",
+    "level": "associate",
+    "costUsd": 147,
+    "url": "https://www.nasaa.org/exams/",
+    "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finra-series-65",
+    "name": "Uniform Investment Adviser Law Exam",
+    "issuer": "NASAA (administered by FINRA)",
+    "aliases": ["Series 65"],
+    "field": "finance",
+    "level": "associate",
+    "costUsd": 187,
+    "url": "https://www.nasaa.org/exams/",
+    "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finra-series-66",
+    "name": "Uniform Combined State Law Exam",
+    "issuer": "NASAA (administered by FINRA)",
+    "aliases": ["Series 66"],
+    "field": "finance",
+    "level": "associate",
+    "costUsd": 177,
+    "url": "https://www.nasaa.org/exams/",
+    "source": "https://www.finra.org/registration-exams-ce/qualification-exams",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "nclex-rn",
+    "name": "Registered Nurse (NCLEX-RN)",
+    "issuer": "NCSBN / state boards of nursing",
+    "aliases": ["RN", "NCLEX-RN", "NCLEX"],
+    "field": "healthcare",
+    "level": "professional",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "https://www.ncsbn.org/exams/nclex-rn.page",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "nclex-pn",
+    "name": "Licensed Practical/Vocational Nurse (NCLEX-PN)",
+    "issuer": "NCSBN / state boards of nursing",
+    "aliases": ["LPN", "LVN", "NCLEX-PN"],
+    "field": "healthcare",
+    "level": "associate",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "https://www.ncsbn.org/exams/nclex-pn.page",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aha-bls",
+    "name": "Basic Life Support",
+    "issuer": "American Heart Association",
+    "aliases": ["BLS", "CPR", "BLS Provider"],
+    "field": "healthcare",
+    "level": "entry",
+    "costUsd": "set by provider",
+    "renewYears": 2,
+    "url": "https://cpr.heart.org/en/courses/basic-life-support-course-options",
+    "source": "https://cpr.heart.org/en/courses/basic-life-support",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aha-acls",
+    "name": "Advanced Cardiovascular Life Support",
+    "issuer": "American Heart Association",
+    "aliases": ["ACLS"],
+    "field": "healthcare",
+    "level": "professional",
+    "costUsd": "set by provider",
+    "renewYears": 2,
+    "url": "https://cpr.heart.org/en/courses/acls-course-options",
+    "source": "https://cpr.heart.org/en/courses/basic-life-support",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aha-pals",
+    "name": "Pediatric Advanced Life Support",
+    "issuer": "American Heart Association",
+    "aliases": ["PALS"],
+    "field": "healthcare",
+    "level": "professional",
+    "costUsd": "set by provider",
+    "renewYears": 2,
+    "url": "https://cpr.heart.org/en/courses/pals-course-options",
+    "source": "https://cpr.heart.org/en/courses/basic-life-support",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aapc-cpc",
+    "name": "Certified Professional Coder",
+    "issuer": "AAPC",
+    "aliases": ["CPC", "CPC-A"],
+    "field": "healthcare",
+    "level": "associate",
+    "costUsd": 425,
+    "renewYears": 2,
+    "url": "https://www.aapc.com/certifications/cpc",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ahima-ccs",
+    "name": "Certified Coding Specialist",
+    "issuer": "AHIMA",
+    "aliases": ["CCS"],
+    "field": "healthcare",
+    "level": "professional",
+    "costUsd": {
+      "member": 299,
+      "non_member": 399
+    },
+    "renewYears": 2,
+    "url": "https://www.ahima.org/certification-careers/certification-exams/ccs/",
+    "source": "https://www.ahima.org/certification/Recertification",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "nhanow-cpt",
+    "name": "Certified Phlebotomy Technician",
+    "issuer": "National Healthcareer Association",
+    "aliases": ["NHA CPT"],
+    "field": "healthcare",
+    "level": "entry",
+    "costUsd": "unresolved (third-party: ~$117-125)",
+    "renewYears": 2,
+    "url": "https://www.nhanow.com/certifications/phlebotomy-technician",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "nha-ccma",
+    "name": "Certified Clinical Medical Assistant",
+    "issuer": "National Healthcareer Association",
+    "aliases": ["CCMA"],
+    "field": "healthcare",
+    "level": "entry",
+    "costUsd": "unresolved (third-party: $155-169)",
+    "renewYears": 2,
+    "url": "https://www.nhanow.com/certifications/clinical-medical-assistant",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ptcb-cpht",
+    "name": "Certified Pharmacy Technician",
+    "issuer": "PTCB",
+    "aliases": ["CPhT", "PTCB CPhT"],
+    "field": "healthcare",
+    "level": "entry",
+    "costUsd": 129,
+    "renewYears": 2,
+    "url": "https://www.ptcb.org/credentials/certified-pharmacy-technician",
+    "source": "https://ptcb.org/renewal-requirements/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "nremt-emt",
+    "name": "Nationally Registered Emergency Medical Technician",
+    "issuer": "NREMT",
+    "aliases": ["EMT", "NREMT", "EMT-B"],
+    "field": "healthcare",
+    "level": "entry",
+    "costUsd": 104,
+    "renewYears": 2,
+    "url": "https://www.nremt.org/",
+    "source": "https://nremt.org/Handbooks/EMT/Certification-Process",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cdl-class-a",
+    "name": "Commercial Driver's License Class A",
+    "issuer": "State DMV (FMCSA standards)",
+    "aliases": ["CDL", "CDL-A", "Class A CDL"],
+    "field": "trades",
+    "level": "associate",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "https://www.fmcsa.dot.gov/registration/commercial-drivers-license",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "cdl-class-b",
+    "name": "Commercial Driver's License Class B",
+    "issuer": "State DMV (FMCSA standards)",
+    "aliases": ["CDL-B", "Class B CDL"],
+    "field": "trades",
+    "level": "associate",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "https://www.fmcsa.dot.gov/registration/commercial-drivers-license",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "journeyman-electrician",
+    "name": "Journeyman Electrician License",
+    "issuer": "State licensing boards",
+    "aliases": ["Journeyman Electrician", "Licensed Electrician"],
+    "field": "trades",
+    "level": "professional",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "varies by state",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "master-electrician",
+    "name": "Master Electrician License",
+    "issuer": "State licensing boards",
+    "aliases": ["Master Electrician"],
+    "field": "trades",
+    "level": "expert",
+    "costUsd": "varies by state",
+    "renewYears": "varies by state",
+    "url": "varies by state",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "osha-10",
+    "name": "OSHA 10-Hour Outreach Training",
+    "issuer": "OSHA (U.S. Dept. of Labor)",
+    "aliases": ["OSHA 10", "OSHA-10", "OSHA 10 Construction", "OSHA 10 General Industry"],
+    "field": "trades",
+    "level": "entry",
+    "costUsd": "set by provider",
+    "renewYears": "none",
+    "url": "https://www.osha.gov/training/outreach",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "osha-30",
+    "name": "OSHA 30-Hour Outreach Training",
+    "issuer": "OSHA (U.S. Dept. of Labor)",
+    "aliases": ["OSHA 30", "OSHA-30"],
+    "field": "trades",
+    "level": "associate",
+    "costUsd": "set by provider",
+    "renewYears": "none",
+    "url": "https://www.osha.gov/training/outreach",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "epa-608",
+    "name": "EPA Section 608 Technician Certification",
+    "issuer": "U.S. EPA",
+    "aliases": ["EPA 608", "Universal EPA"],
+    "field": "trades",
+    "level": "entry",
+    "costUsd": "set by provider",
+    "renewYears": "lifetime",
+    "url": "https://www.epa.gov/section608/section-608-technician-certification",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "aws-certified-welder",
+    "name": "AWS Certified Welder",
+    "issuer": "American Welding Society",
+    "aliases": [],
+    "field": "trades",
+    "level": "associate",
+    "costUsd": "application $70 + test cost set by Accredited Test Facility",
+    "renewYears": 0.5,
+    "url": "https://www.aws.org/certification-and-education/professional-certification/certified-welder/",
+    "source": "https://www.aws.org/certification-and-education/program-price-list/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "ase-certification",
+    "name": "ASE Certification",
+    "issuer": "National Institute for Automotive Service Excellence",
+    "aliases": ["ASE", "ASE Master Technician"],
+    "field": "trades",
+    "level": "professional",
+    "costUsd": "$34 registration per order + $62 per test ($124 Advanced L1-L4)",
+    "renewYears": 5,
+    "url": "https://www.ase.com/",
+    "source": "https://www.ase.com/register-now",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "forklift-operator",
+    "name": "OSHA Forklift Operator Certification",
+    "issuer": "Employer (per OSHA 1910.178)",
+    "aliases": ["Forklift Certified", "PIT certification"],
+    "field": "trades",
+    "level": "entry",
+    "costUsd": "set by provider",
+    "renewYears": 3,
+    "url": "https://www.osha.gov/powered-industrial-trucks",
+    "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oracle-java-se-17",
+    "name": "Oracle Certified Professional: Java SE 17 Developer",
+    "issuer": "Oracle",
+    "aliases": ["OCP Java 17", "1Z0-829", "OCPJP"],
+    "field": "software",
+    "level": "professional",
+    "costUsd": 245,
+    "renewYears": "none",
+    "url": "https://education.oracle.com/oracle-certified-professional-java-se-17-developer/trackp_OCPJSE17",
+    "source": "https://dumpsgate.com/oracle-certification-cost/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oracle-java-se-21",
+    "name": "Oracle Certified Professional: Java SE 21 Developer",
+    "issuer": "Oracle",
+    "aliases": ["OCP Java 21", "1Z0-830"],
+    "field": "software",
+    "level": "professional",
+    "costUsd": 245,
+    "renewYears": "none",
+    "url": "https://education.oracle.com/oracle-certified-professional-java-se-21-developer/trackp_OCPJSE21",
+    "source": "https://dumpsgate.com/oracle-certification-cost/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oracle-java-se-11",
+    "name": "Oracle Certified Professional: Java SE 11 Developer",
+    "issuer": "Oracle",
+    "aliases": ["OCP Java 11", "1Z0-819"],
+    "field": "software",
+    "level": "professional",
+    "costUsd": 245,
+    "renewYears": "none",
+    "url": "https://education.oracle.com/",
+    "source": "https://dumpsgate.com/oracle-certification-cost/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oracle-oci-foundations",
+    "name": "Oracle Cloud Infrastructure Foundations Associate",
+    "issuer": "Oracle",
+    "aliases": ["OCI Foundations", "1Z0-1085"],
+    "field": "cloud",
+    "level": "entry",
+    "costUsd": 0,
+    "renewYears": 2,
+    "url": "https://education.oracle.com/",
+    "source": "https://www.oracle.com/education/certification/guidelines/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "oracle-database-sql",
+    "name": "Oracle Database SQL Certified Associate",
+    "issuer": "Oracle",
+    "aliases": ["1Z0-071", "Oracle SQL"],
+    "field": "data",
+    "level": "associate",
+    "costUsd": 245,
+    "renewYears": "unknown",
+    "url": "https://education.oracle.com/",
+    "source": "https://dumpsgate.com/oracle-certification-cost/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "microsoft-gh-900",
+    "name": "GitHub Foundations",
+    "issuer": "GitHub (Microsoft)",
+    "aliases": ["GH-900"],
+    "field": "software",
+    "level": "entry",
+    "costUsd": 99,
+    "renewYears": "none",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/",
+    "source": "https://kodekloud.com/blog/github-actions-certification/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "github-actions",
+    "name": "GitHub Actions",
+    "issuer": "GitHub (Microsoft)",
+    "aliases": ["GH-200"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 99,
+    "renewYears": 2,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/github-actions/",
+    "source": "https://kodekloud.com/blog/github-actions-certification/",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "microsoft-pl-400",
+    "name": "Microsoft Certified: Power Platform Developer Associate",
+    "issuer": "Microsoft",
+    "aliases": ["PL-400"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "microsoft-dp-420",
+    "name": "Microsoft Certified: Azure Cosmos DB Developer Specialty",
+    "issuer": "Microsoft",
+    "aliases": ["DP-420"],
+    "field": "software",
+    "level": "professional",
+    "costUsd": "region-based",
+    "renewYears": 1,
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-cosmos-db-developer-specialty/",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "microsoft-mos",
+    "name": "Microsoft Office Specialist",
+    "issuer": "Microsoft (Certiport)",
+    "aliases": ["MOS", "MOS Excel", "MOS Expert"],
+    "field": "it-support",
+    "level": "entry",
+    "costUsd": 104,
+    "renewYears": "none",
+    "url": "https://certiport.pearsonvue.com/Certifications/Microsoft/MOS/Overview",
+    "source": "https://www.coursera.org/articles/microsoft-office-certification",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "mongodb-associate-developer",
+    "name": "MongoDB Associate Developer",
+    "issuer": "MongoDB",
+    "aliases": ["MongoDB Certified Developer"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 150,
+    "renewYears": "unknown",
+    "url": "https://learn.mongodb.com/pages/certification-program",
+    "source": "https://learn.mongodb.com/pages/mongodb-associate-developer-exam",
+    "verified": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "python-pcep",
+    "name": "PCEP - Certified Entry-Level Python Programmer",
+    "issuer": "Python Institute",
+    "aliases": ["PCEP", "PCEP-30-02"],
+    "field": "software",
+    "level": "entry",
+    "costUsd": 69,
+    "renewYears": 5,
+    "url": "https://pythoninstitute.org/pcep",
+    "verified": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "python-pcap",
+    "name": "PCAP - Certified Associate Python Programmer",
+    "issuer": "Python Institute",
+    "aliases": ["PCAP", "PCAP-31-03", "PCAP-31-04"],
+    "field": "software",
+    "level": "associate",
+    "costUsd": 295,
+    "renewYears": 5,
+    "url": "https://pythoninstitute.org/pcap",
+    "verified": true,
+    "checked": "2026-12-03"
+  }
 ]

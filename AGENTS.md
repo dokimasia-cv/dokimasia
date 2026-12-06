@@ -15,8 +15,8 @@ Dokimasia grades, edits and exports resumes entirely in the browser. It's a stat
 ```sh
 bun install
 bun dev                       # http://localhost:3000
-bun test                      # all unit tests (bun:test)
-bun run lint
+bun run test                  # all tests (Vitest, Bun runtime)
+bun run check                 # Biome lint + format
 bunx next typegen && bunx tsc --noEmit
 bun run build                 # static export to out/, then scripts/postbuild.ts
 ```

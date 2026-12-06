@@ -17,22 +17,44 @@ export const BUTTON = `inline-flex ${CONTROL} cursor-pointer select-none items-c
 export const BUTTON_PRIMARY = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-fg bg-fg px-g3 text-sm text-bg transition-opacity duration-100 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45`;
 export const BUTTON_GHOST = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-transparent px-g2 text-sm text-muted transition-colors duration-100 hover:border-line hover:text-fg disabled:cursor-not-allowed disabled:opacity-45`;
 export const BUTTON_DANGER = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap border border-bad bg-bg px-g3 text-sm text-bad transition-colors duration-100 hover:bg-bad hover:text-bg disabled:cursor-not-allowed disabled:opacity-45`;
-export const BUTTON_SMALL = "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-g1 whitespace-nowrap border border-edge bg-bg px-g2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
+export const BUTTON_SMALL =
+  "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-g1 whitespace-nowrap border border-edge bg-bg px-g2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
 // 16px text on touch screens stops iOS zooming into focused fields.
 export const INPUT = `${CONTROL} ${FIELD_H} w-full min-w-0 border border-edge bg-field px-g2 text-base text-fg placeholder:text-muted hover:border-fg sm:text-sm`;
 export const SELECT = `select ${CONTROL} ${FIELD_H} min-w-0 max-w-full cursor-pointer appearance-none rounded-none border border-edge bg-field pl-g2 pr-g5 text-base text-fg hover:border-fg sm:text-sm`;
-export const TEXTAREA = "w-full min-w-0 border border-edge bg-field p-g2 text-base leading-relaxed text-fg placeholder:text-muted hover:border-fg sm:text-sm";
+export const TEXTAREA =
+  "w-full min-w-0 border border-edge bg-field p-g2 text-base leading-relaxed text-fg placeholder:text-muted hover:border-fg sm:text-sm";
 export const LABEL = "text-xs text-muted";
 export const HINT = "max-w-prose text-xs text-muted";
 export const LINK = "text-accent underline decoration-1 underline-offset-2 hover:decoration-2";
 export const ERROR = "border border-bad bg-bad/10 px-g3 py-g2 text-bad";
 
 type Variant = "default" | "primary" | "ghost" | "danger" | "small";
-const VARIANTS: Record<Variant, string> = { default: BUTTON, primary: BUTTON_PRIMARY, ghost: BUTTON_GHOST, danger: BUTTON_DANGER, small: BUTTON_SMALL };
+const VARIANTS: Record<Variant, string> = {
+  default: BUTTON,
+  primary: BUTTON_PRIMARY,
+  ghost: BUTTON_GHOST,
+  danger: BUTTON_DANGER,
+  small: BUTTON_SMALL,
+};
 
-export function Button({ variant = "default", busy, className, children, disabled, type = "button", ...rest }: ComponentProps<"button"> & { variant?: Variant; busy?: boolean }) {
+export function Button({
+  variant = "default",
+  busy,
+  className,
+  children,
+  disabled,
+  type = "button",
+  ...rest
+}: ComponentProps<"button"> & { variant?: Variant; busy?: boolean }) {
   return (
-    <button type={type} className={cx(VARIANTS[variant], className)} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
+    <button
+      type={type}
+      className={cx(VARIANTS[variant], className)}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      {...rest}
+    >
       {busy && <Spinner />}
       {children}
     </button>
@@ -41,9 +63,30 @@ export function Button({ variant = "default", busy, className, children, disable
 
 // A button that opens the file chooser. The input stays in the label so the
 // whole control is one focus stop.
-export function FileButton({ accept, onFile, busy, variant = "default", className, children }: { accept: string; onFile: (file: File | undefined) => void; busy?: boolean; variant?: Variant; className?: string; children: ReactNode }) {
+export function FileButton({
+  accept,
+  onFile,
+  busy,
+  variant = "default",
+  className,
+  children,
+}: {
+  accept: string;
+  onFile: (file: File | undefined) => void;
+  busy?: boolean;
+  variant?: Variant;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <label className={cx(VARIANTS[variant], "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent", busy && "pointer-events-none opacity-45", className)}>
+    <label
+      className={cx(
+        VARIANTS[variant],
+        "focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2",
+        busy && "pointer-events-none opacity-45",
+        className,
+      )}
+    >
       <input
         type="file"
         accept={accept}
@@ -73,7 +116,17 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
 }
 
 // Visible label above one control. Wraps it, so no ids are needed.
-export function Field({ label, hint, className, children }: { label: string; hint?: ReactNode; className?: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  className,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <label className={cx("flex min-w-0 flex-col gap-g1", className)}>
       <span className={LABEL}>{label}</span>
@@ -84,23 +137,76 @@ export function Field({ label, hint, className, children }: { label: string; hin
 }
 
 export type Tone = "good" | "ok" | "bad" | "warn" | "muted";
-const TONE_TEXT: Record<Tone, string> = { good: "text-good", ok: "text-warn", warn: "text-warn", bad: "text-bad", muted: "text-muted" };
-const TONE_BORDER: Record<Tone, string> = { good: "border-good", ok: "border-warn", warn: "border-warn", bad: "border-bad", muted: "border-line" };
+const TONE_TEXT: Record<Tone, string> = {
+  good: "text-good",
+  ok: "text-warn",
+  warn: "text-warn",
+  bad: "text-bad",
+  muted: "text-muted",
+};
+const TONE_BORDER: Record<Tone, string> = {
+  good: "border-good",
+  ok: "border-warn",
+  warn: "border-warn",
+  bad: "border-bad",
+  muted: "border-line",
+};
 
 export function toneClass(tone: Tone): string {
   return TONE_TEXT[tone];
 }
 
 // Small bordered label. The text carries the meaning; colour only backs it up.
-export function Badge({ tone = "muted", className, children, title }: { tone?: Tone; className?: string; children: ReactNode; title?: string }) {
-  return <span title={title} className={cx("inline-flex items-center whitespace-nowrap border px-g2 text-xs leading-5", TONE_TEXT[tone], TONE_BORDER[tone], className)}>{children}</span>;
+export function Badge({
+  tone = "muted",
+  className,
+  children,
+  title,
+}: {
+  tone?: Tone;
+  className?: string;
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <span
+      title={title}
+      className={cx(
+        "inline-flex items-center whitespace-nowrap border px-g2 text-xs leading-5",
+        TONE_TEXT[tone],
+        TONE_BORDER[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 // Thin segmented bar for a 0 to 100 value.
-export function Meter({ value, max = 100, tone = "muted", label, className }: { value: number; max?: number; tone?: Tone; label: string; className?: string }) {
+export function Meter({
+  value,
+  max = 100,
+  tone = "muted",
+  label,
+  className,
+}: {
+  value: number;
+  max?: number;
+  tone?: Tone;
+  label: string;
+  className?: string;
+}) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className={cx("h-2 w-full bg-line/60", className)}>
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      className={cx("h-2 w-full bg-line/60", className)}
+    >
       <div className={cx("meter-fill h-full", TONE_TEXT[tone])} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -146,19 +252,51 @@ export type TabItem<T extends string> = { id: T; label: ReactNode };
 
 // Tabs with roving tabindex. Arrow keys, Home and End move and select.
 // Pair each tab with <TabPanel idBase={...} id={...}>.
-export function Tabs<T extends string>({ idBase, label, tabs, value, onChange, className, size = "md" }: { idBase: string; label: string; tabs: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string; size?: "sm" | "md" }) {
+export function Tabs<T extends string>({
+  idBase,
+  label,
+  tabs,
+  value,
+  onChange,
+  className,
+  size = "md",
+}: {
+  idBase: string;
+  label: string;
+  tabs: TabItem<T>[];
+  value: T;
+  onChange: (id: T) => void;
+  className?: string;
+  size?: "sm" | "md";
+}) {
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const i = tabs.findIndex((t) => t.id === value);
-    const next = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+    const next =
+      e.key === "ArrowRight"
+        ? (i + 1) % tabs.length
+        : e.key === "ArrowLeft"
+          ? (i - 1 + tabs.length) % tabs.length
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? tabs.length - 1
+              : -1;
     if (next < 0) return;
     e.preventDefault();
     onChange(tabs[next].id);
-    const el = e.currentTarget.querySelector<HTMLElement>(`#${CSS.escape(`${idBase}-tab-${tabs[next].id}`)}`);
+    const el = e.currentTarget.querySelector<HTMLElement>(
+      `#${CSS.escape(`${idBase}-tab-${tabs[next].id}`)}`,
+    );
     el?.focus();
     el?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   return (
-    <div role="tablist" aria-label={label} className={cx("flex overflow-x-auto", className)} onKeyDown={onKeyDown}>
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cx("flex overflow-x-auto", className)}
+      onKeyDown={onKeyDown}
+    >
       {tabs.map((t) => {
         const on = t.id === value;
         return (
@@ -185,9 +323,25 @@ export function Tabs<T extends string>({ idBase, label, tabs, value, onChange, c
   );
 }
 
-export function TabPanel({ idBase, id, className, children }: { idBase: string; id: string; className?: string; children: ReactNode }) {
+export function TabPanel({
+  idBase,
+  id,
+  className,
+  children,
+}: {
+  idBase: string;
+  id: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div role="tabpanel" id={`${idBase}-panel-${id}`} aria-labelledby={`${idBase}-tab-${id}`} tabIndex={-1} className={cx("animate-enter", className)}>
+    <div
+      role="tabpanel"
+      id={`${idBase}-panel-${id}`}
+      aria-labelledby={`${idBase}-tab-${id}`}
+      tabIndex={-1}
+      className={cx("animate-enter", className)}
+    >
       {children}
     </div>
   );
@@ -195,12 +349,21 @@ export function TabPanel({ idBase, id, className, children }: { idBase: string; 
 
 // Dropdown built on <details>, for secondary actions on small screens.
 // Clicking any button inside closes it.
-export function Menu({ label, className, children }: { label: ReactNode; className?: string; children: ReactNode }) {
+export function Menu({
+  label,
+  className,
+  children,
+}: {
+  label: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <details
       className={cx("relative", className)}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest("[data-menu-item]")) e.currentTarget.removeAttribute("open");
+        if ((e.target as HTMLElement).closest("[data-menu-item]"))
+          e.currentTarget.removeAttribute("open");
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
@@ -208,10 +371,15 @@ export function Menu({ label, className, children }: { label: ReactNode; classNa
         e.currentTarget.querySelector("summary")?.focus();
       }}
     >
-      <summary className={cx(BUTTON, "list-none [&::-webkit-details-marker]:hidden")}>{label}</summary>
-      <div className="absolute right-0 z-20 mt-g1 flex w-48 flex-col border border-edge bg-bg p-g1 shadow-[4px_4px_0_0_var(--line)]">{children}</div>
+      <summary className={cx(BUTTON, "list-none [&::-webkit-details-marker]:hidden")}>
+        {label}
+      </summary>
+      <div className="absolute right-0 z-20 mt-g1 flex w-48 flex-col border border-edge bg-bg p-g1 shadow-[4px_4px_0_0_var(--line)]">
+        {children}
+      </div>
     </details>
   );
 }
 
-export const MENU_ITEM = "flex min-h-10 w-full cursor-pointer items-center gap-g2 px-g3 text-left text-sm hover:bg-surface disabled:opacity-45";
+export const MENU_ITEM =
+  "flex min-h-10 w-full cursor-pointer items-center gap-g2 px-g3 text-left text-sm hover:bg-surface disabled:opacity-45";

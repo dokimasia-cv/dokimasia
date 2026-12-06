@@ -22,9 +22,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-g2">
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-g2"
+      >
         {toasts.map((t) => (
-          <p key={t.id} className="animate-enter max-w-full border border-fg bg-bg px-g3 py-g2 text-sm">
+          <p
+            key={t.id}
+            className="max-w-full animate-enter border border-fg bg-bg px-g3 py-g2 text-sm"
+          >
             <span className="text-good">ok</span> <span className="text-muted">·</span> {t.text}
           </p>
         ))}

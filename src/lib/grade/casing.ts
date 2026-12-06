@@ -1,7 +1,38 @@
+import { escapeRegExp } from "@/lib/utils/regex";
 import { AMBIGUOUS, SKILLS } from "./skills";
 
 // Names people miscase that are not in the skill dictionary.
-const EXTRA = ["GitHub", "GitLab", "Bitbucket", "LinkedIn", "macOS", "LaTeX", "MATLAB", "OpenCV", "DevOps", "NoSQL", "JSON", "YAML", "XML", "JWT", "OpenAI", "ChatGPT", "PowerShell", "JavaFX", "TypeORM", "ASP.NET", "IntelliJ IDEA", "Objective-C", "HTML5", "CSS3", "CI/CD", "API", "APIs", "SDK", "UI/UX"];
+const EXTRA = [
+  "GitHub",
+  "GitLab",
+  "Bitbucket",
+  "LinkedIn",
+  "macOS",
+  "LaTeX",
+  "MATLAB",
+  "OpenCV",
+  "DevOps",
+  "NoSQL",
+  "JSON",
+  "YAML",
+  "XML",
+  "JWT",
+  "OpenAI",
+  "ChatGPT",
+  "PowerShell",
+  "JavaFX",
+  "TypeORM",
+  "ASP.NET",
+  "IntelliJ IDEA",
+  "Objective-C",
+  "HTML5",
+  "CSS3",
+  "CI/CD",
+  "API",
+  "APIs",
+  "SDK",
+  "UI/UX",
+];
 // Acronyms that are also plain words, or are written lowercase on purpose.
 const NOT_IN_PROSE = new Set(["rest", "sap", "cobol", "api", "apis", "sdk", "nlp", "llms"]);
 
@@ -12,7 +43,8 @@ const BY_LOWER = new Map(NAMES.map((n) => [n.toLowerCase(), n]));
 // "pandas" and "npm" are lowercase by their own projects' choice; do not correct either spelling.
 const EITHER = new Set(["pandas", "npm", "dbt", "nginx", "jupyter"]);
 const mark = (w: string) => /^.+[A-Z0-9]/.test(w) || /[a-z][.]/.test(w);
-const shouted = (from: string, to: string) => from.length > 4 && from === from.toUpperCase() && to !== to.toUpperCase();
+const shouted = (from: string, to: string) =>
+  from.length > 4 && from === from.toUpperCase() && to !== to.toUpperCase();
 
 // Canonical spelling of a skill-list entry ("javascript" -> "JavaScript"), or undefined when it is fine or unknown.
 // Multi-word names count only when a word in them is distinctive: "github actions" yes, "reverse engineering" no.
@@ -26,10 +58,19 @@ export function canonicalSkill(term: string): string | undefined {
 // In sentences only distinctive names are safe to correct: an inner capital or digit (JavaScript, Next.js),
 // or an acronym of three or more letters. "Go", "Rust" and "Spring" are words too, so they are left alone.
 const distinctive = (n: string) =>
-  !/\s/.test(n) && n.length >= 3 && !AMBIGUOUS.has(n.toLowerCase()) && !NOT_IN_PROSE.has(n.toLowerCase()) && mark(n);
+  !/\s/.test(n) &&
+  n.length >= 3 &&
+  !AMBIGUOUS.has(n.toLowerCase()) &&
+  !NOT_IN_PROSE.has(n.toLowerCase()) &&
+  mark(n);
 const PROSE = new Map(NAMES.filter(distinctive).map((n) => [n.toLowerCase(), n]));
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const PROSE_RE = new RegExp(`(?<![\\w.#+/@-])(?:${[...PROSE.keys()].sort((a, b) => b.length - a.length).map(escape).join("|")})(?![\\w#+/-]|\\.\\w)`, "gi");
+const PROSE_RE = new RegExp(
+  `(?<![\\w.#+/@-])(?:${[...PROSE.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map(escape)
+    .join("|")})(?![\\w#+/-]|\\.\\w)`,
+  "gi",
+);
 
 export type CasingHit = { from: string; to: string };
 

@@ -46,8 +46,20 @@ export function coarseLabel(ms: number): string {
 
 export function defaultPhases(limitMinutes: number): Phase[] {
   const rows: [string, number][] = isMultiDay(limitMinutes)
-    ? [["read, clarify, scope, deploy an empty app", 15], ["data model and main flow, thin", 30], ["depth on the chosen features", 30], ["tests, states, edge cases", 10], ["readme, deliverables, fresh-clone check", 15]]
-    : [["read and plan", 10], ["core requirement working", 45], ["states, edge cases, cleanup", 25], ["tests", 10], ["readme and submit", 10]];
+    ? [
+        ["read, clarify, scope, deploy an empty app", 15],
+        ["data model and main flow, thin", 30],
+        ["depth on the chosen features", 30],
+        ["tests, states, edge cases", 10],
+        ["readme, deliverables, fresh-clone check", 15],
+      ]
+    : [
+        ["read and plan", 10],
+        ["core requirement working", 45],
+        ["states, edge cases, cleanup", 25],
+        ["tests", 10],
+        ["readme and submit", 10],
+      ];
   return rows.map(([name, share], i) => ({ id: `p${i}`, name, share }));
 }
 
@@ -73,6 +85,7 @@ export function currentPhase(spans: PhaseSpan[], elapsedMin: number): number {
 
 // "day 2, 14:00" style offsets for multi-day plans, "0:45" for short ones.
 export function formatOffset(min: number, limitMinutes: number): string {
-  if (!isMultiDay(limitMinutes)) return `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, "0")}`;
+  if (!isMultiDay(limitMinutes))
+    return `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, "0")}`;
   return `day ${Math.floor(min / 1440) + 1} +${Math.round((min % 1440) / 60)}h`;
 }

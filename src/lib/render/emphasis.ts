@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@/lib/utils/regex";
 import type { Resume } from "../resume/types";
 
 export type Segment = { text: string; bold: boolean };
@@ -8,12 +9,13 @@ export function emphasisTerms(resume: Resume): string[] {
   return resume.meta?.dokimasia?.emphasis ?? [];
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 export function emphasize(text: string, terms: string[]): Segment[] {
-  const words = terms.map((t) => t.trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+  const words = terms
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
   // Legacy inline **x** markers still render bold.
-  const parts = [...words.map((w) => `(?<![\\w])${escape(w)}(?![\\w])`), "\\*\\*.+?\\*\\*"];
+  const parts = [...words.map((w) => `(?<![\\w])${escapeRegExp(w)}(?![\\w])`), "\\*\\*.+?\\*\\*"];
   const re = new RegExp(parts.join("|"), "g");
   const out: Segment[] = [];
   let last = 0;
@@ -27,19 +29,39 @@ export function emphasize(text: string, terms: string[]): Segment[] {
 }
 
 export function emphasizeMarkdown(text: string, terms: string[]): string {
-  return emphasize(text, terms).map((s) => (s.bold ? `**${s.text}**` : s.text)).join("");
+  return emphasize(text, terms)
+    .map((s) => (s.bold ? `**${s.text}**` : s.text))
+    .join("");
 }
 
 // Pulls inline **x** markers out of every string into the keyword list.
 export function liftEmphasis(resume: Resume): Resume {
   const found = new Set<string>(emphasisTerms(resume));
   const strip = (v: unknown): unknown => {
-    if (typeof v === "string") return v.replace(/\*\*(.+?)\*\*/g, (_, t: string) => (found.add(t.trim().replace(/^[(\[]+|[)\]]+$/g, "").replace(/\s*[(\[][^)\]]*$/, "")), t));
+    if (typeof v === "string")
+      return v.replace(
+        /\*\*(.+?)\*\*/g,
+        (_, t: string) => (
+          found.add(
+            t
+              .trim()
+              .replace(/^[([]+|[)\]]+$/g, "")
+              .replace(/\s*[([][^)\]]*$/, ""),
+          ),
+          t
+        ),
+      );
     if (Array.isArray(v)) return v.map(strip);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "meta" ? x : strip(x)]));
+    if (v && typeof v === "object")
+      return Object.fromEntries(
+        Object.entries(v).map(([k, x]) => [k, k === "meta" ? x : strip(x)]),
+      );
     return v;
   };
   const out = strip(resume) as Resume;
   if (!found.size) return out;
-  return { ...out, meta: { ...out.meta, dokimasia: { ...out.meta?.dokimasia, emphasis: [...found] } } };
+  return {
+    ...out,
+    meta: { ...out.meta, dokimasia: { ...out.meta?.dokimasia, emphasis: [...found] } },
+  };
 }

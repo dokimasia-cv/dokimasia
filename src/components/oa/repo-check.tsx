@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { FindingList } from "@/components/findings";
 import { Panel } from "@/components/panel";
-import { Alert, Button, Field, HINT, Input, Loading, cx, useToast } from "@/components/ui";
-import { RepoError, checkRepo, fetchRepo, parseRepoUrl } from "@/lib/oa/repo-check";
+import { Alert, Button, cx, Field, HINT, Input, Loading, useToast } from "@/components/ui";
+import { checkRepo, fetchRepo, parseRepoUrl, RepoError } from "@/lib/oa/repo-check";
 import type { Attempt } from "@/lib/oa/types";
 import { ScoreLine } from "./ui";
 
@@ -29,13 +29,19 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
       onSave({ url: url.trim(), checkedAt: Date.now(), findings });
       toast(`checked ${target.owner}/${target.repo}`);
     } catch (e) {
-      setError(e instanceof RepoError ? e.message : `Check failed: ${e instanceof Error ? e.message : String(e)}`);
+      setError(
+        e instanceof RepoError
+          ? e.message
+          : `Check failed: ${e instanceof Error ? e.message : String(e)}`,
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  const score = saved ? Math.max(0, Math.min(100, 50 + saved.findings.reduce((s, f) => s + f.delta, 0))) : 0;
+  const score = saved
+    ? Math.max(0, Math.min(100, 50 + saved.findings.reduce((s, f) => s + f.delta, 0)))
+    : 0;
   const issues = saved?.findings.filter((f) => f.delta < 0).length ?? 0;
   const wins = saved?.findings.filter((f) => f.delta > 0).length ?? 0;
 
@@ -49,19 +55,38 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
         }}
       >
         <Field label="public github repository" className="flex-1 basis-64">
-          <Input placeholder="github.com/you/your-take-home" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} />
+          <Input
+            placeholder="github.com/you/your-take-home"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+          />
         </Field>
-        <Button type="submit" disabled={!url.trim()} busy={busy}>{busy ? "checking" : saved ? "check again" : "check repo"}</Button>
+        <Button type="submit" disabled={!url.trim()} busy={busy}>
+          {busy ? "checking" : saved ? "check again" : "check repo"}
+        </Button>
       </form>
-      <p className={cx(HINT, "mt-g2")}>Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.</p>
+      <p className={cx(HINT, "mt-g2")}>
+        Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an
+        hour per IP). It reads the README, file names and commit list. It does not read your code or
+        scan file contents for secrets.
+      </p>
       <Alert className="mt-g3">{error}</Alert>
       {busy && <Loading className="mt-g3">reading the repository</Loading>}
       {saved && !busy && (
-        <div className="mt-g4 border-t border-line pt-g4">
+        <div className="mt-g4 border-line border-t pt-g4">
           <div className="max-w-sm">
-            <ScoreLine label="repo" score={score} hint={`${issues} ${issues === 1 ? "issue" : "issues"} · ${wins} ${wins === 1 ? "win" : "wins"}`} />
+            <ScoreLine
+              label="repo"
+              score={score}
+              hint={`${issues} ${issues === 1 ? "issue" : "issues"} · ${wins} ${wins === 1 ? "win" : "wins"}`}
+            />
           </div>
-          <p className="mt-g3 break-words text-xs text-muted">{saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}</p>
+          <p className="mt-g3 break-words text-muted text-xs">
+            {saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}
+          </p>
           <div className="mt-g3">
             <FindingList findings={saved.findings} />
           </div>

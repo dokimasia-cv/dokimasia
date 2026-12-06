@@ -29,13 +29,22 @@ function loadTurnstile(): Promise<Turnstile> {
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     s.async = true;
-    s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile did not load")));
+    s.onload = () =>
+      window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile did not load"));
     s.onerror = () => reject(new Error("Could not load the verification widget"));
     document.head.appendChild(s);
   });
 }
 
-export function Review({ resume, result, onChange }: { resume: Resume; result: GradeResult; onChange: (r: Resume) => void }) {
+export function Review({
+  resume,
+  result,
+  onChange,
+}: {
+  resume: Resume;
+  result: GradeResult;
+  onChange: (r: Resume) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [token, setToken] = useState("");
@@ -71,7 +80,10 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   if (!configured) {
     return (
       <Panel title="ai review">
-        <Empty className="max-w-prose">AI review is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker: see worker/README.md in the repo.</Empty>
+        <Empty className="max-w-prose">
+          AI review is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker:
+          see worker/README.md in the repo.
+        </Empty>
       </Panel>
     );
   }
@@ -92,7 +104,12 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
         body: JSON.stringify({ token, resume: trimForReview(resume), findings }),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body || body.error) throw new Error(typeof body?.error === "string" ? body.error.slice(0, 200) : `review failed (${res.status})`);
+      if (!res.ok || !body || body.error)
+        throw new Error(
+          typeof body?.error === "string"
+            ? body.error.slice(0, 200)
+            : `review failed (${res.status})`,
+        );
       setReview(parseReview(body));
       setApplied(new Set());
     } catch (e) {
@@ -117,22 +134,29 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
   return (
     <div className="space-y-g5">
       <Panel title="ai review">
-        <p className="max-w-prose">One pass by an AI model over your resume: rewrites for weak bullets, questions that would let you add numbers, things to cut, and a headline.</p>
+        <p className="max-w-prose">
+          One pass by an AI model over your resume: rewrites for weak bullets, questions that would
+          let you add numbers, things to cut, and a headline.
+        </p>
         <div className="mt-g4 max-w-prose border border-warn p-g3 text-xs leading-relaxed">
           <p className="text-warn">
-            <span aria-hidden="true">[!] </span>This is the one feature where resume text leaves your browser.
+            <span aria-hidden="true">[!] </span>This is the one feature where resume text leaves
+            your browser.
           </p>
           <p className="mt-g2">
-            Sent to our Cloudflare Worker and Cloudflare Workers AI: your headline, work and projects (including their links), schools and degrees, skills,
-            awards, and this page&apos;s grading findings. <b>Not sent:</b> your name, email, phone, location, website or profiles. We do not store it. Limit: 5
-            reviews a day.
+            Sent to our Cloudflare Worker and Cloudflare Workers AI: your headline, work and
+            projects (including their links), schools and degrees, skills, awards, and this
+            page&apos;s grading findings. <b>Not sent:</b> your name, email, phone, location,
+            website or profiles. We do not store it. Limit: 5 reviews a day.
           </p>
         </div>
         <div ref={box} className="mt-g4 min-h-[65px]" />
         <Button variant="primary" className="mt-g2" disabled={!token} busy={busy} onClick={send}>
           {busy ? "reviewing (up to a minute)" : "send for review"}
         </Button>
-        {!token && !busy && !error && <p className={`${HINT} mt-g2`}>Waiting for the verification check above.</p>}
+        {!token && !busy && !error && (
+          <p className={`${HINT} mt-g2`}>Waiting for the verification check above.</p>
+        )}
         <Alert className="mt-g3">{error}</Alert>
       </Panel>
 
@@ -146,34 +170,59 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
                 variant="small"
                 className="mt-g3"
                 disabled={resume.basics.label === review.headline.suggestion}
-                onClick={() => onChange({ ...resume, basics: { ...resume.basics, label: review.headline!.suggestion } })}
+                onClick={() =>
+                  onChange({
+                    ...resume,
+                    basics: { ...resume.basics, label: review.headline!.suggestion },
+                  })
+                }
               >
-                {resume.basics.label === review.headline.suggestion ? "applied ✓" : "use this headline"}
+                {resume.basics.label === review.headline.suggestion
+                  ? "applied ✓"
+                  : "use this headline"}
               </Button>
             </Panel>
           )}
-          <Panel title="bullet rewrites" aside={<span className="tabular-nums">{review.bullets.length}</span>}>
+          <Panel
+            title="bullet rewrites"
+            aside={<span className="tabular-nums">{review.bullets.length}</span>}
+          >
             {review.bullets.length ? (
               <ul className="divide-y divide-line">
                 {review.bullets.map((b, i) => (
                   <li key={i} className="max-w-prose py-g4 first:pt-0 last:pb-0">
                     <p className="grid grid-cols-[2ch_minmax(0,1fr)] text-muted">
                       <span aria-hidden="true">−</span>
-                      <span className="line-through decoration-edge"><span className="sr-only">Before: </span>{b.original}</span>
+                      <span className="line-through decoration-edge">
+                        <span className="sr-only">Before: </span>
+                        {b.original}
+                      </span>
                     </p>
                     <p className="mt-g1 grid grid-cols-[2ch_minmax(0,1fr)]">
-                      <span aria-hidden="true" className="text-good">+</span>
-                      <span><span className="sr-only">After: </span>{b.rewrite}</span>
+                      <span aria-hidden="true" className="text-good">
+                        +
+                      </span>
+                      <span>
+                        <span className="sr-only">After: </span>
+                        {b.rewrite}
+                      </span>
                     </p>
-                    <p className="mt-g2 pl-[2ch] text-xs text-muted">{b.why}</p>
-                    <Button variant="small" className="ml-[2ch] mt-g2" disabled={applied.has(i)} onClick={() => apply(i, b.original, b.rewrite)}>
+                    <p className="mt-g2 pl-[2ch] text-muted text-xs">{b.why}</p>
+                    <Button
+                      variant="small"
+                      className="mt-g2 ml-[2ch]"
+                      disabled={applied.has(i)}
+                      onClick={() => apply(i, b.original, b.rewrite)}
+                    >
                       {applied.has(i) ? "applied ✓" : "apply"}
                     </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No rewrites survived our checks (we drop any that add numbers you did not write).</Empty>
+              <Empty>
+                No rewrites survived our checks (we drop any that add numbers you did not write).
+              </Empty>
             )}
           </Panel>
           {!!review.questions.length && (
@@ -191,13 +240,16 @@ export function Review({ resume, result, onChange }: { resume: Resume; result: G
                 {review.cuts.map((c, i) => (
                   <li key={i}>
                     <p>{c.text}</p>
-                    <p className="text-xs text-muted">{c.why}</p>
+                    <p className="text-muted text-xs">{c.why}</p>
                   </li>
                 ))}
               </ul>
             </Panel>
           )}
-          <p className={HINT}>Model: {review.model}. AI suggestions can be wrong; check every change before you send your resume anywhere.</p>
+          <p className={HINT}>
+            Model: {review.model}. AI suggestions can be wrong; check every change before you send
+            your resume anywhere.
+          </p>
         </div>
       )}
     </div>

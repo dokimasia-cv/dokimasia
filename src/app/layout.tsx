@@ -3,8 +3,8 @@ import { Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { JsonLd } from "@/components/json-ld";
-import { NAME, ORG_ID, pageMeta, REPO, ROUTES, SITE } from "@/lib/seo";
 import { ToastProvider } from "@/components/toast";
+import { NAME, ORG_ID, pageMeta, REPO, ROUTES, SITE } from "@/lib/seo";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -30,8 +30,22 @@ export const metadata: Metadata = {
 
 const SITE_LD = {
   "@graph": [
-    { "@type": "Organization", "@id": ORG_ID, name: NAME, url: `${SITE}/`, logo: `${SITE}/icon.svg`, sameAs: [REPO, "https://github.com/dokimasia-cv"] },
-    { "@type": "WebSite", "@id": `${SITE}/#site`, name: NAME, url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en" },
+    {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: NAME,
+      url: `${SITE}/`,
+      logo: `${SITE}/icon.svg`,
+      sameAs: [REPO, "https://github.com/dokimasia-cv"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#site`,
+      name: NAME,
+      url: `${SITE}/`,
+      publisher: { "@id": ORG_ID },
+      inLanguage: "en",
+    },
   ],
 };
 
@@ -56,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-mono text-sm">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:border focus:border-fg focus:bg-bg focus:px-g3 focus:py-g2"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:border focus:border-fg focus:bg-bg focus:px-g3 focus:py-g2"
         >
           skip to content
         </a>

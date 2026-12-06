@@ -1,5 +1,14 @@
 import { fillerIn, isGerundOpener } from "../grade/rules/bullets";
-import { ACTION_VERBS, FIRST_PERSON, isPassive, leadVerb, METHOD, QUANTIFIED, WEAK_OPENER, wordCount } from "../grade/text";
+import {
+  ACTION_VERBS,
+  FIRST_PERSON,
+  isPassive,
+  leadVerb,
+  METHOD,
+  QUANTIFIED,
+  WEAK_OPENER,
+  wordCount,
+} from "../grade/text";
 
 export type BulletHints = {
   words: number;
@@ -35,5 +44,14 @@ export function bulletHints(text: string, opts: { current?: boolean } = {}): Bul
   if (t.match(FIRST_PERSON)) problems.push("first person");
   const filler = fillerIn(t);
   if (filler.length) problems.push(`filler: ${filler.join(", ")}`);
-  return { words, chars: t.length, metric: QUANTIFIED.test(t), method: METHOD.test(t), verb, strong: ACTION_VERBS.has(verb), weak, problems };
+  return {
+    words,
+    chars: t.length,
+    metric: QUANTIFIED.test(t),
+    method: METHOD.test(t),
+    verb,
+    strong: ACTION_VERBS.has(verb),
+    weak,
+    problems,
+  };
 }

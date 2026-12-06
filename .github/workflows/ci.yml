@@ -24,8 +24,8 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun audit
-      - run: bun test
-      - run: bun run lint
+      - run: bun run test
+      - run: bun run check
       # Route types (LayoutProps) are generated, so tsc needs them first.
       - run: bunx next typegen
       - run: bunx tsc --noEmit

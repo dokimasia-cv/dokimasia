@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { atsFields, naiveOrder, readingOrder, type ReadLine } from "@/lib/parse/ats-view";
+import { atsFields, naiveOrder, type ReadLine, readingOrder } from "@/lib/parse/ats-view";
 import type { Resume } from "@/lib/resume/types";
-import { Alert, Button, HINT, cx } from "./ui";
+import { Alert, Button, cx, HINT } from "./ui";
 
 // What an applicant tracking system fills in from this resume, and, for an
 // uploaded PDF, the text in the order it is read.
@@ -13,7 +13,9 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
   const [error, setError] = useState("");
   const [naive, setNaive] = useState(false);
   const groups = atsFields(resume);
-  const blanks = groups.flatMap((g) => g.fields.filter((f) => !f.value && f.label !== "phone").map((f) => `${g.title}: ${f.label}`));
+  const blanks = groups.flatMap((g) =>
+    g.fields.filter((f) => !f.value && f.label !== "phone").map((f) => `${g.title}: ${f.label}`),
+  );
 
   async function readPdf() {
     if (!original) return;
@@ -34,24 +36,41 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
   return (
     <div className="space-y-g4">
       <p className={HINT}>
-        Systems like Workday, Greenhouse and Lever read your file into an application form. This is that form, filled from what Dokimasia read. A blank field is one the recruiter sees empty, or one you retype by hand.
+        Systems like Workday, Greenhouse and Lever read your file into an application form. This is
+        that form, filled from what Dokimasia read. A blank field is one the recruiter sees empty,
+        or one you retype by hand.
       </p>
       {blanks.length > 0 && (
         <p className="text-sm">
-          <span className="text-warn">{blanks.length} blank {blanks.length === 1 ? "field" : "fields"}:</span> <span className="text-muted">{blanks.join(", ")}</span>
+          <span className="text-warn">
+            {blanks.length} blank {blanks.length === 1 ? "field" : "fields"}:
+          </span>{" "}
+          <span className="text-muted">{blanks.join(", ")}</span>
         </p>
       )}
       <details>
-        <summary className="disclosure flex min-h-10 items-center sm:min-h-0">the form ({groups.length} sections)</summary>
+        <summary className="disclosure flex min-h-10 items-center sm:min-h-0">
+          the form ({groups.length} sections)
+        </summary>
         <div className="mt-g3 space-y-g4">
           {groups.map((g, i) => (
             <div key={i}>
-              <h3 className="text-xs font-semibold">{g.title}</h3>
-              <dl className="mt-g1 border-t border-line text-sm">
+              <h3 className="font-semibold text-xs">{g.title}</h3>
+              <dl className="mt-g1 border-line border-t text-sm">
                 {g.fields.map((f) => (
-                  <div key={f.label} className="grid grid-cols-[14ch_minmax(0,1fr)] gap-x-g3 border-b border-line py-g1">
+                  <div
+                    key={f.label}
+                    className="grid grid-cols-[14ch_minmax(0,1fr)] gap-x-g3 border-line border-b py-g1"
+                  >
                     <dt className="text-muted">{f.label}</dt>
-                    <dd className={cx("whitespace-pre-line break-words", !f.value && "text-muted italic")}>{f.value ?? "empty"}</dd>
+                    <dd
+                      className={cx(
+                        "whitespace-pre-line break-words",
+                        !f.value && "text-muted italic",
+                      )}
+                    >
+                      {f.value ?? "empty"}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -59,13 +78,32 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
           ))}
         </div>
       </details>
-      {original && !read && <Button busy={busy} onClick={() => void readPdf()}>show the text of my pdf</Button>}
+      {original && !read && (
+        <Button busy={busy} onClick={() => void readPdf()}>
+          show the text of my pdf
+        </Button>
+      )}
       <Alert>{error}</Alert>
       {read && (
         <div>
-          <div role="group" aria-label="Reading order" className="flex flex-wrap items-center gap-g1 text-xs">
+          <div
+            role="group"
+            aria-label="Reading order"
+            className="flex flex-wrap items-center gap-g1 text-xs"
+          >
             {[false, true].map((n) => (
-              <button key={String(n)} type="button" aria-pressed={naive === n} onClick={() => setNaive(n)} className={cx("min-h-10 cursor-pointer border px-g3 sm:min-h-7", naive === n ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg")}>
+              <button
+                key={String(n)}
+                type="button"
+                aria-pressed={naive === n}
+                onClick={() => setNaive(n)}
+                className={cx(
+                  "min-h-10 cursor-pointer border px-g3 sm:min-h-7",
+                  naive === n
+                    ? "border-fg bg-fg text-bg"
+                    : "border-line text-muted hover:border-fg hover:text-fg",
+                )}
+              >
                 {n ? "straight across" : "column aware"}
               </button>
             ))}
@@ -77,7 +115,7 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
                 ? `${dropped} ${dropped === 1 ? "line" : "lines"} struck through never reached the parsed resume. An ATS would likely lose them too.`
                 : "Every line reached the parsed resume."}
           </p>
-          <pre className="mt-g2 max-h-96 overflow-auto border border-line p-g2 text-xs leading-normal whitespace-pre-wrap">
+          <pre className="mt-g2 max-h-96 overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
             {naive
               ? read.naive.join("\n")
               : read.lines.map((l, i) => (

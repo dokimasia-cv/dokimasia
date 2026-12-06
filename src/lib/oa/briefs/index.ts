@@ -11,6 +11,18 @@ import { threeTier } from "./three-tier";
 import { toll } from "./toll";
 import { tripMetrics } from "./trip-metrics";
 
-export const BRIEFS: Brief[] = [marketplace, converter, polledSearch, toll, fxProxy, orderApi, tripMetrics, discounts, sessionize, threeTier, rover];
+export const BRIEFS: Brief[] = [
+  marketplace,
+  converter,
+  polledSearch,
+  toll,
+  fxProxy,
+  orderApi,
+  tripMetrics,
+  discounts,
+  sessionize,
+  threeTier,
+  rover,
+];
 
 export const findBrief = (id: string) => BRIEFS.find((b) => b.id === id);

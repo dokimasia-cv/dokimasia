@@ -1,13 +1,22 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import { isLinkedIn, readLinkedIn } from "./linkedin";
 import { pdfToResume } from "./to-resume";
 
 // A made-up profile laid out the way LinkedIn's "Save to PDF" lays one out.
-const at = (page: number, x: number, y: number, size: number, str: string): PdfItem => ({ str, x, y, size, w: str.length * size * 0.5, bold: false, page });
+const at = (page: number, x: number, y: number, size: number, str: string): PdfItem => ({
+  str,
+  x,
+  y,
+  size,
+  w: str.length * size * 0.5,
+  bold: false,
+  page,
+});
 const S = (y: number, size: number, str: string, page = 1) => at(page, 22, y, size, str);
 const M = (y: number, size: number, str: string, page = 1) => at(page, 224, y, size, str);
-const footer = (page: number) => ["Page", String(page), "of", "2"].map((s, i) => at(page, 384 + i * 12, 778, 9, s));
+const footer = (page: number) =>
+  ["Page", String(page), "of", "2"].map((s, i) => at(page, 384 + i * 12, 778, 9, s));
 
 const DOC: PdfDoc = {
   pages: 2,
@@ -69,7 +78,11 @@ describe("LinkedIn profile export", () => {
     expect(r.basics.location?.address).toBe("Berlin, Germany");
     expect(r.basics.email).toBe("ada@example.com");
     expect(r.basics.phone).toBe("+1 555 010 0199");
-    expect(r.basics.profiles?.[0]).toEqual({ network: "LinkedIn", url: "https://www.linkedin.com/in/ada-example-4b1a2c3d", username: "ada-example-4b1a2c3d" });
+    expect(r.basics.profiles?.[0]).toEqual({
+      network: "LinkedIn",
+      url: "https://www.linkedin.com/in/ada-example-4b1a2c3d",
+      username: "ada-example-4b1a2c3d",
+    });
     expect(r.basics.url).toBe("https://ada.example");
     expect(r.skills?.map((s) => s.name)).toEqual(["TypeScript", "PostgreSQL"]);
     expect(r.certificates?.[0].name).toBe("AWS Certified Developer – Associate");
@@ -84,13 +97,22 @@ describe("LinkedIn profile export", () => {
     ]);
     expect(work[0].location).toBe("Berlin, Germany");
     expect(work[0].summary).toBe("Owns the ledger service.");
-    expect(work[0].highlights).toEqual(["Cut settlement time from 2 days to 4 hours", "Moved 40 services to one queue"]);
+    expect(work[0].highlights).toEqual([
+      "Cut settlement time from 2 days to 4 hours",
+      "Moved 40 services to one queue",
+    ]);
     expect(work[1].location).toBeUndefined();
   });
 
   test("education, and the app's PDF reader picks this parser", () => {
     expect(pdfToResume(DOC).education).toEqual([
-      { institution: "Example University", studyType: "Bachelor of Science - BS", area: "Computer Science", startDate: "2017", endDate: "2021" },
+      {
+        institution: "Example University",
+        studyType: "Bachelor of Science - BS",
+        area: "Computer Science",
+        startDate: "2017",
+        endDate: "2021",
+      },
     ]);
   });
 });

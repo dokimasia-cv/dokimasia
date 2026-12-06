@@ -14,7 +14,14 @@ export const metadata = pageMeta(ROUTES.rules);
 const POINTS = pointsByRule();
 const REGIONAL = new Set(regionalRules.map((r) => r.meta.id));
 const UPDATED = lastModified(ROUTES.rules.source);
-const SCORE = { ats: "ATS", professionalism: "professionalism", personality: "personality", hirability: "hirability", larp: "LARP", flag: "flag, never scored" };
+const SCORE = {
+  ats: "ATS",
+  professionalism: "professionalism",
+  personality: "personality",
+  hirability: "hirability",
+  larp: "LARP",
+  flag: "flag, never scored",
+};
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`.replace("-", "−"));
 
 const LD = {
@@ -38,18 +45,29 @@ export default function Rules() {
   return (
     <>
       <JsonLd data={LD} />
-      <h1 className="text-xl font-semibold tracking-tight">Resume rules</h1>
+      <h1 className="font-semibold text-xl tracking-tight">Resume rules</h1>
       <p className="mt-g3 leading-relaxed">
-        These are the {RULES.length} rules Dokimasia grades a resume with, read from the same code that does the grading. Each one says what it checks, why,
-        which score it moves and by how many points. Where a study backs a rule, it links to the <Link href="/sources/" className="underline underline-offset-2">sources</Link>.
+        These are the {RULES.length} rules Dokimasia grades a resume with, read from the same code
+        that does the grading. Each one says what it checks, why, which score it moves and by how
+        many points. Where a study backs a rule, it links to the{" "}
+        <Link href="/sources/" className="underline underline-offset-2">
+          sources
+        </Link>
+        .
       </p>
-      <p className="mt-g2 text-xs text-muted">
-        Last updated <time dateTime={UPDATED.toISOString()}>{UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time>
+      <p className="mt-g2 text-muted text-xs">
+        Last updated{" "}
+        <time dateTime={UPDATED.toISOString()}>
+          {UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
+        </time>
       </p>
       <nav aria-label="Topics" className="mt-g5 flex flex-wrap gap-g2 text-xs">
         {GROUPS.map(([g, label]) => (
           <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
-            {label} <span className="tabular-nums text-muted">{RULES.filter((r) => r.meta.group === g).length}</span>
+            {label}{" "}
+            <span className="text-muted tabular-nums">
+              {RULES.filter((r) => r.meta.group === g).length}
+            </span>
           </a>
         ))}
       </nav>
@@ -58,30 +76,41 @@ export default function Rules() {
         if (!rules.length) return null;
         return (
           <section key={g} id={g} className="mt-g6 scroll-mt-g5">
-            <h2 className="border-t border-line pt-g4 text-base font-semibold">{label}</h2>
+            <h2 className="border-line border-t pt-g4 font-semibold text-base">{label}</h2>
             <GuideLinks group={g} />
             <ol className="mt-g4 divide-y divide-line">
               {rules.map((r) => {
                 const points = POINTS.get(r.meta.id) ?? [];
                 const studies = studiesFor(r.meta.id);
                 return (
-                  <li key={r.meta.id} id={r.meta.id} className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface">
+                  <li
+                    key={r.meta.id}
+                    id={r.meta.id}
+                    className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface"
+                  >
                     <h3 className="font-medium leading-snug">{r.meta.title}</h3>
                     <p className="mt-g1 text-sm leading-relaxed">{r.meta.why}</p>
-                    <p className="mt-g2 text-xs text-muted">
+                    <p className="mt-g2 text-muted text-xs">
                       {SCORE[r.meta.score]}
-                      {points.length > 0 && <> · {points.map((p) => `${p.key} ${signed(p.points)}`).join(", ")}</>}
+                      {points.length > 0 && (
+                        <> · {points.map((p) => `${p.key} ${signed(p.points)}`).join(", ")}</>
+                      )}
                       {REGIONAL.has(r.meta.id) && " · depends on region"}
-                      {r.meta.score === "personality" && points.length > 0 && " · raw points, scaled up in the grade so a flawless document reaches 100"}
+                      {r.meta.score === "personality" &&
+                        points.length > 0 &&
+                        " · raw points, scaled up in the grade so a flawless document reaches 100"}
                     </p>
                     {(studies.length > 0 || r.meta.source) && (
-                      <p className="mt-g1 text-xs text-muted">
+                      <p className="mt-g1 text-muted text-xs">
                         Source: {r.meta.source}
                         {r.meta.source && studies.length > 0 && "; "}
                         {studies.map((s, i) => (
                           <span key={s.id}>
                             {i > 0 && ", "}
-                            <Link href={`/sources/#${s.id}`} className="underline underline-offset-2">
+                            <Link
+                              href={`/sources/#${s.id}`}
+                              className="underline underline-offset-2"
+                            >
                               {cite(s)}
                             </Link>
                           </span>

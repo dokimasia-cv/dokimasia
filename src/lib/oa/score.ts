@@ -19,8 +19,19 @@ export function budgetHours(minutes: number): number {
   return minutes <= 720 ? minutes / 60 : Math.round((minutes / 1440) * 6);
 }
 
-export function scopeTotals(items: ScopeItem[], choices: Record<string, ScopeChoice>, minutes: number): ScopeTotals {
-  const t: ScopeTotals = { must: 0, should: 0, cut: 0, unsorted: 0, budget: budgetHours(minutes), over: 0 };
+export function scopeTotals(
+  items: ScopeItem[],
+  choices: Record<string, ScopeChoice>,
+  minutes: number,
+): ScopeTotals {
+  const t: ScopeTotals = {
+    must: 0,
+    should: 0,
+    cut: 0,
+    unsorted: 0,
+    budget: budgetHours(minutes),
+    over: 0,
+  };
   for (const item of items) t[choices[item.id]?.tier ?? "unsorted"] += item.hours;
   t.over = Math.max(0, +(t.must - t.budget).toFixed(2));
   return t;
@@ -39,16 +50,30 @@ export function scopeDiff(items: ScopeItem[], choices: Record<string, ScopeChoic
 }
 
 export const MIN_JUSTIFICATION = 80;
-export const canReveal = (pick: string | undefined, why: string) => Boolean(pick) && why.trim().length >= MIN_JUSTIFICATION;
+export const canReveal = (pick: string | undefined, why: string) =>
+  Boolean(pick) && why.trim().length >= MIN_JUSTIFICATION;
 
 // Rough progress through a session, 0 to 1, for the attempt list.
-export function progress(brief: Brief, a: { assumptionsRevealed: boolean; scopeRevealed: boolean; decisions: Record<string, { revealed: boolean }>; explain: Record<string, { revealed: boolean }>; rubric: Record<string, boolean> }): number {
+export function progress(
+  brief: Brief,
+  a: {
+    assumptionsRevealed: boolean;
+    scopeRevealed: boolean;
+    decisions: Record<string, { revealed: boolean }>;
+    explain: Record<string, { revealed: boolean }>;
+    rubric: Record<string, boolean>;
+  },
+): number {
   const parts = [
     a.assumptionsRevealed ? 1 : 0,
     a.scopeRevealed ? 1 : 0,
-    brief.decisions.length ? brief.decisions.filter((d) => a.decisions[d.id]?.revealed).length / brief.decisions.length : 1,
+    brief.decisions.length
+      ? brief.decisions.filter((d) => a.decisions[d.id]?.revealed).length / brief.decisions.length
+      : 1,
     brief.rubric.some((r) => a.rubric[r.id]) ? 1 : 0,
-    brief.explain.length ? brief.explain.filter((q) => a.explain[q.id]?.revealed).length / brief.explain.length : 1,
+    brief.explain.length
+      ? brief.explain.filter((q) => a.explain[q.id]?.revealed).length / brief.explain.length
+      : 1,
   ];
   return parts.reduce((s, p) => s + p, 0) / parts.length;
 }

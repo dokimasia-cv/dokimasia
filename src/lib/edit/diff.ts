@@ -8,7 +8,9 @@ export function lineDiff(a: string[], b: string[]): DiffLine[] {
   const n = a.length;
   const m = b.length;
   const t = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
   const out: DiffLine[] = [];
   let i = 0;
   let j = 0;
@@ -23,7 +25,13 @@ export function lineDiff(a: string[], b: string[]): DiffLine[] {
 }
 
 type Key = Exclude<ScoreKey, "ats">;
-export type ScoreChange = { key: Key; before: number; after: number; gained: string[]; lost: string[] };
+export type ScoreChange = {
+  key: Key;
+  before: number;
+  after: number;
+  gained: string[];
+  lost: string[];
+};
 
 const KEYS: Key[] = ["professionalism", "personality", "hirability", "larp"];
 const sig = (f: { id: string; message: string }) => `${f.id}\u0000${f.message}`;
@@ -35,6 +43,12 @@ export function compareGrades(a: GradeResult, b: GradeResult): ScoreChange[] {
     const y = b[key].findings.filter((f) => f.id !== "capped");
     const xs = new Set(x.map(sig));
     const ys = new Set(y.map(sig));
-    return { key, before: a[key].score, after: b[key].score, gained: y.filter((f) => !xs.has(sig(f))).map((f) => f.message), lost: x.filter((f) => !ys.has(sig(f))).map((f) => f.message) };
+    return {
+      key,
+      before: a[key].score,
+      after: b[key].score,
+      gained: y.filter((f) => !xs.has(sig(f))).map((f) => f.message),
+      lost: x.filter((f) => !ys.has(sig(f))).map((f) => f.message),
+    };
   });
 }

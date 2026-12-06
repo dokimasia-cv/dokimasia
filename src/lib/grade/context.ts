@@ -2,7 +2,7 @@ import type { Resume, Stage } from "../resume/types";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";
-import { corpus, located, skillTerms, type Located } from "./text";
+import { corpus, type Located, located, skillTerms } from "./text";
 import type { GradeOptions, LayoutFacts, SpellCheck } from "./types";
 
 export type GradeContext = {
@@ -33,7 +33,9 @@ export type GradeContext = {
 
 // Bold markers (**x**) are presentation; grading reads plain text.
 function plain(resume: Resume): Resume {
-  return JSON.parse(JSON.stringify(resume), (_, v) => (typeof v === "string" ? v.replace(/\*\*(.+?)\*\*/g, "$1") : v));
+  return JSON.parse(JSON.stringify(resume), (_, v) =>
+    typeof v === "string" ? v.replace(/\*\*(.+?)\*\*/g, "$1") : v,
+  );
 }
 
 export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
@@ -47,8 +49,15 @@ export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
   const lines = located(resume);
   const today = opts.today?.match(/^(\d{4})-(\d{2})/);
   const real = new Date();
-  const month = today ? Number(today[1]) * 12 + Number(today[2]) - 1 : opts.now ? opts.now * 12 + 11 : real.getFullYear() * 12 + real.getMonth();
-  const firstJob = Math.min(...(resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4)) || now), now);
+  const month = today
+    ? Number(today[1]) * 12 + Number(today[2]) - 1
+    : opts.now
+      ? opts.now * 12 + 11
+      : real.getFullYear() * 12 + real.getMonth();
+  const firstJob = Math.min(
+    ...(resume.work ?? []).map((w) => Number(w.startDate?.slice(0, 4)) || now),
+    now,
+  );
   return {
     resume,
     opts,

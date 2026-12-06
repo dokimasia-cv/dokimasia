@@ -28,7 +28,9 @@ function open(): Promise<IDBDatabase> {
     req.onsuccess = () => {
       const db = req.result;
       db.onversionchange = () => db.close();
-      db.onclose = () => { conn = null; };
+      db.onclose = () => {
+        conn = null;
+      };
       resolve(db);
     };
     req.onerror = () => reject(req.error);
@@ -40,7 +42,10 @@ function open(): Promise<IDBDatabase> {
   return conn;
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function run<T>(
+  mode: IDBTransactionMode,
+  fn: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
     let tx: IDBTransaction;
@@ -62,7 +67,10 @@ async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => I
 // resume is left out rather than handed to the grader.
 export async function listResumes(): Promise<SavedResume[]> {
   const all = await run<unknown[]>("readonly", (s) => s.getAll());
-  return all.map(cleanRecord).filter((r): r is SavedResume => r !== null).sort((a, b) => b.updatedAt - a.updatedAt);
+  return all
+    .map(cleanRecord)
+    .filter((r): r is SavedResume => r !== null)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export function putResume(r: SavedResume): Promise<IDBValidKey> {

@@ -1,13 +1,20 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { rate } from "@/components/scores";
 import { Badge, Button, Empty } from "@/components/ui";
 import { STAGES } from "@/lib/oa/attempt";
 import type { Attempt } from "@/lib/oa/types";
 import { Confirm } from "./ui";
 
-export const attemptDate = (a: Attempt) => new Date(a.createdAt).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+export const attemptDate = (a: Attempt) =>
+  new Date(a.createdAt).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 const hasReview = (a: Attempt) => Object.values(a.rubric).some(Boolean);
 
 // Where an attempt stands, in words: "step 3 of 7: scope" and a readiness score once the review has begun.
@@ -15,11 +22,16 @@ export function AttemptStatus({ a }: { a: Attempt }) {
   const stage = Math.min(a.stage, STAGES.length - 1);
   return (
     <>
-      <span className="text-muted">step {stage + 1} of {STAGES.length}: {STAGES[stage]}</span>
+      <span className="text-muted">
+        step {stage + 1} of {STAGES.length}: {STAGES[stage]}
+      </span>
       {hasReview(a) ? (
         <span className="flex items-center gap-g2">
-          <span className="text-muted">readiness</span> <span className="tabular-nums">{a.readiness}</span>
-          <Badge tone={rate("readiness", a.readiness).tone}>{rate("readiness", a.readiness).word}</Badge>
+          <span className="text-muted">readiness</span>{" "}
+          <span className="tabular-nums">{a.readiness}</span>
+          <Badge tone={rate("readiness", a.readiness).tone}>
+            {rate("readiness", a.readiness).word}
+          </Badge>
         </span>
       ) : (
         <span className="text-muted">not reviewed yet</span>
@@ -29,7 +41,21 @@ export function AttemptStatus({ a }: { a: Attempt }) {
 }
 
 // Saved attempts, newest first. `open` draws the control that opens one; deleting asks first.
-export function AttemptList({ items, currentId, title, open, onDelete, empty = "No attempts yet." }: { items: Attempt[]; currentId?: string; title?: (a: Attempt) => string; open: (a: Attempt, label: string) => ReactNode; onDelete: (a: Attempt) => void; empty?: string }) {
+export function AttemptList({
+  items,
+  currentId,
+  title,
+  open,
+  onDelete,
+  empty = "No attempts yet.",
+}: {
+  items: Attempt[];
+  currentId?: string;
+  title?: (a: Attempt) => string;
+  open: (a: Attempt, label: string) => ReactNode;
+  onDelete: (a: Attempt) => void;
+  empty?: string;
+}) {
   const [confirm, setConfirm] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
   if (!items.length) return <Empty>{empty}</Empty>;
@@ -44,7 +70,7 @@ export function AttemptList({ items, currentId, title, open, onDelete, empty = "
               <div className="min-w-0">
                 <p className="break-words">
                   {title && <span className="mr-[1ch]">{title(a)}</span>}
-                  <span className="whitespace-nowrap tabular-nums text-muted">{date}</span>
+                  <span className="whitespace-nowrap text-muted tabular-nums">{date}</span>
                 </p>
                 <p className="flex flex-wrap items-center gap-x-g4 gap-y-g1 text-xs">
                   <AttemptStatus a={a} />
@@ -52,7 +78,15 @@ export function AttemptList({ items, currentId, title, open, onDelete, empty = "
               </div>
               <div className="flex items-center gap-g1">
                 {a.id === currentId ? <Badge>open now</Badge> : open(a, `Open attempt: ${name}`)}
-                <Button variant="ghost" data-delete={a.id} aria-expanded={confirm === a.id} aria-label={`Delete attempt: ${name}`} onClick={() => setConfirm(a.id)}>delete</Button>
+                <Button
+                  variant="ghost"
+                  data-delete={a.id}
+                  aria-expanded={confirm === a.id}
+                  aria-label={`Delete attempt: ${name}`}
+                  onClick={() => setConfirm(a.id)}
+                >
+                  delete
+                </Button>
               </div>
             </div>
             {confirm === a.id && (
@@ -70,7 +104,8 @@ export function AttemptList({ items, currentId, title, open, onDelete, empty = "
                     list.current?.querySelector<HTMLElement>(`[data-delete="${a.id}"]`)?.focus();
                   }}
                 >
-                  Delete the attempt from {date}? Everything written in it is removed from this browser. This cannot be undone.
+                  Delete the attempt from {date}? Everything written in it is removed from this
+                  browser. This cannot be undone.
                 </Confirm>
               </div>
             )}

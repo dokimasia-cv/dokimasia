@@ -31,11 +31,20 @@ export function cors(origin) {
 export function json(body, status, origin, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY, ...cors(origin), ...extra },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...SECURITY,
+      ...cors(origin),
+      ...extra,
+    },
   });
 }
 
-const tidy = (s, n = 200) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const tidy = (s, n = 200) =>
+  String(s ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, n);
 
 export async function extract(res, deadline = Infinity) {
   const f = {
@@ -55,13 +64,21 @@ export async function extract(res, deadline = Infinity) {
   let heading = null;
   let inTitle = false;
   const rw = new HTMLRewriter()
-    .on("html", { element: (e) => { f.lang = e.getAttribute("lang") ?? ""; } })
+    .on("html", {
+      element: (e) => {
+        f.lang = e.getAttribute("lang") ?? "";
+      },
+    })
     .on("title", {
       element: (e) => {
         inTitle = true;
-        e.onEndTag(() => { inTitle = false; });
+        e.onEndTag(() => {
+          inTitle = false;
+        });
       },
-      text: (t) => { if (inTitle && f.title.length < 1000) f.title += t.text; },
+      text: (t) => {
+        if (inTitle && f.title.length < 1000) f.title += t.text;
+      },
     })
     .on("meta", {
       element: (e) => {
@@ -69,19 +86,29 @@ export async function extract(res, deadline = Infinity) {
         const content = e.getAttribute("content") ?? "";
         if (name === "description") f.description = content;
         if (name === "viewport") f.viewport = true;
-        if (name.startsWith("og:") && OG.includes(name.slice(3))) f.og[name.slice(3)] = tidy(content, 500);
+        if (name.startsWith("og:") && OG.includes(name.slice(3)))
+          f.og[name.slice(3)] = tidy(content, 500);
       },
     })
-    .on("link[rel=canonical]", { element: (e) => { f.canonical = e.getAttribute("href") ?? ""; } })
+    .on("link[rel=canonical]", {
+      element: (e) => {
+        f.canonical = e.getAttribute("href") ?? "";
+      },
+    })
     .on("h1, h2", {
       element: (e) => {
         const list = e.tagName === "h1" ? f.h1 : f.h2;
         if (list.length >= 50) return;
         list.push("");
         heading = list;
-        e.onEndTag(() => { heading = null; });
+        e.onEndTag(() => {
+          heading = null;
+        });
       },
-      text: (t) => { if (heading && heading[heading.length - 1].length < 1000) heading[heading.length - 1] += t.text; },
+      text: (t) => {
+        if (heading && heading[heading.length - 1].length < 1000)
+          heading[heading.length - 1] += t.text;
+      },
     })
     .on("img", {
       element: (e) => {
@@ -89,7 +116,11 @@ export async function extract(res, deadline = Infinity) {
         if (!e.hasAttribute("alt")) f.imagesNoAlt++;
       },
     })
-    .on("script", { element: () => { f.scripts++; } })
+    .on("script", {
+      element: () => {
+        f.scripts++;
+      },
+    })
     .on("a[href]", {
       element: (e) => {
         if (f.links.length < 200) f.links.push(tidy(e.getAttribute("href"), 500));
@@ -114,8 +145,14 @@ export async function extract(res, deadline = Infinity) {
   f.description = tidy(f.description, 500);
   f.lang = tidy(f.lang, 35);
   f.canonical = tidy(f.canonical, 500);
-  f.h1 = f.h1.map((h) => tidy(h)).filter(Boolean).slice(0, 5);
-  f.h2 = f.h2.map((h) => tidy(h)).filter(Boolean).slice(0, 20);
+  f.h1 = f.h1
+    .map((h) => tidy(h))
+    .filter(Boolean)
+    .slice(0, 5);
+  f.h2 = f.h2
+    .map((h) => tidy(h))
+    .filter(Boolean)
+    .slice(0, 20);
   f.bytes = bytes;
   f.truncated = cut;
   return f;
@@ -129,12 +166,16 @@ export async function fetchPage(start, selfHost = "", resolve = resolvesPublic) 
   const deadline = Date.now() + TIMEOUT_MS;
   let url = start;
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
-    if (!(await resolve(url.hostname, signal))) return { error: i ? "redirect to a blocked address" : "give a public http(s) address" };
+    if (!(await resolve(url.hostname, signal)))
+      return { error: i ? "redirect to a blocked address" : "give a public http(s) address" };
     const t0 = Date.now();
     const res = await fetch(url.toString(), {
       redirect: "manual",
       signal,
-      headers: { "User-Agent": "DokimasiaBot/0.1 (+https://github.com/dokimasia-cv/dokimasia)", Accept: "text/html" },
+      headers: {
+        "User-Agent": "DokimasiaBot/0.1 (+https://github.com/dokimasia-cv/dokimasia)",
+        Accept: "text/html",
+      },
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       res.body?.cancel().catch(() => {});
@@ -153,7 +194,14 @@ export async function fetchPage(start, selfHost = "", resolve = resolvesPublic) 
       return { error: "not an HTML page", status: res.status };
     }
     const facts = await extract(res, deadline);
-    return { url: url.toString(), status: res.status, ms: Date.now() - t0, https: url.protocol === "https:", redirects: i, ...facts };
+    return {
+      url: url.toString(),
+      status: res.status,
+      ms: Date.now() - t0,
+      https: url.protocol === "https:",
+      redirects: i,
+      ...facts,
+    };
   }
   return { error: "too many redirects" };
 }
@@ -164,23 +212,36 @@ export async function portfolio(req, env, ctx, origin, ip) {
   const target = safeUrl(here.searchParams.get("url") ?? "", here.hostname);
   if (!target) return json({ error: "give a public http(s) address" }, 400, origin);
 
-  const cacheKey = new Request(`https://cache.dokimasia/portfolio?u=${encodeURIComponent(target.toString())}`);
+  const cacheKey = new Request(
+    `https://cache.dokimasia/portfolio?u=${encodeURIComponent(target.toString())}`,
+  );
   const hit = await caches.default.match(cacheKey);
   if (hit) return json(await hit.json(), 200, origin, { "X-Cache": "hit" });
 
   if (env.LIMIT) {
     const { success } = await env.LIMIT.limit({ key: ip });
-    if (!success) return json({ error: "slow down: 10 checks a minute" }, 429, origin, { "Retry-After": "60" });
+    if (!success)
+      return json({ error: "slow down: 10 checks a minute" }, 429, origin, { "Retry-After": "60" });
   }
 
   let body;
   try {
     body = await fetchPage(target, here.hostname);
   } catch (e) {
-    body = { error: e?.name === "TimeoutError" || e?.name === "AbortError" ? "site took longer than 5 s" : "could not reach the site" };
+    body = {
+      error:
+        e?.name === "TimeoutError" || e?.name === "AbortError"
+          ? "site took longer than 5 s"
+          : "could not reach the site",
+    };
   }
   if (!body.error) {
-    ctx.waitUntil(caches.default.put(cacheKey, new Response(JSON.stringify(body), { headers: { "Cache-Control": "max-age=3600" } })));
+    ctx.waitUntil(
+      caches.default.put(
+        cacheKey,
+        new Response(JSON.stringify(body), { headers: { "Cache-Control": "max-age=3600" } }),
+      ),
+    );
   }
   return json(body, body.error ? 502 : 200, origin);
 }
@@ -191,8 +252,14 @@ export function gate(req, env) {
   const origins = parseOrigins(env.ALLOWED_ORIGINS);
   const origin = req.headers.get("Origin") ?? "";
   const allowed = origins.includes(origin) ? origin : "";
-  if (req.method === "OPTIONS") return { response: new Response(null, { status: 204, headers: cors(allowed) }) };
-  if (req.method !== "GET" && req.method !== "POST") return { response: json({ error: "method not allowed" }, 405, allowed, { Allow: "GET, POST, OPTIONS" }) };
+  if (req.method === "OPTIONS")
+    return { response: new Response(null, { status: 204, headers: cors(allowed) }) };
+  if (req.method !== "GET" && req.method !== "POST")
+    return {
+      response: json({ error: "method not allowed" }, 405, allowed, {
+        Allow: "GET, POST, OPTIONS",
+      }),
+    };
   if (!allowed) return { response: json({ error: "origin not allowed" }, 403, "") };
   // CF-Connecting-IP is set by Cloudflare's edge and cannot be spoofed by the client.
   return { origin, origins, ip: req.headers.get("CF-Connecting-IP") ?? "unknown" };

@@ -28,8 +28,8 @@ bun scripts/dump-pdf.ts resume.pdf summary  # one line: scores and what was pars
 ## Before you open a PR
 
 ```sh
-bun test
-bun run lint
+bun run test
+bun run check
 bunx next typegen && bunx tsc --noEmit
 bun run build
 ```
