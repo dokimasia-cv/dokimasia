@@ -178,10 +178,10 @@ const NAMES: [SectionName, string[]][] = [
 const LOOKUP = new Map<string, SectionName>();
 for (const [name, words] of NAMES) for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
 
-function normalise(text: string): string {
+const normalise = (text: string): string => {
   // Spaces dropped so letter-spaced headings ("O P E N S O U R C E") still match.
   return text.toLowerCase().replace(/[^a-z&]/g, "");
-}
+};
 
 // "Selected Honors", "Relevant Coursework": a qualifier in front of a known name.
 const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|other|recent)\s+/i;
@@ -189,17 +189,17 @@ const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|o
 // "Software Development Skills", "Additional/Infrastructure Skills": a short heading ending in "skills".
 const SKILLS_TAIL = /^[\p{L}/&+ -]{0,40}\bskills$/iu;
 
-function single(t: string): SectionName | undefined {
+const single = (t: string): SectionName | undefined => {
   return (
     LOOKUP.get(normalise(t)) ??
     LOOKUP.get(normalise(t.replace(QUALIFIER, ""))) ??
     (SKILLS_TAIL.test(t) ? "skills" : undefined)
   );
-}
+};
 
 // "Leadership & Activities", "Education and Qualifications": two known names joined.
 // Filed under the first one.
-function lookup(text: string): SectionName | undefined {
+const lookup = (text: string): SectionName | undefined => {
   const t = text.trim();
   const found = single(t);
   if (found) return found;
@@ -207,7 +207,7 @@ function lookup(text: string): SectionName | undefined {
   if (parts.length < 2 || parts.length > 3) return undefined;
   const names = parts.map(single);
   return names.every(Boolean) ? names[0] : undefined;
-}
+};
 
 const styled = (text: string, bold: boolean, size: number, bodySize: number) => {
   const letters = text.replace(/[^A-Za-z]/g, "");
@@ -215,34 +215,34 @@ const styled = (text: string, bold: boolean, size: number, bodySize: number) => 
   return bold || upper || size > bodySize + 0.5;
 };
 
-export function headingName(line: Line, bodySize: number): SectionName | null {
+export const headingName = (line: Line, bodySize: number): SectionName | null => {
   if (line.cells.length !== 1) return null;
   const name = lookup(line.text);
   return name && styled(line.text, line.bold, line.size, bodySize) ? name : null;
-}
+};
 
 // Two headings side by side ("Certification ║ Education"): each names a column of the rows below.
-function headingPair(line: Line, bodySize: number): [SectionName, SectionName] | null {
+const headingPair = (line: Line, bodySize: number): [SectionName, SectionName] | null => {
   if (line.cells.length !== 2) return null;
   const names = line.cells.map((c) =>
     styled(c.text, c.bold, c.size, bodySize) ? lookup(c.text) : undefined,
   );
   return names[0] && names[1] ? [names[0], names[1]] : null;
-}
+};
 
 // Most common size, weighted by text length.
-export function bodySize(lines: Line[]): number {
+export const bodySize = (lines: Line[]): number => {
   const counts = new Map<number, number>();
   for (const l of lines) {
     const s = Math.round(l.size * 2) / 2;
     counts.set(s, (counts.get(s) ?? 0) + l.text.length);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 10;
-}
+};
 
 export type Sections = { header: Line[]; sections: { name: SectionName; lines: Line[] }[] };
 
-export function splitSections(lines: Line[]): Sections {
+export const splitSections = (lines: Line[]): Sections => {
   const size = bodySize(lines);
   const out: Sections = { header: [], sections: [] };
   // Set while under a pair of headings: cells left of `at` go to `left`, the rest to `right`.
@@ -268,9 +268,9 @@ export function splitSections(lines: Line[]): Sections {
     else out.header.push(line);
   }
   return out;
-}
+};
 
-function part(line: Line, cells: Line["cells"]): Line {
+const part = (line: Line, cells: Line["cells"]): Line => {
   if (cells.length === line.cells.length) return line;
   return {
     ...line,
@@ -280,8 +280,8 @@ function part(line: Line, cells: Line["cells"]): Line {
     size: Math.max(...cells.map((c) => c.size)),
     bold: cells.every((c) => c.bold),
   };
-}
+};
 
-export function isKnownHeading(text: string): boolean {
+export const isKnownHeading = (text: string): boolean => {
   return lookup(text) !== undefined;
-}
+};

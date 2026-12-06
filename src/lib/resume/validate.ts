@@ -16,7 +16,7 @@ const ARRAYS = [
 
 export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: string };
 
-export function parseResumeJson(text: string): ParseResult {
+export const parseResumeJson = (text: string): ParseResult => {
   if (text.length > 2_000_000) return { ok: false, error: "Too large to be a resume." };
   let data: unknown;
   try {
@@ -37,9 +37,9 @@ export function parseResumeJson(text: string): ParseResult {
     }
   }
   return { ok: true, resume: obj as Resume };
-}
+};
 
 // Print order: the person's order, then the template's (a CV leads with education), then the rest.
-export function sectionOrder(resume: Resume): SectionKey[] {
+export const sectionOrder = (resume: Resume): SectionKey[] => {
   return order(resume);
-}
+};

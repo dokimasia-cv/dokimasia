@@ -22,11 +22,11 @@ const FONT_NAMES: Record<keyof typeof FONTS, string> = {
 // Tunes the current template into a custom one. Every change is checked by
 // parseTemplate, the same check an imported file gets, so the form can't store
 // a template the renderer or another device would refuse.
-export function TemplatePanel({ template: t, docType, original, onChange }: Props) {
+export const TemplatePanel = ({ template: t, docType, original, onChange }: Props) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function set(patch: Partial<Template>) {
+  const set = (patch: Partial<Template>) => {
     const next = parseTemplate({
       ...t,
       ...patch,
@@ -35,10 +35,10 @@ export function TemplatePanel({ template: t, docType, original, onChange }: Prop
       for: docType,
     });
     if (next) onChange(next);
-  }
+  };
   const num = (v: string) => (v.trim() === "" ? NaN : Number(v));
 
-  async function fromUpload() {
+  const fromUpload = async () => {
     if (!original) return;
     setBusy(true);
     setError("");
@@ -53,7 +53,7 @@ export function TemplatePanel({ template: t, docType, original, onChange }: Prop
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
     <details className="mt-g3 border border-line p-g3">
@@ -229,4 +229,4 @@ export function TemplatePanel({ template: t, docType, original, onChange }: Prop
       </div>
     </details>
   );
-}
+};

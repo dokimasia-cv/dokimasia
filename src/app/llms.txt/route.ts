@@ -8,7 +8,7 @@ import { ROUTES, url } from "@/lib/seo/meta";
 export const dynamic = "force-static";
 
 // A plain-text map of the site for language-model crawlers (llmstxt.org). Built from the same data as the pages.
-export function GET() {
+export const GET = () => {
   const text = `# Dokimasia
 
 > ${ROUTES.home.description}
@@ -30,4 +30,4 @@ Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume 
 - [GitHub](${REPO}): source, MIT licence
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
-}
+};

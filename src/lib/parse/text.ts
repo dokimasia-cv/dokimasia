@@ -16,7 +16,7 @@ const TAIL_DATES = new RegExp(
 
 // Plain text has no layout, so each line is laid out as the PDF parser expects to find it:
 // the first line large (the name), known headings bold, and tabs, wide gaps, " | " and trailing dates as separate cells.
-export function textToDoc(text: string): PdfDoc {
+export const textToDoc = (text: string): PdfDoc => {
   const items: PdfItem[] = [];
   const rows = text.replace(/\r\n?/g, "\n").split("\n");
   let first = true;
@@ -52,9 +52,9 @@ export function textToDoc(text: string): PdfDoc {
     pageWidth: 612,
     pageHeight: Math.max(792, 80 + rows.length * SIZE * 1.4),
   };
-}
+};
 
 // Pasted resume text to a JSON Resume, through the same line and section parser the PDF path uses.
-export function textToResume(text: string): Resume {
+export const textToResume = (text: string): Resume => {
   return linesToResume(toLines(textToDoc(text)));
-}
+};

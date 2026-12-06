@@ -44,7 +44,7 @@ const LD = {
   })),
 };
 
-export default async function Rules({ params }: PageProps<"/[locale]/rules">) {
+const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
   setRequestLocale((await params).locale);
   return (
     <>
@@ -127,4 +127,6 @@ export default async function Rules({ params }: PageProps<"/[locale]/rules">) {
       })}
     </>
   );
-}
+};
+
+export default Rules;

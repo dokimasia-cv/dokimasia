@@ -13,12 +13,12 @@ export const STAGES = [
 ] as const;
 export type Stage = (typeof STAGES)[number];
 
-export function newAttempt(
+export const newAttempt = (
   briefId: string,
   limitMinutes: number,
   custom?: Attempt["custom"],
   now = Date.now(),
-): Attempt {
+): Attempt => {
   return {
     id: crypto.randomUUID(),
     briefId,
@@ -41,8 +41,8 @@ export function newAttempt(
     phases: defaultPhases(limitMinutes),
     readiness: 0,
   };
-}
+};
 
-export function touch(a: Attempt, brief: Brief, now = Date.now()): Attempt {
+export const touch = (a: Attempt, brief: Brief, now = Date.now()): Attempt => {
   return { ...a, updatedAt: now, readiness: readiness(brief.rubric, a.rubric) };
-}
+};

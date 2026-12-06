@@ -20,7 +20,7 @@ const iso = (y: string | number, m?: string | number): DateRead => {
 
 // Reads the ways people type a resume date and returns JSON Resume form: "2024", "2024-01" or "2024-01-15".
 // "present" and an empty field both read as no date, which on an end date means the role is current.
-export function readDate(input: string): DateRead {
+export const readDate = (input: string): DateRead => {
   const t = input.trim().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
   if (!t || OPEN.test(t)) return { ok: true, value: undefined };
   let m = t.match(/^(\d{4})$/);
@@ -49,4 +49,4 @@ export function readDate(input: string): DateRead {
       return iso(year.length === 2 ? `${Number(year) > 50 ? 19 : 20}${year}` : year, idx + 1);
   }
   return { ok: false, error: "use a year and month, like 2024-03 or Mar 2024" };
-}
+};

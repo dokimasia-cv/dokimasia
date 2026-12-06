@@ -18,7 +18,7 @@ import { cx } from "@/lib/utils/cx";
 
 const SHOW = ["all", "issues", "wins"] as const;
 
-export function GradeView({
+export const GradeView = ({
   resume,
   result,
   docType = "resume",
@@ -38,7 +38,7 @@ export function GradeView({
   onEdit?: () => void /** The ATS layout checks ran on Dokimasia's own PDF export. */;
   fromExport?: boolean /** The export could not be rendered or read, so ATS stays n/a. */;
   exportFailed?: boolean;
-}) {
+}) => {
   const toast = useToast();
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
@@ -52,8 +52,9 @@ export function GradeView({
     setJson(JSON.stringify(resume, null, 2));
   }
 
-  function fix(f: Finding) {
-    const { resume: next, changes } = applyFixes(resume, [f.fix!], f.paths);
+  const fix = (f: Finding) => {
+    if (!f.fix) return;
+    const { resume: next, changes } = applyFixes(resume, [f.fix], f.paths);
     onChange(next);
     toast(
       changes.length
@@ -62,7 +63,7 @@ export function GradeView({
     );
     // The finding and its button go away with the fix. Keep the keyboard in the list.
     requestAnimationFrame(() => document.activeElement === document.body && list.current?.focus());
-  }
+  };
 
   // Opens the edit tab on the field the finding points at.
   const jump =
@@ -72,14 +73,14 @@ export function GradeView({
       onEdit();
     });
 
-  function regrade() {
+  const regrade = () => {
     const parsed = parseResumeJson(json);
     if (parsed.ok) {
       setError("");
       onChange(parsed.resume);
       toast("regraded from the json");
     } else setError(parsed.error);
-  }
+  };
 
   const fileName = `${slug(resume.basics.name)}_resume.json`;
 
@@ -185,4 +186,4 @@ export function GradeView({
       </div>
     </div>
   );
-}
+};

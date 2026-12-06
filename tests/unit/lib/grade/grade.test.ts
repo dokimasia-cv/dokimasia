@@ -12,7 +12,7 @@ const LAYOUT: LayoutFacts = {
   hasPhoto: false,
 };
 
-function base(overrides: Partial<Resume> = {}): Resume {
+const base = (overrides: Partial<Resume> = {}): Resume => {
   return {
     basics: { name: "Jane Doe", email: "jane.doe@gmail.com", label: "Frontend Engineer" },
     work: [
@@ -26,7 +26,7 @@ function base(overrides: Partial<Resume> = {}): Resume {
     skills: [{ name: "Languages", keywords: ["TypeScript", "React"] }],
     ...overrides,
   };
-}
+};
 
 const ids = (findings: { id: string }[]) => findings.map((f) => f.id);
 

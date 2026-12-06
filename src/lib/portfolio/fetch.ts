@@ -12,7 +12,7 @@ const BARE: RequestInit = { credentials: "omit", referrerPolicy: "no-referrer" }
 
 // Remote JSON is rebuilt field by field: the Worker and GitHub are both
 // outside this page, so nothing they send is used in a shape we did not check.
-export function siteFacts(raw: unknown): SiteFacts {
+export const siteFacts = (raw: unknown): SiteFacts => {
   const o = obj(raw);
   const og = obj(o.og);
   return {
@@ -38,9 +38,9 @@ export function siteFacts(raw: unknown): SiteFacts {
     bytes: num(o.bytes),
     truncated: o.truncated === true,
   };
-}
+};
 
-export function githubUser(raw: unknown): GithubUser {
+export const githubUser = (raw: unknown): GithubUser => {
   const o = obj(raw);
   return {
     login: str(o.login, 100),
@@ -51,10 +51,10 @@ export function githubUser(raw: unknown): GithubUser {
     followers: num(o.followers),
     created_at: str(o.created_at, 40),
   };
-}
+};
 
 // Repos without a name or owner are left out; html_url must be a GitHub link.
-export function githubRepos(raw: unknown): Repo[] {
+export const githubRepos = (raw: unknown): Repo[] => {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, 100).flatMap((x) => {
     const o = obj(x);
@@ -80,9 +80,9 @@ export function githubRepos(raw: unknown): Repo[] {
       },
     ];
   });
-}
+};
 
-export async function fetchSite(url: string): Promise<SiteFacts> {
+export const fetchSite = async (url: string): Promise<SiteFacts> => {
   const res = await fetch(
     `${PROXY}/portfolio?url=${encodeURIComponent(url.trim().slice(0, 2000))}`,
     { ...BARE, signal: AbortSignal.timeout(TIMEOUT_MS) },
@@ -91,9 +91,9 @@ export async function fetchSite(url: string): Promise<SiteFacts> {
   if (!res.ok || body.error)
     throw new Error(str(body.error, 300) || `proxy returned ${res.status}`);
   return siteFacts(body);
-}
+};
 
-async function gh(path: string): Promise<unknown> {
+const gh = async (path: string): Promise<unknown> => {
   const res = await fetch(`https://api.github.com${path}`, {
     ...BARE,
     headers: { Accept: "application/vnd.github+json" },
@@ -104,11 +104,14 @@ async function gh(path: string): Promise<unknown> {
     throw new Error("GitHub rate limit hit (60 requests an hour per IP). Try again later.");
   if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
   return res.json();
-}
+};
 
 // Profile, public org memberships, repos for the user and each org, then a
 // README check on the 6 latest. About 9 requests plus one per org.
-export async function fetchGithub(login: string, extraOrgs: string[] = []): Promise<GithubFacts> {
+export const fetchGithub = async (
+  login: string,
+  extraOrgs: string[] = [],
+): Promise<GithubFacts> => {
   const user = githubUser(await gh(`/users/${encodeURIComponent(login)}`));
   const publicOrgs = await gh(`/users/${encodeURIComponent(login)}/orgs`)
     .then((list) => (Array.isArray(list) ? list.map((o) => str(obj(o).login, 100)) : []))
@@ -141,11 +144,11 @@ export async function fetchGithub(login: string, extraOrgs: string[] = []): Prom
     }),
   );
   return { user, repos, orgs };
-}
+};
 
 // "github.com/dvhsh", a profile entry, or a bare username.
-export function githubLogin(input?: string): string {
+export const githubLogin = (input?: string): string => {
   if (!input) return "";
   const m = input.match(/github\.com\/([A-Za-z0-9-]+)/i);
   return (m ? m[1] : input.replace(/^@/, "")).trim().slice(0, 100);
-}
+};

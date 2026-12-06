@@ -8,7 +8,7 @@ import type { LayoutFacts } from "./types";
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 
 // Lines set like the recognised section headings (same size, weight and case) whose name is not a known one.
-function oddHeadings(lines: Line[]): string[] {
+const oddHeadings = (lines: Line[]): string[] => {
   const size = bodySize(lines);
   const style = (l: Line) =>
     `${Math.round(l.size * 2) / 2}|${l.bold}|${l.text === l.text.toUpperCase()}`;
@@ -18,7 +18,7 @@ function oddHeadings(lines: Line[]): string[] {
   for (const l of known) counts.set(style(l), (counts.get(style(l)) ?? 0) + 1);
   const [common, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   // Headings must stand out from body text, or every bold line would qualify.
-  const sample = known.find((l) => style(l) === common)!;
+  const sample = known.find((l) => style(l) === common) ?? known[0];
   const distinct = sample.size > size + 0.5 || sample.text === sample.text.toUpperCase();
   if (n < 2 || !distinct) return [];
   const first = lines.indexOf(known[0]);
@@ -38,9 +38,9 @@ function oddHeadings(lines: Line[]): string[] {
         .map((l) => l.text),
     ),
   ];
-}
+};
 
-export function layoutFacts(doc: PdfDoc): LayoutFacts {
+export const layoutFacts = (doc: PdfDoc): LayoutFacts => {
   const chars = doc.items.reduce((n, i) => n + i.str.trim().length, 0);
   const lines = toLines(doc);
   const gutter = Array.from({ length: doc.pages }, (_, i) =>
@@ -86,4 +86,4 @@ export function layoutFacts(doc: PdfDoc): LayoutFacts {
     imageOnly: chars < 20 * doc.pages,
     hasPhoto,
   };
-}
+};

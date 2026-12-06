@@ -46,13 +46,13 @@ export const certRules = [
       const certs = c.resume.certificates ?? [];
       const out = resumeCerts(c.resume).flatMap((h) => {
         if (h.from !== "section" || IN_PLACE.has(h.id)) return [];
-        const date = certs[h.index!]?.date ?? "";
+        const date = certs[h.index ?? -1]?.date ?? "";
         // "2021 - 2027" or a renewal year already there: the latest year is the one that counts.
         const years = (date.match(YEAR) ?? []).map(Number);
         if (years.length > 1 || /\b(?:renew|valid|expir)/i.test(date)) return [];
         const end = expiresAt(date, CERT.get(h.id)?.renewYears);
         return end && month(end) < c.month
-          ? [{ path: `certificates[${h.index}]`, name: CERT.get(h.id)!.name, end }]
+          ? [{ path: `certificates[${h.index}]`, name: CERT.get(h.id)?.name ?? h.id, end }]
           : [];
       });
       if (!out.length) return [];
@@ -145,7 +145,7 @@ export const certRules = [
             finding(
               "cert-buried",
               W["cert-buried"],
-              `${CERT.get(held[0].id)!.name} is required for some jobs (${CERT.get(held[0].id)!.required!.by}). Move certifications up so a screener sees it first.`,
+              `${CERT.get(held[0].id)?.name} is required for some jobs (${CERT.get(held[0].id)?.required?.by}). Move certifications up so a screener sees it first.`,
               undefined,
               { paths: ["certificates"] },
             ),

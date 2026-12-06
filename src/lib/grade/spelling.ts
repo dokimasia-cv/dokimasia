@@ -16,9 +16,9 @@ const TECH_WORDS = new Set(
 );
 
 // Lowercase words only: capitalised tokens are mostly names, products and acronyms.
-export function spellable(word: string): boolean {
+export const spellable = (word: string): boolean => {
   return word.length >= 4 && /^[a-z']+$/.test(word) && !TECH_WORDS.has(word) && !findSkill(word);
-}
+};
 
 // The other English spelling is not a typo ("specialising" in a US check, "math" in a UK one).
 // The spelling-variant rule deals with mixing them.
@@ -45,7 +45,7 @@ const otherVariant = (w: string, ok: (w: string) => boolean) =>
 
 // Possible typos in any text: the one check the resume and the cover letter share.
 // Drops URLs, emails and versioned tokens, then checks each part of hyphenated words.
-export function typos(raw: string, spell: SpellCheck): string[] {
+export const typos = (raw: string, spell: SpellCheck): string[] => {
   const text = raw.replace(/\S+[@/.]\S+/g, " ");
   const words = (text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [])
     .flatMap((t) => t.split("-"))
@@ -59,4 +59,4 @@ export function typos(raw: string, spell: SpellCheck): string[] {
   return [...new Set(words)].filter(
     (w) => spellable(w) && !spell(w) && !joined(w) && !otherVariant(w, spell),
   );
-}
+};

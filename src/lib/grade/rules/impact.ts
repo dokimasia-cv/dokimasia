@@ -22,7 +22,7 @@ const CLONE =
   /\b(?:to-?do(?: list)? app|weather app|calculator|(?:netflix|spotify|twitter|amazon|airbnb|youtube|instagram|uber) clone|tic[- ]tac[- ]toe|portfolio website)\b/i;
 
 // Reads a grade in the common scales: GPA of 4, UK classes, of 10, percent.
-export function readScore(score?: string): { label: string; strong: boolean } | undefined {
+export const readScore = (score?: string): { label: string; strong: boolean } | undefined => {
   const s = score?.trim();
   if (!s) return undefined;
   const uk = s
@@ -40,7 +40,7 @@ export function readScore(score?: string): { label: string; strong: boolean } | 
   if (!scale || n > scale * 1.1) return undefined;
   const bar = (scale <= 5 ? 0.875 : 0.75) * scale;
   return { label: `GPA ${n}${of ? `/${of[2]}` : ""}`, strong: n >= bar };
-}
+};
 
 export const impactRules = [
   rule(
@@ -322,7 +322,7 @@ export const impactRules = [
 
 // The most hirability points a resume can earn, so a resume that earns them all scores 100.
 // Soft skills and scope add on top and are not needed to reach it.
-export function hirabilityCeiling(early: boolean): number {
+export const hirabilityCeiling = (early: boolean): number => {
   return (
     BASE.hirability +
     W["quantified-cap"] +
@@ -331,4 +331,4 @@ export function hirabilityCeiling(early: boolean): number {
     W["live-links"] +
     W["hard-skill-cap"]
   );
-}
+};

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui";
 import { cx } from "@/lib/utils/cx";
 
 // Heading at the top of every step. The tab panel around it takes focus on a step change.
-export function StepHead({
+export const StepHead = ({
   n,
   total,
   title,
@@ -14,7 +14,7 @@ export function StepHead({
   total: number;
   title: string;
   children?: ReactNode;
-}) {
+}) => {
   return (
     <div className="mb-g5">
       <h2 className="font-semibold">
@@ -26,10 +26,10 @@ export function StepHead({
       {children && <p className="mt-g2 max-w-prose text-muted leading-relaxed">{children}</p>}
     </div>
   );
-}
+};
 
 // What stands in for a reveal until the user has committed an answer.
-export function Locked({ children, className }: { children: ReactNode; className?: string }) {
+export const Locked = ({ children, className }: { children: ReactNode; className?: string }) => {
   return (
     <div
       className={cx(
@@ -41,13 +41,13 @@ export function Locked({ children, className }: { children: ReactNode; className
       <span className="min-w-0 flex-1 basis-48">{children}</span>
     </div>
   );
-}
+};
 
-export function RevealedMark({ children }: { children: ReactNode }) {
+export const RevealedMark = ({ children }: { children: ReactNode }) => {
   return (
     <p className="flex flex-wrap items-center gap-x-g2 gap-y-g1 text-muted text-xs">
       <Badge tone="good">revealed</Badge>
       {children}
     </p>
   );
-}
+};

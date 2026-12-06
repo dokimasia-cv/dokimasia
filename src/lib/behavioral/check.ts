@@ -37,7 +37,7 @@ const ORG_SCOPE =
 export const answerWords = (text: string): string[] =>
   text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
 
-export function checkAnswer(text: string, opts: { theme: ThemeId; level: Level }): AnswerCheck {
+export const checkAnswer = (text: string, opts: { theme: ThemeId; level: Level }): AnswerCheck => {
   const all = answerWords(text);
   const n = all.length;
   const minutes = n / WPM;
@@ -155,4 +155,4 @@ export function checkAnswer(text: string, opts: { theme: ThemeId; level: Level }
     words: n,
     minutes,
   };
-}
+};

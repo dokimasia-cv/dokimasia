@@ -13,6 +13,6 @@ export const sameResume = (a: Resume, b: Resume) => a === b || json(a) === json(
 
 // Which of the edits the editor has sent out `incoming` is, or -1 when it came from somewhere else
 // (another saved resume, an upload). The latest match wins, so everything sent before it is settled too.
-export function echoOf(sent: readonly Resume[], incoming: Resume): number {
+export const echoOf = (sent: readonly Resume[], incoming: Resume): number => {
   return sent.findLastIndex((x) => sameResume(x, incoming));
-}
+};

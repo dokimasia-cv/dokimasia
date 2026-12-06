@@ -4,18 +4,18 @@ import { showDate, showRange } from "./dates";
 import { emphasisTerms, emphasizeMarkdown } from "./emphasis";
 
 // "- **Title**, detail (date) · url: summary"
-function item(
+const item = (
   title?: string,
   detail?: string,
   date?: string,
   url?: string,
   summary?: string,
-): string {
+): string => {
   const head = [title ? `**${title}**` : "", detail].filter(Boolean).join(", ");
   return `- ${head}${date ? ` (${showDate(date)})` : ""}${url ? ` · ${url}` : ""}${summary ? `: ${summary}` : ""}`;
-}
+};
 
-export function toMarkdown(r: Resume): string {
+export const toMarkdown = (r: Resume): string => {
   const b = r.basics;
   const terms = emphasisTerms(r);
   const em = (t: string) => emphasizeMarkdown(t, terms);
@@ -163,11 +163,11 @@ export function toMarkdown(r: Resume): string {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim()}\n`;
-}
+};
 
 // For application forms that want a resume pasted into a text box: the markdown
 // export without its markup. Section headings go to capitals so they still stand out.
-export function toPlainText(r: Resume): string {
+export const toPlainText = (r: Resume): string => {
   return toMarkdown(r)
     .split("\n")
     .map((line) => {
@@ -176,4 +176,4 @@ export function toPlainText(r: Resume): string {
       return h?.[1] === "##" ? text.toUpperCase() : text;
     })
     .join("\n");
-}
+};

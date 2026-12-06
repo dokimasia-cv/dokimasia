@@ -16,7 +16,7 @@ const groupOf = new Map(RULES.map((r) => [r.meta.id, r.meta.group]));
 const titleOf = new Map(RULES.map((r) => [r.meta.id, r.meta.title]));
 
 // File each study under the topic of the first rule it backs.
-function byGroup(): [RuleGroup, string, Study[]][] {
+const byGroup = (): [RuleGroup, string, Study[]][] => {
   return GROUPS.map(
     ([g, label]) =>
       [
@@ -25,7 +25,7 @@ function byGroup(): [RuleGroup, string, Study[]][] {
         STUDIES.filter((s) => groupOf.get(s.rules[0]) === g).sort((a, b) => b.year - a.year),
       ] as [RuleGroup, string, Study[]],
   ).filter(([, , list]) => list.length);
-}
+};
 
 const UPDATED = lastModified(ROUTES.sources.source);
 
@@ -47,7 +47,7 @@ const LD = {
   })),
 };
 
-export default async function Sources({ params }: PageProps<"/[locale]/sources">) {
+const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
   setRequestLocale((await params).locale);
   const groups = byGroup();
   return (
@@ -121,4 +121,6 @@ export default async function Sources({ params }: PageProps<"/[locale]/sources">
       </p>
     </>
   );
-}
+};
+
+export default Sources;

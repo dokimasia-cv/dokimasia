@@ -85,7 +85,7 @@ const IMAGE = {
   alt: "Dokimasia: grade, fix and export your resume in your browser",
 };
 
-export function pageMeta(r: Pick<Route, "path" | "title" | "description">): Metadata {
+export const pageMeta = (r: Pick<Route, "path" | "title" | "description">): Metadata => {
   const canonical = url(r.path);
   return {
     title: r.title,
@@ -106,7 +106,7 @@ export function pageMeta(r: Pick<Route, "path" | "title" | "description">): Meta
       images: [IMAGE],
     },
   };
-}
+};
 
 // Next's JSON-LD guide: escape "<" so a string can never close the script tag.
 export const jsonLd = (data: object) =>

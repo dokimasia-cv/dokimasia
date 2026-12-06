@@ -22,7 +22,7 @@ declare global {
   }
 }
 
-function loadTurnstile(): Promise<Turnstile> {
+const loadTurnstile = (): Promise<Turnstile> => {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
@@ -33,9 +33,9 @@ function loadTurnstile(): Promise<Turnstile> {
     s.onerror = () => reject(new Error("Could not load the verification widget"));
     document.head.appendChild(s);
   });
-}
+};
 
-export function Review({
+export const Review = ({
   resume,
   result,
   onChange,
@@ -43,7 +43,7 @@ export function Review({
   resume: Resume;
   result: GradeResult;
   onChange: (r: Resume) => void;
-}) {
+}) => {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [token, setToken] = useState("");
@@ -87,7 +87,7 @@ export function Review({
     );
   }
 
-  async function send() {
+  const send = async () => {
     setBusy(true);
     setError("");
     try {
@@ -118,9 +118,9 @@ export function Review({
       setToken("");
       if (widget.current) window.turnstile?.reset(widget.current);
     }
-  }
+  };
 
-  function apply(i: number, original: string, rewrite: string) {
+  const apply = (i: number, original: string, rewrite: string) => {
     const { resume: next, hits } = applyRewrite(resume, original, rewrite);
     if (!hits) {
       setError("Could not find that text any more. It may have been edited.");
@@ -128,7 +128,7 @@ export function Review({
     }
     onChange(next);
     setApplied(new Set(applied).add(i));
-  }
+  };
 
   return (
     <div className="space-y-g5">
@@ -172,7 +172,10 @@ export function Review({
                 onClick={() =>
                   onChange({
                     ...resume,
-                    basics: { ...resume.basics, label: review.headline!.suggestion },
+                    basics: {
+                      ...resume.basics,
+                      label: review.headline?.suggestion ?? resume.basics.label,
+                    },
                   })
                 }
               >
@@ -253,4 +256,4 @@ export function Review({
       )}
     </div>
   );
-}
+};

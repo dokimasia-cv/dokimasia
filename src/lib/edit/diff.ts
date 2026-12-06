@@ -4,7 +4,7 @@ export type DiffLine = { op: "same" | "add" | "del"; text: string };
 
 // Line diff by longest common subsequence. Resumes are a few hundred lines, so the
 // quadratic table is fine.
-export function lineDiff(a: string[], b: string[]): DiffLine[] {
+export const lineDiff = (a: string[], b: string[]): DiffLine[] => {
   const n = a.length;
   const m = b.length;
   const t = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
@@ -22,7 +22,7 @@ export function lineDiff(a: string[], b: string[]): DiffLine[] {
   while (i < n) out.push({ op: "del", text: a[i++] });
   while (j < m) out.push({ op: "add", text: b[j++] });
   return out;
-}
+};
 
 type Key = Exclude<ScoreKey, "ats">;
 export type ScoreChange = {
@@ -37,7 +37,7 @@ const KEYS: Key[] = ["professionalism", "personality", "hirability", "larp"];
 const sig = (f: { id: string; message: string }) => `${f.id}\u0000${f.message}`;
 
 // Per score: the two numbers, and the findings only one side has.
-export function compareGrades(a: GradeResult, b: GradeResult): ScoreChange[] {
+export const compareGrades = (a: GradeResult, b: GradeResult): ScoreChange[] => {
   return KEYS.map((key) => {
     const x = a[key].findings.filter((f) => f.id !== "capped");
     const y = b[key].findings.filter((f) => f.id !== "capped");
@@ -51,4 +51,4 @@ export function compareGrades(a: GradeResult, b: GradeResult): ScoreChange[] {
       lost: x.filter((f) => !ys.has(sig(f))).map((f) => f.message),
     };
   });
-}
+};

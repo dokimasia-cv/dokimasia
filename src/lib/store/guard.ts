@@ -13,7 +13,7 @@ const BANNED = new Set(["__proto__", "constructor", "prototype"]);
 
 // Plain JSON with bounded depth, width and string length, and none of the keys
 // that reach Object.prototype.
-export function clamp(v: unknown, depth = 0): unknown {
+export const clamp = (v: unknown, depth = 0): unknown => {
   if (typeof v === "string") return v.length > MAX_STRING ? v.slice(0, MAX_STRING) : v;
   if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
   if (typeof v === "boolean" || v === null) return v;
@@ -31,7 +31,7 @@ export function clamp(v: unknown, depth = 0): unknown {
     if (c !== undefined) out[k] = c;
   }
   return out;
-}
+};
 
 type Spec = "s" | "n" | "b" | [Spec] | { [key: string]: Spec };
 
@@ -105,7 +105,7 @@ const LAYOUT: Spec = {
 
 // Forces every field the app reads into the type it expects and drops what
 // does not fit. Fields the app does not know are kept as they are.
-function fitShape(v: unknown, spec: Spec): unknown {
+const fitShape = (v: unknown, spec: Spec): unknown => {
   if (spec === "s")
     return typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined;
   if (spec === "n") return typeof v === "number" ? v : undefined;
@@ -123,10 +123,10 @@ function fitShape(v: unknown, spec: Spec): unknown {
     else out[k] = f;
   }
   return out;
-}
+};
 
 // A resume from a file, the JSON box or storage, made safe to grade and render.
-export function cleanResume(raw: unknown): Resume {
+export const cleanResume = (raw: unknown): Resume => {
   const r = (fitShape(clamp(raw), RESUME) ?? {}) as Resume;
   r.basics ??= {};
   const or = r.meta?.dokimasia;
@@ -143,10 +143,10 @@ export function cleanResume(raw: unknown): Resume {
     else delete job.url;
   }
   return r;
-}
+};
 
 // The stored PDF is kept only when it is a PDF blob within the upload cap, with its key.
-function keepOriginal(o: Record<string, unknown>): boolean {
+const keepOriginal = (o: Record<string, unknown>): boolean => {
   return (
     typeof Blob !== "undefined" &&
     o.original instanceof Blob &&
@@ -155,13 +155,13 @@ function keepOriginal(o: Record<string, unknown>): boolean {
     typeof o.originalKey === "string" &&
     o.originalKey.length <= 40
   );
-}
+};
 
 export const MAX_ORIGINAL_BYTES = 20_000_000;
 
 // A stored record, or null when it is not one. IndexedDB is not trusted: other
 // code on the origin, an old version or a damaged profile may have written it.
-export function cleanRecord(raw: unknown): SavedResume | null {
+export const cleanRecord = (raw: unknown): SavedResume | null => {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   if (
@@ -192,4 +192,4 @@ export function cleanRecord(raw: unknown): SavedResume | null {
       : {}),
     updatedAt: typeof o.updatedAt === "number" && Number.isFinite(o.updatedAt) ? o.updatedAt : 0,
   };
-}
+};

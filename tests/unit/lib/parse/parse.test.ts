@@ -5,13 +5,13 @@ import { pdfToResume } from "@/lib/parse/to-resume";
 import type { PdfDoc, PdfItem } from "@/lib/pdf/types";
 
 // Approximates width as 0.5em per character, close enough for gap logic.
-function item(str: string, x: number, y: number, size = 10, bold = false): PdfItem {
+const item = (str: string, x: number, y: number, size = 10, bold = false): PdfItem => {
   return { str, x, y, w: str.length * size * 0.5, size, bold, page: 1 };
-}
+};
 
-function doc(items: PdfItem[]): PdfDoc {
+const doc = (items: PdfItem[]): PdfDoc => {
   return { items, images: [], pages: 1, pageWidth: 595, pageHeight: 842 };
-}
+};
 
 describe("parseDateRange", () => {
   test("month name to present", () => {

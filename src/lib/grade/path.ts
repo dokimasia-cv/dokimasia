@@ -20,7 +20,7 @@ export type Path = { key: ScoreKey; score: number; target: number; steps: Step[]
 type Win = { id: string; max: number; how: string };
 
 // Unscaled best value of every win, and how to earn it.
-function wins(key: ScoreKey, r: GradeResult, docType: DocType): Win[] {
+const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
   if (key === "professionalism")
     return [
       {
@@ -84,11 +84,11 @@ function wins(key: ScoreKey, r: GradeResult, docType: DocType): Win[] {
       },
     ];
   return [];
-}
+};
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function pathTo100(r: GradeResult, docType: DocType): Path[] {
+export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
   const keys: ScoreKey[] = ["ats", "professionalism", "personality", "hirability", "larp"];
   return keys.flatMap((key) => {
     const s = r[key];
@@ -119,4 +119,4 @@ export function pathTo100(r: GradeResult, docType: DocType): Path[] {
     if (s.score === target) return [{ key, score: s.score, target, steps: [] }];
     return [{ key, score: s.score, target, steps: steps.sort((a, b) => b.gain - a.gain) }];
   });
-}
+};

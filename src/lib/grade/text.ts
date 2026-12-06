@@ -64,13 +64,13 @@ export const SCALE =
   /\b\d[\d,.]*\s?[kKmM]?\+?\s+(?:users|clients|customers|downloads|players|members|subscribers|installs|tenants|vendors|students|businesses|stores|sites)\b|\b(?:thousands|millions|hundreds) of (?:\w+ )?(?:users|clients|customers|players|members)\b/i;
 
 // Roles plus any client engagements nested under them.
-export function allWork(resume: Resume): Work[] {
+export const allWork = (resume: Resume): Work[] => {
   return (resume.work ?? []).flatMap((w) => [w, ...(w.engagements ?? [])]);
-}
+};
 
 // Every sentence the person wrote outside the skills section.
 // With titles off, job titles are left out so a title cannot back up itself.
-export function corpus(resume: Resume, titles = true): string {
+export const corpus = (resume: Resume, titles = true): string => {
   const parts: (string | undefined)[] = [
     titles ? resume.basics.label : undefined,
     resume.basics.summary,
@@ -85,7 +85,7 @@ export function corpus(resume: Resume, titles = true): string {
   for (const c of resume.certificates ?? []) parts.push(c.name);
   for (const p of resume.publications ?? []) parts.push(p.name, p.summary);
   return parts.filter(Boolean).join("\n");
-}
+};
 
 /** A sentence with its place in the resume. `bullet` is false for summaries and descriptions. */
 export type Located = {
@@ -98,7 +98,7 @@ export type Located = {
 };
 
 // Every summary, description and bullet under work, projects and volunteering, in reading order.
-export function located(resume: Resume): Located[] {
+export const located = (resume: Resume): Located[] => {
   const out: Located[] = [];
   const add = (
     kind: Located["kind"],
@@ -127,18 +127,18 @@ export function located(resume: Resume): Located[] {
     add("volunteer", `volunteer[${i}]`, !v.endDate, ["summary", v.summary], v.highlights);
   });
   return out;
-}
+};
 
-export function bullets(resume: Resume): string[] {
+export const bullets = (resume: Resume): string[] => {
   return located(resume).map((l) => l.text);
-}
+};
 
 // Month count since year 0. A bare year reads as January, or December when it ends a range.
-export function monthIndex(iso?: string, end = false): number | undefined {
+export const monthIndex = (iso?: string, end = false): number | undefined => {
   const m = iso?.match(/^(\d{4})(?:-(\d{2}))?/);
   if (!m) return undefined;
   return Number(m[1]) * 12 + (m[2] ? Number(m[2]) - 1 : end ? 11 : 0);
-}
+};
 
 export const WEAK_OPENER =
   /^(?:responsible for|helped|help|worked on|assisted|involved in|tasked with|participated in|duties included|in charge of)\b/i;
@@ -163,32 +163,32 @@ export const ADJECTIVE_PARTICIPLES = new Set([
   "seen",
 ]);
 
-export function isPassive(text: string): boolean {
+export const isPassive = (text: string): boolean => {
   const m = text.match(PASSIVE);
   return !!m && !ADJECTIVE_PARTICIPLES.has(m[1].toLowerCase());
-}
+};
 
-export function wordCount(text: string): number {
+export const wordCount = (text: string): number => {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
-}
+};
 
 // First word of a bullet, lowercased, letters only.
-export function leadVerb(text: string): string {
+export const leadVerb = (text: string): string => {
   return (text.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z-]/g, "");
-}
+};
 
-export function skillTerms(resume: Resume): string[] {
+export const skillTerms = (resume: Resume): string[] => {
   return (resume.skills ?? []).flatMap((s) =>
     s.keywords?.length ? s.keywords : s.name ? [s.name] : [],
   );
-}
+};
 
-export function countMatches(text: string, words: string[]): string[] {
+export const countMatches = (text: string, words: string[]): string[] => {
   const lower = text.toLowerCase();
   return words.filter((w) =>
     new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}\\b`).test(lower),
   );
-}
+};
 
 // Characters that look fine on screen and break copy-paste, search or a parser.
 export const ODD_CHARS: [string, RegExp][] = [

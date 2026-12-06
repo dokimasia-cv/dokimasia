@@ -29,13 +29,13 @@ const PATTERNS = (DATA as { id: string; name: string; aliases: string[] }[]).map
 });
 
 /** Cert ids named in the text, in data order. */
-export function findCerts(text: string): string[] {
+export const findCerts = (text: string): string[] => {
   if (!text) return [];
   return PATTERNS.filter((p) => p.loose?.test(text) || p.strict?.test(text)).map((p) => p.id);
-}
+};
 
 /** Certs on a resume: the certificates section first, then names found elsewhere. */
-export function resumeCerts(r: Resume): CertHit[] {
+export const resumeCerts = (r: Resume): CertHit[] => {
   const hits: CertHit[] = [];
   const seen = new Set<string>();
   (r.certificates ?? []).forEach((c, index) => {
@@ -58,14 +58,14 @@ export function resumeCerts(r: Resume): CertHit[] {
     seen.add(id);
   }
   return hits;
-}
+};
 
 /** "YYYY", "YYYY-MM" or "YYYY-MM-DD" plus whole years, as YYYY-MM. Undefined when it never expires or the date is unreadable. */
-export function expiresAt(
+export const expiresAt = (
   issued: string | undefined,
   renewYears: number | undefined,
-): string | undefined {
+): string | undefined => {
   const m = /^(\d{4})(?:-(\d{2}))?/.exec(issued ?? "");
   if (!m || !renewYears) return undefined;
   return `${Number(m[1]) + renewYears}-${m[2] ?? "12"}`;
-}
+};

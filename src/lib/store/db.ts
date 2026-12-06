@@ -21,7 +21,7 @@ const STORE = "resumes";
 let conn: Promise<IDBDatabase> | null = null;
 
 // One connection for the page, reopened if the browser closes it.
-function open(): Promise<IDBDatabase> {
+const open = (): Promise<IDBDatabase> => {
   conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
@@ -40,12 +40,12 @@ function open(): Promise<IDBDatabase> {
     throw e;
   });
   return conn;
-}
+};
 
-async function run<T>(
+const run = async <T>(
   mode: IDBTransactionMode,
   fn: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+): Promise<T> => {
   const db = await open();
   return new Promise((resolve, reject) => {
     let tx: IDBTransaction;
@@ -61,22 +61,22 @@ async function run<T>(
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-}
+};
 
 // Stored records are checked on the way out; anything that is not a saved
 // resume is left out rather than handed to the grader.
-export async function listResumes(): Promise<SavedResume[]> {
+export const listResumes = async (): Promise<SavedResume[]> => {
   const all = await run<unknown[]>("readonly", (s) => s.getAll());
   return all
     .map(cleanRecord)
     .filter((r): r is SavedResume => r !== null)
     .sort((a, b) => b.updatedAt - a.updatedAt);
-}
+};
 
-export function putResume(r: SavedResume): Promise<IDBValidKey> {
+export const putResume = (r: SavedResume): Promise<IDBValidKey> => {
   return run("readwrite", (s) => s.put(r));
-}
+};
 
-export function deleteResume(id: string): Promise<undefined> {
+export const deleteResume = (id: string): Promise<undefined> => {
   return run("readwrite", (s) => s.delete(id));
-}
+};

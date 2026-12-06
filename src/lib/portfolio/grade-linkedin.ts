@@ -19,29 +19,29 @@ export const companyKey = (s?: string) =>
 const bigrams = (s: string) =>
   new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
 // Dice similarity of letter pairs, for typos and small spelling differences.
-function similar(a: string, b: string) {
+const similar = (a: string, b: string) => {
   const x = bigrams(a);
   const y = bigrams(b);
   if (!x.size || !y.size) return a === b;
   let both = 0;
   for (const g of x) if (y.has(g)) both++;
   return (2 * both) / (x.size + y.size) >= 0.8;
-}
+};
 
-export function sameCompany(a?: string, b?: string) {
+export const sameCompany = (a?: string, b?: string) => {
   const x = companyKey(a);
   const y = companyKey(b);
   if (!x || !y) return false;
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
   return x === y || (short.length >= 4 && long.includes(short)) || similar(x, y);
-}
+};
 const months = (iso?: string) =>
   iso && /^\d{4}(-\d{2})?$/.test(iso)
     ? Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7) || 1) - 1
     : undefined;
 
 // The role on the profile that matches a resume role: same company, closest start.
-function match(role: Work, profile: Work[]): Work | undefined {
+const match = (role: Work, profile: Work[]): Work | undefined => {
   const same = profile.filter((p) => sameCompany(role.name, p.name));
   const start = months(role.startDate);
   return same.sort(
@@ -49,11 +49,11 @@ function match(role: Work, profile: Work[]): Work | undefined {
       Math.abs((months(a.startDate) ?? 0) - (start ?? 0)) -
       Math.abs((months(b.startDate) ?? 0) - (start ?? 0)),
   )[0];
-}
+};
 
 // Grades a LinkedIn profile from its "Save to PDF" export, and checks it against the
 // resume: recruiters open both, and a mismatch reads as a careless or padded resume. Base 50.
-export function gradeLinkedIn(profile: Resume, resume: Resume, now = new Date()): Score {
+export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date()): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>
     out.push(finding(id, delta, msg, ev));
@@ -125,8 +125,8 @@ export function gradeLinkedIn(profile: Resume, resume: Resume, now = new Date())
     else add("described", 4, "Every role has a description.");
   }
 
-  if ((profile.skills ?? []).length)
-    add("skills", 2, "Lists top skills.", profile.skills!.map((s) => s.name).join(", "));
+  if (profile.skills?.length)
+    add("skills", 2, "Lists top skills.", profile.skills.map((s) => s.name).join(", "));
   else add("no-skills", -3, "No skills listed. Recruiters filter LinkedIn search by skill.");
 
   // Against the resume.
@@ -198,4 +198,4 @@ export function gradeLinkedIn(profile: Resume, resume: Resume, now = new Date())
       `Capped at ${toScore(sum)}: the points above add up to ${sum}.`,
     );
   return { score: toScore(sum), findings: out };
-}
+};

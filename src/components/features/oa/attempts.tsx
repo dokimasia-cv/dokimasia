@@ -17,7 +17,7 @@ export const attemptDate = (a: Attempt) =>
 const hasReview = (a: Attempt) => Object.values(a.rubric).some(Boolean);
 
 // Where an attempt stands, in words: "step 3 of 7: scope" and a readiness score once the review has begun.
-export function AttemptStatus({ a }: { a: Attempt }) {
+export const AttemptStatus = ({ a }: { a: Attempt }) => {
   const stage = Math.min(a.stage, STAGES.length - 1);
   return (
     <>
@@ -37,10 +37,10 @@ export function AttemptStatus({ a }: { a: Attempt }) {
       )}
     </>
   );
-}
+};
 
 // Saved attempts, newest first. `open` draws the control that opens one; deleting asks first.
-export function AttemptList({
+export const AttemptList = ({
   items,
   currentId,
   title,
@@ -54,7 +54,7 @@ export function AttemptList({
   open: (a: Attempt, label: string) => ReactNode;
   onDelete: (a: Attempt) => void;
   empty?: string;
-}) {
+}) => {
   const [confirm, setConfirm] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
   if (!items.length) return <Empty>{empty}</Empty>;
@@ -113,4 +113,4 @@ export function AttemptList({
       })}
     </ul>
   );
-}
+};

@@ -35,7 +35,7 @@ export type LetterDraft = { text: string; manager?: string };
 const today = () =>
   new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-export function Letter({
+export const Letter = ({
   resume,
   job,
   letter,
@@ -49,7 +49,7 @@ export function Letter({
   onChange: (next: LetterDraft) => void;
   spell?: SpellCheck;
   onPickJob: () => void;
-}) {
+}) => {
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,7 +92,7 @@ export function Letter({
   const words = wordCount(text);
   const file = `${slug(resume.basics.name)}_cover_letter_${slug(job.company)}`;
 
-  async function savePdf() {
+  const savePdf = async () => {
     setBusy(true);
     setError("");
     try {
@@ -106,7 +106,7 @@ export function Letter({
     } finally {
       setBusy(false);
     }
-  }
+  };
   const copy = () =>
     void navigator.clipboard.writeText(text).then(
       () => toast("copied"),
@@ -216,4 +216,4 @@ export function Letter({
       </Panel>
     </div>
   );
-}
+};

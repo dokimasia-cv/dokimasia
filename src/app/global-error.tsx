@@ -3,7 +3,7 @@
 import "./globals.css";
 
 // A crash in the root layout itself. Kept plain: the layout's header and fonts are not available here.
-export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+const GlobalError = ({ error, retry }: { error: unknown; retry: () => void }) => {
   const detail = error instanceof Error ? error.message : String(error);
   return (
     <html lang="en">
@@ -17,4 +17,6 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       </body>
     </html>
   );
-}
+};
+
+export default GlobalError;

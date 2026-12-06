@@ -5,26 +5,26 @@ import { isUnder, parentPath } from "@/lib/edit/paths";
 let target: string | null = null;
 const listeners = new Set<() => void>();
 
-export function requestJump(path: string | undefined) {
+export const requestJump = (path: string | undefined) => {
   if (!path) return;
   target = path;
   listeners.forEach((l) => {
     l();
   });
-}
+};
 
-export function pendingJump(): string | null {
+export const pendingJump = (): string | null => {
   return target;
-}
+};
 
-export function clearJump() {
+export const clearJump = () => {
   target = null;
-}
+};
 
-export function onJump(listener: () => void): () => void {
+export const onJump = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
+};
 
 /** True when the pending jump lands in or under `path`, so the entry at `path` has to open. */
 export const jumpsInto = (path: string) => target !== null && isUnder(target, path);
@@ -32,7 +32,7 @@ export const jumpsInto = (path: string) => target !== null && isUnder(target, pa
 const FOCUSABLE = "input, textarea, select, button";
 
 // Focuses the control for `path`, or the nearest thing that holds it (its entry, then its section).
-export function focusPath(root: ParentNode, path: string, scroll = true): boolean {
+export const focusPath = (root: ParentNode, path: string, scroll = true): boolean => {
   for (let p = path; p; p = parentPath(p)) {
     const el = root.querySelector<HTMLElement>(`[data-path="${CSS.escape(p)}"]`);
     if (!el) continue;
@@ -42,7 +42,7 @@ export function focusPath(root: ParentNode, path: string, scroll = true): boolea
     return true;
   }
   return false;
-}
+};
 
 const pick = (el: HTMLElement) =>
   el.matches(FOCUSABLE)
@@ -53,7 +53,7 @@ const pick = (el: HTMLElement) =>
 
 // Focus after the next paint, for a control that an edit is about to create or move. Selectors are tried in
 // order; the first that matches wins. Keeps the keyboard somewhere sensible after add, remove, reorder and fix.
-export function focusSoon(selectors: string[], caret?: number, tries = 4) {
+export const focusSoon = (selectors: string[], caret?: number, tries = 4) => {
   requestAnimationFrame(() => {
     for (const s of selectors) {
       const el = document.querySelector<HTMLElement>(s);
@@ -66,4 +66,4 @@ export function focusSoon(selectors: string[], caret?: number, tries = 4) {
     }
     if (tries > 1) focusSoon(selectors, caret, tries - 1);
   });
-}
+};

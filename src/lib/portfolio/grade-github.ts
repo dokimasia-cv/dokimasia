@@ -8,21 +8,21 @@ import type { GithubFacts } from "./types";
 const DAY = 86_400_000;
 
 // "repo" for the user's own, "org/repo" for org repos.
-export function label(r: { name: string; owner: { login: string } }, login?: string) {
+export const label = (r: { name: string; owner: { login: string } }, login?: string) => {
   return login && r.owner.login.toLowerCase() === login.toLowerCase()
     ? r.name
     : `${r.owner.login}/${r.name}`;
-}
+};
 
 // Repos worth showing: not forks, not archived, most recently pushed first.
-export function ownRepos(facts: GithubFacts) {
+export const ownRepos = (facts: GithubFacts) => {
   return facts.repos
     .filter((r) => !r.fork && !r.archived)
     .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at));
-}
+};
 
 // Grades a public GitHub profile. Base 40.
-export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()): Score {
+export const gradeGithub = (facts: GithubFacts, resume: Resume, now = Date.now()): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>
     out.push(finding(id, delta, msg, ev));
@@ -122,4 +122,4 @@ export function gradeGithub(facts: GithubFacts, resume: Resume, now = Date.now()
     );
 
   return { score: toScore(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
-}
+};

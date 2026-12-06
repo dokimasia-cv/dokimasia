@@ -7,7 +7,7 @@ import { extractPdf } from "./extract";
 
 // Layout facts for the PDF Dokimasia would export, for resumes that came without one
 // (the sample, a JSON file, a blank start). The ATS score then grades that export.
-export async function exportLayout(resume: Resume): Promise<LayoutFacts> {
+export const exportLayout = async (resume: Resume): Promise<LayoutFacts> => {
   const blob = await pdf(<ResumePdf resume={resume} />).toBlob();
   return layoutFacts(await extractPdf(await blob.arrayBuffer()));
-}
+};

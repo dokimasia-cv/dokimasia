@@ -38,7 +38,7 @@ import { focusSoon } from "./jump";
 import type { Update } from "./use-history";
 
 // Strips blank lines and items the list helpers keep while typing.
-export function tidy(r: Resume): Resume {
+export const tidy = (r: Resume): Resume => {
   const clean = (xs?: string[]) => {
     const out = xs?.map((x) => x.trim()).filter(Boolean);
     return out?.length ? out : undefined;
@@ -59,12 +59,12 @@ export function tidy(r: Resume): Resume {
     volunteer: r.volunteer?.map((v) => ({ ...v, highlights: clean(v.highlights) })),
     interests: r.interests?.map((n) => ({ ...n, keywords: clean(n.keywords) })),
   };
-}
+};
 
-function useList<K extends SectionKey>(
+const useList = <K extends SectionKey>(
   update: Update,
   key: K,
-): SetList<NonNullable<Resume[K]>[number]> {
+): SetList<NonNullable<Resume[K]>[number]> => {
   return useCallback(
     (fn, step) =>
       update((r) => {
@@ -73,7 +73,7 @@ function useList<K extends SectionKey>(
       }, step),
     [update, key],
   );
-}
+};
 
 const LABELS: Record<SectionKey, string> = {
   work: "experience",
@@ -104,7 +104,13 @@ const roleSub = (w: Work) =>
     count(w.engagements?.length, "client"),
   );
 
-function WorkFields({ item: w, path, put, what, client }: BodyProps<Work> & { client?: boolean }) {
+const WorkFields = ({
+  item: w,
+  path,
+  put,
+  what,
+  client,
+}: BodyProps<Work> & { client?: boolean }) => {
   return (
     <>
       <Text
@@ -166,11 +172,11 @@ function WorkFields({ item: w, path, put, what, client }: BodyProps<Work> & { cl
       />
     </>
   );
-}
+};
 
 const EngagementBody = (p: BodyProps<Work>) => <WorkFields {...p} client />;
 
-function WorkBody({ item: w, path, put, what }: BodyProps<Work>) {
+const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
   const setEngagements = useCallback<SetList<Work>>(
     (fn, step) =>
       put((x) => {
@@ -204,9 +210,9 @@ function WorkBody({ item: w, path, put, what }: BodyProps<Work>) {
       )}
     </>
   );
-}
+};
 
-function ProfileBody({ item: p, path, put }: BodyProps<Profile>) {
+const ProfileBody = ({ item: p, path, put }: BodyProps<Profile>) => {
   return (
     <>
       <Text
@@ -228,9 +234,9 @@ function ProfileBody({ item: p, path, put }: BodyProps<Profile>) {
       />
     </>
   );
-}
+};
 
-function ProjectBody({ item: p, path, put, what }: BodyProps<Project>) {
+const ProjectBody = ({ item: p, path, put, what }: BodyProps<Project>) => {
   return (
     <>
       <Text
@@ -282,9 +288,9 @@ function ProjectBody({ item: p, path, put, what }: BodyProps<Project>) {
       />
     </>
   );
-}
+};
 
-function SkillBody({ item: s, path, put }: BodyProps<Skill>) {
+const SkillBody = ({ item: s, path, put }: BodyProps<Skill>) => {
   return (
     <>
       <Text
@@ -303,9 +309,9 @@ function SkillBody({ item: s, path, put }: BodyProps<Skill>) {
       />
     </>
   );
-}
+};
 
-function EducationBody({ item: e, path, put }: BodyProps<Education>) {
+const EducationBody = ({ item: e, path, put }: BodyProps<Education>) => {
   return (
     <>
       <Text
@@ -348,9 +354,9 @@ function EducationBody({ item: e, path, put }: BodyProps<Education>) {
       />
     </>
   );
-}
+};
 
-function VolunteerBody({ item: v, path, put, what }: BodyProps<Volunteer>) {
+const VolunteerBody = ({ item: v, path, put, what }: BodyProps<Volunteer>) => {
   return (
     <>
       <Text
@@ -404,9 +410,9 @@ function VolunteerBody({ item: v, path, put, what }: BodyProps<Volunteer>) {
       />
     </>
   );
-}
+};
 
-function AwardBody({ item: a, path, put }: BodyProps<Award>) {
+const AwardBody = ({ item: a, path, put }: BodyProps<Award>) => {
   return (
     <>
       <Text
@@ -436,9 +442,9 @@ function AwardBody({ item: a, path, put }: BodyProps<Award>) {
       />
     </>
   );
-}
+};
 
-function CertificateBody({ item: c, path, put }: BodyProps<Certificate>) {
+const CertificateBody = ({ item: c, path, put }: BodyProps<Certificate>) => {
   return (
     <>
       <Text
@@ -469,9 +475,9 @@ function CertificateBody({ item: c, path, put }: BodyProps<Certificate>) {
       />
     </>
   );
-}
+};
 
-function PublicationBody({ item: p, path, put }: BodyProps<Publication>) {
+const PublicationBody = ({ item: p, path, put }: BodyProps<Publication>) => {
   return (
     <>
       <Text
@@ -511,9 +517,9 @@ function PublicationBody({ item: p, path, put }: BodyProps<Publication>) {
       />
     </>
   );
-}
+};
 
-function LanguageBody({ item: l, path, put }: BodyProps<Language>) {
+const LanguageBody = ({ item: l, path, put }: BodyProps<Language>) => {
   return (
     <>
       <Text
@@ -531,9 +537,9 @@ function LanguageBody({ item: l, path, put }: BodyProps<Language>) {
       />
     </>
   );
-}
+};
 
-function InterestBody({ item: n, path, put }: BodyProps<Interest>) {
+const InterestBody = ({ item: n, path, put }: BodyProps<Interest>) => {
   return (
     <>
       <Text
@@ -551,205 +557,200 @@ function InterestBody({ item: n, path, put }: BodyProps<Interest>) {
       />
     </>
   );
-}
+};
 
 const profileLabel = (p: Profile) => p.network ?? p.url ?? "";
 const profileSub = (p: Profile) => (p.network ? (p.url ?? "") : "");
 
-const BasicsFields = memo(function BasicsFields({
-  basics: b,
-  emphasis,
-  update,
-}: {
-  basics: Basics;
-  emphasis?: string[];
-  update: Update;
-}) {
-  const setB = (patch: Partial<Basics>) =>
-    update((r) => ({ ...r, basics: { ...r.basics, ...patch } }));
-  const setProfiles = useCallback<SetList<Profile>>(
-    (fn, step) =>
-      update((r) => {
-        const next = fn(r.basics.profiles ?? []);
-        return { ...r, basics: { ...r.basics, profiles: next.length ? next : undefined } };
-      }, step),
-    [update],
-  );
-  return (
-    <>
-      <Panel title="contact">
-        <div className="grid gap-x-g3 gap-y-g3 sm:grid-cols-2" data-path="basics">
-          <Text
-            label="name"
-            autoComplete="name"
-            value={b.name}
-            path="basics.name"
-            onChange={(name) => setB({ name })}
-          />
-          <Text
-            label="headline"
-            value={b.label}
-            path="basics.label"
-            placeholder="Backend Engineer"
-            onChange={(label) => setB({ label })}
-          />
-          <Text
-            label="email"
-            type="email"
-            autoComplete="email"
-            value={b.email}
-            path="basics.email"
-            check={checkEmail}
-            onChange={(email) => setB({ email })}
-          />
-          <Text
-            label="phone"
-            type="tel"
-            autoComplete="tel"
-            value={b.phone}
-            path="basics.phone"
-            check={checkPhone}
-            onChange={(phone) => setB({ phone })}
-          />
-          <Text
-            label="website"
-            type="url"
-            autoComplete="url"
-            value={b.url}
-            path="basics.url"
-            check={checkUrl}
-            onChange={(url) => setB({ url })}
-          />
-          <Text
-            label="location"
-            value={b.location?.address ?? b.location?.city}
-            path="basics.location"
-            placeholder="City, region or country"
-            onChange={(address) =>
-              setB({ location: address ? { ...b.location, address } : undefined })
-            }
-          />
-          <Area
-            label="summary (optional)"
-            value={b.summary}
-            path="basics.summary"
-            onChange={(summary) => setB({ summary })}
-          />
-          <List
-            label="bold keywords, bolded wherever they appear"
-            value={emphasis}
-            path="meta.dokimasia.emphasis"
-            onChange={(next) =>
-              update((r) => ({
-                ...r,
-                meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, emphasis: next } },
-              }))
-            }
-          />
-        </div>
-      </Panel>
-      <Entries<Profile>
-        title="profiles"
-        noun="profile"
-        path="basics.profiles"
-        items={b.profiles}
-        setList={setProfiles}
-        label={profileLabel}
-        sub={profileSub}
-        Body={ProfileBody}
-      />
-    </>
-  );
-});
+const BasicsFields = memo(
+  ({ basics: b, emphasis, update }: { basics: Basics; emphasis?: string[]; update: Update }) => {
+    const setB = (patch: Partial<Basics>) =>
+      update((r) => ({ ...r, basics: { ...r.basics, ...patch } }));
+    const setProfiles = useCallback<SetList<Profile>>(
+      (fn, step) =>
+        update((r) => {
+          const next = fn(r.basics.profiles ?? []);
+          return { ...r, basics: { ...r.basics, profiles: next.length ? next : undefined } };
+        }, step),
+      [update],
+    );
+    return (
+      <>
+        <Panel title="contact">
+          <div className="grid gap-x-g3 gap-y-g3 sm:grid-cols-2" data-path="basics">
+            <Text
+              label="name"
+              autoComplete="name"
+              value={b.name}
+              path="basics.name"
+              onChange={(name) => setB({ name })}
+            />
+            <Text
+              label="headline"
+              value={b.label}
+              path="basics.label"
+              placeholder="Backend Engineer"
+              onChange={(label) => setB({ label })}
+            />
+            <Text
+              label="email"
+              type="email"
+              autoComplete="email"
+              value={b.email}
+              path="basics.email"
+              check={checkEmail}
+              onChange={(email) => setB({ email })}
+            />
+            <Text
+              label="phone"
+              type="tel"
+              autoComplete="tel"
+              value={b.phone}
+              path="basics.phone"
+              check={checkPhone}
+              onChange={(phone) => setB({ phone })}
+            />
+            <Text
+              label="website"
+              type="url"
+              autoComplete="url"
+              value={b.url}
+              path="basics.url"
+              check={checkUrl}
+              onChange={(url) => setB({ url })}
+            />
+            <Text
+              label="location"
+              value={b.location?.address ?? b.location?.city}
+              path="basics.location"
+              placeholder="City, region or country"
+              onChange={(address) =>
+                setB({ location: address ? { ...b.location, address } : undefined })
+              }
+            />
+            <Area
+              label="summary (optional)"
+              value={b.summary}
+              path="basics.summary"
+              onChange={(summary) => setB({ summary })}
+            />
+            <List
+              label="bold keywords, bolded wherever they appear"
+              value={emphasis}
+              path="meta.dokimasia.emphasis"
+              onChange={(next) =>
+                update((r) => ({
+                  ...r,
+                  meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, emphasis: next } },
+                }))
+              }
+            />
+          </div>
+        </Panel>
+        <Entries<Profile>
+          title="profiles"
+          noun="profile"
+          path="basics.profiles"
+          items={b.profiles}
+          setList={setProfiles}
+          label={profileLabel}
+          sub={profileSub}
+          Body={ProfileBody}
+        />
+      </>
+    );
+  },
+);
 
 // The order sections print in. The form itself keeps a fixed order so fields do not jump around.
-const SectionOrder = memo(function SectionOrder({
-  used,
-  update,
-}: {
-  /** Sections that have entries, in print order, space separated. */ used: string;
-  update: Update;
-}) {
-  const shown = used.split(" ").filter(Boolean) as SectionKey[];
-  if (shown.length < 2) return null;
-  const move = (key: SectionKey, d: number) => {
-    update((r) => {
-      const all = sectionOrder(r);
-      const present = all.filter((k) => r[k]?.length);
-      const swap = present[present.indexOf(key) + d];
-      if (!swap) return r;
-      const next = [...all];
-      const [i, j] = [next.indexOf(key), next.indexOf(swap)];
-      [next[i], next[j]] = [next[j], next[i]];
-      return { ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, sectionOrder: next } } };
-    }, true);
-    focusSoon([`[data-order="${key}"] [data-act="${d < 0 ? "up" : "down"}"]`]);
-  };
-  return (
-    <Panel title="section order">
-      <div data-path="meta.dokimasia.sectionOrder" className="space-y-g2">
-        <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
-        <Notes path="meta.dokimasia.sectionOrder" />
-        <ol className="flex flex-wrap gap-g2">
-          {shown.map((key, i) => (
-            <li key={key} data-order={key} className="flex items-center border border-line pl-g2">
-              <span className="mr-g1">
-                <span className="text-muted tabular-nums">{i + 1}</span> {LABELS[key]}
-              </span>
-              <IconButton
-                act="up"
-                label={`move ${LABELS[key]} earlier`}
-                off={i === 0}
-                onClick={() => move(key, -1)}
-              >
-                ←
-              </IconButton>
-              <IconButton
-                act="down"
-                label={`move ${LABELS[key]} later`}
-                off={i === shown.length - 1}
-                onClick={() => move(key, 1)}
-              >
-                →
-              </IconButton>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </Panel>
-  );
-});
+const SectionOrder = memo(
+  ({
+    used,
+    update,
+  }: {
+    /** Sections that have entries, in print order, space separated. */ used: string;
+    update: Update;
+  }) => {
+    const shown = used.split(" ").filter(Boolean) as SectionKey[];
+    if (shown.length < 2) return null;
+    const move = (key: SectionKey, d: number) => {
+      update((r) => {
+        const all = sectionOrder(r);
+        const present = all.filter((k) => r[k]?.length);
+        const swap = present[present.indexOf(key) + d];
+        if (!swap) return r;
+        const next = [...all];
+        const [i, j] = [next.indexOf(key), next.indexOf(swap)];
+        [next[i], next[j]] = [next[j], next[i]];
+        return {
+          ...r,
+          meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, sectionOrder: next } },
+        };
+      }, true);
+      focusSoon([`[data-order="${key}"] [data-act="${d < 0 ? "up" : "down"}"]`]);
+    };
+    return (
+      <Panel title="section order">
+        <div data-path="meta.dokimasia.sectionOrder" className="space-y-g2">
+          <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
+          <Notes path="meta.dokimasia.sectionOrder" />
+          <ol className="flex flex-wrap gap-g2">
+            {shown.map((key, i) => (
+              <li key={key} data-order={key} className="flex items-center border border-line pl-g2">
+                <span className="mr-g1">
+                  <span className="text-muted tabular-nums">{i + 1}</span> {LABELS[key]}
+                </span>
+                <IconButton
+                  act="up"
+                  label={`move ${LABELS[key]} earlier`}
+                  off={i === 0}
+                  onClick={() => move(key, -1)}
+                >
+                  ←
+                </IconButton>
+                <IconButton
+                  act="down"
+                  label={`move ${LABELS[key]} later`}
+                  off={i === shown.length - 1}
+                  onClick={() => move(key, 1)}
+                >
+                  →
+                </IconButton>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Panel>
+    );
+  },
+);
 
 // Sections with no entries yet, offered as one row of buttons so six empty panels do not pad the form.
-const MoreSections = memo(function MoreSections({
-  unused,
-  update,
-}: {
-  /** Space separated. */ unused: string;
-  update: Update;
-}) {
-  const keys = unused.split(" ").filter(Boolean) as SectionKey[];
-  if (!keys.length) return null;
-  return (
-    <Panel title="more sections">
-      <p className={LABEL}>Add one only if it earns the space.</p>
-      <div className="mt-g2 flex flex-wrap gap-g2">
-        {keys.map((key) => (
-          <Button
-            key={key}
-            data-add={key}
-            onClick={() => {
-              update((r) => ({ ...r, [key]: [{}] }), true);
-              focusSoon([`[data-path="${key}[0]"] [role="group"] :is(input, textarea)`]);
-            }}
-          >
-            + {LABELS[key]}
-          </Button>
-        ))}
-      </div>
-    </Panel>
-  );
-});
+const MoreSections = memo(
+  ({ unused, update }: { /** Space separated. */ unused: string; update: Update }) => {
+    const keys = unused.split(" ").filter(Boolean) as SectionKey[];
+    if (!keys.length) return null;
+    return (
+      <Panel title="more sections">
+        <p className={LABEL}>Add one only if it earns the space.</p>
+        <div className="mt-g2 flex flex-wrap gap-g2">
+          {keys.map((key) => (
+            <Button
+              key={key}
+              data-add={key}
+              onClick={() => {
+                update((r) => ({ ...r, [key]: [{}] }), true);
+                focusSoon([`[data-path="${key}[0]"] [role="group"] :is(input, textarea)`]);
+              }}
+            >
+              + {LABELS[key]}
+            </Button>
+          ))}
+        </div>
+      </Panel>
+    );
+  },
+);
 
 const SECTION_PROPS = {
   work: { noun: "role", label: roleLabel, sub: roleSub, Body: WorkBody },
@@ -812,7 +813,7 @@ const SECTION_PROPS = {
   },
 } as const;
 
-function Section<K extends SectionKey>({
+const Section = <K extends SectionKey>({
   id,
   resume,
   update,
@@ -820,7 +821,7 @@ function Section<K extends SectionKey>({
   id: K;
   resume: Resume;
   update: Update;
-}) {
+}) => {
   type Item = NonNullable<Resume[K]>[number];
   const p = SECTION_PROPS[id] as unknown as {
     noun: string;
@@ -840,9 +841,9 @@ function Section<K extends SectionKey>({
       Body={p.Body}
     />
   );
-}
+};
 
-export function ResumeForm({ resume, update }: { resume: Resume; update: Update }) {
+export const ResumeForm = ({ resume, update }: { resume: Resume; update: Update }) => {
   const has = (k: SectionKey) => !!resume[k]?.length;
   const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));
   return (
@@ -859,4 +860,4 @@ export function ResumeForm({ resume, update }: { resume: Resume; update: Update 
       <SectionOrder used={sectionOrder(resume).filter(has).join(" ")} update={update} />
     </div>
   );
-}
+};

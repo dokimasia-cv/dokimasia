@@ -2,10 +2,10 @@ import type { Resume } from "./types";
 
 // Visits every string in the resume except `meta`, with its path ("work[1].highlights[2]").
 // Returning a string from `fn` replaces the value; the input is never mutated.
-export function mapStrings(
+export const mapStrings = (
   resume: Resume,
   fn: (value: string, path: string) => string | void,
-): Resume {
+): Resume => {
   const walk = (v: unknown, path: string): unknown => {
     if (typeof v === "string") return fn(v, path) ?? v;
     if (Array.isArray(v)) {
@@ -24,22 +24,22 @@ export function mapStrings(
     return v;
   };
   return walk(resume, "") as Resume;
-}
+};
 
 type Step = string | number;
 
-function steps(path: string): Step[] {
+const steps = (path: string): Step[] => {
   return (path.match(/[^.[\]]+/g) ?? []).map((s) => (/^\d+$/.test(s) ? Number(s) : s));
-}
+};
 
-export function getAt(resume: Resume, path: string): unknown {
+export const getAt = (resume: Resume, path: string): unknown => {
   let v: unknown = resume;
   for (const s of steps(path)) v = v == null ? undefined : (v as Record<Step, unknown>)[s];
   return v;
-}
+};
 
 // Immutable set. Missing parents are created; `undefined` deletes an object key.
-export function setAt(resume: Resume, path: string, value: unknown): Resume {
+export const setAt = (resume: Resume, path: string, value: unknown): Resume => {
   const set = (v: unknown, rest: Step[]): unknown => {
     if (!rest.length) return value;
     const [head, ...tail] = rest;
@@ -55,4 +55,4 @@ export function setAt(resume: Resume, path: string, value: unknown): Resume {
     return next;
   };
   return set(resume, steps(path)) as Resume;
-}
+};

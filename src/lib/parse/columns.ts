@@ -2,11 +2,11 @@ import type { PdfDoc, PdfItem } from "../pdf/types";
 
 // Finds a vertical gutter: an x range in the middle of the page that no text
 // crosses. Returns its centre, or undefined for single-column pages.
-export function findGutter(
+export const findGutter = (
   items: PdfItem[],
   pageWidth: number,
   pageHeight = Infinity,
-): number | undefined {
+): number | undefined => {
   // Skip the top band: a centred name and contact row often span both columns.
   const top = Number.isFinite(pageHeight) ? pageHeight * 0.18 : 0;
   const body = items.filter((i) => i.str.trim() && i.y > top);
@@ -32,11 +32,11 @@ export function findGutter(
   const left = body.filter((i) => i.x + i.w / 2 < mid);
   const right = body.filter((i) => i.x + i.w / 2 >= mid);
   return prose(left) >= 5 && prose(right) >= 5 ? mid : undefined;
-}
+};
 
 // Splits each page into left and right columns when a gutter exists, so the
 // parser reads one column at a time instead of straight across.
-export function splitColumns(doc: PdfDoc): PdfDoc[] {
+export const splitColumns = (doc: PdfDoc): PdfDoc[] => {
   const out: PdfDoc[] = [];
   for (let p = 1; p <= doc.pages; p++) {
     const items = doc.items.filter((i) => i.page === p);
@@ -62,4 +62,4 @@ export function splitColumns(doc: PdfDoc): PdfDoc[] {
     out.push({ ...doc, items: items.filter((i) => i.y > top && i.x >= gutter) });
   }
   return out;
-}
+};

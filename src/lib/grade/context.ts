@@ -32,13 +32,13 @@ export type GradeContext = {
 };
 
 // Bold markers (**x**) are presentation; grading reads plain text.
-function plain(resume: Resume): Resume {
+const plain = (resume: Resume): Resume => {
   return JSON.parse(JSON.stringify(resume), (_, v) =>
     typeof v === "string" ? v.replace(/\*\*(.+?)\*\*/g, "$1") : v,
   );
-}
+};
 
-export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
+export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
   const resume = plain(raw);
   const now = opts.now ?? new Date().getFullYear();
   const stage = opts.stage ?? detectStage(resume, now);
@@ -76,4 +76,4 @@ export function buildContext(raw: Resume, opts: GradeOptions): GradeContext {
     early: ["student", "new-grad", "founder"].includes(stage) || now - firstJob <= 4,
     spell: opts.spell,
   };
-}
+};

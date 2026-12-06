@@ -153,11 +153,11 @@ export const REGIONS: Record<Region, RegionRules> = {
   },
 };
 
-export function maxPages(rules: RegionRules, stage: Stage, docType: DocType): number {
+export const maxPages = (rules: RegionRules, stage: Stage, docType: DocType): number => {
   if (docType === "cv") return rules.pages.cv;
   return stage === "experienced" ? rules.pages.experienced : rules.pages.early;
-}
+};
 
-export function isRegion(value: unknown): value is Region {
+export const isRegion = (value: unknown): value is Region => {
   return typeof value === "string" && Object.hasOwn(REGIONS, value);
-}
+};

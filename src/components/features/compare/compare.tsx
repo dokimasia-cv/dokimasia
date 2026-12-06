@@ -10,7 +10,7 @@ import { cx } from "@/lib/utils/cx";
 
 // Two saved resumes side by side: how each score moved, which findings came and
 // went, and every line that changed.
-export function Compare({
+export const Compare = ({
   current,
   items,
   result,
@@ -20,7 +20,7 @@ export function Compare({
   items: SavedResume[];
   result: GradeResult;
   opts: Omit<GradeOptions, "layout">;
-}) {
+}) => {
   const others = items.filter((r) => r.id !== current.id);
   const [otherId, setOtherId] = useState(others[0]?.id ?? "");
   const other = others.find((r) => r.id === otherId) ?? others[0];
@@ -147,4 +147,4 @@ export function Compare({
       </Panel>
     </div>
   );
-}
+};

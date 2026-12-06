@@ -4,10 +4,10 @@ import type { Finding, GradeResult } from "@/lib/grade";
 const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", "larp"] as const;
 
 // `kind` feeds the data-kind attribute the show filter and the counts use.
-function sign(
+const sign = (
   group: string,
   f: Finding,
-): { mark: string; cls: string; kind: "good" | "bad" | "neutral"; label: string } {
+): { mark: string; cls: string; kind: "good" | "bad" | "neutral"; label: string } => {
   if (f.delta === 0) return { mark: "·", cls: "text-muted", kind: "neutral", label: "no points" };
   // For LARP, points added are bad.
   const good = group === "larp" ? f.delta < 0 : f.delta > 0;
@@ -17,7 +17,7 @@ function sign(
     kind: good ? "good" : "bad",
     label: `${f.delta > 0 ? "plus" : "minus"} ${Math.abs(f.delta)}`,
   };
-}
+};
 
 type Actions = {
   /** Shown as a "fix" button on findings that have a mechanical fix. */
@@ -26,7 +26,7 @@ type Actions = {
   onJump?: (f: Finding) => void;
 };
 
-function Buttons({ f, onFix, onJump }: { f: Finding } & Actions) {
+const Buttons = ({ f, onFix, onJump }: { f: Finding } & Actions) => {
   if (!(f.fix && onFix) && !(f.path && onJump)) return null;
   return (
     <span className="mt-g1 flex gap-g1">
@@ -42,7 +42,7 @@ function Buttons({ f, onFix, onJump }: { f: Finding } & Actions) {
       )}
     </span>
   );
-}
+};
 
 const LIST = "mt-g2 space-y-g2";
 const ITEM = "grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3";
@@ -51,13 +51,13 @@ const BODY = "min-w-0 max-w-prose";
 const EVIDENCE = "mt-0.5 block break-words border-l border-edge pl-g2 text-xs text-muted";
 
 // One score's findings, biggest first.
-export function FindingList({
+export const FindingList = ({
   findings,
   group = "",
   className = "",
   onFix,
   onJump,
-}: { findings: Finding[]; group?: string; className?: string } & Actions) {
+}: { findings: Finding[]; group?: string; className?: string } & Actions) => {
   const sorted = [...findings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   return (
     <ul className={`${LIST} ${className}`}>
@@ -79,9 +79,9 @@ export function FindingList({
       })}
     </ul>
   );
-}
+};
 
-export function Findings({ result, onFix, onJump }: { result: GradeResult } & Actions) {
+export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Actions) => {
   return (
     <div className="space-y-g2">
       {GROUPS.map((g) => {
@@ -115,10 +115,10 @@ export function Findings({ result, onFix, onJump }: { result: GradeResult } & Ac
       })}
     </div>
   );
-}
+};
 
 // Flags are not findings: they never move a score, so they get their own look.
-export function Flags({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "onJump">) {
+export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "onJump">) => {
   if (!flags.length) return <p className="text-muted">Nothing flagged.</p>;
   return (
     <ul className="space-y-g2">
@@ -137,4 +137,4 @@ export function Flags({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "o
       ))}
     </ul>
   );
-}
+};

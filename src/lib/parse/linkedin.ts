@@ -41,14 +41,14 @@ const decode = (s: string) =>
 // Items that share a baseline become one row, left to right. The sidebar and the main
 // column are read apart first: "Languages" in the sidebar can sit on the same baseline
 // as a company name in the main column.
-function rows(items: PdfItem[]): Row[] {
+const rows = (items: PdfItem[]): Row[] => {
   return [
     ...rowsOf(items.filter((i) => i.x < SIDEBAR_MAX_X)),
     ...rowsOf(items.filter((i) => i.x >= SIDEBAR_MAX_X)),
   ];
-}
+};
 
-function rowsOf(items: PdfItem[]): Row[] {
+const rowsOf = (items: PdfItem[]): Row[] => {
   const sorted = [...items].sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
   const out: Row[] = [];
   for (const i of sorted) {
@@ -60,9 +60,9 @@ function rowsOf(items: PdfItem[]): Row[] {
       out.push({ text: decode(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
   return out.filter((r) => !FOOTER.test(r.text));
-}
+};
 
-export function isLinkedIn(doc: PdfDoc): boolean {
+export const isLinkedIn = (doc: PdfDoc): boolean => {
   const all = rows(doc.items);
   const side = all.filter((r) => r.page === 1 && r.x < SIDEBAR_MAX_X).map((r) => r.text);
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X).map((r) => r.text);
@@ -75,10 +75,10 @@ export function isLinkedIn(doc: PdfDoc): boolean {
     (side.includes("Contact") || side.includes("Top Skills")) &&
     main.some((t) => t === "Experience" || t === "Summary" || t === "Education")
   );
-}
+};
 
 // Splits rows into the lines before the first heading and each heading's body.
-function sectionsOf(list: Row[], isHeading: (r: Row) => boolean) {
+const sectionsOf = (list: Row[], isHeading: (r: Row) => boolean) => {
   const head: Row[] = [];
   const sections: { name: string; rows: Row[] }[] = [];
   for (const r of list) {
@@ -86,10 +86,10 @@ function sectionsOf(list: Row[], isHeading: (r: Row) => boolean) {
     else (sections.at(-1)?.rows ?? head).push(r);
   }
   return { head, sections };
-}
+};
 
 // Wrapped lines rejoined. A bigger gap than a line wrap, or a bullet, starts a new paragraph.
-function paragraphs(list: Row[]): string[] {
+const paragraphs = (list: Row[]): string[] => {
   const out: string[] = [];
   let prev: Row | undefined;
   for (const r of list) {
@@ -99,9 +99,9 @@ function paragraphs(list: Row[]): string[] {
     prev = r;
   }
   return out.map((p) => p.trim()).filter(Boolean);
-}
+};
 
-function readExperience(list: Row[]): Work[] {
+const readExperience = (list: Row[]): Work[] => {
   // Company names are the largest text in the section, role titles a step smaller.
   const sizes = [...new Set(list.map((r) => r.size))].sort((a, b) => b - a);
   const companySize = sizes[0];
@@ -149,9 +149,9 @@ function readExperience(list: Row[]): Work[] {
   }
   close();
   return out;
-}
+};
 
-function readEducation(list: Row[]): Education[] {
+const readEducation = (list: Row[]): Education[] => {
   const top = Math.max(...list.map((r) => r.size));
   const out: Education[] = [];
   for (const r of list) {
@@ -171,9 +171,9 @@ function readEducation(list: Row[]): Education[] {
     if (area.length) e.area = area.join(", ").trim();
   }
   return out;
-}
+};
 
-function readContact(list: Row[], resume: Resume) {
+const readContact = (list: Row[], resume: Resume) => {
   const basics = resume.basics;
   let pending = "";
   for (const r of list) {
@@ -207,9 +207,9 @@ function readContact(list: Row[], resume: Resume) {
       else (basics.profiles ??= []).push({ network: kind, url });
     }
   }
-}
+};
 
-export function readLinkedIn(doc: PdfDoc): Resume {
+export const readLinkedIn = (doc: PdfDoc): Resume => {
   const all = rows(doc.items);
   const side = all.filter((r) => r.x < SIDEBAR_MAX_X);
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X);
@@ -231,7 +231,8 @@ export function readLinkedIn(doc: PdfDoc): Resume {
     resume.basics.name = nameRow.text;
     const rest = head.filter((r) => r !== nameRow && r.y > nameRow.y);
     // Headline lines, then one location line.
-    if (rest.length > 1) resume.basics.location = { address: rest.at(-1)!.text };
+    const last = rest.at(-1);
+    if (rest.length > 1 && last) resume.basics.location = { address: last.text };
     const headline = (rest.length > 1 ? rest.slice(0, -1) : rest).map((r) => r.text).join(" ");
     if (headline) resume.basics.label = headline;
   }
@@ -259,4 +260,4 @@ export function readLinkedIn(doc: PdfDoc): Resume {
   }
   resume.meta = { dokimasia: { source: "linkedin" } };
   return resume;
-}
+};

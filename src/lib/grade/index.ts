@@ -15,7 +15,7 @@ import {
 import { W } from "./weights";
 
 // `scale` stretches the base and every finding alike, so the points shown still add up to the score.
-function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
+const total = (key: ScoreKey, findings: Finding[], scale = 1): Score => {
   const scaled =
     scale === 1
       ? findings
@@ -33,9 +33,9 @@ function total(key: ScoreKey, findings: Finding[], scale = 1): Score {
       message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.`,
     });
   return { score, findings: scaled, start };
-}
+};
 
-export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeResult {
+export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeResult => {
   const ctx = buildContext(resume, opts);
   const by: Record<ScoreKey | "flag", Finding[]> = {
     ats: [],
@@ -92,7 +92,7 @@ export function grade(resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     match,
     flags: by.flag.map((f) => ({ ...f, delta: 0 })),
   };
-}
+};
 
 export { layoutFacts } from "./layout";
 export { RULES } from "./rules";

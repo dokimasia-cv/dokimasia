@@ -13,7 +13,7 @@ const PAUSE = 400;
 
 // Draws the exported PDF page by page onto canvases with pdf.js. An <iframe> would lean on the browser's
 // PDF viewer, which phones do not have, and could not report the page count.
-export function Preview({
+export const Preview = ({
   resume,
   onPages,
   className,
@@ -21,7 +21,7 @@ export function Preview({
   /** Already tidied, as it will be exported. */ resume: Resume;
   onPages: (pages: number) => void;
   className?: string;
-}) {
+}) => {
   const box = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState<{ resume: Resume; pages: number } | null>(null);
   const [error, setError] = useState("");
@@ -101,4 +101,4 @@ export function Preview({
       />
     </Panel>
   );
-}
+};

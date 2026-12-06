@@ -21,7 +21,7 @@ type Dated = {
   end?: string;
 };
 
-export function datedEntries(c: GradeContext): Dated[] {
+export const datedEntries = (c: GradeContext): Dated[] => {
   const r = c.resume;
   const out: Dated[] = [];
   (r.work ?? []).forEach((w, i) => {
@@ -80,7 +80,7 @@ export function datedEntries(c: GradeContext): Dated[] {
     });
   });
   return out;
-}
+};
 
 export const dateRules = [
   rule(
@@ -180,7 +180,7 @@ export const dateRules = [
         );
         if (list.length < 2) return [];
         const ends = list.map((e) => (e.end ? (monthIndex(e.end, true) ?? Infinity) : Infinity));
-        const starts = list.map((e) => monthIndex(e.start)!);
+        const starts = list.map((e) => monthIndex(e.start) ?? 0);
         const sorted = (ns: number[]) => ns.every((n, i) => i === 0 || ns[i - 1] >= n);
         // Sorting by end date or by start date are both accepted.
         if (sorted(ends) || sorted(starts)) return [];
@@ -219,7 +219,7 @@ export const dateRules = [
           const [a, b] = [list[i], list[j]];
           const overlap =
             Math.min(monthIndex(a.end, true) ?? c.month, monthIndex(b.end, true) ?? c.month) -
-            Math.max(monthIndex(a.start)!, monthIndex(b.start)!);
+            Math.max(monthIndex(a.start) ?? 0, monthIndex(b.start) ?? 0);
           if (overlap >= 6)
             out.push(
               finding(

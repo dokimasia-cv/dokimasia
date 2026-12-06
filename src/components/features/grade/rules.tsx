@@ -20,7 +20,7 @@ export const GROUPS: [RuleGroup, string][] = [
   ["honesty", "honesty"],
 ];
 
-export function HowWeGrade() {
+export const HowWeGrade = () => {
   return (
     <details>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-0">
@@ -73,4 +73,4 @@ export function HowWeGrade() {
       </div>
     </details>
   );
-}
+};

@@ -32,7 +32,7 @@ const wordsOf = (t: string) =>
     .match(/[\p{L}\p{N}']+/gu) ?? [];
 
 // Share of the letter's words inside a six-word run copied from the resume.
-function copiedShare(text: string, resume: Resume): number {
+const copiedShare = (text: string, resume: Resume): number => {
   const runs = new Set<string>();
   const lines = [
     ...(resume.work ?? []).flatMap((w) => [w.summary ?? "", ...(w.highlights ?? [])]),
@@ -48,15 +48,15 @@ function copiedShare(text: string, resume: Resume): number {
   for (let i = 0; i + 6 <= w.length; i++)
     if (runs.has(w.slice(i, i + 6).join(" "))) hit.fill(true, i, i + 6);
   return w.length ? hit.filter(Boolean).length / w.length : 0;
-}
+};
 
 /** Grades a cover letter against the job it is for and the resume it goes with. Base 50. */
-export function gradeLetter(
+export const gradeLetter = (
   text: string,
   resume: Resume,
   job: JobTarget,
   spell?: SpellCheck,
-): Score {
+): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>
     out.push(finding(id, delta, msg, ev));
@@ -200,4 +200,4 @@ export function gradeLetter(
       `Capped at ${toScore(sum)}: the points above add up to ${sum}.`,
     );
   return { score: toScore(sum), findings: out, start: 50 };
-}
+};

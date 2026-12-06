@@ -10,13 +10,13 @@ import { cx } from "@/lib/utils/cx";
 
 type Saved = NonNullable<Attempt["repo"]>;
 
-export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved) => void }) {
+export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved) => void }) => {
   const toast = useToast();
   const [url, setUrl] = useState(saved?.url ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run() {
+  const run = async () => {
     const target = parseRepoUrl(url);
     if (!target) {
       setError("That does not look like a GitHub repository URL. Use github.com/owner/repo.");
@@ -37,7 +37,7 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   const score = saved
     ? Math.max(0, Math.min(100, 50 + saved.findings.reduce((s, f) => s + f.delta, 0)))
@@ -94,4 +94,4 @@ export function RepoCheck({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
       )}
     </Panel>
   );
-}
+};

@@ -30,7 +30,13 @@ type State<T> =
   | { status: "error"; error: string }
   | { status: "done"; facts: T };
 
-export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: Resume) => void }) {
+export const Portfolio = ({
+  resume,
+  onChange,
+}: {
+  resume: Resume;
+  onChange: (r: Resume) => void;
+}) => {
   const defaultGh = githubLogin(
     resume.basics.profiles?.find((p) => /github/i.test(p.network ?? p.url ?? ""))?.url ??
       resume.basics.profiles?.find((p) => /github/i.test(p.network ?? ""))?.username,
@@ -44,7 +50,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
   const [li, setLi] = useState<State<Resume>>({ status: "idle" });
 
   // Read in the browser like any upload; the profile is not saved.
-  async function checkLinkedIn(file: File | undefined) {
+  const checkLinkedIn = async (file: File | undefined) => {
     if (!file) return;
     setLi({ status: "busy" });
     try {
@@ -63,18 +69,18 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
     } catch (e) {
       setLi({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
-  }
+  };
 
-  async function checkSite() {
+  const checkSite = async () => {
     setSite({ status: "busy" });
     try {
       setSite({ status: "done", facts: await fetchSite(siteUrl) });
     } catch (e) {
       setSite({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
-  }
+  };
 
-  async function checkGithub() {
+  const checkGithub = async () => {
     setGh({ status: "busy" });
     try {
       const list = orgs.split(/[\s,]+/).filter(Boolean);
@@ -90,7 +96,7 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
     } catch (e) {
       setGh({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
-  }
+  };
 
   return (
     <div className="space-y-g5">
@@ -262,4 +268,4 @@ export function Portfolio({ resume, onChange }: { resume: Resume; onChange: (r: 
       </Panel>
     </div>
   );
-}
+};

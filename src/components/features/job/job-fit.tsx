@@ -10,8 +10,8 @@ const LABELS: Record<string, string> = {
 };
 
 // The match score and the parts it is made of, each as a bar of points earned out of its share.
-export function FitBreakdown({ score, findings }: { score: number; findings: Finding[] }) {
-  const parts = findings.filter((f) => f.max && LABELS[f.id]);
+export const FitBreakdown = ({ score, findings }: { score: number; findings: Finding[] }) => {
+  const parts = findings.flatMap((f) => (f.max && LABELS[f.id] ? [{ ...f, max: f.max }] : []));
   const tone = score >= 75 ? "text-good" : score >= 50 ? "text-warn" : "text-bad";
   return (
     <div className="grid gap-g4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-g5">
@@ -30,18 +30,18 @@ export function FitBreakdown({ score, findings }: { score: number; findings: Fin
               <span
                 className={cx(
                   "block h-full",
-                  f.delta >= f.max! * 0.75
+                  f.delta >= f.max * 0.75
                     ? "bg-good"
-                    : f.delta >= f.max! * 0.4
+                    : f.delta >= f.max * 0.4
                       ? "bg-warn"
                       : "bg-bad",
                 )}
-                style={{ width: `${Math.min(100, (f.delta / f.max!) * 100)}%` }}
+                style={{ width: `${Math.min(100, (f.delta / f.max) * 100)}%` }}
               />
             </dd>
             <dd className="text-right tabular-nums">
               {Math.round(f.delta)}
-              <span className="text-muted">/{Math.round(f.max!)}</span>
+              <span className="text-muted">/{Math.round(f.max)}</span>
               <span className="sr-only"> points: {f.message}</span>
             </dd>
           </div>
@@ -49,12 +49,20 @@ export function FitBreakdown({ score, findings }: { score: number; findings: Fin
       </dl>
     </div>
   );
-}
+};
 
 export type SkillState = "have" | "partly" | "missing";
 
 // A skill the job names, marked by what the resume shows.
-export function SkillChip({ name, state, via }: { name: string; state: SkillState; via?: string }) {
+export const SkillChip = ({
+  name,
+  state,
+  via,
+}: {
+  name: string;
+  state: SkillState;
+  via?: string;
+}) => {
   const look = {
     have: "border-good text-good",
     partly: "border-warn text-warn",
@@ -79,4 +87,4 @@ export function SkillChip({ name, state, via }: { name: string; state: SkillStat
       <span className="sr-only">, {said}</span>
     </span>
   );
-}
+};

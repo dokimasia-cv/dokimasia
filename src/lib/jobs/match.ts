@@ -21,34 +21,34 @@ const words = (s?: string) =>
 const has = (hay: string[], needle: string[]) =>
   needle.length > 0 && ` ${hay.join(" ")} `.includes(` ${needle.join(" ")} `);
 
-function f(id: string, delta: number, message: string, evidence?: string): Finding {
+const f = (id: string, delta: number, message: string, evidence?: string): Finding => {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
-}
+};
 
-function candidateLevel(ctx: GradeContext, years: number): Seniority {
+const candidateLevel = (ctx: GradeContext, years: number): Seniority => {
   if (ctx.stage === "student" && years < 1) return "intern";
   if (years < 2) return "junior";
   if (years < 5) return "mid";
   if (years < 8) return "senior";
   return "staff";
-}
+};
 
 // Fit against one job, 0..100. Components a listing does not state are left out
 // and the rest are scaled up, so a listing with no years still scores out of 100.
 // Years since the earliest dated job: the same rough count a recruiter makes.
-export function experienceYears(resume: GradeContext["resume"], nowYear: number): number {
+export const experienceYears = (resume: GradeContext["resume"], nowYear: number): number => {
   const starts = (resume.work ?? [])
     .map((w) => Number(w.startDate?.slice(0, 4)))
     .filter((y) => y > 1900);
   return starts.length ? Math.max(0, nowYear - Math.min(...starts)) : 0;
-}
+};
 
 // How much of a skill the resume shows: 1 in experience, 0.6 only in the skills list,
 // or part credit through a close relative (`via`), whichever is most.
-export function skillCredit(
+export const skillCredit = (
   ctx: GradeContext,
   skill: string,
-): { credit: number; inBody: boolean; via?: string } {
+): { credit: number; inBody: boolean; via?: string } => {
   const listed = ctx.skills.terms.join("\n");
   const direct = (s: string) => (mentions(ctx.body, s) ? 1 : mentions(listed, s) ? 0.6 : 0);
   let best = {
@@ -61,9 +61,9 @@ export function skillCredit(
     if (c > best.credit) best = { credit: c, inBody: false, via: other };
   }
   return best;
-}
+};
 
-export function matchScore(ctx: GradeContext, job: JobTarget): Score {
+export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
   const { req } = job;
   const parts: { weight: number; ratio: number; finding: (pts: number) => Finding }[] = [];
 
@@ -256,4 +256,4 @@ export function matchScore(ctx: GradeContext, job: JobTarget): Score {
   }
   const score = Math.round(findings.reduce((n, x) => n + x.delta, 0));
   return { score: Math.max(0, Math.min(100, score)), findings };
-}
+};

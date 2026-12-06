@@ -13,7 +13,7 @@ import { useLibrary } from "@/lib/store/use-library";
 
 // Grades a resume that arrived in the link's fragment. Fixes change this tab only;
 // nothing is saved unless the reader asks for a copy in their own library.
-export function SharedView() {
+export const SharedView = () => {
   const lib = useLibrary();
   const toast = useToast();
   const [resume, setResume] = useState<Resume | null>(null);
@@ -135,4 +135,4 @@ export function SharedView() {
       />
     </>
   );
-}
+};

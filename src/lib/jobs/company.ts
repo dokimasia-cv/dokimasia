@@ -35,9 +35,12 @@ const norm = (s: string) =>
 
 export const sameCompany = (a: string, b: string) => norm(a) === norm(b);
 
-export function findCompany(companies: Company[], name: string | undefined): Company | undefined {
+export const findCompany = (
+  companies: Company[],
+  name: string | undefined,
+): Company | undefined => {
   if (!name?.trim()) return undefined;
   return companies.find(
     (c) => sameCompany(c.name, name) || c.meta.aliases.some((a) => sameCompany(a, name)),
   );
-}
+};

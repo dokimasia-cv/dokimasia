@@ -44,7 +44,7 @@ const hours = (n: number) => `${+n.toFixed(2)} h`;
 // A reveal region: focusable so it can take focus when it opens, without a ring on mouse use.
 const REGION = "animate-enter";
 
-export function BriefStage({ brief }: StageProps) {
+export const BriefStage = ({ brief }: StageProps) => {
   const custom = brief.id === CUSTOM_ID;
   return (
     <div className="space-y-g5">
@@ -91,9 +91,9 @@ export function BriefStage({ brief }: StageProps) {
       <p className={HINT}>{brief.sourcePattern}</p>
     </div>
   );
-}
+};
 
-export function ClarifyStage({ brief, attempt, update }: StageProps) {
+export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
   const written = lines(attempt.assumptions);
   const open = attempt.assumptionsRevealed;
   const spotted = brief.ambiguities.filter((a) => attempt.spotted[a.id]).length;
@@ -176,9 +176,9 @@ export function ClarifyStage({ brief, attempt, update }: StageProps) {
       </Panel>
     </div>
   );
-}
+};
 
-export function ScopeStage({ brief, attempt, update }: StageProps) {
+export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
   const isCustom = brief.id === CUSTOM_ID;
   const totals = scopeTotals(brief.scope, attempt.scope, brief.timeLimit);
   const setChoice = (id: string, patch: Partial<ScopeChoice>) =>
@@ -456,9 +456,9 @@ export function ScopeStage({ brief, attempt, update }: StageProps) {
       </div>
     </div>
   );
-}
+};
 
-function DecisionCard({
+const DecisionCard = ({
   d,
   index,
   total,
@@ -470,7 +470,7 @@ function DecisionCard({
   total: number;
   answer: DecisionAnswer;
   onChange: (a: DecisionAnswer) => void;
-}) {
+}) => {
   const chars = answer.why.trim().length;
   const countId = `why-${d.id}-count`;
   const region = useRevealFocus<HTMLDivElement>(answer.revealed);
@@ -579,12 +579,12 @@ function DecisionCard({
       )}
     </Panel>
   );
-}
+};
 
 const EMPTY: DecisionAnswer = { why: "", revealed: false, followUp: "" };
 
 // "3 of 8 committed" with a meter, shared by the decisions and explain steps.
-export function Tally({
+export const Tally = ({
   done,
   total,
   word,
@@ -594,7 +594,7 @@ export function Tally({
   total: number;
   word: string;
   className?: string;
-}) {
+}) => {
   return (
     <div className={cx("flex items-center gap-g3", className)}>
       <p className="shrink-0 text-muted tabular-nums" aria-live="polite">
@@ -609,10 +609,10 @@ export function Tally({
       />
     </div>
   );
-}
+};
 
 // A column of cards with a tally. Wide screens get a pinned outline that links to each card.
-export function Cards({
+export const Cards = ({
   title,
   word,
   items,
@@ -622,7 +622,7 @@ export function Cards({
   word: string;
   items: { id: string; text: string; done: boolean }[];
   children: ReactNode;
-}) {
+}) => {
   const done = items.filter((i) => i.done).length;
   return (
     <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -656,9 +656,9 @@ export function Cards({
       </div>
     </div>
   );
-}
+};
 
-export function DecisionsStage({ brief, attempt, update }: StageProps) {
+export const DecisionsStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <Cards
       title="decisions"
@@ -682,4 +682,4 @@ export function DecisionsStage({ brief, attempt, update }: StageProps) {
       ))}
     </Cards>
   );
-}
+};

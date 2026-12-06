@@ -3,14 +3,14 @@ import type { SpellCheck } from "./types";
 
 const cache = new Map<string, Promise<SpellCheck>>();
 
-async function text(url: string): Promise<string> {
+const text = async (url: string): Promise<string> => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`dictionary returned ${res.status}`);
   return res.text();
-}
+};
 
 // Browser only. Fetches the Hunspell dictionary once per variant.
-export function loadSpell(variant: "us" | "gb"): Promise<SpellCheck> {
+export const loadSpell = (variant: "us" | "gb"): Promise<SpellCheck> => {
   const name = variant === "us" ? "en-US" : "en-GB";
   let pending = cache.get(name);
   if (!pending) {
@@ -28,4 +28,4 @@ export function loadSpell(variant: "us" | "gb"): Promise<SpellCheck> {
     cache.set(name, pending);
   }
   return pending;
-}
+};

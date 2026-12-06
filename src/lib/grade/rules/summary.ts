@@ -10,20 +10,20 @@ const SOFT_ADJECTIVES =
   /^(?:hard[- ]?working|team player|detail[- ]oriented|self[- ]starter|motivated|passionate|dedicated|reliable|punctual|fast learner|quick learner|people person|results[- ]driven)$/i;
 
 // Numbers, names and real tools: the things only this person could have written.
-function concreteTokens(text: string): string[] {
+const concreteTokens = (text: string): string[] => {
   const tokens = text.match(/\$?\d[\d,.]*[kKmM%+]?|\b[A-Z][\w.+#-]*[a-z0-9][\w.+#-]*\b/g) ?? [];
   return tokens.filter((tok, i) => i > 0 || /\d/.test(tok) || findSkill(tok));
-}
+};
 
 // The best raw personality a document can reach. A resume skips the summary rules
 // (unless a career change), so its ceiling is lower than a CV's. grade() rescales
 // personality by 100 / ceiling so a flawless document of either kind scores 100.
-export function personalityCeiling(docType: "resume" | "cv", stage: string): number {
+export const personalityCeiling = (docType: "resume" | "cv", stage: string): number => {
   const identity = W.label + 3 * W.project + W.links;
   const summary =
     docType === "resume" && stage !== "changer" ? 0 : W.summary + W["summary-concrete"];
   return BASE.personality + identity + summary;
-}
+};
 
 export const summaryRules = [
   rule(

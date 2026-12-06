@@ -20,7 +20,7 @@ const host = (u?: string) => {
 };
 
 // Grades a portfolio page from the facts the Worker extracted. Base 50.
-export function gradeSite(f: SiteFacts, resume: Resume): Score {
+export const gradeSite = (f: SiteFacts, resume: Resume): Score => {
   const out: Finding[] = [];
   const add = (id: string, delta: number, msg: string, ev?: string) =>
     out.push(finding(id, delta, msg, ev));
@@ -123,4 +123,4 @@ export function gradeSite(f: SiteFacts, resume: Resume): Score {
     add("redirects", -2, "Several redirects before the page loads.", `${f.redirects}`);
 
   return { score: toScore(50 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
-}
+};

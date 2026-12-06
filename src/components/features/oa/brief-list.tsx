@@ -36,7 +36,7 @@ type TimeKey = keyof typeof TIMES;
 const titleOf = (a: Attempt) => a.custom?.title ?? findBrief(a.briefId)?.title ?? "Removed brief";
 
 // What the user has done on one brief: the best reviewed score, else how far the latest attempt got.
-function BriefStatus({ attempts }: { attempts: Attempt[] }) {
+const BriefStatus = ({ attempts }: { attempts: Attempt[] }) => {
   if (!attempts.length) return null;
   const reviewed = attempts.filter((a) => Object.values(a.rubric).some(Boolean));
   const best = Math.max(0, ...reviewed.map((a) => a.readiness));
@@ -57,9 +57,9 @@ function BriefStatus({ attempts }: { attempts: Attempt[] }) {
       )}
     </>
   );
-}
+};
 
-export function BriefList() {
+export const BriefList = () => {
   const toast = useToast();
   const [track, setTrack] = useState<Track | "all">("all");
   const [level, setLevel] = useState<Level | "all">("all");
@@ -249,4 +249,4 @@ export function BriefList() {
       </div>
     </div>
   );
-}
+};

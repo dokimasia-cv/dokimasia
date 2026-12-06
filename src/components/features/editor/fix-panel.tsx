@@ -10,7 +10,7 @@ import { cx } from "@/lib/utils/cx";
 const SHOWN = 4;
 
 // Splits a before/after pair into the shared start, the part that differs and the shared end.
-function split(a: string, b: string): { pre: string; a: string; b: string; post: string } {
+const split = (a: string, b: string): { pre: string; a: string; b: string; post: string } => {
   let p = 0;
   while (p < a.length && p < b.length && a[p] === b[p]) p++;
   let s = 0;
@@ -21,9 +21,9 @@ function split(a: string, b: string): { pre: string; a: string; b: string; post:
     b: b.slice(p, b.length - s),
     post: s ? a.slice(a.length - s) : "",
   };
-}
+};
 
-function Diff({ change }: { change: Change }) {
+const Diff = ({ change }: { change: Change }) => {
   const d = split(change.before, change.after);
   return (
     <li className="min-w-0">
@@ -58,17 +58,17 @@ function Diff({ change }: { change: Change }) {
       </p>
     </li>
   );
-}
+};
 
 // Lists every mechanical fix that would change something, with before and after, and applies the ticked ones.
 // Nothing here writes new content: the fixes only change form (dates, casing, punctuation, order, links).
-export function FixPanel({
+export const FixPanel = ({
   resume,
   onApply,
 }: {
   resume: Resume;
   onApply: (next: Resume, count: number) => void;
-}) {
+}) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
@@ -190,4 +190,4 @@ export function FixPanel({
       </dialog>
     </>
   );
-}
+};

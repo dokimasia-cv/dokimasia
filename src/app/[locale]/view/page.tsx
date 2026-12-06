@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default async function Page({ params }: PageProps<"/[locale]/view">) {
+const Page = async ({ params }: PageProps<"/[locale]/view">) => {
   setRequestLocale((await params).locale);
   return (
     <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
@@ -19,4 +19,6 @@ export default async function Page({ params }: PageProps<"/[locale]/view">) {
       <SharedView />
     </main>
   );
-}
+};
+
+export default Page;

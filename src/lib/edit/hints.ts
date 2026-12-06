@@ -30,7 +30,7 @@ export const WORDS_MAX = 40;
 export const WORDS_GOOD = 28;
 
 // What the grader would say about one bullet, computed as you type.
-export function bulletHints(text: string, opts: { current?: boolean } = {}): BulletHints {
+export const bulletHints = (text: string, opts: { current?: boolean } = {}): BulletHints => {
   const t = text.replace(/\*\*(.+?)\*\*/g, "$1").trim();
   const words = wordCount(t);
   const weak = t.match(WEAK_OPENER)?.[0];
@@ -54,4 +54,4 @@ export function bulletHints(text: string, opts: { current?: boolean } = {}): Bul
     weak,
     problems,
   };
-}
+};

@@ -31,21 +31,21 @@ const NETWORKS: Record<string, string> = {
 
 const clean = (s: string) => s.replace(/^[·•|,\s]+|[·•|,\s]+$/g, "").trim();
 
-function dateCell(line: Line): { range: DateRange; index: number } | null {
+const dateCell = (line: Line): { range: DateRange; index: number } | null => {
   for (let i = line.cells.length - 1; i >= 0; i--) {
     const range = parseDateRange(line.cells[i].text);
     if (range) return { range, index: i };
   }
   return null;
-}
+};
 
-function urlOf(text: string): string | undefined {
+const urlOf = (text: string): string | undefined => {
   const t = text.trim();
   if (!URL_RE.test(t) || EMAIL.test(t)) return undefined;
   return t.startsWith("http") ? t : `https://${t}`;
-}
+};
 
-function basicsFrom(header: Line[], resume: Resume, size: number) {
+const basicsFrom = (header: Line[], resume: Resume, size: number) => {
   const basics = resume.basics;
   if (!header.length) return;
   const nameLine = header.reduce((a, b) => (b.size > a.size ? b : a));
@@ -104,16 +104,16 @@ function basicsFrom(header: Line[], resume: Resume, size: number) {
     }
   }
   if (summary.length) basics.summary = joinWrapped(summary);
-}
+};
 
 // Groups lines into entries. An entry starts at a line with a date range,
 // or at a bold line when the previous entry already has body text.
-function isSubheading(line: Line): boolean {
+const isSubheading = (line: Line): boolean => {
   const letters = line.text.replace(/[^A-Za-z]/g, "");
   return (
     line.bold && line.cells.length === 1 && letters.length > 2 && letters === letters.toUpperCase()
   );
-}
+};
 
 const LOCATION =
   /^(?:remote|hybrid|\p{Lu}[\p{L} .'-]+,\s*(?:\p{Lu}{2}|\p{Lu}[\p{L}.]+(?: \p{Lu}\p{Ll}+)*))$/u;
@@ -135,7 +135,7 @@ const endsInLocation = (l: Line) =>
   l.cells.length >= 2 && LOCATION.test(clean(l.cells[l.cells.length - 1].text));
 
 // Header fields of an entry: every head cell except dates and locations.
-function headFields(entry: Entry) {
+const headFields = (entry: Entry) => {
   let range: DateRange | undefined;
   let location: string | undefined;
   const fields: string[] = [];
@@ -150,20 +150,20 @@ function headFields(entry: Entry) {
     });
   }
   return { range: range ?? entry.date, location, fields };
-}
+};
 
 // A second header line: "Company | City, ST" under "Title | Dates", or
 // "Degree | Dates" under "University | City, ST" (Jake's resume and similar).
-function isSecondHead(line: Line, head: Line): boolean {
+const isSecondHead = (line: Line, head: Line): boolean => {
   if (line.text.length > 90) return false;
   if (BULLET.test(line.text)) return false;
   const lineDate = !!dateCell(line);
   const headDate = !!dateCell(head);
   if (lineDate && !headDate) return endsInLocation(head);
   return !lineDate && endsInLocation(line);
-}
+};
 
-function entries(lines: Line[]): Entry[] {
+const entries = (lines: Line[]): Entry[] => {
   const out: Entry[] = [];
   for (const line of lines) {
     const last = out[out.length - 1];
@@ -218,20 +218,20 @@ function entries(lines: Line[]): Entry[] {
     else out.push({ heads: [line], body: [] });
   }
   return out;
-}
+};
 
 // Joins wrapped lines. A word split at the line end ("engi-" / "neering") is put back
 // together; "large-" / "scale" becomes "largescale", which the spelling check reads as two words.
-export function joinWrapped(lines: string[]): string {
+export const joinWrapped = (lines: string[]): string => {
   return lines.reduce(
     (out, l) =>
       !out ? l : /\p{Ll}-$/u.test(out) && /^\p{Ll}/u.test(l) ? out.slice(0, -1) + l : `${out} ${l}`,
     "",
   );
-}
+};
 
 // Body lines become a summary (prose before the first bullet) and highlights.
-function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls: string[] } {
+const bodyText = (body: Line[]): { summary?: string; highlights: string[]; urls: string[] } => {
   const summary: string[] = [];
   const highlights: string[] = [];
   const urls: string[] = [];
@@ -244,8 +244,9 @@ function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls:
     const text = kept.map((c) => c.text).join(" | ");
     if (!text) continue;
     const rich = kept.map((c) => c.rich ?? c.text).join(" | ");
-    if (line.cells.length === 1 && urlOf(text)) {
-      urls.push(urlOf(text)!);
+    const url = line.cells.length === 1 ? urlOf(text) : undefined;
+    if (url) {
+      urls.push(url);
       continue;
     }
     if (isSubheading(line)) continue;
@@ -259,10 +260,10 @@ function bodyText(body: Line[]): { summary?: string; highlights: string[]; urls:
     }
   }
   return { summary: joinWrapped(summary) || undefined, highlights, urls };
-}
+};
 
 // Returns [position, company] when one field holds both.
-function splitRole(text: string): [string, string | undefined] {
+const splitRole = (text: string): [string, string | undefined] => {
   const m = text.split(/\s+\|\s+|\s+@\s+|\s+at\s+/);
   if (m.length >= 2) return [m[0].trim(), m.slice(1).join(" ").trim()];
   // "Nexus AI, Co-Founder & CTO" or "Engineer, Acme".
@@ -278,9 +279,9 @@ function splitRole(text: string): [string, string | undefined] {
     if (ROLE.test(d[1]) && !ROLE.test(d[2])) return [d[1].trim(), d[2].trim()];
   }
   return [text, undefined];
-}
+};
 
-function workFrom(lines: Line[]): Work[] {
+const workFrom = (lines: Line[]): Work[] => {
   const out: Work[] = [];
   // A bare label ("Select Client Engagements") followed by indented entries
   // nests those entries under the role above it.
@@ -312,9 +313,9 @@ function workFrom(lines: Line[]): Work[] {
     out.push(work);
   }
   return out;
-}
+};
 
-function workEntry(entry: Entry): Work {
+const workEntry = (entry: Entry): Work => {
   const { body } = entry;
   const { range, fields } = headFields(entry);
   let { location } = headFields(entry);
@@ -347,11 +348,11 @@ function workEntry(entry: Entry): Work {
   if (highlights.length) work.highlights = highlights;
   if (urls[0]) work.url = urls[0];
   return work;
-}
+};
 
 // Undated blocks that each end in a bold institution ("Completed / BSc - Digital Solutions / **BPP**").
 const STATUS = /^(?:partially\s+)?(?:completed|achieved|ongoing|in progress)\b\s*/i;
-function closedBlocks(lines: Line[]): Education[] | null {
+const closedBlocks = (lines: Line[]): Education[] | null => {
   if (lines.some((l) => dateCell(l)) || !lines.length || !lines[lines.length - 1].bold) return null;
   const out: Education[] = [];
   let block: string[] = [];
@@ -374,9 +375,9 @@ function closedBlocks(lines: Line[]): Education[] | null {
     block = [];
   }
   return out;
-}
+};
 
-function educationFrom(lines: Line[]): Education[] {
+const educationFrom = (lines: Line[]): Education[] => {
   const blocks = closedBlocks(lines);
   if (blocks) return blocks;
   return entries(lines).map((entry) => {
@@ -413,13 +414,13 @@ function educationFrom(lines: Line[]): Education[] {
     if (gpa) edu.score = gpa[1];
     return edu;
   });
-}
+};
 
 // "-React, Next.js" under "• Frontend": dash lines are the items of the bullet above.
 const DASH_ITEM = /^\s*[-–]\s*/;
 const keyword = (k: string) => clean(k.replace(DASH_ITEM, "").replace(/\s+etc\.?$/i, ""));
 
-function skillsFrom(lines: Line[]): Skill[] {
+const skillsFrom = (lines: Line[]): Skill[] => {
   const out: Skill[] = [];
   for (const [i, line] of lines.entries()) {
     let name: string | undefined;
@@ -446,15 +447,15 @@ function skillsFrom(lines: Line[]): Skill[] {
     const keywords = items.map(keyword).filter((k) => k && k.length < 40);
     if (!keywords.length) continue;
     const prev = out[out.length - 1];
-    if (!name && prev) prev.keywords!.push(...keywords);
+    if (!name && prev) (prev.keywords ??= []).push(...keywords);
     else out.push({ name, keywords });
   }
   return out.filter((g) => g.keywords?.length || g.name);
-}
+};
 
 const LIST_LINE = /^[\w.+#/ -]{1,25}(?:,\s*[\w.+#/ -]{1,25}){2,}$/;
 
-function projectsFrom(lines: Line[]): Project[] {
+const projectsFrom = (lines: Line[]): Project[] => {
   return entries(lines).map((entry) => {
     const head = entry.heads[0];
     const body = [...entry.heads.slice(1), ...entry.body];
@@ -483,10 +484,10 @@ function projectsFrom(lines: Line[]): Project[] {
     if (!project.url && urls[0]) project.url = urls[0];
     return project;
   });
-}
+};
 
 // With bullets, each bullet is a certificate and the lines under it add its date.
-function certificatesFrom(lines: Line[]): { name: string; date?: string }[] {
+const certificatesFrom = (lines: Line[]): { name: string; date?: string }[] => {
   if (!lines.some((l) => BULLET.test(l.text)))
     return lines.map((l) => ({ name: clean(l.cells[0].text) })).filter((c) => c.name);
   const out: { name: string; date?: string }[] = [];
@@ -502,12 +503,12 @@ function certificatesFrom(lines: Line[]): { name: string; date?: string }[] {
     }
   }
   return out;
-}
+};
 
-export function pdfToResume(doc: PdfDoc): Resume {
+export const pdfToResume = (doc: PdfDoc): Resume => {
   if (isLinkedIn(doc)) return readLinkedIn(doc);
   return linesToResume(splitColumns(doc).flatMap(toLines));
-}
+};
 
 const ORDERED: Partial<Record<string, SectionKey>> = {
   work: "work",
@@ -520,7 +521,7 @@ const ORDERED: Partial<Record<string, SectionKey>> = {
   volunteer: "volunteer",
 };
 
-export function linesToResume(lines: Line[]): Resume {
+export const linesToResume = (lines: Line[]): Resume => {
   const { header, sections } = splitSections(lines);
   const resume: Resume = { basics: {} };
   basicsFrom(header, resume, bodySize(lines));
@@ -592,4 +593,4 @@ export function linesToResume(lines: Line[]): Resume {
   ];
   if (order.length > 1) resume.meta = { dokimasia: { sectionOrder: order } };
   return liftEmphasis(resume);
-}
+};

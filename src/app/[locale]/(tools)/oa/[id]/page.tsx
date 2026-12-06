@@ -9,11 +9,11 @@ type Props = PageProps<"/[locale]/oa/[id]">;
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   return [...BRIEFS.map((b) => ({ id: b.id })), { id: CUSTOM_ID }];
-}
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { id } = await params;
   const brief = findBrief(id);
   if (!brief)
@@ -23,9 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${brief.summary.slice(0, 157).replace(/\s+\S*$/, "")}...`
       : brief.summary;
   return pageMeta({ path: `oa/${id}/`, title: `${brief.title} · take-home practice`, description });
-}
+};
 
-export default async function OaSessionPage({ params }: Props) {
+const OaSessionPage = async ({ params }: Props) => {
   const { id, locale } = await params;
   setRequestLocale(locale);
   return (
@@ -33,4 +33,6 @@ export default async function OaSessionPage({ params }: Props) {
       <Session briefId={id} />
     </>
   );
-}
+};
+
+export default OaSessionPage;

@@ -48,12 +48,12 @@ const shouted = (from: string, to: string) =>
 
 // Canonical spelling of a skill-list entry ("javascript" -> "JavaScript"), or undefined when it is fine or unknown.
 // Multi-word names count only when a word in them is distinctive: "github actions" yes, "reverse engineering" no.
-export function canonicalSkill(term: string): string | undefined {
+export const canonicalSkill = (term: string): string | undefined => {
   const t = term.trim();
   const canon = BY_LOWER.get(t.toLowerCase());
   if (!canon || canon === t || EITHER.has(t.toLowerCase()) || shouted(t, canon)) return undefined;
   return !/\s/.test(canon) || canon.split(/\s+/).some(mark) ? canon : undefined;
-}
+};
 
 // In sentences only distinctive names are safe to correct: an inner capital or digit (JavaScript, Next.js),
 // or an acronym of three or more letters. "Go", "Rust" and "Spring" are words too, so they are left alone.
@@ -74,17 +74,18 @@ const PROSE_RE = new RegExp(
 
 export type CasingHit = { from: string; to: string };
 
-export function casingHits(text: string): CasingHit[] {
+export const casingHits = (text: string): CasingHit[] => {
   const out: CasingHit[] = [];
   for (const m of text.matchAll(PROSE_RE)) {
-    const to = PROSE.get(m[0].toLowerCase())!;
+    const to = PROSE.get(m[0].toLowerCase());
+    if (!to) continue;
     // "JAVASCRIPT" in an all-caps heading is a style choice, not a typo.
     if (m[0] !== to && !shouted(m[0], to)) out.push({ from: m[0], to });
   }
   return out;
-}
+};
 
-export function fixCasing(text: string): string {
+export const fixCasing = (text: string): string => {
   const hits = new Map(casingHits(text).map((h) => [h.from, h.to]));
   return hits.size ? text.replace(PROSE_RE, (m) => hits.get(m) ?? m) : text;
-}
+};

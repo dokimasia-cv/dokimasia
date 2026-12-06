@@ -34,7 +34,7 @@ const TRIVIAL =
 
 type Term = { term: string; path: string };
 
-function terms(c: { resume: import("../../resume/types").Resume }): Term[] {
+const terms = (c: { resume: import("../../resume/types").Resume }): Term[] => {
   return (c.resume.skills ?? []).flatMap((s, i) =>
     s.keywords?.length
       ? s.keywords.map((term) => ({ term, path: `skills[${i}].keywords` }))
@@ -42,7 +42,7 @@ function terms(c: { resume: import("../../resume/types").Resume }): Term[] {
         ? [{ term: s.name, path: `skills[${i}].name` }]
         : [],
   );
-}
+};
 
 export const skillRules = [
   rule(

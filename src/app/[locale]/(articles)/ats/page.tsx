@@ -71,7 +71,7 @@ const LD = {
   author: { "@id": ORG_ID },
 };
 
-export default async function Ats({ params }: PageProps<"/[locale]/ats">) {
+const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
   setRequestLocale((await params).locale);
   return (
     <>
@@ -221,4 +221,6 @@ export default async function Ats({ params }: PageProps<"/[locale]/ats">) {
       </ul>
     </>
   );
-}
+};
+
+export default Ats;

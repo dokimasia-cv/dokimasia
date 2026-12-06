@@ -8,7 +8,7 @@ import { cx } from "@/lib/utils/cx";
 
 // What an applicant tracking system fills in from this resume, and, for an
 // uploaded PDF, the text in the order it is read.
-export function AtsView({ resume, original }: { resume: Resume; original?: Blob }) {
+export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob }) => {
   const [read, setRead] = useState<{ lines: ReadLine[]; naive: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -18,7 +18,7 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
     g.fields.filter((f) => !f.value && f.label !== "phone").map((f) => `${g.title}: ${f.label}`),
   );
 
-  async function readPdf() {
+  const readPdf = async () => {
     if (!original) return;
     setBusy(true);
     setError("");
@@ -31,7 +31,7 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   const dropped = read?.lines.filter((l) => !l.kept).length ?? 0;
   return (
@@ -130,4 +130,4 @@ export function AtsView({ resume, original }: { resume: Resume; original?: Blob 
       )}
     </div>
   );
-}
+};

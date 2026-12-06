@@ -19,18 +19,18 @@ export type RepoFacts = {
 };
 
 // "https://github.com/owner/repo", "github.com/owner/repo.git", "owner/repo", with or without a trailing path.
-export function parseRepoUrl(input: string): { owner: string; repo: string } | null {
+export const parseRepoUrl = (input: string): { owner: string; repo: string } | null => {
   const s = input.trim().replace(/^git@github\.com:/i, "github.com/");
   const m =
     s.match(
       /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/i,
     ) ?? s.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/);
   return m ? { owner: m[1], repo: m[2] } : null;
-}
+};
 
 export class RepoError extends Error {}
 
-async function gh(path: string, accept = "application/vnd.github+json"): Promise<Response> {
+const gh = async (path: string, accept = "application/vnd.github+json"): Promise<Response> => {
   let res: Response;
   try {
     res = await fetch(`https://api.github.com${path}`, { headers: { Accept: accept } });
@@ -48,10 +48,10 @@ async function gh(path: string, accept = "application/vnd.github+json"): Promise
     );
   }
   return res;
-}
+};
 
 // Four requests per check.
-export async function fetchRepo(owner: string, repo: string): Promise<RepoFacts> {
+export const fetchRepo = async (owner: string, repo: string): Promise<RepoFacts> => {
   const base = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const meta = await gh(base);
   if (meta.status === 404) throw new RepoError("Repository not found. It must be public.");
@@ -78,7 +78,7 @@ export async function fetchRepo(owner: string, repo: string): Promise<RepoFacts>
     truncated: tree.truncated,
     commits: commits.map((c) => ({ message: c.commit.message, date: c.commit.author?.date ?? "" })),
   };
-}
+};
 
 const f = (id: string, delta: number, message: string, evidence?: string): Finding => ({
   id,
@@ -100,7 +100,7 @@ const DEPLOY_HOST =
 const DEPLOY_LINE =
   /\b(live|demo|deployed|deployment|production|hosted)\b[^\n]*?(https?:\/\/(?!github\.com|localhost|127\.0\.0\.1)[^\s)>\]"']+)/i;
 
-export function readmeFacts(readme: string | null) {
+export const readmeFacts = (readme: string | null) => {
   const text = readme ?? "";
   return {
     exists: readme !== null,
@@ -109,7 +109,7 @@ export function readmeFacts(readme: string | null) {
     decisions: DECISIONS.test(text),
     deployUrl: text.match(DEPLOY_HOST)?.[0] ?? text.match(DEPLOY_LINE)?.[2] ?? null,
   };
-}
+};
 
 const TEST_PATH = [
   /(^|\/)(__tests__|tests?|specs?|e2e|cypress|playwright)\//i,
@@ -155,13 +155,13 @@ const MANIFEST_LOCK: [RegExp, RegExp][] = [
 ];
 
 // Manifests without a lockfile next to the ecosystem, e.g. ["package.json"].
-export function missingLocks(paths: string[]): string[] {
+export const missingLocks = (paths: string[]): string[] => {
   const real = paths.filter((p) => !/(^|\/)(node_modules|vendor)\//.test(p));
   return MANIFEST_LOCK.flatMap(([manifest, lock]) => {
     const m = real.find((p) => manifest.test(p));
     return m && !real.some((p) => lock.test(p)) ? [m] : [];
   });
-}
+};
 const hasManifest = (paths: string[]) =>
   MANIFEST_LOCK.some(([manifest]) => paths.some((p) => manifest.test(p)));
 
@@ -172,7 +172,7 @@ const VAGUE_MESSAGE =
   /^(initial commit|init|first commit|update|updates|wip|fix|fixes|changes|done|final|commit|\.+|add files via upload|asdf?)$/i;
 
 // Pure: facts in, findings out. Base 50, clamped 0 to 100.
-export function checkRepo(facts: RepoFacts): { score: number; findings: Finding[] } {
+export const checkRepo = (facts: RepoFacts): { score: number; findings: Finding[] } => {
   const out: Finding[] = [];
   const { paths, commits, repo } = facts;
   const rm = readmeFacts(facts.readme);
@@ -324,7 +324,7 @@ export function checkRepo(facts: RepoFacts): { score: number; findings: Finding[
         "junk",
         -5,
         "Files that should be ignored are committed.",
-        list([...new Set(junk.map((p) => p.match(JUNK_PATH)![2].replace(/\/$/, "")))]),
+        list([...new Set(junk.map((p) => (p.match(JUNK_PATH)?.[2] ?? p).replace(/\/$/, "")))]),
       ),
     );
   if (paths.length && !paths.includes(".gitignore"))
@@ -332,4 +332,4 @@ export function checkRepo(facts: RepoFacts): { score: number; findings: Finding[
 
   const score = Math.max(0, Math.min(100, 50 + out.reduce((s, x) => s + x.delta, 0)));
   return { score, findings: out };
-}
+};

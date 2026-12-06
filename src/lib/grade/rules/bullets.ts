@@ -56,11 +56,11 @@ export const FILLER = [
 ];
 const FILLER_RE = new RegExp(`\\b(?:${FILLER.join("|")})\\b`, "gi");
 
-export function fillerIn(text: string): string[] {
+export const fillerIn = (text: string): string[] => {
   return [...new Set((text.match(FILLER_RE) ?? []).map((w) => w.toLowerCase()))];
-}
+};
 
-export function isGerundOpener(text: string): boolean {
+export const isGerundOpener = (text: string): boolean => {
   const first =
     text
       .trim()
@@ -68,21 +68,21 @@ export function isGerundOpener(text: string): boolean {
       ?.toLowerCase()
       .replace(/[^a-z-]/g, "") ?? "";
   return first.length > 5 && first.endsWith("ing") && !NOT_GERUND.has(first);
-}
+};
 
-function shingles(text: string): Set<string> {
+const shingles = (text: string): Set<string> => {
   const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   return new Set(words.slice(1).map((w, i) => `${words[i]} ${w}`));
-}
+};
 
 // Jaccard similarity over word pairs: 1 for identical lines, near 0 for unrelated ones.
-export function similarity(a: string, b: string): number {
+export const similarity = (a: string, b: string): number => {
   const [x, y] = [shingles(a), shingles(b)];
   if (!x.size || !y.size) return 0;
   let both = 0;
   for (const s of x) if (y.has(s)) both++;
   return both / (x.size + y.size - both);
-}
+};
 
 export const bulletRules = [
   rule(

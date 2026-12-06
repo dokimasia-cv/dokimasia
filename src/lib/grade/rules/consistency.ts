@@ -26,7 +26,7 @@ const SMALL = new Set([
 ]);
 
 // True when every significant word of a short title has a capital in it (Engineer, iOS, QA) or is a number or symbol.
-export function isTitleCase(title: string): boolean {
+export const isTitleCase = (title: string): boolean => {
   return title
     .split(/[\s/-]+/)
     .filter(Boolean)
@@ -34,7 +34,7 @@ export function isTitleCase(title: string): boolean {
       (w, i) =>
         (i > 0 && SMALL.has(w.toLowerCase())) || !/^[a-z][^A-Z]*$/.test(w.replace(/^[("']+/, "")),
     );
-}
+};
 
 const shape = (loc: string) =>
   /^(?:remote|hybrid|on-?site)\b/i.test(loc)

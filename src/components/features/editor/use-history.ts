@@ -33,7 +33,7 @@ const fresh = (resume: Resume): History => ({
 // Undo and redo for the editor. The editor draws from `current` at once and hands each edit to the owner
 // in a transition, so the owner's slower work (grading, saving) never holds up a keystroke.
 // A resume that arrives from outside (another saved resume, an upload) starts a fresh history.
-export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
+export const useHistory = (resume: Resume, onChange: (r: Resume) => void) => {
   const [hist, setHist] = useState<History>(() => fresh(resume));
   if (resume !== hist.seen) {
     const echo = echoOf(hist.sent, resume);
@@ -122,4 +122,4 @@ export function useHistory(resume: Resume, onChange: (r: Resume) => void) {
     undoSteps: hist.past.length,
     redoSteps: hist.future.length,
   };
-}
+};

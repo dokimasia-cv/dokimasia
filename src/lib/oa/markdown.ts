@@ -10,7 +10,7 @@ const quote = (s: string) =>
 const or = (s: string, fallback = "_not written_") => s.trim() || fallback;
 
 // The attempt as a decision log. Written so parts can be pasted into a README.
-export function decisionLog(brief: Brief, a: Attempt): string {
+export const decisionLog = (brief: Brief, a: Attempt): string => {
   const out: string[] = [
     `# Decision log: ${brief.title}`,
     "",
@@ -85,4 +85,4 @@ export function decisionLog(brief: Brief, a: Attempt): string {
       .replace(/\n{3,}/g, "\n\n")
       .trimEnd() + "\n"
   );
-}
+};

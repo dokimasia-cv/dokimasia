@@ -14,7 +14,7 @@ const BRITISH =
 const AMERICAN =
   /\b(?:color|organiz(?:e|ed|ation)|optimiz(?:e|ed|ation)|analyz(?:e|ed)|behavior|center|favor|catalog|realiz(?:e|ed))\b/i;
 
-function syllables(word: string): number {
+const syllables = (word: string): number => {
   const w = word.toLowerCase().replace(/[^a-z]/g, "");
   if (w.length <= 3) return 1;
   return Math.max(
@@ -26,7 +26,7 @@ function syllables(word: string): number {
         .match(/[aeiouy]{1,2}/g) ?? []
     ).length,
   );
-}
+};
 
 export const writingRules = [
   rule(
@@ -39,7 +39,7 @@ export const writingRules = [
     },
     (c) => {
       const hits = c.lines.filter((l) => l.text.match(FIRST_PERSON));
-      const uses = hits.reduce((n, l) => n + l.text.match(FIRST_PERSON)!.length, 0);
+      const uses = hits.reduce((n, l) => n + (l.text.match(FIRST_PERSON)?.length ?? 0), 0);
       return uses >= 2
         ? [
             finding(

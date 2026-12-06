@@ -39,12 +39,12 @@ const isDate = (path: string) => /\.(?:startDate|endDate|date|releaseDate)$/.tes
 const isUrl = (path: string) => /(?:^basics|\])\.url$/.test(path);
 
 // Runs `fn` over every string; a returned string (or null to remove the field) becomes a change.
-function textFix(
+const textFix = (
   id: FixId,
   title: string,
   fn: (value: string, path: string, resume: Resume) => string | null | undefined,
   safe = true,
-): Fix {
+): Fix => {
   return {
     id,
     title,
@@ -63,7 +63,7 @@ function textFix(
       return { resume: out, changes };
     },
   };
-}
+};
 
 const LIGATURES: Record<string, string> = {
   ﬀ: "ff",
@@ -75,7 +75,7 @@ const LIGATURES: Record<string, string> = {
   ﬆ: "st",
 };
 
-export function cleanText(value: string): string {
+export const cleanText = (value: string): string => {
   return value
     .replace(/[​-‍⁠﻿­-�]/g, "")
     .replace(/[ﬀ-ﬆ]/g, (c) => LIGATURES[c])
@@ -84,17 +84,18 @@ export function cleanText(value: string): string {
     .replace(/[“”„″]/g, '"')
     .replace(/ {2,}/g, " ")
     .replace(/^ +| +$/g, "");
-}
+};
 
-export function tidyUrl(value: string): string | undefined {
+export const tidyUrl = (value: string): string | undefined => {
   let url = value.trim();
   if (!/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i.test(url))
     return undefined;
   url = url.replace(/^(?:https?:\/\/)?/i, "https://");
-  const m = url.match(/^https:\/\/([^/?#]+)(.*)$/)!;
+  const m = url.match(/^https:\/\/([^/?#]+)(.*)$/);
+  if (!m) return undefined;
   const rest = m[2].replace(/([?&])utm_[^&#]*&?/g, "$1").replace(/[?&]$/, "");
   return `https://${m[1].toLowerCase()}${rest === "/" ? "" : rest}`;
-}
+};
 
 const SMALL = new Set([
   "a",
@@ -113,19 +114,19 @@ const SMALL = new Set([
   "with",
 ]);
 
-export function titleCase(title: string): string {
+export const titleCase = (title: string): string => {
   return title.replace(/[^\s/-]+/g, (w, i: number) =>
     i > 0 && SMALL.has(w) ? w : /^[a-z][^A-Z]*$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w,
   );
-}
+};
 
-function bulletsOf(resume: Resume): { path: string; text: string }[] {
+const bulletsOf = (resume: Resume): { path: string; text: string }[] => {
   const out: { path: string; text: string }[] = [];
   mapStrings(resume, (text, path) => {
     if (isBullet(path) && text.trim()) out.push({ path, text });
   });
   return out;
-}
+};
 
 const ENDS = /[.!?]$/;
 
@@ -140,7 +141,7 @@ const newestFirst = <T extends Spanned>(list: T[]): T[] =>
     .sort((a, b) => key(b.e)[0] - key(a.e)[0] || key(b.e)[1] - key(a.e)[1] || a.i - b.i)
     .map((x) => x.e);
 
-function sortFix(): Fix {
+const sortFix = (): Fix => {
   const id = "sort-chronological";
   return {
     id,
@@ -175,7 +176,7 @@ function sortFix(): Fix {
       return { resume: out, changes };
     },
   };
-}
+};
 
 const bareUrl = (url?: string) =>
   (url ?? "")
@@ -310,16 +311,16 @@ export const FIXES: Fix[] = [
 
 const BY_ID = new Map(FIXES.map((f) => [f.id, f]));
 
-export function getFix(id: string): Fix | undefined {
+export const getFix = (id: string): Fix | undefined => {
   return BY_ID.get(id as FixId);
-}
+};
 
 // Runs the named fixes in registry order, each on the result of the one before.
-export function applyFixes(
+export const applyFixes = (
   resume: Resume,
   ids: readonly string[],
   only?: readonly string[],
-): FixResult {
+): FixResult => {
   const changes: Change[] = [];
   let out = resume;
   for (const fix of FIXES) {
@@ -329,10 +330,10 @@ export function applyFixes(
     changes.push(...r.changes);
   }
   return { resume: out, changes };
-}
+};
 
 // Every safe fix that would change something, for the preview before "fix all".
-export function previewFixes(resume: Resume): { fix: Fix; changes: Change[] }[] {
+export const previewFixes = (resume: Resume): { fix: Fix; changes: Change[] }[] => {
   const out: { fix: Fix; changes: Change[] }[] = [];
   let current = resume;
   for (const fix of FIXES) {
@@ -342,4 +343,4 @@ export function previewFixes(resume: Resume): { fix: Fix; changes: Change[] }[] 
     current = r.resume;
   }
   return out;
-}
+};

@@ -11,9 +11,9 @@ const key = (briefId: string) => `dokimasia-oa:current:${briefId}`;
 const readCurrent = (briefId: string) => readLocal(key(briefId));
 
 // Which attempt a brief's page opens. Also used by the list page before it links there.
-export function setCurrentAttempt(briefId: string, id: string | null) {
+export const setCurrentAttempt = (briefId: string, id: string | null) => {
   writeLocal(key(briefId), id);
-}
+};
 
 export const STORAGE_ERROR = {
   load: "Could not open this browser's storage (IndexedDB), so saved attempts are not available. The steps still work, but nothing is kept once this tab closes.",
@@ -22,7 +22,7 @@ export const STORAGE_ERROR = {
 
 // Attempts for one brief in IndexedDB plus which one is open. Edits save after a short pause.
 // `error` says whether loading or the latest write failed; the session keeps working in memory.
-export function useAttempts(briefId: string) {
+export const useAttempts = (briefId: string) => {
   const [items, setItems] = useState<Attempt[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -109,4 +109,4 @@ export function useAttempts(briefId: string) {
   );
 
   return { items, current, ready, error, select, save, create, remove };
-}
+};

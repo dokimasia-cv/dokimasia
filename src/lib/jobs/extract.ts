@@ -27,25 +27,25 @@ const ENTITIES: Record<string, string> = {
 };
 
 // One pass, so "&amp;lt;" becomes "&lt;" and not "<".
-function decode(s: string): string {
+const decode = (s: string): string => {
   return s
     .replace(/&(#39|[a-z]+);/g, (e, name: string) => ENTITIES[name] ?? e)
     .replace(/\u00a0/g, " ");
-}
+};
 
 // Removes tags until none are left, so a tag split by another cannot survive.
-function stripTags(s: string): string {
+const stripTags = (s: string): string => {
   let prev: string;
   do {
     prev = s;
     s = s.replace(/<[^<>]*>/g, "");
   } while (s !== prev);
   return s.replace(/[<>]/g, "");
-}
+};
 
 // Greenhouse escapes its HTML twice: one decode exposes the tags, a second (after
 // stripping them) turns the remaining entities into text.
-export function htmlToText(html: string): string {
+export const htmlToText = (html: string): string => {
   const tagged = decode(html)
     .replace(/<\s*(?:br|\/p|\/li|\/h\d|\/div)\s*\/?>/gi, "\n")
     .replace(/<li[^>]*>/gi, "\n- ");
@@ -53,20 +53,20 @@ export function htmlToText(html: string): string {
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim();
-}
+};
 
-export function seniorityOf(title: string): Seniority | undefined {
+export const seniorityOf = (title: string): Seniority | undefined => {
   if (/\bintern(?:ship)?\b/i.test(title)) return "intern";
   if (/\b(?:new grad|graduate|junior|jr\.?|entry|associate|early career|i)\b/i.test(title))
     return "junior";
   if (/\b(?:staff|principal|distinguished|architect)\b/i.test(title)) return "staff";
   if (/\b(?:senior|sr\.?|lead|iii|iv)\b/i.test(title)) return "senior";
   return undefined;
-}
+};
 
 // Splits a description into required / preferred / other text by headings,
 // then finds dictionary skills in each part.
-export function extractRequirements(title: string, full: string): JobRequirements {
+export const extractRequirements = (title: string, full: string): JobRequirements => {
   // Pasted text is untrusted and every line below runs several patterns over it.
   const text = full.slice(0, MAX_TEXT);
   let mode: "required" | "preferred" | "other" | "unknown" = "unknown";
@@ -117,4 +117,4 @@ export function extractRequirements(title: string, full: string): JobRequirement
         ? "preferred"
         : undefined,
   };
-}
+};

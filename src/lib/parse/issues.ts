@@ -1,7 +1,7 @@
 import type { Resume } from "../resume/types";
 
 // Signs a PDF was read wrongly. Shown above the grade so nobody trusts a score built on a bad parse.
-export function parseIssues(resume: Resume): string[] {
+export const parseIssues = (resume: Resume): string[] => {
   const out: string[] = [];
   const name = resume.basics.name?.trim() ?? "";
   if (!name) out.push("No name was found at the top.");
@@ -15,4 +15,4 @@ export function parseIssues(resume: Resume): string[] {
   if (words > 250)
     out.push(`The summary is ${words} words long, so other sections probably ended up in it.`);
   return out;
-}
+};

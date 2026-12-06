@@ -48,13 +48,13 @@
       "preset": "recommended",
       "nursery": {
         "useConsistentFunctionStyle": {
-          "level": "warn",
+          "level": "error",
           "options": {
             "style": "expression"
           }
         },
         "useReactFunctionComponentDefinition": {
-          "level": "warn",
+          "level": "error",
           "options": {
             "namedComponents": "arrowFunction"
           }
@@ -73,6 +73,9 @@
         "noLabelWithoutControl": "warn",
         "useKeyWithClickEvents": "warn",
         "noStaticElementInteractions": "warn"
+      },
+      "style": {
+        "noNonNullAssertion": "error"
       }
     }
   },
@@ -82,5 +85,17 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ]
 }

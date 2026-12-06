@@ -44,14 +44,14 @@ const hashes = (parts: string[]) => [...new Set(parts.map((p) => `'sha256-${sha(
 
 // The Worker is whatever this build was configured with; nothing is hardcoded.
 // With no Worker, the page may only talk to itself and the GitHub API.
-export function proxyOrigin(value: string | undefined): string {
+export const proxyOrigin = (value: string | undefined): string => {
   try {
     const u = new URL(value ?? "");
     return u.protocol === "https:" || u.hostname === "localhost" ? u.origin : "";
   } catch {
     return "";
   }
-}
+};
 
 /**
  * A page that sends an old address on to its new one. The script keeps the
@@ -64,7 +64,7 @@ export const redirectPage = (target: string): string => {
   return `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><script>location.replace(${to}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"/><meta name="robots" content="noindex"/></head><body><a href="${target}">${target}</a></body></html>`;
 };
 
-export function policy(html: string, env: { proxy?: string; sitekey?: string }): string {
+export const policy = (html: string, env: { proxy?: string; sitekey?: string }): string => {
   const proxy = proxyOrigin(env.proxy);
   const turnstile = proxy && env.sitekey ? ` ${TURNSTILE}` : "";
   return [
@@ -87,7 +87,7 @@ export function policy(html: string, env: { proxy?: string; sitekey?: string }):
     "base-uri 'none'",
     "form-action 'none'",
   ].join("; ");
-}
+};
 
 if (import.meta.main) {
   // Run with NODE_ENV=production so Bun reads the same .env files as `next build`.

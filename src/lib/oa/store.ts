@@ -7,7 +7,7 @@ const STORE = "attempts";
 let conn: Promise<IDBDatabase> | undefined;
 
 // One connection per page. A failed open is retried on the next call.
-function open(): Promise<IDBDatabase> {
+const open = (): Promise<IDBDatabase> => {
   conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () =>
@@ -26,13 +26,13 @@ function open(): Promise<IDBDatabase> {
     throw e;
   });
   return conn;
-}
+};
 
 // Resolves once the transaction has committed, not just when the request succeeded.
-async function run<T>(
+const run = async <T>(
   mode: IDBTransactionMode,
   fn: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+): Promise<T> => {
   const db = await open();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, mode);
@@ -40,22 +40,22 @@ async function run<T>(
     tx.oncomplete = () => resolve(req.result);
     tx.onerror = tx.onabort = () => reject(tx.error ?? req.error);
   });
-}
+};
 
 const newest = (all: Attempt[]) => all.sort((a, b) => b.updatedAt - a.updatedAt);
 
-export async function listAttempts(briefId?: string): Promise<Attempt[]> {
+export const listAttempts = async (briefId?: string): Promise<Attempt[]> => {
   return newest(
     await run<Attempt[]>("readonly", (s) =>
       briefId ? s.index("briefId").getAll(briefId) : s.getAll(),
     ),
   );
-}
+};
 
-export function putAttempt(a: Attempt): Promise<IDBValidKey> {
+export const putAttempt = (a: Attempt): Promise<IDBValidKey> => {
   return run("readwrite", (s) => s.put(a));
-}
+};
 
-export function deleteAttempt(id: string): Promise<undefined> {
+export const deleteAttempt = (id: string): Promise<undefined> => {
   return run("readwrite", (s) => s.delete(id));
-}
+};

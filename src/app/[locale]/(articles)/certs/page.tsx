@@ -70,7 +70,7 @@ const LD = {
   })),
 };
 
-export default async function Certs({ params }: PageProps<"/[locale]/certs">) {
+const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
   setRequestLocale((await params).locale);
   return (
     <>
@@ -166,4 +166,6 @@ export default async function Certs({ params }: PageProps<"/[locale]/certs">) {
       })}
     </>
   );
-}
+};
+
+export default Certs;

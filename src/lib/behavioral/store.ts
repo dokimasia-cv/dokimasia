@@ -18,7 +18,7 @@ type Kind = { stories: Story; answers: Answer };
 const DB = "dokimasia-behavioral";
 let conn: Promise<IDBDatabase> | undefined;
 
-function open(): Promise<IDBDatabase> {
+const open = (): Promise<IDBDatabase> => {
   conn ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => {
@@ -39,13 +39,13 @@ function open(): Promise<IDBDatabase> {
     throw e;
   });
   return conn;
-}
+};
 
-async function run<T>(
+const run = async <T>(
   store: keyof Kind,
   mode: IDBTransactionMode,
   fn: (s: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+): Promise<T> => {
   const db = await open();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, mode);
@@ -53,7 +53,7 @@ async function run<T>(
     tx.oncomplete = () => resolve(req.result);
     tx.onerror = tx.onabort = () => reject(tx.error ?? req.error);
   });
-}
+};
 
 export const listAll = <K extends keyof Kind>(store: K) =>
   run<Kind[K][]>(store, "readonly", (s) => s.getAll());

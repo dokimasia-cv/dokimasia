@@ -17,11 +17,11 @@ export type Study = {
 
 export const STUDIES: Study[] = data;
 
-export function studiesFor(ruleId: string): Study[] {
+export const studiesFor = (ruleId: string): Study[] => {
   return STUDIES.filter((s) => s.rules.includes(ruleId));
-}
+};
 
-export function cite(s: Study): string {
+export const cite = (s: Study): string => {
   const first = s.authors[0]?.split(",")[0] ?? "";
   return `${first}${s.authors.length > 1 ? " et al." : ""} ${s.year}`;
-}
+};

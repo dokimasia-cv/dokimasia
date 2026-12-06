@@ -51,7 +51,7 @@ export const themesOf = (text: string): ThemeId[] =>
   HINTS.filter(([, re]) => re.test(text)).map(([t]) => t);
 
 // Resume bullets most likely to hold a story: ones that hint at a theme, numbers first.
-export function storyIdeas(resume: Resume, max = 8): StoryIdea[] {
+export const storyIdeas = (resume: Resume, max = 8): StoryIdea[] => {
   const ideas: (StoryIdea & { rank: number })[] = [];
   const take = (title: string, bullets: string[] | undefined) => {
     for (const bullet of bullets ?? []) {
@@ -71,14 +71,14 @@ export function storyIdeas(resume: Resume, max = 8): StoryIdea[] {
     .sort((a, b) => b.rank - a.rank)
     .slice(0, max)
     .map(({ title, bullet, themes }) => ({ title, bullet, themes }));
-}
+};
 
 // "Cut deploys from 40 to 8 minutes by moving CI to a build cache" -> what was done
 // and what came of it. Splits at the first "by / resulting in / leading to / saving..."
 // when one side carries a number; otherwise the whole bullet is the result.
 const SPLIT =
   /,?\s+(?:by|through|via|resulting in|leading to|which|saving|cutting|reducing|increasing|so that)\s+/i;
-export function splitBullet(bullet: string): { action: string; result: string } {
+export const splitBullet = (bullet: string): { action: string; result: string } => {
   const m = bullet.match(SPLIT);
   if (!m || m.index === undefined) return { action: "", result: bullet };
   const head = bullet.slice(0, m.index).trim();
@@ -88,9 +88,9 @@ export function splitBullet(bullet: string): { action: string; result: string } 
   if (joiner === "by" || joiner === "through" || joiner === "via")
     return { action: tail, result: head };
   return { action: head, result: `${joiner} ${tail}` };
-}
+};
 
-export function newStory(idea?: StoryIdea): Story {
+export const newStory = (idea?: StoryIdea): Story => {
   const split = idea ? splitBullet(idea.bullet) : { action: "", result: "" };
   return {
     id: crypto.randomUUID(),
@@ -103,7 +103,7 @@ export function newStory(idea?: StoryIdea): Story {
     themes: idea?.themes.slice(0, 3) ?? [],
     updatedAt: Date.now(),
   };
-}
+};
 
 // A story's fields joined into one answer to start from.
 export const draftFrom = (s: Story) =>

@@ -267,15 +267,15 @@ export const UNIVERSAL_DOMAINS = new Set([
 const INDEX = new Map<string, SkillDef>();
 for (const s of SKILLS) for (const k of [s.name, ...s.aliases]) INDEX.set(k.toLowerCase(), s);
 
-export function findSkill(term: string): SkillDef | undefined {
+export const findSkill = (term: string): SkillDef | undefined => {
   const t = term.toLowerCase().trim();
   return (
     INDEX.get(t) ?? INDEX.get(t.replace(/\s*\(.*\)$/, "")) ?? INDEX.get(t.replace(/\s+\d+$/, ""))
   );
-}
+};
 
 // True when any name or alias of the skill (or the raw term) appears in text.
-export function mentions(text: string, term: string): boolean {
+export const mentions = (text: string, term: string): boolean => {
   const def = findSkill(term);
   // "HTML / CSS" or "JVM bytecode (ASM)": any piece counts.
   const pieces = term
@@ -301,7 +301,7 @@ export function mentions(text: string, term: string): boolean {
       new RegExp(`(?<![\\w+#])${escapeRegExp(f)}(?![\\w+#])`, strict ? "" : "i").test(text),
     );
   });
-}
+};
 
 // A skill the listing asks for can be partly shown by a close relative. The factor
 // multiplies the relative's own credit. Only real overlap: Bun runs most Node.js code;
@@ -338,8 +338,8 @@ export const RELATED: Record<string, [string, number][]> = {
  * Node.js). Every feature that asks "does this text cover skill X" goes through here,
  * so related skills count the same everywhere.
  */
-export function covers(text: string, skill: string): { hit: boolean; via?: string } {
+export const covers = (text: string, skill: string): { hit: boolean; via?: string } => {
   if (mentions(text, skill)) return { hit: true };
   const via = (RELATED[skill] ?? []).find(([other]) => mentions(text, other))?.[0];
   return via ? { hit: true, via } : { hit: false };
-}
+};

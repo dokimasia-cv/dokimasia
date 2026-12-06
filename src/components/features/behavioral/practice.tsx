@@ -41,7 +41,7 @@ type View = (typeof VIEWS)[number];
 const sourceOf = (id: string) => SOURCES.find((s) => s.id === id);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export function Behavioral() {
+export const Behavioral = () => {
   const data = useBehavioral();
   const [view, setView] = useState<View>("practice");
   return (
@@ -65,11 +65,11 @@ export function Behavioral() {
       </div>
     </div>
   );
-}
+};
 
 type Data = ReturnType<typeof useBehavioral>;
 
-function Practice({ data }: { data: Data }) {
+const Practice = ({ data }: { data: Data }) => {
   const [level, setLevel] = useState<Level>("mid");
   const [theme, setTheme] = useState<ThemeId | "any">("any");
   const pool = useMemo(
@@ -307,9 +307,9 @@ function Practice({ data }: { data: Data }) {
       </aside>
     </div>
   );
-}
+};
 
-function Coverage({ stories }: { stories: Story[] }) {
+const Coverage = ({ stories }: { stories: Story[] }) => {
   return (
     <Panel title="story coverage" aside={stories.length || undefined}>
       <ul className="grid grid-cols-2 gap-x-g4 gap-y-g1">
@@ -329,9 +329,9 @@ function Coverage({ stories }: { stories: Story[] }) {
       </p>
     </Panel>
   );
-}
+};
 
-function Stories({ data }: { data: Data }) {
+const Stories = ({ data }: { data: Data }) => {
   const lib = useLibrary();
   const resume = lib.current?.resume;
   const ideas = useMemo(() => (resume ? storyIdeas(resume) : []), [resume]);
@@ -474,4 +474,4 @@ function Stories({ data }: { data: Data }) {
       </aside>
     </div>
   );
-}
+};

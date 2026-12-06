@@ -13,17 +13,17 @@ const list = (xs: string[]) =>
 /** A gap the writer must fill. The grader flags any left in. */
 export const BLANK = /\[[^\]\n]*\]/g;
 
-export function greeting(job: JobTarget, manager?: string): string {
+export const greeting = (job: JobTarget, manager?: string): string => {
   const name = manager?.trim();
   return name ? `Dear ${name},` : `Hello ${job.company ? `${job.company} team` : "hiring team"},`;
-}
+};
 
 // The best bullet that shows a skill: with a number first, then the shortest.
 // A relative counts ("Bun" for Node.js), and says so.
-function proof(
+const proof = (
   resume: Resume,
   skill: string,
-): { line: string; where: string; via?: string } | undefined {
+): { line: string; where: string; via?: string } | undefined => {
   const hits: { line: string; where: string; via?: string }[] = [];
   const add = (h: string, where = "") => {
     const c = covers(h, skill);
@@ -37,7 +37,7 @@ function proof(
       Number(QUANTIFIED.test(b.line)) - Number(QUANTIFIED.test(a.line)) ||
       a.line.length - b.line.length,
   )[0];
-}
+};
 
 // Bullets start with a verb ("Cut settlement time..."): lower-case it to follow "I".
 const asClause = (s: string) =>
@@ -51,7 +51,7 @@ const asClause = (s: string) =>
  * required skills with the bullet that proves each, and a close. No text is made up:
  * what only the writer knows is left as a [blank].
  */
-export function draftLetter(resume: Resume, job: JobTarget, manager?: string): string {
+export const draftLetter = (resume: Resume, job: JobTarget, manager?: string): string => {
   const ctx = buildContext(resume, { region: "us", docType: "resume" });
   const role = job.title || "[role]";
   const company = job.company || "[company]";
@@ -83,4 +83,4 @@ export function draftLetter(resume: Resume, job: JobTarget, manager?: string): s
 
   const close = `I would welcome the chance to talk about how I could help ${company}. [Anything else they should know.]\n\nThank you,\n${resume.basics.name || "[your name]"}`;
   return [greeting(job, manager), open, middle, close].join("\n\n");
-}
+};

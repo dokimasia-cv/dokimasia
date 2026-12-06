@@ -59,14 +59,14 @@ const NAMED: [string | null, string, string[]][] = [
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type Sparql = { results: { bindings: Record<string, { value: string }>[] } };
-async function json(url: string): Promise<Sparql> {
+const json = async (url: string): Promise<Sparql> => {
   for (let i = 0; i < 4; i++) {
     const res = await fetch(url, { headers: UA });
     if (res.ok) return res.json();
     await sleep(2000 * (i + 1));
   }
   throw new Error(`failed: ${url.slice(0, 120)}`);
-}
+};
 const sparql = (q: string) =>
   json(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`);
 
@@ -81,7 +81,7 @@ for (const [id, name, names] of NAMED)
 const members = await sparql(
   `SELECT ?c WHERE { ?c p:P361 ?st . ?st ps:P361 wd:${SP500} . FILTER NOT EXISTS { ?st pq:P582 ?end } }`,
 );
-const sp = new Set<string>(members.results.bindings.map((b) => b.c.value.split("/").pop()!));
+const sp = new Set<string>(members.results.bindings.map((b) => b.c.value.split("/").at(-1) ?? ""));
 const ids = [...new Set([...aliases.keys(), ...sp])];
 
 const rows: Row[] = [];
@@ -115,7 +115,7 @@ const stacks: Record<
   ? JSON.parse(readFileSync("scripts/data/cache/stacks.json", "utf8"))
   : {};
 const fetchedAt = new Date().toISOString().slice(0, 10);
-const byId = Map.groupBy(rows, (r) => r.c.split("/").pop()!);
+const byId = Map.groupBy(rows, (r) => r.c.split("/").at(-1) ?? "");
 const out = [
   ...[...byId].map(([id, rs]) =>
     toCompany(id, rs, {

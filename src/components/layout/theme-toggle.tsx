@@ -13,13 +13,13 @@ declare global {
   }
 }
 
-function subscribe(notify: () => void) {
+const subscribe = (notify: () => void) => {
   window.addEventListener("dokimasia:theme", notify);
   return () => window.removeEventListener("dokimasia:theme", notify);
-}
+};
 
 // One button that cycles auto, light, dark. The choice is saved by theme.js.
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export const ThemeToggle = ({ className = "" }: { className?: string }) => {
   const pref = useSyncExternalStore<Pref>(
     subscribe,
     () => window.dokimasiaTheme?.get() ?? "system",
@@ -39,4 +39,4 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       </span>
     </button>
   );
-}
+};

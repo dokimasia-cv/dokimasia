@@ -22,7 +22,7 @@ export const STAGE_KEYS = Object.keys(STAGES) as Stage[];
 export const isStage = (v: unknown): v is Stage => STAGE_KEYS.includes(v as Stage);
 
 // Career changer is not detected; users pick it.
-export function detectStage(resume: Resume, now: number): Stage {
+export const detectStage = (resume: Resume, now: number): Stage => {
   const work = resume.work ?? [];
   const education = resume.education ?? [];
   const studying = education.some(
@@ -37,4 +37,4 @@ export function detectStage(resume: Resume, now: number): Stage {
   const graduated = Math.max(...education.map((e) => yearOf(e.endDate) ?? 0), 0);
   if (graduated && now - graduated <= 1 && years <= 2) return "new-grad";
   return "early";
-}
+};

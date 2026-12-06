@@ -39,24 +39,24 @@ const MODES = [
 ] as const;
 
 let cached: Promise<JobListing[]> | null = null;
-function loadListings(): Promise<JobListing[]> {
+const loadListings = (): Promise<JobListing[]> => {
   cached ??= fetch(`${BASE_PATH}/data/listings.json`)
     .then((r) => (r.ok ? r.json() : []))
     .then((l) => (Array.isArray(l) ? l : []));
   return cached;
-}
+};
 
 let companiesCached: Promise<Company[]> | null = null;
-function loadCompanies(): Promise<Company[]> {
+const loadCompanies = (): Promise<Company[]> => {
   companiesCached ??= fetch(`${BASE_PATH}/data/companies.json`)
     .then((r) => (r.ok ? r.json() : []))
     .then((l) => (Array.isArray(l) ? l : []))
     .catch(() => []);
   return companiesCached;
-}
+};
 
 // Copies the company facts matching uses into the saved job, so grading needs no lookup.
-function withCompany(job: JobTarget, companies: Company[]): JobTarget {
+const withCompany = (job: JobTarget, companies: Company[]): JobTarget => {
   const c = findCompany(companies, job.company);
   if (!c) return job;
   return {
@@ -65,15 +65,15 @@ function withCompany(job: JobTarget, companies: Company[]): JobTarget {
     employees: c.employees,
     employeesAsOf: c.employeesAsOf,
   };
-}
+};
 
-function CompanyCard({
+const CompanyCard = ({
   company,
   state,
 }: {
   company: Company;
   state: (skill: string) => SkillState;
-}) {
+}) => {
   const facts = [
     company.industry,
     company.employees &&
@@ -161,7 +161,7 @@ function CompanyCard({
       </p>
     </div>
   );
-}
+};
 
 type Props = {
   value?: Target;
@@ -171,7 +171,7 @@ type Props = {
   opts: Omit<GradeOptions, "job">;
 };
 
-export function JobPicker({ value, onChange, resume, opts }: Props) {
+export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
   const [listings, setListings] = useState<JobListing[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [query, setQuery] = useState("");
@@ -498,4 +498,4 @@ export function JobPicker({ value, onChange, resume, opts }: Props) {
       )}
     </div>
   );
-}
+};

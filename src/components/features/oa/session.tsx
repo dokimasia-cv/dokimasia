@@ -60,7 +60,7 @@ type Unit = keyof typeof UNITS;
 const MIN_PASTE = 80;
 
 // Whether a step's own work is finished, for the tick in the step tabs.
-function stageDone(s: Stage, brief: Brief, a: Attempt): boolean {
+const stageDone = (s: Stage, brief: Brief, a: Attempt): boolean => {
   if (s === "clarify") return a.assumptionsRevealed;
   if (s === "scope")
     return brief.id === CUSTOM_ID
@@ -71,9 +71,9 @@ function stageDone(s: Stage, brief: Brief, a: Attempt): boolean {
   if (s === "explain")
     return brief.explain.length > 0 && brief.explain.every((q) => a.explain[q.id]?.revealed);
   return false;
-}
+};
 
-function PasteForm({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"]>) => void }) {
+const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"]>) => void }) => {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [amount, setAmount] = useState<string | null>(null);
@@ -193,9 +193,9 @@ function PasteForm({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
       </div>
     </div>
   );
-}
+};
 
-export function Session({ briefId }: { briefId: string }) {
+export const Session = ({ briefId }: { briefId: string }) => {
   const lib = useAttempts(briefId);
   const toast = useToast();
   const isCustom = briefId === CUSTOM_ID;
@@ -459,4 +459,4 @@ export function Session({ briefId }: { briefId: string }) {
       </p>
     </>
   );
-}
+};

@@ -18,10 +18,10 @@ import { answer, fits, letter, match, readJob, skimView, stories } from "./tools
 
 const SCORES = ["match", "professionalism", "personality", "hirability", "larp"] as const;
 
-function arg(name: string): string | undefined {
+const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
-}
+};
 
 const COMMANDS = ["match", "fits", "letter", "skim", "stories", "answer"];
 const command = COMMANDS.includes(process.argv[2]) ? process.argv.splice(2, 1)[0] : "grade";
@@ -109,13 +109,13 @@ if (asJson) {
     "",
   ];
   out.push(
-    SCORES.filter((s) => result[s])
-      .map((s) => `${s} ${result[s]!.score}`)
-      .join("  ") + "   (larp: lower is better; ATS needs the PDF, use the web app)",
+    SCORES.flatMap((s) => (result[s] ? [`${s} ${result[s].score}`] : [])).join("  ") +
+      "   (larp: lower is better; ATS needs the PDF, use the web app)",
   );
   for (const s of SCORES) {
-    if (!result[s]) continue;
-    const fs = [...result[s]!.findings]
+    const score = result[s];
+    if (!score) continue;
+    const fs = [...score.findings]
       .filter((f) => f.delta !== 0)
       .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
     if (!fs.length) continue;

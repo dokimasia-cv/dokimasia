@@ -9,25 +9,25 @@ const PREFIX = "v1.";
 export const MAX_SHARE_CHARS = 60_000;
 const MAX_JSON_BYTES = 500_000;
 
-function toBase64Url(bytes: Uint8Array): string {
+const toBase64Url = (bytes: Uint8Array): string => {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
+};
 
-function fromBase64Url(text: string): Uint8Array {
+const fromBase64Url = (text: string): Uint8Array => {
   const s = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;
-}
+};
 
-async function pipe(
+const pipe = async (
   bytes: Uint8Array,
   stream: CompressionStream | DecompressionStream,
   limit = Infinity,
-): Promise<Uint8Array> {
+): Promise<Uint8Array> => {
   const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
   const parts: Uint8Array[] = [];
   let size = 0;
@@ -49,16 +49,16 @@ async function pipe(
     at += p.length;
   }
   return out;
-}
+};
 
-export async function encodeShare(resume: Resume): Promise<string> {
+export const encodeShare = async (resume: Resume): Promise<string> => {
   const json = new TextEncoder().encode(JSON.stringify(cleanResume(resume)));
   return PREFIX + toBase64Url(await pipe(json, new CompressionStream("deflate-raw")));
-}
+};
 
 export type Decoded = { ok: true; resume: Resume } | { ok: false; error: string };
 
-export async function decodeShare(fragment: string): Promise<Decoded> {
+export const decodeShare = async (fragment: string): Promise<Decoded> => {
   const text = fragment.replace(/^#/, "");
   if (!text) return { ok: false, error: "This link has no resume in it." };
   if (!text.startsWith(PREFIX))
@@ -75,4 +75,4 @@ export async function decodeShare(fragment: string): Promise<Decoded> {
   } catch {
     return { ok: false, error: "This link is damaged or cut off. Ask for it again." };
   }
-}
+};

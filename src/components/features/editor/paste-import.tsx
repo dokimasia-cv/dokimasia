@@ -7,18 +7,18 @@ import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
 // Paste the plain text of a resume and get a JSON Resume back, read by the same parser as PDFs.
-export function PasteImport({
+export const PasteImport = ({
   onImport,
   open = false,
 }: {
   onImport: (resume: Resume) => void;
   open?: boolean;
-}) {
+}) => {
   const id = useId();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
-  function run() {
+  const run = () => {
     const resume = textToResume(text);
     const found =
       (resume.work?.length ?? 0) +
@@ -35,7 +35,7 @@ export function PasteImport({
     setError("");
     setText("");
     onImport(resume);
-  }
+  };
 
   return (
     <details open={open}>
@@ -68,4 +68,4 @@ export function PasteImport({
       </div>
     </details>
   );
-}
+};

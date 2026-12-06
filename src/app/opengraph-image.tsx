@@ -12,7 +12,7 @@ const BG = "#0f0e0d";
 const FG = "#ecebe9";
 const MUTED = "#a3a19d";
 
-function Bar({
+const Bar = ({
   label,
   value,
   color,
@@ -22,7 +22,7 @@ function Bar({
   value: number;
   color: string;
   verdict: string;
-}) {
+}) => {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 28, fontSize: 26 }}>
       <span style={{ width: 290, flexShrink: 0 }}>{label}</span>
@@ -47,9 +47,9 @@ function Bar({
       </span>
     </div>
   );
-}
+};
 
-export default async function Image() {
+const Image = async () => {
   const font = (w: number) => readFile(join(process.cwd(), `src/app/_og/geist-mono-${w}.ttf`));
   return new ImageResponse(
     <div
@@ -97,4 +97,6 @@ export default async function Image() {
       ],
     },
   );
-}
+};
+
+export default Image;

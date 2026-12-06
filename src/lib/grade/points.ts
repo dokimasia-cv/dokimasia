@@ -8,7 +8,7 @@ import { W } from "./weights";
 type Key = keyof typeof W;
 const DIR = join(process.cwd(), "src/lib/grade/rules");
 
-export function pointsByRule(): Map<string, { key: Key; points: number }[]> {
+export const pointsByRule = (): Map<string, { key: Key; points: number }[]> => {
   const out = new Map<string, { key: Key; points: number }[]>();
   for (const file of readdirSync(DIR).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {
     const src = readFileSync(join(DIR, file), "utf8");
@@ -29,4 +29,4 @@ export function pointsByRule(): Map<string, { key: Key; points: number }[]> {
     });
   }
   return out;
-}
+};

@@ -22,10 +22,10 @@ const AI_TELLS = [
   "synergy",
 ];
 
-function variance(ns: number[]): number {
+const variance = (ns: number[]): number => {
   const mean = ns.reduce((a, b) => a + b, 0) / ns.length;
   return ns.reduce((a, b) => a + (b - mean) ** 2, 0) / ns.length;
-}
+};
 
 export const flagRules = [
   rule(

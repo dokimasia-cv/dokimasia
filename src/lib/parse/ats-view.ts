@@ -13,7 +13,7 @@ export type AtsGroup = { title: string; fields: AtsField[] };
 
 const range = (a?: string, b?: string) => (a || b ? `${a ?? "?"} to ${b ?? "present"}` : undefined);
 
-function role(w: Work): AtsGroup {
+const role = (w: Work): AtsGroup => {
   return {
     title: [w.position, w.name].filter(Boolean).join(" at ") || "role",
     fields: [
@@ -29,10 +29,10 @@ function role(w: Work): AtsGroup {
       },
     ],
   };
-}
+};
 
 // The form an ATS fills from the resume. A blank value is a field it would leave empty.
-export function atsFields(r: Resume): AtsGroup[] {
+export const atsFields = (r: Resume): AtsGroup[] => {
   const b = r.basics;
   const loc = b.location;
   return [
@@ -81,7 +81,7 @@ export function atsFields(r: Resume): AtsGroup[] {
       ],
     },
   ];
-}
+};
 
 const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
 
@@ -90,7 +90,7 @@ export type ReadLine = { text: string; page: number; kept: boolean };
 // The PDF's text in reading order, columns split the way the parser splits them.
 // A line is "kept" when most of its words reached the parsed resume. The rest is
 // text the parser dropped, which an ATS would likely drop too.
-export function readingOrder(doc: PdfDoc, r: Resume): ReadLine[] {
+export const readingOrder = (doc: PdfDoc, r: Resume): ReadLine[] => {
   const known = new Set(words(JSON.stringify(r)));
   return splitColumns(doc)
     .flatMap(toLines)
@@ -101,10 +101,10 @@ export function readingOrder(doc: PdfDoc, r: Resume): ReadLine[] {
       const hit = w.filter((x) => known.has(x)).length;
       return { text: l.text, page: l.page, kept: !w.length || hit / w.length >= 0.5 };
     });
-}
+};
 
 // The same text read straight across the page, the way a simple text extractor
 // reads it. Two columns come out interleaved.
-export function naiveOrder(doc: PdfDoc): string[] {
+export const naiveOrder = (doc: PdfDoc): string[] => {
   return toLines(doc).map((l) => l.text);
-}
+};

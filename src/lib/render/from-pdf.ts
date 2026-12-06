@@ -12,26 +12,26 @@ const SERIF =
   /times|serif|garamond|georgia|cambria|minion|palatino|baskerville|charter|book ?antiqua|libertin|caslon|^cm(r|bx|ti|csc|sl)\d|computer ?modern|lmroman/i;
 const MONO = /courier|mono|consol|menlo|inconsolata|fira ?code|cmtt|lmmono/i;
 
-export function fontFamily(name = ""): FontId {
+export const fontFamily = (name = ""): FontId => {
   const n = name.replace(/^[A-Z]{6}\+/, "");
   return MONO.test(n) ? "courier" : SERIF.test(n) ? "times" : "helvetica";
-}
+};
 
 const half = (v: number) => Math.round(v * 2) / 2;
 
 // The value that covers the most characters, so one big heading doesn't win.
-function mode<T>(items: PdfItem[], key: (i: PdfItem) => T): T | undefined {
+const mode = <T>(items: PdfItem[], key: (i: PdfItem) => T): T | undefined => {
   const count = new Map<T, number>();
   for (const i of items) count.set(key(i), (count.get(key(i)) ?? 0) + i.str.length);
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
-}
+};
 
-function quantile(xs: number[], q: number): number {
+const quantile = (xs: number[], q: number): number => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.floor(q * s.length))] ?? 0;
-}
+};
 
-export function templateFromPdf(doc: PdfDoc, docType: DocType): Template {
+export const templateFromPdf = (doc: PdfDoc, docType: DocType): Template => {
   const base = docType === "cv" ? PRESETS.cv : PRESETS.classic;
   const items = doc.items.filter((i) => i.str.trim());
   if (!items.length) return { ...base, id: "custom", name: "From my upload" };
@@ -91,4 +91,4 @@ export function templateFromPdf(doc: PdfDoc, docType: DocType): Template {
     density: leading < 1.22 ? "compact" : "normal",
   };
   return parseTemplate(t) ?? { ...base, id: "custom", name: "From my upload" };
-}
+};

@@ -19,7 +19,7 @@ import type { Phase, TimerState } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
 
 // Re-renders once a second while the timer runs. State lives in the attempt, so it survives a reload.
-function useNow(running: boolean) {
+const useNow = (running: boolean) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!running) return;
@@ -27,9 +27,9 @@ function useNow(running: boolean) {
     return () => clearInterval(id);
   }, [running]);
   return now;
-}
+};
 
-export function Timer({
+export const Timer = ({
   timer,
   limit,
   onChange,
@@ -39,7 +39,7 @@ export function Timer({
   limit: number;
   onChange: (t: TimerState) => void;
   className?: string;
-}) {
+}) => {
   const ticking = useNow(timer.running);
   const [confirmReset, setConfirmReset] = useState(false);
   // While paused the clock does not depend on the current time.
@@ -106,10 +106,10 @@ export function Timer({
         ))}
     </div>
   );
-}
+};
 
 // Splits the limit into phases by relative share. Editable.
-export function Planner({
+export const Planner = ({
   phases,
   timer,
   limit,
@@ -119,7 +119,7 @@ export function Planner({
   timer: TimerState;
   limit: number;
   onChange: (p: Phase[]) => void;
-}) {
+}) => {
   const ticking = useNow(timer.running);
   const now = timer.running ? Math.max(ticking, timer.startedAt ?? 0) : 0;
   const spans = phaseSpans(phases, limit);
@@ -191,4 +191,4 @@ export function Planner({
       </p>
     </div>
   );
-}
+};

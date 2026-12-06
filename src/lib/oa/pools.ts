@@ -599,7 +599,7 @@ export const TOPIC_DECISIONS: Record<Topic, Decision> = {
 };
 
 // Merges the shared pools into a brief's own content.
-export function define(src: BriefSource): Brief {
+export const define = (src: BriefSource): Brief => {
   const { poolTraps = [], rubric = [], explain = [], ...rest } = src;
   return {
     ...rest,
@@ -607,4 +607,4 @@ export function define(src: BriefSource): Brief {
     rubric: [...rubric, ...RUBRIC],
     explain: [...explain, ...EXPLAIN],
   };
-}
+};

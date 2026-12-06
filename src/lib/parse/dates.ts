@@ -9,7 +9,7 @@ const RANGE = new RegExp(`(${POINT})\\s*(?:[-–—]|to)\\s*(${POINT}|${OPEN})`,
 const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, "i");
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
 
-function toIso(s: string): string {
+const toIso = (s: string): string => {
   const t = s.trim().toLowerCase();
   let m = t.match(/^(\d{4})-(\d{2})$/);
   if (m) return `${m[1]}-${m[2]}`;
@@ -27,9 +27,9 @@ function toIso(s: string): string {
     if (idx >= 0) return `${m[2]}-${String(idx + 1).padStart(2, "0")}`;
   }
   return t.slice(0, 4);
-}
+};
 
-export function parseDateRange(s: string): DateRange | null {
+export const parseDateRange = (s: string): DateRange | null => {
   const r = s.match(RANGE) ?? s.match(BARE);
   if (r) {
     const open = new RegExp(`^${OPEN}$`, "i").test(r[2]);
@@ -38,20 +38,20 @@ export function parseDateRange(s: string): DateRange | null {
   const one = s.match(SINGLE);
   if (one && s.trim().length <= 20) return { start: toIso(one[1]), current: false };
   return null;
-}
+};
 
 // Year as a number, for career-stage and tool-age checks.
-export function yearOf(iso?: string): number | undefined {
+export const yearOf = (iso?: string): number | undefined => {
   const y = iso ? Number(iso.slice(0, 4)) : NaN;
   return Number.isFinite(y) ? y : undefined;
-}
+};
 
 // The text around a date range, for one-line entries ("Acme- Engineer 01/2022-06/2022 (note)").
-export function withoutDates(s: string): string {
+export const withoutDates = (s: string): string => {
   const r = s.match(RANGE) ?? s.match(BARE);
   return r
     ? (s.slice(0, r.index) + " " + s.slice((r.index ?? 0) + r[0].length))
         .replace(/\s+/g, " ")
         .trim()
     : s;
-}
+};

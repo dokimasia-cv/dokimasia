@@ -27,17 +27,17 @@ export type RuleMeta = {
 export type Rule = { meta: RuleMeta; run: (ctx: GradeContext) => Finding[] };
 
 // Helper so rule files stay short: rule(meta, ctx => findings).
-export function rule(meta: RuleMeta, run: Rule["run"]): Rule {
+export const rule = (meta: RuleMeta, run: Rule["run"]): Rule => {
   return { meta, run };
-}
+};
 
-export function finding(
+export const finding = (
   id: string,
   delta: number,
   message: string,
   evidence?: string,
   at?: { paths?: string[]; fix?: string },
-): Finding {
+): Finding => {
   const f: Finding = { id, delta: Math.round(delta * 10) / 10, message, evidence };
   if (at?.paths?.length) {
     f.path = at.paths[0];
@@ -45,9 +45,9 @@ export function finding(
   }
   if (at?.fix) f.fix = at.fix;
   return f;
-}
+};
 
 // Points per hit up to a cap; works for penalties and for LARP points alike.
-export function capped(n: number, each: number, cap: number): number {
+export const capped = (n: number, each: number, cap: number): number => {
   return each < 0 ? Math.max(n * each, cap) : Math.min(n * each, cap);
-}
+};

@@ -5,7 +5,7 @@ import { ROUTES, url } from "@/lib/seo/meta";
 
 export const dynamic = "force-static";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const sitemap = (): MetadataRoute.Sitemap => {
   return [
     ...Object.values(ROUTES).map((r) => ({
       url: url(r.path),
@@ -16,4 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: lastModified(`src/lib/oa/briefs/`),
     })),
   ];
-}
+};
+
+export default sitemap;

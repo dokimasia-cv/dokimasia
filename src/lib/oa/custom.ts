@@ -20,12 +20,12 @@ const PATTERNS: Record<Topic, RegExp> = {
 };
 
 // Which generic decisions a pasted brief should get, in a fixed order.
-export function detectTopics(text: string): Topic[] {
+export const detectTopics = (text: string): Topic[] => {
   return (Object.keys(PATTERNS) as Topic[]).filter((t) => PATTERNS[t].test(text));
-}
+};
 
 // "3 hours", "90 minutes", "5 days", "1 week", "48h". Minutes, or undefined.
-export function detectMinutes(text: string): number | undefined {
+export const detectMinutes = (text: string): number | undefined => {
   const m = text.match(/(\d+(?:\.\d+)?)\s*[- ]?\s*(minutes?|mins?|hours?|hrs?|h|days?|weeks?)\b/i);
   if (!m) return undefined;
   const n = Number(m[1]);
@@ -38,19 +38,19 @@ export function detectMinutes(text: string): number | undefined {
         ? 1440
         : 10080;
   return Math.round(n * per) || undefined;
-}
+};
 
-export function timeLabel(minutes: number): string {
+export const timeLabel = (minutes: number): string => {
   if (minutes < 60) return `${minutes} min`;
   if (minutes < 1440) return `${+(minutes / 60).toFixed(1)} h`;
   return `${+(minutes / 1440).toFixed(1)} days`;
-}
+};
 
 // Builds a brief around pasted text. The user supplies the scope table.
-export function buildCustomBrief(
+export const buildCustomBrief = (
   custom: { title: string; text: string; minutes: number },
   features: CustomFeature[] = [],
-): Brief {
+): Brief => {
   const topics = detectTopics(custom.text);
   const scope: ScopeItem[] = features.map((f) => ({
     id: f.id,
@@ -124,4 +124,4 @@ export function buildCustomBrief(
     traps: [],
     poolTraps: Object.keys(TRAPS),
   });
-}
+};

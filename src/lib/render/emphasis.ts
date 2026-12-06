@@ -5,11 +5,11 @@ export type Segment = { text: string; bold: boolean };
 
 // Keywords bolded wherever they appear in prose. Stored as an extension
 // (`meta.dokimasia.emphasis`) so the strings stay plain JSON Resume.
-export function emphasisTerms(resume: Resume): string[] {
+export const emphasisTerms = (resume: Resume): string[] => {
   return resume.meta?.dokimasia?.emphasis ?? [];
-}
+};
 
-export function emphasize(text: string, terms: string[]): Segment[] {
+export const emphasize = (text: string, terms: string[]): Segment[] => {
   const words = terms
     .map((t) => t.trim())
     .filter(Boolean)
@@ -26,16 +26,16 @@ export function emphasize(text: string, terms: string[]): Segment[] {
   }
   if (last < text.length) out.push({ text: text.slice(last), bold: false });
   return out;
-}
+};
 
-export function emphasizeMarkdown(text: string, terms: string[]): string {
+export const emphasizeMarkdown = (text: string, terms: string[]): string => {
   return emphasize(text, terms)
     .map((s) => (s.bold ? `**${s.text}**` : s.text))
     .join("");
-}
+};
 
 // Pulls inline **x** markers out of every string into the keyword list.
-export function liftEmphasis(resume: Resume): Resume {
+export const liftEmphasis = (resume: Resume): Resume => {
   const found = new Set<string>(emphasisTerms(resume));
   const strip = (v: unknown): unknown => {
     if (typeof v === "string")
@@ -64,4 +64,4 @@ export function liftEmphasis(resume: Resume): Resume {
     ...out,
     meta: { ...out.meta, dokimasia: { ...out.meta?.dokimasia, emphasis: [...found] } },
   };
-}
+};

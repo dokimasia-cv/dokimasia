@@ -3,7 +3,7 @@ import { SCORE_ROWS } from "@/const/scores";
 import type { GradeResult } from "@/lib/grade";
 import { rate } from "./rate";
 
-export function Scores({
+export const Scores = ({
   result,
   fromExport,
   exportFailed,
@@ -11,7 +11,7 @@ export function Scores({
   result: GradeResult;
   fromExport?: boolean;
   exportFailed?: boolean;
-}) {
+}) => {
   return (
     <div>
       <dl className="space-y-g4">
@@ -56,4 +56,4 @@ export function Scores({
       </dl>
     </div>
   );
-}
+};

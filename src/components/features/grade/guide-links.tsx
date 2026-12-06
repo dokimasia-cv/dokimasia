@@ -3,7 +3,7 @@ import { GUIDES, guideUrl } from "@/data/guides";
 import type { RuleGroup } from "@/lib/grade/rules";
 
 // "Further reading" for a rule group: JSON Resume's guides on the same topic.
-export function GuideLinks({ group, className }: { group: RuleGroup; className?: string }) {
+export const GuideLinks = ({ group, className }: { group: RuleGroup; className?: string }) => {
   const guides = GUIDES[group];
   if (!guides?.length) return null;
   return (
@@ -19,4 +19,4 @@ export function GuideLinks({ group, className }: { group: RuleGroup; className?:
       ))}
     </p>
   );
-}
+};

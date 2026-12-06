@@ -13,16 +13,16 @@ const LAYOUT: LayoutFacts = {
   hasPhoto: false,
 };
 
-function withWork(work: Work[], extra: Partial<Resume> = {}): Resume {
+const withWork = (work: Work[], extra: Partial<Resume> = {}): Resume => {
   return { basics: { name: "Jane", email: "jane@gmail.com" }, work, ...extra };
-}
+};
 
-function ids(r: GradeResult): string[] {
+const ids = (r: GradeResult): string[] => {
   return [r.ats, r.professionalism, r.personality, r.hirability, r.larp]
     .flatMap((s) => s?.findings ?? [])
     .concat(r.flags)
     .map((f) => f.id);
-}
+};
 
 const job = (highlights: string[], extra: Partial<Work> = {}): Work => ({
   name: "Acme",

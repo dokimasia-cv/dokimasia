@@ -105,7 +105,7 @@ const NOT_ENG =
 const PER_COMPANY = 12;
 const fetchedAt = new Date().toISOString().slice(0, 10);
 
-function pick<T extends { title: string }>(jobs: T[]): T[] {
+const pick = <T extends { title: string }>(jobs: T[]): T[] => {
   const seen = new Set<string>();
   const eng = jobs.filter((j) => {
     const key = j.title.trim().toLowerCase();
@@ -123,22 +123,22 @@ function pick<T extends { title: string }>(jobs: T[]): T[] {
   const out = [...new Set(chosen.filter((j): j is T => !!j))];
   for (const j of eng) if (out.length < PER_COMPANY && !out.includes(j)) out.push(j);
   return out.slice(0, PER_COMPANY);
-}
+};
 
 // The description is read for requirements and then dropped: the page never
 // shows it, and it was 94% of the file. Links must be plain https.
-function listing(base: Omit<JobListing, "req" | "text">, text: string): JobListing {
+const listing = (base: Omit<JobListing, "req" | "text">, text: string): JobListing => {
   return {
     ...base,
     url: safeHref(base.url, ["https:"]),
     req: extractRequirements(base.title, text.slice(0, 8000)),
   };
-}
+};
 
 const out: JobListing[] = [];
 // Company name -> skill -> number of engineering posts naming it.
 const stacks = new Map<string, { posts: number; skills: Map<string, number> }>();
-function count(company: string, jobs: { title: string; text: string }[]) {
+const count = (company: string, jobs: { title: string; text: string }[]) => {
   const eng = jobs.filter((j) => ENG.test(j.title) && !NOT_ENG.test(j.title));
   const entry = { posts: eng.length, skills: new Map<string, number>() };
   for (const j of eng) {
@@ -149,7 +149,7 @@ function count(company: string, jobs: { title: string; text: string }[]) {
         entry.skills.set(k, (entry.skills.get(k) ?? 0) + 1);
   }
   stacks.set(company, entry);
-}
+};
 for (const [slug, company] of GREENHOUSE) {
   const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
   if (!res.ok) continue;

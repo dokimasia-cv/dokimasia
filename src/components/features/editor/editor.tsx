@@ -50,7 +50,7 @@ type Props = {
   unedited?: boolean;
 };
 
-function words(r: Resume): number {
+const words = (r: Resume): number => {
   const parts: (string | undefined)[] = [r.basics.label, r.basics.summary];
   for (const w of r.work ?? [])
     for (const e of [w, ...(w.engagements ?? [])])
@@ -62,13 +62,13 @@ function words(r: Resume): number {
   for (const v of r.volunteer ?? [])
     parts.push(v.position, v.organization, v.summary, ...(v.highlights ?? []));
   return wordCount(parts.filter(Boolean).join(" "));
-}
+};
 
 const VIEWS = ["form", "preview"] as const;
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 // Loaded only on the edit tab, so react-pdf stays out of the grader bundle.
-export default function Editor({
+const Editor = ({
   resume: saved,
   onChange,
   result,
@@ -76,7 +76,7 @@ export default function Editor({
   docType: docTypeProp,
   original,
   unedited,
-}: Props) {
+}: Props) => {
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState(0);
@@ -172,7 +172,7 @@ export default function Editor({
     el.setSelectionRange(after.length - tail, after.length - tail);
   });
 
-  function step(back: boolean) {
+  const step = (back: boolean) => {
     const el = document.activeElement;
     if (
       (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
@@ -186,9 +186,9 @@ export default function Editor({
       return;
     }
     setSaid(`${back ? "Undone" : "Redone"}. ${left} more to ${back ? "undo" : "redo"}.`);
-  }
+  };
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  const onKeyDown = (e: React.KeyboardEvent) => {
     // Fields that keep their own text (the paste box, a half-typed date) keep the browser's undo.
     if (
       !(e.metaKey || e.ctrlKey) ||
@@ -201,19 +201,19 @@ export default function Editor({
     // The form's text lives in the history, so the browser's own undo would fight it. Always take the key.
     e.preventDefault();
     step(!(key === "y" || e.shiftKey));
-  }
+  };
 
   const template = templateOf(resume);
-  async function applyTemplate(t: Template) {
+  const applyTemplate = async (t: Template) => {
     const ref = await templateMeta(t);
     update(
       (r) => ({ ...r, meta: { ...r.meta, dokimasia: { ...r.meta?.dokimasia, template: ref } } }),
       true,
     );
-  }
-  function pickTemplate(id: string) {
+  };
+  const pickTemplate = (id: string) => {
     if (Object.hasOwn(PRESETS, id)) void applyTemplate(PRESETS[id]);
-  }
+  };
 
   const name = slug(resume.basics.name);
   // What every export writes: the tidied resume, minus phone and street address for a public copy.
@@ -223,7 +223,7 @@ export default function Editor({
     download(data, file);
     toast(`saved ${file}`);
   };
-  async function exportPdf() {
+  const exportPdf = async () => {
     setExporting(true);
     setError("");
     try {
@@ -233,7 +233,7 @@ export default function Editor({
     } finally {
       setExporting(false);
     }
-  }
+  };
 
   const empty =
     !resume.work?.length &&
@@ -423,4 +423,6 @@ export default function Editor({
       </div>
     </HelpContext.Provider>
   );
-}
+};
+
+export default Editor;

@@ -439,5 +439,9 @@ export const QUESTIONS: Question[] = [
   ),
 ];
 
-export const themeOf = (id: ThemeId) => THEMES.find((t) => t.id === id)!;
+export const themeOf = (id: ThemeId) => {
+  const theme = THEMES.find((t) => t.id === id);
+  if (!theme) throw new Error(`unknown theme ${id}`);
+  return theme;
+};
 export const findQuestion = (id: string) => QUESTIONS.find((x) => x.id === id);

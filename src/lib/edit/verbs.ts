@@ -49,8 +49,8 @@ export const VERB_GROUPS: { intent: string; verbs: string[] }[] = [
 ];
 
 // Swaps a weak opener ("Responsible for") for the verb the user picked. The rest of the line is left as written.
-export function swapOpener(text: string, verb: string): string {
+export const swapOpener = (text: string, verb: string): string => {
   const m = text.match(WEAK_OPENER);
   if (!m) return text;
   return `${verb} ${text.slice(m[0].length).trimStart()}`;
-}
+};

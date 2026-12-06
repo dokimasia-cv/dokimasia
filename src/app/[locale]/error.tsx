@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 
 // A crash inside a page. Saved resumes live in IndexedDB, so nothing is lost by retrying.
-export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
+const ErrorPage = ({ error, retry }: { error: unknown; retry: () => void }) => {
   const t = useTranslations("error");
   const detail = error instanceof Error ? error.message : String(error);
   return (
@@ -15,4 +15,6 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <Button onClick={retry}>{t("retry")}</Button>
     </div>
   );
-}
+};
+
+export default ErrorPage;

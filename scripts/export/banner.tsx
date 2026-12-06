@@ -39,7 +39,7 @@ const W = 1280,
   SCALE = 2;
 const TRACK = 170 * SCALE; // panel 440 minus padding, label and number columns
 
-function banner(t: (typeof THEMES)["dark"]) {
+const banner = (t: (typeof THEMES)["dark"]) => {
   return (
     <div
       style={{
@@ -93,7 +93,7 @@ function banner(t: (typeof THEMES)["dark"]) {
       </div>
     </div>
   );
-}
+};
 
 const dest = process.argv[2] ?? ".";
 mkdirSync(dest, { recursive: true });

@@ -34,7 +34,7 @@ type Props = {
 
 // One row per bullet. Enter adds a bullet, Backspace on an empty one removes it, Alt+Up/Down reorders,
 // and pasting several lines makes several bullets. The data stays a plain string array.
-export function Bullets({ label, what, path, value, current, onChange }: Props) {
+export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
   const list = value ?? [];
   const root = useRef<HTMLDivElement>(null);
   const focus = useRef<Focus | null>(null);
@@ -77,7 +77,7 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
     commit(next, { index: i + d, ...at });
   };
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>, i: number) {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, i: number) => {
     const el = e.currentTarget;
     // keyCode 229 covers browsers that report the composing Enter without isComposing.
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
@@ -96,9 +96,9 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
       e.preventDefault();
       move(i, e.key === "ArrowUp" ? -1 : 1, { caret: el.selectionStart });
     }
-  }
+  };
 
-  function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>, i: number) {
+  const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>, i: number) => {
     const lines = e.clipboardData
       .getData("text")
       .split(/\r?\n/)
@@ -115,7 +115,7 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
       index: i + pasted.length - 1,
       caret,
     });
-  }
+  };
 
   return (
     <div
@@ -287,10 +287,10 @@ export function Bullets({ label, what, path, value, current, onChange }: Props) 
       </Button>
     </div>
   );
-}
+};
 
 // One token on the hint line. The mark carries the meaning; colour only backs it up.
-function Hint({
+const Hint = ({
   good,
   bad,
   children,
@@ -298,7 +298,7 @@ function Hint({
   good?: boolean;
   bad?: boolean;
   children: React.ReactNode;
-}) {
+}) => {
   return (
     <span className={cx(bad && "text-warn")}>
       <span aria-hidden="true" className="text-muted">
@@ -310,4 +310,4 @@ function Hint({
       {children}
     </span>
   );
-}
+};

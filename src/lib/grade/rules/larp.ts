@@ -32,13 +32,13 @@ const CUT =
 const num = (s: string) => Number(s.replace(/,/g, ""));
 
 // A figure that cannot be true or that no reader will believe: a cut of more than 100%, a 1000%+ gain, a 100x+ multiple.
-export function implausible(text: string): string | undefined {
+export const implausible = (text: string): string | undefined => {
   const cut = text.match(CUT);
   if (cut && num(cut[1]) > 100) return cut[0];
   const pct = [...text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s?%/g)].find((m) => num(m[1]) >= 1000);
   if (pct) return pct[0];
   return [...text.matchAll(/\b(\d[\d,]*)\s?x\b/gi)].find((m) => num(m[1]) >= 100)?.[0];
-}
+};
 
 export const larpRules = [
   rule(

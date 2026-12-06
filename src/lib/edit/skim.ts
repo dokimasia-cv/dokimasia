@@ -12,7 +12,7 @@ export type Skim = {
   gaps: string[];
 };
 
-export function skim(r: Resume): Skim {
+export const skim = (r: Resume): Skim => {
   const work = r.work ?? [];
   const roles = work.slice(0, 2).map((w) => ({
     title: w.position ?? "",
@@ -44,4 +44,4 @@ export function skim(r: Resume): Skim {
     },
     gaps,
   };
-}
+};

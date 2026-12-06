@@ -17,20 +17,20 @@ type Stacks = Record<string, { posts: number; skills: { name: string; posts: num
 
 // Wikidata keeps every employee count it was given; the one with the latest date wins,
 // and an undated count only when nothing is dated.
-export function latestCount(rows: Row[]): { employees?: number; employeesAsOf?: string } {
+export const latestCount = (rows: Row[]): { employees?: number; employeesAsOf?: string } => {
   const counts = rows.filter((r) => r.emp && Number.isFinite(Number(r.emp)));
   if (!counts.length) return {};
   const best = [...counts].sort((a, b) => (b.empAt ?? "").localeCompare(a.empAt ?? ""))[0];
   return { employees: Math.round(Number(best.emp)), employeesAsOf: best.empAt?.slice(0, 4) };
-}
+};
 
 const first = (rows: Row[], key: keyof Row) => rows.map((r) => r[key]).find(Boolean);
 
-export function toCompany(
+export const toCompany = (
   id: string,
   rows: Row[],
   o: { name?: string; aliases: string[]; sp500: boolean; stacks: Stacks; fetchedAt: string },
-): Company {
+): Company => {
   const name = o.name ?? rows[0].label;
   const stack = findStack(o.stacks, [name, ...o.aliases]);
   const inc = first(rows, "inc");
@@ -54,10 +54,10 @@ export function toCompany(
       fetchedAt: o.fetchedAt,
     },
   };
-}
+};
 
 // A company's own product ("Vercel" at Vercel) is not part of its stack.
-function findStack(stacks: Stacks, names: string[]) {
+const findStack = (stacks: Stacks, names: string[]) => {
   const stack = Object.entries(stacks).find(([k]) => names.some((n) => sameCompany(k, n)))?.[1];
   return (
     stack && {
@@ -65,19 +65,19 @@ function findStack(stacks: Stacks, names: string[]) {
       skills: stack.skills.filter((s) => !names.some((n) => sameCompany(s.name, n))),
     }
   );
-}
+};
 
 // A company with no Wikidata item: only what its own job posts say.
-export function stackOnly(
+export const stackOnly = (
   name: string,
   aliases: string[],
   stacks: Stacks,
   fetchedAt: string,
-): Company {
+): Company => {
   const stack = findStack(stacks, [name, ...aliases]);
   return {
     name,
     technologies: stack?.skills ?? [],
     meta: { aliases, sp500: false, stackPosts: stack?.posts, fetchedAt },
   };
-}
+};

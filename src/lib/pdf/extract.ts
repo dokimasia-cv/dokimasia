@@ -3,7 +3,7 @@ import type { PdfDoc, PdfImage, PdfItem } from "./types";
 
 type Matrix = [number, number, number, number, number, number];
 
-function multiply(m: Matrix, n: Matrix): Matrix {
+const multiply = (m: Matrix, n: Matrix): Matrix => {
   return [
     m[0] * n[0] + m[2] * n[1],
     m[1] * n[0] + m[3] * n[1],
@@ -12,7 +12,7 @@ function multiply(m: Matrix, n: Matrix): Matrix {
     m[0] * n[4] + m[2] * n[5] + m[4],
     m[1] * n[4] + m[3] * n[5] + m[5],
   ];
-}
+};
 
 const BOLD = /bold|black|heavy|semibold|demi/i;
 
@@ -27,20 +27,20 @@ const MAX_IMAGE_PIXELS = 4096 * 4096;
 const TIMEOUT_MS = 30_000;
 
 // Browser entry: pdf.js needs a worker, served from public/ on the same origin.
-export async function extractPdf(data: ArrayBuffer): Promise<PdfDoc> {
+export const extractPdf = async (data: ArrayBuffer): Promise<PdfDoc> => {
   if (data.byteLength > MAX_PDF_BYTES)
     throw new Error(`PDF is over ${MAX_PDF_BYTES / 1_000_000} MB`);
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdf.worker.min.mjs`;
   return extractWith(pdfjs, data);
-}
+};
 
 // Shared with scripts that run pdf.js outside the browser.
-export async function extractWith(
+export const extractWith = async (
   pdfjs: PdfJs,
   data: ArrayBuffer,
   standardFontDataUrl = `${BASE_PATH}/standard_fonts/`,
-): Promise<PdfDoc> {
+): Promise<PdfDoc> => {
   // fontExtraProperties keeps real font names, which is how bold is detected.
   // Nothing is drawn, so fonts never reach the page; XFA forms, WebAssembly
   // decoders and oversized images are off because the file is untrusted.
@@ -66,9 +66,9 @@ export async function extractWith(
     // Ends the worker's copy of the document, also when the timeout won.
     task.destroy().catch(() => {});
   }
-}
+};
 
-async function read(pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promise<PdfDoc> {
+const read = async (pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promise<PdfDoc> => {
   const pdf = await task.promise;
   const items: PdfItem[] = [];
   const images: PdfImage[] = [];
@@ -130,4 +130,4 @@ async function read(pdfjs: PdfJs, task: ReturnType<PdfJs["getDocument"]>): Promi
   }
 
   return { items, images, pages: pdf.numPages, pageWidth, pageHeight };
-}
+};

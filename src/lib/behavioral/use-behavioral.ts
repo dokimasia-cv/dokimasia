@@ -6,7 +6,7 @@ import type { Story } from "./stories";
 
 // Stories and past answers from IndexedDB. Story edits save after a short pause.
 // If storage fails, everything keeps working in memory and `error` says so.
-export function useBehavioral() {
+export const useBehavioral = () => {
   const [stories, setStories] = useState<Story[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ready, setReady] = useState(false);
@@ -78,4 +78,4 @@ export function useBehavioral() {
   );
 
   return { stories, answers, ready, error, saveStory, removeStory, addAnswer, removeAnswer };
-}
+};

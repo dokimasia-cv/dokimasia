@@ -28,7 +28,7 @@ export const useHelp = () => useContext(HelpContext);
 
 const GROUPS = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
-function note(f: Finding, group: string): Note {
+const note = (f: Finding, group: string): Note => {
   if (group === "flag") return { f, mark: "[!]", tone: "warn", label: "flag" };
   if (f.delta === 0) return { f, mark: "·", tone: "muted", label: "note" };
   // For LARP, points added are bad.
@@ -39,11 +39,11 @@ function note(f: Finding, group: string): Note {
     tone: good ? "good" : "bad",
     label: `${f.delta > 0 ? "plus" : "minus"} ${Math.abs(f.delta)}`,
   };
-}
+};
 
 // Every finding that names a place in the resume, keyed by each path it names. Points won are left on the
 // grade tab: beside a field only the things to act on are worth the space.
-export function indexFindings(result: GradeResult | null | undefined): Map<string, Note[]> {
+export const indexFindings = (result: GradeResult | null | undefined): Map<string, Note[]> => {
   const map = new Map<string, Note[]>();
   if (!result) return map;
   const all = GROUPS.flatMap((g) => (result[g]?.findings ?? []).map((f) => note(f, g))).concat(
@@ -55,10 +55,10 @@ export function indexFindings(result: GradeResult | null | undefined): Map<strin
       map.set(p, [...(map.get(p) ?? []), n]);
   }
   return map;
-}
+};
 
-export function countUnder(map: Map<string, Note[]>, path: string): number {
+export const countUnder = (map: Map<string, Note[]>, path: string): number => {
   let n = 0;
   for (const [p, notes] of map) if (isUnder(p, path)) n += notes.length;
   return n;
-}
+};

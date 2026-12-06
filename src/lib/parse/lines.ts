@@ -14,11 +14,11 @@ export type Line = {
 };
 
 // "S K I L L S" -> "SKILLS". Only touches runs of single letters.
-export function collapseSpaced(text: string): string {
+export const collapseSpaced = (text: string): string => {
   return text.replace(/\b(?:[A-Za-z] ){2,}[A-Za-z]\b/g, (m) => m.replace(/ /g, ""));
-}
+};
 
-function buildCell(items: PdfItem[]): Cell {
+const buildCell = (items: PdfItem[]): Cell => {
   let text = "";
   let rich = "";
   let open = false;
@@ -42,9 +42,11 @@ function buildCell(items: PdfItem[]): Cell {
     const str = it.str.replace(/\s+/g, " ");
     if (it.bold !== open && str.trim()) {
       // Markers hug the words, never the spaces around them.
-      const lead = str.match(/^\s*/)![0];
+      const lead = str.slice(0, str.length - str.trimStart().length);
       rich =
-        (open ? rich.trimEnd() + "**" + rich.match(/\s*$/)![0] : rich) + lead + (open ? "" : "**");
+        (open ? rich.trimEnd() + "**" + rich.slice(rich.trimEnd().length) : rich) +
+        lead +
+        (open ? "" : "**");
       rich += str.slice(lead.length);
       open = it.bold;
     } else rich += str;
@@ -66,11 +68,11 @@ function buildCell(items: PdfItem[]): Cell {
       .replace(/\*\*(\s*[^\s\w*]?)\*\*/g, "$1")
       .trim();
   return cell;
-}
+};
 
 // Items on one baseline become a line. A wide gap, or a change in both size
 // and weight, starts a new cell (date columns, skill chips, "Company Role").
-export function toLines(doc: PdfDoc): Line[] {
+export const toLines = (doc: PdfDoc): Line[] => {
   const sorted = [...doc.items].sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
   const rows: PdfItem[][] = [];
   for (const it of sorted) {
@@ -124,4 +126,4 @@ export function toLines(doc: PdfDoc): Line[] {
       };
     })
     .filter((l) => l.cells.length > 0);
-}
+};

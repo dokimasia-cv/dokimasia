@@ -3,7 +3,7 @@ import type { Resume } from "@/lib/resume/types";
 
 // The resume as a first skim sees it: the parts eye-tracking says get read, and a
 // count of what gets passed over.
-export function SkimView({ resume }: { resume: Resume }) {
+export const SkimView = ({ resume }: { resume: Resume }) => {
   const s = skim(resume);
   const passed = [
     s.skipped.summary && "the summary",
@@ -46,4 +46,4 @@ export function SkimView({ resume }: { resume: Resume }) {
       )}
     </div>
   );
-}
+};

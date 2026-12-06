@@ -19,7 +19,7 @@ const readCurrent = () => readLocal(CURRENT);
 const writeCurrent = (id: string | null) => writeLocal(CURRENT, id);
 
 // Saved resumes in IndexedDB plus which one is open. Edits save after a short pause.
-export function useLibrary() {
+export const useLibrary = () => {
   const [items, setItems] = useState<SavedResume[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -125,4 +125,4 @@ export function useLibrary() {
   );
 
   return { items, current, ready, saveError, select, create, update, remove };
-}
+};

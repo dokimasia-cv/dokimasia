@@ -4,7 +4,7 @@ import { pathTo100 } from "@/lib/grade/path";
 import type { DocType } from "@/lib/resume/types";
 
 // Per score, what it would take to reach 100 (or 0 for LARP), biggest gain first.
-export function PathTo100({
+export const PathTo100 = ({
   result,
   docType,
   onFix,
@@ -14,7 +14,7 @@ export function PathTo100({
   docType: DocType;
   onFix?: (f: Finding) => void;
   onJump?: (f: Finding) => void;
-}) {
+}) => {
   const paths = pathTo100(result, docType);
   if (paths.every((p) => p.score === p.target))
     return <p className="text-good">Every score is at its best.</p>;
@@ -62,12 +62,20 @@ export function PathTo100({
                   {s.finding && ((s.finding.fix && onFix) || (s.finding.path && onJump)) && (
                     <span className="mt-g1 flex gap-g1">
                       {s.finding.fix && onFix && (
-                        <button type="button" className={SMALL} onClick={() => onFix(s.finding!)}>
+                        <button
+                          type="button"
+                          className={SMALL}
+                          onClick={() => s.finding && onFix(s.finding)}
+                        >
                           fix
                         </button>
                       )}
                       {s.finding.path && onJump && (
-                        <button type="button" className={SMALL} onClick={() => onJump(s.finding!)}>
+                        <button
+                          type="button"
+                          className={SMALL}
+                          onClick={() => s.finding && onJump(s.finding)}
+                        >
                           edit
                         </button>
                       )}
@@ -84,4 +92,4 @@ export function PathTo100({
       </p>
     </div>
   );
-}
+};

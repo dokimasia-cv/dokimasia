@@ -25,7 +25,7 @@ const WIDE = "sm:col-span-2";
 // Grader findings that repeat what a field check (email, phone, link) already says.
 const SAME = new Set(["email-syntax", "phone-format", "url-http", "url-malformed"]);
 
-export function IconButton({
+export const IconButton = ({
   label,
   off,
   onClick,
@@ -37,7 +37,7 @@ export function IconButton({
   onClick: () => void;
   children: ReactNode;
   act?: string;
-}) {
+}) => {
   return (
     <button
       type="button"
@@ -51,10 +51,10 @@ export function IconButton({
       <span aria-hidden="true">{children}</span>
     </button>
   );
-}
+};
 
 // A problem with what was typed, found by the field itself. Same line shape as a finding, with "!" for the mark.
-function Problem({ id, children }: { id: string; children: ReactNode }) {
+const Problem = ({ id, children }: { id: string; children: ReactNode }) => {
   return (
     <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-warn text-xs">
       <span aria-hidden="true" className="text-right">
@@ -63,11 +63,11 @@ function Problem({ id, children }: { id: string; children: ReactNode }) {
       <span>{children}</span>
     </p>
   );
-}
+};
 
 // Grader findings for one path in the grade tab's language: the points, the message, and the fix when one exists.
 // Ids in `skip` are already shown another way. `focus` is where the keyboard goes once a fix removes the button.
-export function Notes({
+export const Notes = ({
   path,
   skip,
   focus = path,
@@ -77,7 +77,7 @@ export function Notes({
   skip?: ReadonlySet<string>;
   focus?: string;
   className?: string;
-}) {
+}) => {
   const help = useHelp();
   const notes = help.at(path).filter((n) => !skip?.has(n.f.id));
   if (!notes.length) return null;
@@ -111,7 +111,7 @@ export function Notes({
       })}
     </ul>
   );
-}
+};
 
 type FieldProps = {
   label: string;
@@ -127,7 +127,7 @@ type FieldProps = {
   placeholder?: string;
 };
 
-export function Text({
+export const Text = ({
   label,
   value,
   onChange,
@@ -137,7 +137,7 @@ export function Text({
   type,
   autoComplete = "off",
   placeholder,
-}: FieldProps) {
+}: FieldProps) => {
   const id = useId();
   const help = useHelp();
   // The grader says the same thing a moment later, with a fix button. Then its line stands in for this one.
@@ -164,10 +164,10 @@ export function Text({
       <Notes path={path} />
     </div>
   );
-}
+};
 
 // Accepts "Mar 2024", "03/2024", "2024" or "present" and stores YYYY-MM when the field loses focus.
-export function DateField({
+export const DateField = ({
   label,
   value,
   onChange,
@@ -179,7 +179,7 @@ export function DateField({
   onChange: (v: string | undefined) => void;
   path: string /** An empty value means "still going", so say so. */;
   open?: boolean;
-}) {
+}) => {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value ?? "";
@@ -214,9 +214,9 @@ export function DateField({
       <Notes path={path} />
     </div>
   );
-}
+};
 
-export function Area({
+export const Area = ({
   label,
   value,
   onChange,
@@ -228,7 +228,7 @@ export function Area({
   onChange: (v: string | undefined) => void;
   rows?: number;
   path: string;
-}) {
+}) => {
   const id = useId();
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
@@ -247,10 +247,10 @@ export function Area({
       <Notes path={path} />
     </div>
   );
-}
+};
 
 // Comma separated.
-export function List({
+export const List = ({
   label,
   value,
   onChange,
@@ -260,7 +260,7 @@ export function List({
   value?: string[];
   onChange: (v: string[] | undefined) => void;
   path: string;
-}) {
+}) => {
   const id = useId();
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
@@ -280,7 +280,7 @@ export function List({
       <Notes path={path} />
     </div>
   );
-}
+};
 
 /** `step` makes the change its own undo step. */
 export type SetList<T> = (fn: (list: T[]) => T[], step?: boolean) => void;
@@ -299,7 +299,7 @@ let nextKey = 0;
 
 // React keys for a list whose items carry no id. An item keeps its key when it moves (same object) and when
 // it is edited in place (new object, same index), so an open entry stays open through reorder, undo and fixes.
-function useKeys<T>(list: T[]): string[] {
+const useKeys = <T,>(list: T[]): string[] => {
   const [prev, setPrev] = useState(() => ({ list, keys: list.map(() => `k${nextKey++}`) }));
   if (prev.list === list) return prev.keys;
   const known = new Map(prev.list.map((x, i) => [x, prev.keys[i]]));
@@ -318,7 +318,7 @@ function useKeys<T>(list: T[]): string[] {
   });
   setPrev({ list, keys });
   return keys;
-}
+};
 
 type RowProps<T> = {
   item: T;
@@ -333,7 +333,7 @@ type RowProps<T> = {
   onRemove: (index: number, name: string) => void;
 };
 
-function RowInner<T>({
+const RowInner = <T,>({
   item,
   index,
   count,
@@ -344,7 +344,7 @@ function RowInner<T>({
   sub,
   Body,
   onRemove,
-}: RowProps<T>) {
+}: RowProps<T>) => {
   const help = useHelp();
   const id = useId();
   const name = label(item);
@@ -438,7 +438,7 @@ function RowInner<T>({
       )}
     </li>
   );
-}
+};
 
 const Row = memo(RowInner) as typeof RowInner;
 
@@ -458,7 +458,7 @@ type EntriesProps<T> = {
   nested?: boolean;
 };
 
-function EntriesInner<T>({
+const EntriesInner = <T,>({
   title,
   noun,
   path,
@@ -468,7 +468,7 @@ function EntriesInner<T>({
   sub,
   Body,
   nested,
-}: EntriesProps<T>) {
+}: EntriesProps<T>) => {
   const toast = useToast();
   const list = items ?? (NONE as T[]);
   const keys = useKeys(list);
@@ -532,7 +532,7 @@ function EntriesInner<T>({
       {body}
     </Panel>
   );
-}
+};
 
 // Memoised: a section re-renders only when its own list changes.
 export const Entries = memo(EntriesInner) as typeof EntriesInner;

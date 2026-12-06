@@ -18,7 +18,7 @@ const LEVEL: [RegExp, Seniority][] = [
 ];
 
 /** Parses the text of a job file. Throws a message fit to show when it is not one. */
-export function parseJobFile(text: string): JobTarget {
+export const parseJobFile = (text: string): JobTarget => {
   if (text.length > MAX_JOB_BYTES)
     throw new Error("That file is too large to be a job description.");
   let d: unknown;
@@ -70,10 +70,10 @@ export function parseJobFile(text: string): JobTarget {
     remote: str(j.remote) === "Full" ? true : undefined,
     req,
   };
-}
+};
 
 /** A JobTarget as a job-schema file. Only fields we know; requirements become skills. */
-export function toJobFile(t: JobTarget): object {
+export const toJobFile = (t: JobTarget): object => {
   return {
     title: t.title,
     company: t.company,
@@ -90,9 +90,9 @@ export function toJobFile(t: JobTarget): object {
       t.req.degree && `Degree ${t.req.degree}`,
       ...(t.req.certs?.required ?? []).map((id) => CERT.get(id)?.name),
       ...(t.req.certs?.preferred ?? []).map(
-        (id) => CERT.get(id) && `${CERT.get(id)!.name} preferred`,
+        (id) => CERT.get(id) && `${CERT.get(id)?.name} preferred`,
       ),
     ].filter(Boolean),
     meta: { generator: "dokimasia" },
   };
-}
+};

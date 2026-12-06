@@ -6,7 +6,7 @@ import type { ReviewResult } from "./types";
 
 // The Worker's answer rebuilt field by field. The page never trusts the shape
 // of what came back, even from its own Worker.
-export function parseReview(raw: unknown): ReviewResult {
+export const parseReview = (raw: unknown): ReviewResult => {
   const o = obj(raw);
   const h = obj(o.headline);
   return {
@@ -30,7 +30,7 @@ export function parseReview(raw: unknown): ReviewResult {
       .filter((c) => str(c.text, 1))
       .map((c) => ({ text: str(c.text, 1000), why: str(c.why, 300) })),
   };
-}
+};
 
 const role = (w: Work): Work => ({
   name: w.name,
@@ -46,7 +46,7 @@ const role = (w: Work): Work => ({
 
 // What leaves the browser for an AI review: no name, email, phone, location,
 // website, profiles or settings. The Worker strips the same fields again.
-export function trimForReview(r: Resume): Resume {
+export const trimForReview = (r: Resume): Resume => {
   return {
     basics: { label: r.basics.label, summary: r.basics.summary },
     work: r.work?.map(role),
@@ -66,17 +66,17 @@ export function trimForReview(r: Resume): Resume {
     skills: r.skills?.map((s) => ({ name: s.name, keywords: s.keywords })),
     awards: r.awards?.map((a) => ({ title: a.title, summary: a.summary })),
   };
-}
+};
 
 const SCORES = ["ats", "professionalism", "personality", "hirability", "larp"] as const;
 
 // The grader's findings for the model. Their evidence quotes the resume,
 // contact details included, so evidence with a link, an email, a phone number
 // or any of the person's contact values is left out.
-export function findingsForReview(
+export const findingsForReview = (
   result: GradeResult,
   r: Resume,
-): { score: string; message: string; evidence?: string }[] {
+): { score: string; message: string; evidence?: string }[] => {
   const contact = contactValues(r);
   const leaks = (t?: string) => !!t && leaksContact(t, contact);
   return SCORES.flatMap((score) =>
@@ -88,4 +88,4 @@ export function findingsForReview(
         evidence: leaks(f.evidence) ? undefined : f.evidence,
       })),
   );
-}
+};

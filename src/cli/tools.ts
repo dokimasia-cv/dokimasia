@@ -24,7 +24,7 @@ const line = (f: Finding) =>
   `${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`;
 
 /** A job from a JSON Resume job file, or a pasted description (title and company from flags). */
-export function readJob(path: string, title?: string, company?: string): JobTarget {
+export const readJob = (path: string, title?: string, company?: string): JobTarget => {
   const text = readFileSync(path, "utf8");
   if (/^\s*\{/.test(text)) return parseJobFile(text);
   const first =
@@ -34,9 +34,9 @@ export function readJob(path: string, title?: string, company?: string): JobTarg
       ?.trim() ?? "";
   const t = title ?? (first.length < 90 ? first : "the role");
   return { title: t, company, req: extractRequirements(t, text) };
-}
+};
 
-export function match(resume: Resume, job: JobTarget, opts: Opts, asJson: boolean) {
+export const match = (resume: Resume, job: JobTarget, opts: Opts, asJson: boolean) => {
   const s = matchScore(buildContext(resume, { ...opts, job }), job);
   if (asJson) return json({ job: { title: job.title, company: job.company, req: job.req }, ...s });
   console.log(
@@ -50,15 +50,15 @@ export function match(resume: Resume, job: JobTarget, opts: Opts, asJson: boolea
       ...s.findings.map(line),
     ].join("\n"),
   );
-}
+};
 
-export async function fits(
+export const fits = async (
   resume: Resume,
   opts: Opts,
   listingsPath: string | undefined,
   n: number,
   asJson: boolean,
-) {
+) => {
   // Only the public listings file is downloaded. The resume never leaves this machine.
   const listings: JobListing[] = listingsPath
     ? JSON.parse(readFileSync(listingsPath, "utf8"))
@@ -86,15 +86,15 @@ export async function fits(
       ),
     ].join("\n"),
   );
-}
+};
 
-export function letter(
+export const letter = (
   resume: Resume,
   job: JobTarget,
   letterPath: string | undefined,
   manager: string | undefined,
   asJson: boolean,
-) {
+) => {
   if (!letterPath) {
     const d = draftLetter(resume, job, manager);
     return asJson ? json({ draft: d }) : console.log(d);
@@ -110,9 +110,9 @@ export function letter(
       ...s.findings.map(line),
     ].join("\n"),
   );
-}
+};
 
-export function skimView(resume: Resume, asJson: boolean) {
+export const skimView = (resume: Resume, asJson: boolean) => {
   const s = skim(resume);
   if (asJson) return json(s);
   console.log(
@@ -130,9 +130,9 @@ export function skimView(resume: Resume, asJson: boolean) {
       ...s.gaps.map((g) => `!  ${g}`),
     ].join("\n"),
   );
-}
+};
 
-export function stories(resume: Resume, asJson: boolean) {
+export const stories = (resume: Resume, asJson: boolean) => {
   const ideas = storyIdeas(resume).map((i) => ({ ...i, ...splitBullet(i.bullet) }));
   if (asJson) return json(ideas);
   console.log(
@@ -144,15 +144,15 @@ export function stories(resume: Resume, asJson: boolean) {
       ),
     ].join("\n\n"),
   );
-}
+};
 
 /** Checks a spoken-style answer to a behavioral question. Needs no resume. */
-export function answer(
+export const answer = (
   path: string,
   theme: string | undefined,
   level: string | undefined,
   asJson: boolean,
-) {
+) => {
   const t = (THEMES.some((x) => x.id === theme) ? theme : "impact") as ThemeId;
   const l = (LEVELS.includes(level as Level) ? level : "mid") as Level;
   const s = checkAnswer(readFileSync(path, "utf8"), { theme: t, level: l });
@@ -166,4 +166,4 @@ export function answer(
       ...s.findings.map(line),
     ].join("\n"),
   );
-}
+};

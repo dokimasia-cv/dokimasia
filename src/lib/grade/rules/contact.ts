@@ -31,18 +31,18 @@ export const STREET =
   /\b\d{1,5}[a-z]?\s+(?:[\w.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl|terrace|strasse|straße|gatan|rue)\b|\b(?:apt|apartment|unit|suite|flat|p\.?o\.? box)\.?\s*#?\d/i;
 const PLACEHOLDER = /yourname|your-name|example\.com|link here|username|\[link\]|lorem/i;
 
-function domainOf(url?: string): string | undefined {
+const domainOf = (url?: string): string | undefined => {
   return url
     ?.replace(/^https?:\/\//, "")
     .replace(/^www\./, "")
     .split("/")[0]
     .toLowerCase();
-}
+};
 
 type Link = { url: string; path: string };
 
 // Every link in the resume with its path.
-export function links(r: Resume): Link[] {
+export const links = (r: Resume): Link[] => {
   const out: (Link | { url?: string; path: string })[] = [
     { url: r.basics.url, path: "basics.url" },
   ];
@@ -68,7 +68,7 @@ export function links(r: Resume): Link[] {
     out.push({ url: v.url, path: `publications[${i}].url` });
   });
   return out.filter((l): l is Link => !!l.url?.trim());
-}
+};
 
 const bare = (url: string) =>
   url
@@ -340,7 +340,7 @@ export const contactRules = [
                 { paths: [l.path] },
               ),
             );
-          else if (/-[0-9a-f]{8,}$/.test(segs[1]) && /\d/.test(segs[1].split("-").pop()!))
+          else if (/-[0-9a-f]{8,}$/.test(segs[1]) && /\d/.test(segs[1].split("-").at(-1) ?? ""))
             out.push(
               finding(
                 "linkedin-default",

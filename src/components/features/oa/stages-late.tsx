@@ -24,26 +24,26 @@ import { Cards, type StageProps } from "./stages";
 import { Planner } from "./timer";
 
 // Saves the decision log as Markdown and returns the file name for the toast.
-export function exportLog({ brief, attempt }: Pick<StageProps, "brief" | "attempt">): string {
+export const exportLog = ({ brief, attempt }: Pick<StageProps, "brief" | "attempt">): string => {
   const name = `${slug(brief.title)}_decision_log.md`;
   download(new Blob([decisionLog(brief, attempt)], { type: "text/markdown" }), name);
   return name;
-}
+};
 
-function ExportButton({
+const ExportButton = ({
   brief,
   attempt,
   className,
-}: Pick<StageProps, "brief" | "attempt"> & { className?: string }) {
+}: Pick<StageProps, "brief" | "attempt"> & { className?: string }) => {
   const toast = useToast();
   return (
     <Button className={className} onClick={() => toast(`saved ${exportLog({ brief, attempt })}`)}>
       export decision log (.md)
     </Button>
   );
-}
+};
 
-export function BuildStage({ brief, attempt, update }: StageProps) {
+export const BuildStage = ({ brief, attempt, update }: StageProps) => {
   const musts = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "must");
   const shoulds = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "should");
   const tick = (key: string, v: boolean) => update({ built: { ...attempt.built, [key]: v } });
@@ -109,9 +109,9 @@ export function BuildStage({ brief, attempt, update }: StageProps) {
       )}
     </div>
   );
-}
+};
 
-export function ReviewStage({ brief, attempt, update }: StageProps) {
+export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
   const score = readiness(brief.rubric, attempt.rubric);
   const open = gaps(brief.rubric, attempt.rubric);
   const total = brief.rubric.reduce((s, r) => s + r.weight, 0);
@@ -228,12 +228,12 @@ export function ReviewStage({ brief, attempt, update }: StageProps) {
       </div>
     </div>
   );
-}
+};
 
 const MIN_ANSWER = 40;
 const BLANK: ExplainAnswer = { answer: "", revealed: false };
 
-function ExplainCard({
+const ExplainCard = ({
   q,
   index,
   total,
@@ -245,7 +245,7 @@ function ExplainCard({
   total: number;
   a: ExplainAnswer;
   set: (patch: Partial<ExplainAnswer>) => void;
-}) {
+}) => {
   const chars = a.answer.trim().length;
   const countId = `explain-${q.id}-count`;
   const region = useRevealFocus<HTMLDivElement>(a.revealed);
@@ -285,9 +285,9 @@ function ExplainCard({
       )}
     </Panel>
   );
-}
+};
 
-export function ExplainStage({ brief, attempt, update }: StageProps) {
+export const ExplainStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <Cards
       title="questions"
@@ -316,4 +316,4 @@ export function ExplainStage({ brief, attempt, update }: StageProps) {
       })}
     </Cards>
   );
-}
+};
