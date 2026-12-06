@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: HOME.openGraph,
   twitter: HOME.twitter,
   applicationName: NAME,
-  // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/postbuild.ts.
+  // Security: links and requests that leave the site carry no referrer. The CSP meta is added by scripts/build/postbuild.ts.
   referrer: "no-referrer",
 };
 

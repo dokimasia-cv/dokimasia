@@ -18,7 +18,7 @@ bun dev                       # http://localhost:3000
 bun run test                  # all tests (Vitest, Bun runtime)
 bun run check                 # Biome lint + format
 bunx next typegen && bunx tsc --noEmit
-bun run build                 # static export to out/, then scripts/postbuild.ts
+bun run build                 # static export to out/, then scripts/build/postbuild.ts
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full set once before you push, not after every edit.
@@ -34,9 +34,9 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 | `src/lib/store/` | IndexedDB storage. `guard.ts` cleans anything read from a file or from storage. |
 | `src/lib/jobs/` | Job listing parsing and resume-to-job matching. |
 | `src/data/studies.json` | Peer-reviewed studies and the rule ids each one backs. |
-| `src/cli/grade.ts` | The grader as a CLI; `scripts/build-plugin.ts` bundles it into the skills repo. |
+| `src/cli/grade.ts` | The grader as a CLI; `scripts/export/plugin.ts` bundles it into the skills repo. |
 | `worker/` | Optional Cloudflare Worker: portfolio check (`scan.js`) and AI review (`index.js`). |
-| `scripts/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it. |
+| `scripts/build/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it. |
 
 ## Grading
 
@@ -44,7 +44,7 @@ A rule is `rule(meta, run)` in `src/lib/grade/rules/`. `meta` has an `id`, the s
 
 To change a weight, add or update the study in `src/data/studies.json` (DOI required, `rules` lists the ids it backs) and say in the PR which population it studied. Most hiring research covers entry-level clerical and sales jobs, not software roles, so note that when it applies. `tests/unit/data/studies.test.ts` checks every study has a DOI and names real rules.
 
-When grading output changes, run the samples in `fixtures/private/samples` (if you have them) with `bun scripts/dump-pdf.ts <pdf> summary` before and after, and report the difference.
+When grading output changes, run the samples in `fixtures/private/samples` (if you have them) with `bun scripts/dump.ts -t summary <pdf>...` before and after, and report the difference.
 
 ## Style
 
@@ -61,6 +61,7 @@ When grading output changes, run the samples in `fixtures/private/samples` (if y
 - Icons are SVG files in `public/icons/`, drawn with `<Icon name>` (a CSS mask). No inline SVG, no icon library.
 - Comments say why, not what. Keep them short.
 - Test behaviour that can break: grading, parsing, guards, fixes. Don't test markup or styling.
+- Scripts by role: `scripts/build/` runs inside `bun run build`, `scripts/data/` refreshes the committed data (`scripts/data/cache/` holds its intermediates), `scripts/export/` writes into the sibling repos (skills plugin, org banner), `scripts/lib/` is shared by the scripts. Dev tools sit at the top: `dump.ts` (`bun run dump -t <kind> <pdf>`), `render.tsx`, `bench.ts`.
 - Tests live in `tests/`: `tests/unit/` mirrors `src/` (`src/lib/grade/rules.ts` is tested in `tests/unit/lib/grade/rules.test.ts`), `tests/worker/` and `tests/scripts/` cover those folders. Import source through `@/`. `bun run test -- --project unit` runs one project.
 - User-facing text is plain and specific. No em dashes, no marketing words.
 

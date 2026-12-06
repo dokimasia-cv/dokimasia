@@ -5,7 +5,7 @@
 // - Other same-site files (dictionaries, pdf.js worker, listings): cache first
 //   inside this build's cache, so a new build fetches them once again.
 // - Anything cross-origin (GitHub API, a Worker) or not a GET is left alone.
-// scripts/postbuild.ts fills in the three constants below.
+// scripts/build/postbuild.ts fills in the three constants below.
 const VERSION = "dev";
 const SHELL = [];
 const ASSETS = [];

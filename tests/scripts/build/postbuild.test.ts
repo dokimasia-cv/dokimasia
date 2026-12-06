@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { policy, proxyOrigin } from "../../scripts/postbuild";
+import { policy, proxyOrigin } from "../../../scripts/build/postbuild";
 
 const html = `<head><script src="/a.js"></script><script>self.__next_f.push([1,"x"])</script><script id="r">go()</script><style>a{}</style></head>`;
 

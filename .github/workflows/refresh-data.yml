@@ -26,8 +26,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun scripts/fetch-listings.ts
-      - run: bun scripts/fetch-companies.ts
+      - run: bun run data:listings
+      - run: bun run data:companies
       - name: Stop if nothing changed
         id: diff
         run: git diff --quiet && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"

@@ -28,7 +28,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun run test
-      # Also writes the CSP meta and stamps the service worker (scripts/postbuild.ts).
+      # Also writes the CSP meta and stamps the service worker (scripts/build/postbuild.ts).
       - run: bun run build
         env:
           PAGES_BASE_PATH: ""

@@ -35,7 +35,7 @@ export type JobTarget = {
   url?: string;
   location?: string;
   remote?: boolean;
-  /** The company's most-named skills from its own job posts (scripts/fetch-listings.ts). */
+  /** The company's most-named skills from its own job posts (scripts/data/listings.ts). */
   stack?: string[];
   employees?: number;
   employeesAsOf?: string;

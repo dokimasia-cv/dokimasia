@@ -1,5 +1,5 @@
 // Turns the research seed list into src/lib/certs/data.json. Run by hand when the
-// research changes: bun scripts/build-certs.ts path/to/seed.json
+// research changes: bun scripts/data/certs.ts path/to/seed.json
 import { readFileSync, writeFileSync } from "node:fs";
 
 type Seed = {
@@ -44,7 +44,7 @@ const OWNER: Record<string, string> = {
 };
 
 const path = process.argv[2];
-if (!path) throw new Error("usage: bun scripts/build-certs.ts seed.json");
+if (!path) throw new Error("usage: bun scripts/data/certs.ts seed.json");
 const seed: Seed[] = JSON.parse(readFileSync(path, "utf8"));
 const out = seed.map((c) => {
   const aliases = [...new Set(c.aliases.map((a) => a.trim()))].filter((a) => {
@@ -67,7 +67,7 @@ const out = seed.map((c) => {
   };
 });
 writeFileSync(
-  new URL("../src/lib/certs/data.json", import.meta.url),
+  new URL("../../src/lib/certs/data.json", import.meta.url),
   JSON.stringify(out, null, 1) + "\n",
 );
 console.log(`${out.length} certs`);

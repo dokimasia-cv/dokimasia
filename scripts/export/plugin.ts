@@ -3,17 +3,17 @@
 //   references/grading-rules.md rule list with point values
 //   references/regions.md       region table
 //   references/research.md      the peer-reviewed studies behind the weights
-// Usage: bun scripts/build-plugin.ts ../skills
+// Usage: bun scripts/export/plugin.ts ../skills
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { STUDIES } from "../src/data/studies";
-import { RULES } from "../src/lib/grade";
-import { REGIONS } from "../src/lib/grade/region";
-import { STAGES } from "../src/lib/grade/stage";
-import { W } from "../src/lib/grade/weights";
+import { STUDIES } from "../../src/data/studies";
+import { RULES } from "../../src/lib/grade";
+import { REGIONS } from "../../src/lib/grade/region";
+import { STAGES } from "../../src/lib/grade/stage";
+import { W } from "../../src/lib/grade/weights";
 
 const dest = process.argv[2];
-if (!dest) throw new Error("usage: bun scripts/build-plugin.ts <plugin dir>");
+if (!dest) throw new Error("usage: bun scripts/export/plugin.ts <plugin dir>");
 mkdirSync(join(dest, "scripts"), { recursive: true });
 mkdirSync(join(dest, "references"), { recursive: true });
 

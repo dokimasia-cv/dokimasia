@@ -18,11 +18,13 @@ The site runs at http://localhost:3000. The portfolio check and AI review stay o
 To see how the parser and grader read a PDF without the browser:
 
 ```sh
-bun scripts/dump-pdf.ts resume.pdf          # raw text items
-bun scripts/dump-pdf.ts resume.pdf lines    # parsed lines with size, bold and cells
-bun scripts/dump-pdf.ts resume.pdf resume   # the JSON Resume it becomes
-bun scripts/dump-pdf.ts resume.pdf grade    # the full grade
-bun scripts/dump-pdf.ts resume.pdf summary  # one line: scores and what was parsed
+bun run dump -t items resume.pdf     # raw text items
+bun run dump -t lines resume.pdf     # parsed lines with size, bold and cells
+bun run dump -t ats resume.pdf       # reading order; "-" marks text the parser dropped
+bun run dump -t resume resume.pdf    # the JSON Resume it becomes
+bun run dump -t grade resume.pdf     # the full grade (--region, --doc resume|cv)
+bun run dump -t path resume.pdf      # the steps toward 100
+bun run dump -t summary *.pdf        # one line per file: scores and what was parsed
 ```
 
 ## Before you open a PR

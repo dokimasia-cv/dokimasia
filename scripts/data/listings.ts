@@ -1,11 +1,11 @@
 // Snapshot engineering listings from public job-board APIs into public/data/listings.json,
 // and each company's stack (skills named across all its engineering posts) into
-// scripts/data/stacks.json for fetch-companies.ts. Keyless read endpoints meant for career pages.
-// Run: bun scripts/fetch-listings.ts && bun scripts/fetch-companies.ts
+// scripts/data/cache/stacks.json for companies.ts. Keyless read endpoints meant for career pages.
+// Run: bun run data:listings && bun run data:companies
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { extractRequirements, htmlToText } from "../src/lib/jobs/extract";
-import type { JobListing } from "../src/lib/jobs/types";
-import { safeHref } from "../src/lib/portfolio/url";
+import { extractRequirements, htmlToText } from "../../src/lib/jobs/extract";
+import type { JobListing } from "../../src/lib/jobs/types";
+import { safeHref } from "../../src/lib/portfolio/url";
 
 const GREENHOUSE: [string, string][] = [
   ["vercel", "Vercel"],
@@ -277,7 +277,7 @@ for (const [slug, company] of LEVER) {
 // A skill counts toward a company's stack once it is named in 2+ posts, or in any post when there are few.
 mkdirSync("scripts/data", { recursive: true });
 // A board that failed this run keeps its last stack (with its own fetchedAt) instead of dropping out.
-const STACKS = "scripts/data/stacks.json";
+const STACKS = "scripts/data/cache/stacks.json";
 const previous: Record<string, unknown> = existsSync(STACKS)
   ? JSON.parse(readFileSync(STACKS, "utf8"))
   : {};

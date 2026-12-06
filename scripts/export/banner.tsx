@@ -1,5 +1,5 @@
 // Renders the GitHub org banner (light and dark) for dokimasia-cv/.github.
-// Usage: bun scripts/banner.tsx ../.github/profile
+// Usage: bun scripts/export/banner.tsx ../.github/profile
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -33,7 +33,7 @@ const SCORES: [string, number, "good" | "ok" | "accent"][] = [
   ["hirability", 58, "ok"],
 ];
 const font = (w: number) =>
-  readFileSync(join(import.meta.dir, `../src/app/_og/geist-mono-${w}.ttf`));
+  readFileSync(join(import.meta.dir, `../../src/app/_og/geist-mono-${w}.ttf`));
 const W = 1280,
   H = 320,
   SCALE = 2;

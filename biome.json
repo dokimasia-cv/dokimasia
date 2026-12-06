@@ -14,7 +14,7 @@
       "!**/next-env.d.ts",
       "!public",
       "!worker/.wrangler",
-      "!scripts/data",
+      "!scripts/data/cache",
       "!src/lib/certs/data.json",
       "!bench"
     ]

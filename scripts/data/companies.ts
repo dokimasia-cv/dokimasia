@@ -1,8 +1,8 @@
 // Builds public/data/companies.json in JSON Resume's company-schema shape from
-// Wikidata (CC0, keyless) plus the stacks fetch-listings.ts counted from job posts.
-// Run after fetch-listings.ts: bun scripts/fetch-companies.ts
+// Wikidata (CC0, keyless) plus the stacks listings.ts counted from job posts.
+// Run after listings.ts: bun run data:companies
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { type Row, stackOnly, toCompany } from "../src/lib/jobs/company-build";
+import { type Row, stackOnly, toCompany } from "../../src/lib/jobs/company-build";
 
 const UA = {
   "User-Agent": "dokimasia-build/0.1 (https://github.com/dokimasia-cv/dokimasia)",
@@ -111,8 +111,8 @@ for (let i = 0; i < ids.length; i += 80) {
 const stacks: Record<
   string,
   { posts: number; fetchedAt: string; skills: { name: string; posts: number }[] }
-> = existsSync("scripts/data/stacks.json")
-  ? JSON.parse(readFileSync("scripts/data/stacks.json", "utf8"))
+> = existsSync("scripts/data/cache/stacks.json")
+  ? JSON.parse(readFileSync("scripts/data/cache/stacks.json", "utf8"))
   : {};
 const fetchedAt = new Date().toISOString().slice(0, 10);
 const byId = Map.groupBy(rows, (r) => r.c.split("/").pop()!);

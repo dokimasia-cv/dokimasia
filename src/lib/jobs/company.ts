@@ -1,5 +1,5 @@
 // A company in JSON Resume's company-schema shape (jsonresume.org, MIT), with only
-// the fields we can fill honestly. Built by scripts/fetch-companies.ts.
+// the fields we can fill honestly. Built by scripts/data/companies.ts.
 export type Company = {
   name: string;
   url?: string;
