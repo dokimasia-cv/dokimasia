@@ -6,13 +6,11 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { BASE_PATH } from "@/const/site";
 import { cx } from "@/lib/utils/cx";
 
 /** Icons in public/icons. Add a file there before adding its name here. */
 export type IconName = "github";
-
-/** Pages base path, so the mask URL works under a project subpath. */
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** Props of Icon. */
 type IconProps = { name: IconName; className?: string };

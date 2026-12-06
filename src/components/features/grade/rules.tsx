@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { LINK_QUIET } from "@/components/ui";
 import { cite, studiesFor } from "@/data/studies";
+import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 import { GuideLinks } from "./guide-links";

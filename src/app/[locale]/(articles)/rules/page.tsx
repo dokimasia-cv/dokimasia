@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { setRequestLocale } from "next-intl/server";
 import { GuideLinks } from "@/components/features/grade/guide-links";
 import { GROUPS } from "@/components/features/grade/rules";
 import { ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK_QUIET } from "@/components/ui";
 import { cite, studiesFor } from "@/data/studies";
+import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
 import { pointsByRule } from "@/lib/grade/points";
 import { regionalRules } from "@/lib/grade/rules/regional";
@@ -43,7 +44,8 @@ const LD = {
   })),
 };
 
-export default function Rules() {
+export default async function Rules({ params }: PageProps<"/[locale]/rules">) {
+  setRequestLocale((await params).locale);
   return (
     <>
       <JsonLd data={LD} />

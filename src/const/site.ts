@@ -23,3 +23,6 @@ export const REPO = `${ORG_URL}/dokimasia`;
 
 /** Licence file in the repository. */
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`;
+
+/** GitHub Pages project path ("" on the custom domain). Set at build time by next.config.ts. */
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";

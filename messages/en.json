@@ -1,0 +1,30 @@
+{
+  "nav": {
+    "label": "Primary",
+    "home": "resume",
+    "oa": "oa practice",
+    "behavioral": "behavioral",
+    "ats": "ats",
+    "certs": "certs",
+    "sources": "sources",
+    "privacy": "privacy",
+    "terms": "terms"
+  },
+  "layout": {
+    "skip": "skip to content",
+    "privacyLine": "Your resume stays in this browser. Open source,",
+    "github": "Source on GitHub",
+    "githubNewTab": "Source on GitHub (opens in a new tab)",
+    "footerLabel": "Footer"
+  },
+  "error": {
+    "title": "Something broke on this page.",
+    "body": "Your saved resumes are still in this browser. Try again, or reload the page.",
+    "retry": "try again"
+  },
+  "notFound": {
+    "title": "This page does not exist.",
+    "body": "The link may be old, or the address mistyped.",
+    "home": "back to the resume checker"
+  }
+}

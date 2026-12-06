@@ -7,8 +7,8 @@
  */
 
 import type { MDXComponents } from "mdx/types";
-import Link from "next/link";
 import { LINK } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import { ArticleTitle } from "./article";
 
 /** Styled elements MDX renders in place of the plain HTML ones. */
@@ -29,7 +29,7 @@ export const MDX_COMPONENTS: MDXComponents = {
       {...p}
     />
   ),
-  // Internal links go through next/link so the Pages base path is added.
+  // Internal links go through the locale Link, which adds the locale and the Pages base path.
   a: ({ href = "", ...p }) =>
     href.startsWith("/") ? (
       <Link className={LINK} href={href} {...p} />

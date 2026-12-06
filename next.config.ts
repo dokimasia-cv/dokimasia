@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // Static export for GitHub Pages. Project pages live under /<repo>.
 const basePath = process.env.PAGES_BASE_PATH ?? "";
@@ -21,4 +22,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default createMDX()(nextConfig);
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(createMDX()(nextConfig));

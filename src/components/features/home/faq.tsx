@@ -6,11 +6,11 @@
  * @modified Sun Dec 6, 2026
  */
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { LINK } from "@/components/ui";
 import { REPO } from "@/const/site";
 import { STUDIES } from "@/data/studies";
+import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
 import { REGIONS } from "@/lib/grade/region";
 import { BASE } from "@/lib/grade/types";

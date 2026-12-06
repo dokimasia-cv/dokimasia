@@ -1,6 +1,5 @@
+import { BASE_PATH } from "@/const/site";
 import type { PdfDoc, PdfImage, PdfItem } from "./types";
-
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type Matrix = [number, number, number, number, number, number];
 

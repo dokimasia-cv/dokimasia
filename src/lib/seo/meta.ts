@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { NAME, SITE } from "@/const/site";
+import { routing } from "@/i18n/routing";
 
 export type Route = { path: string; title: string; description: string; source: string };
 
@@ -12,7 +13,7 @@ export const ROUTES = {
     title: "Free resume checker and ATS grader in your browser · Dokimasia",
     description:
       "Grade a PDF or JSON Resume against public rules, fix it, and export it. The weights cite peer-reviewed hiring research. Nothing is uploaded.",
-    source: "src/app/(tools)/page.tsx",
+    source: "src/app/[locale]/(tools)/page.tsx",
   },
   rules: {
     path: "rules/",
@@ -40,14 +41,14 @@ export const ROUTES = {
     title: "What an ATS does with your resume, and which ones employers use · Dokimasia",
     description:
       "How applicant tracking systems like Workday, Greenhouse and Lever read a resume, whether they reject it on their own, and where parsing goes wrong. With sources.",
-    source: "src/app/(articles)/ats/page.tsx",
+    source: "src/app/[locale]/(articles)/ats/page.tsx",
   },
   oa: {
     path: "oa/",
     title: "Take-home assessment practice · Dokimasia",
     description:
       "Practice for take-home assessments: commit to decisions, justify them, then see the trade-offs. Nothing leaves your browser.",
-    source: "src/app/(tools)/oa/page.tsx",
+    source: "src/app/[locale]/(tools)/oa/page.tsx",
   },
   behavioral: {
     path: "behavioral/",
@@ -61,18 +62,19 @@ export const ROUTES = {
     title: "Privacy · Dokimasia",
     description:
       "What Dokimasia stores, where, and what the optional Worker sees. Your resume stays in your browser and is never uploaded.",
-    source: "src/app/(articles)/privacy/page.mdx",
+    source: "src/app/[locale]/(articles)/privacy/page.mdx",
   },
   terms: {
     path: "terms/",
     title: "Terms · Dokimasia",
     description:
       "The terms for using Dokimasia: free, open source under the MIT licence, no account, and no warranty on any grade it gives.",
-    source: "src/app/(articles)/terms/page.mdx",
+    source: "src/app/[locale]/(articles)/terms/page.mdx",
   },
 } satisfies Record<string, Route>;
 
-export const url = (path: string) => `${SITE}/${path}`;
+// Pages live under the locale; with one locale every canonical is the default one.
+export const url = (path: string) => `${SITE}/${routing.defaultLocale}/${path}`;
 
 // The share image made by src/app/opengraph-image.tsx (postbuild gives it the .png name).
 // Named here because a page's own openGraph replaces the layout's whole, image included.

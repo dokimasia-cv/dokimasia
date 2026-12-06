@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { GradeView } from "@/components/features/grade/grade-view";
 import { Alert, Button, LINK, Loading, useToast } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { grade, type LayoutFacts, type SpellCheck } from "@/lib/grade";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";

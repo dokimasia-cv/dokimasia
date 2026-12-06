@@ -27,7 +27,7 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 
 | Path | What's there |
 |---|---|
-| `src/app/` | Pages. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/` and `terms/` are MDX; `sources/` lists studies. |
+| `src/app/` | Pages, under `[locale]/` (next-intl, static: every page calls `setRequestLocale`; UI strings in `messages/en.json`; link with `Link` from `@/i18n/navigation`, not `next/link`). The root page redirects to `/en/`. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/` and `terms/` are MDX; `sources/` lists studies. |
 | `src/lib/parse/` | PDF and text to JSON Resume, including layout facts (columns, header text, images). |
 | `src/lib/grade/` | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms. |
 | `src/lib/edit/`, `render/` | Automatic fixes, and export to Markdown and PDF. |
@@ -50,7 +50,7 @@ When grading output changes, run the samples in `fixtures/private/samples` (if y
 
 - TypeScript strict, functional React components, Tailwind classes.
 - Where code goes, by role:
-  - `src/app/`: routes only. Reading pages sit in `(articles)`, tool pages in `(tools)`; each group has one layout.
+  - `src/app/`: routes only, under `[locale]/`. Metadata files (icon, share image, sitemap, robots, llms.txt) stay at the root. Reading pages sit in `(articles)`, tool pages in `(tools)`; each group has one layout.
   - `src/components/ui/`: primitives (buttons, fields, tabs, panel, confirm, lists, icon). Import from `@/components/ui`.
   - `src/components/layout/`: header, footer, page shells, MDX element styles.
   - `src/components/features/<area>/`: one folder per feature (workspace, grade, editor, job, letter, review, portfolio, compare, oa, behavioral, share, home).

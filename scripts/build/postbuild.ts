@@ -4,11 +4,21 @@
 //    scripts differ per page and per build, so each page lists the SHA-256 of
 //    its own inline scripts and styles instead of allowing 'unsafe-inline'.
 // 2. Stamps out/sw.js with this build's version and file lists.
+// 3. Writes a redirect page at each pre-locale address (/rules/ to /en/rules/),
+//    so old links and shared /view/#... links still land, hash included.
 // A <meta> policy cannot set frame-ancestors, report-uri or sandbox; a host
 // that can send headers should send the same policy plus those (SECURITY.md).
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { routing } from "../../src/i18n/routing";
 
 const OUT = process.argv[2] ?? "out";
 const TURNSTILE = "https://challenges.cloudflare.com";
@@ -42,6 +52,17 @@ export function proxyOrigin(value: string | undefined): string {
     return "";
   }
 }
+
+/**
+ * A page that sends an old address on to its new one. The script keeps the
+ * query and hash (a shared resume lives in the hash); the refresh is for
+ * browsers without JavaScript.
+ * @param target - new address, base path included
+ */
+export const redirectPage = (target: string): string => {
+  const to = JSON.stringify(target);
+  return `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><script>location.replace(${to}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"/><meta name="robots" content="noindex"/></head><body><a href="${target}">${target}</a></body></html>`;
+};
 
 export function policy(html: string, env: { proxy?: string; sitekey?: string }): string {
   const proxy = proxyOrigin(env.proxy);
@@ -77,6 +98,19 @@ if (import.meta.main) {
   // Pages serves files by extension; the generated share image has none.
   if (existsSync(join(OUT, "opengraph-image")))
     renameSync(join(OUT, "opengraph-image"), join(OUT, "opengraph-image.png"));
+  // Every page used to live where its default-locale copy now sits, minus the locale.
+  const base = process.env.PAGES_BASE_PATH ?? "";
+  const LOCALE = routing.defaultLocale;
+  const moved = new Set<string>();
+  for (const f of walk(join(OUT, LOCALE)).map((f) => relative(join(OUT, LOCALE), f))) {
+    if (!f.endsWith("index.html") || f === "index.html") continue;
+    const old = join(OUT, f);
+    if (existsSync(old)) throw new Error(`${f}: a page already sits at the old address`);
+    mkdirSync(dirname(old), { recursive: true });
+    writeFileSync(old, redirectPage(`${base}/${LOCALE}/${f.replace(/index\.html$/, "")}`));
+    moved.add(f);
+  }
+
   const files = walk(OUT)
     .map((f) => relative(OUT, f))
     .filter((f) => f !== "sw.js")
@@ -95,7 +129,8 @@ if (import.meta.main) {
       throw new Error(`${f}: no place for the CSP meta before the first script`);
     writeFileSync(path, html.replace('<meta charSet="utf-8"/>', `<meta charSet="utf-8"/>${meta}`));
     // Pages and what they load first are cached up front for offline use.
-    if (f === "404.html" || f.startsWith("_not-found") || f.startsWith("404/")) continue;
+    if (f === "404.html" || f.startsWith("_not-found") || f.startsWith("404/") || moved.has(f))
+      continue;
     shell.add(f.replace(/index\.html$/, ""));
     for (const m of html.matchAll(/(?:src|href)="[^"]*?\/(_next\/static\/[^"?]+)"([^>]*)/g))
       if (!m[2].includes("noModule")) shell.add(m[1]);
@@ -116,6 +151,6 @@ if (import.meta.main) {
   if (sw.includes('"dev"') || sw.includes("= [];")) throw new Error("sw.js: constants not found");
   writeFileSync(join(OUT, "sw.js"), sw);
   console.log(
-    `postbuild: CSP in ${files.filter((f) => f.endsWith(".html")).length} pages (worker: ${proxyOrigin(env.proxy) ? "configured" : "none"}), service worker stamped`,
+    `postbuild: CSP in ${files.filter((f) => f.endsWith(".html")).length} pages (worker: ${proxyOrigin(env.proxy) ? "configured" : "none"}), service worker stamped, ${moved.size} old addresses redirected`,
   );
 }

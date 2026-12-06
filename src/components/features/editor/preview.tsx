@@ -4,10 +4,10 @@ import { ResumePdf } from "@dokimasia/render";
 import { pdf } from "@react-pdf/renderer";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Loading, Panel, Skeleton, Spinner } from "@/components/ui";
+import { BASE_PATH } from "@/const/site";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 // Wait for a pause in typing before laying the document out again.
 const PAUSE = 400;
 

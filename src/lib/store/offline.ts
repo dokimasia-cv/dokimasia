@@ -1,4 +1,4 @@
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+import { BASE_PATH } from "@/const/site";
 
 // Registers public/sw.js so repeat visits load from cache and the app works
 // offline. Production only: in dev a cache would hide edits.

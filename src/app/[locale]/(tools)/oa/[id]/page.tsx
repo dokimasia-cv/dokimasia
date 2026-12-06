@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
 import { Session } from "@/components/features/oa/session";
 import { BRIEFS, findBrief } from "@/lib/oa/briefs";
 import { CUSTOM_ID } from "@/lib/oa/custom";
 import { pageMeta } from "@/lib/seo/meta";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = PageProps<"/[locale]/oa/[id]">;
 
 export const dynamicParams = false;
 
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function OaSessionPage({ params }: Props) {
-  const { id } = await params;
+  const { id, locale } = await params;
+  setRequestLocale(locale);
   return (
     <>
       <Session briefId={id} />

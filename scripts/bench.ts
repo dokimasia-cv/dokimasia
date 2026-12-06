@@ -25,7 +25,7 @@ import { parseArgs } from "node:util";
 /** Folder of the static export. */
 const OUT = "out";
 
-/** Pages to measure: one per page template. */
+/** Pages to measure: one per page template. Keys stay locale-free so results compare with older runs. */
 const ROUTES = [
   "/",
   "/ats/",
@@ -38,6 +38,9 @@ const ROUTES = [
   "/privacy/",
   "/view/",
 ] as const;
+
+/** Pages are served under the default locale since phase 6. */
+const LOCALE = "/en";
 
 /** Lighthouse device presets. */
 const PRESETS = ["mobile", "desktop"] as const;
@@ -169,7 +172,7 @@ const benchBuild = () => {
 const benchBundle = (): NonNullable<BenchResult["bundle"]> => {
   const routes: Record<string, { js: Size; css: Size }> = {};
   for (const route of ROUTES) {
-    const html = readFileSync(join(OUT, route, "index.html"), "utf8");
+    const html = readFileSync(join(OUT, LOCALE, route, "index.html"), "utf8");
     const assets = [
       ...new Set(
         [...html.matchAll(/(?:src|href)="[^"]*?(\/_next\/static\/[^"?]+)/g)].map((m) => m[1]),
@@ -253,7 +256,7 @@ const benchLighthouse = async (runs: number): Promise<NonNullable<BenchResult["l
       for (const preset of PRESETS) {
         const reports: LighthouseReport[] = [];
         for (let i = 0; i < runs; i++)
-          reports.push(await lighthouseOnce(`${server.url.origin}${route}`, preset));
+          reports.push(await lighthouseOnce(`${server.url.origin}${LOCALE}${route}`, preset));
         const cat = (id: string) =>
           Math.round(median(reports.map((r) => r.categories[id].score * 100)));
         const audit = (id: string) => median(reports.map((r) => r.audits[id].numericValue));

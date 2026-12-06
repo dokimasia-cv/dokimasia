@@ -7,9 +7,9 @@
  */
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { PRIMARY_NAV } from "@/const/nav";
+import { Link, usePathname } from "@/i18n/navigation";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Shared look of header links and the toggle. */
@@ -25,10 +25,11 @@ const isActive = (path: string, href: string): boolean =>
   href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, ""));
 
 /**
- * Top bar on every page. The current tool is marked with aria-current.
+ * Top bar on every page. The current tool is marked with aria-current. The pathname comes without the locale.
  */
 export const Header = () => {
   const path = usePathname() ?? "/";
+  const t = useTranslations("nav");
   return (
     <header className="border-line border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-g4 px-g4 sm:gap-x-g5">
@@ -42,7 +43,7 @@ export const Header = () => {
           dokimasia
         </Link>
         <nav
-          aria-label="Primary"
+          aria-label={t("label")}
           className="order-last -mt-g1 -ml-g2 flex w-full sm:order-none sm:mt-0 sm:ml-0 sm:w-auto"
         >
           {PRIMARY_NAV.map((n) => (
@@ -52,7 +53,7 @@ export const Header = () => {
               aria-current={isActive(path, n.href) ? "page" : undefined}
               className={`${ITEM} aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-[6px]`}
             >
-              {n.label}
+              {t(n.key)}
             </Link>
           ))}
         </nav>

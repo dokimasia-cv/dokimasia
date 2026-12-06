@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { setRequestLocale } from "next-intl/server";
 import { GROUPS } from "@/components/features/grade/rules";
 import { ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK_QUIET } from "@/components/ui";
 import { cite, STUDIES, type Study } from "@/data/studies";
+import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 import { lastModified } from "@/lib/seo/lastmod";
@@ -46,7 +47,8 @@ const LD = {
   })),
 };
 
-export default function Sources() {
+export default async function Sources({ params }: PageProps<"/[locale]/sources">) {
+  setRequestLocale((await params).locale);
   const groups = byGroup();
   return (
     <>

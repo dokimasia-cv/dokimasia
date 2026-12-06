@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -21,6 +20,7 @@ import {
   Textarea,
   useToast,
 } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { newAttempt, STAGES, type Stage, touch } from "@/lib/oa/attempt";
 import { findBrief } from "@/lib/oa/briefs";
 import { buildCustomBrief, CUSTOM_ID, detectMinutes, detectTopics } from "@/lib/oa/custom";

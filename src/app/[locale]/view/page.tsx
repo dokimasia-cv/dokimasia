@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
 import { SharedView } from "@/components/features/share/shared-view";
 import { NAME } from "@/const/site";
 
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function Page() {
+export default async function Page({ params }: PageProps<"/[locale]/view">) {
+  setRequestLocale((await params).locale);
   return (
     <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
       <h1 className="text-lg">shared resume</h1>

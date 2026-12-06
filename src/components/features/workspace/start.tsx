@@ -7,11 +7,11 @@
  */
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { PasteImport } from "@/components/features/editor/paste-import";
 import { Button, LINK, Panel, TermList } from "@/components/ui";
 import { FEATURES } from "@/const/features";
+import { Link } from "@/i18n/navigation";
 import type { Resume } from "@/lib/resume/types";
 import { DropZone } from "./drop-zone";
 

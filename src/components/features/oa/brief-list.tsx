@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rate } from "@/components/features/grade/rate";
 import {
@@ -16,6 +15,7 @@ import {
   Select,
   useToast,
 } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { STAGES } from "@/lib/oa/attempt";
 import { BRIEFS, findBrief } from "@/lib/oa/briefs";
 import { CUSTOM_ID } from "@/lib/oa/custom";

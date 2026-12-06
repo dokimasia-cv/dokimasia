@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FindingList } from "@/components/features/grade/findings";
 import { ScoreLine } from "@/components/features/grade/score-line";
@@ -21,6 +20,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { Link } from "@/i18n/navigation";
 import { type AnswerCheck, answerWords, checkAnswer, WPM } from "@/lib/behavioral/check";
 import {
   LEVELS,

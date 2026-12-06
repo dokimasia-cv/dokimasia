@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import Link from "next/link";
+import { setRequestLocale } from "next-intl/server";
 import { ArticleHeading, ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
+import { Link } from "@/i18n/navigation";
 import type { JobListing } from "@/lib/jobs/types";
 import { lastModified } from "@/lib/seo/lastmod";
 import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
@@ -70,7 +71,8 @@ const LD = {
   author: { "@id": ORG_ID },
 };
 
-export default function Ats() {
+export default async function Ats({ params }: PageProps<"/[locale]/ats">) {
+  setRequestLocale((await params).locale);
   return (
     <>
       <JsonLd data={LD} />

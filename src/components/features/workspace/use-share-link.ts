@@ -7,7 +7,9 @@
  */
 "use client";
 
+import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
+import { BASE_PATH } from "@/const/site";
 import type { Resume } from "@/lib/resume/types";
 
 /**
@@ -20,6 +22,7 @@ import type { Resume } from "@/lib/resume/types";
  */
 export const useShareLink = (resume: Resume | undefined, open: boolean): string | null => {
   const [link, setLink] = useState<string | null>(null);
+  const locale = useLocale();
   useEffect(() => {
     if (!open || !resume) return;
     setLink(null);
@@ -28,12 +31,16 @@ export const useShareLink = (resume: Resume | undefined, open: boolean): string 
       .then(async ({ encodeShare, MAX_SHARE_CHARS }) => {
         const code = await encodeShare(resume);
         if (live)
-          setLink(code.length > MAX_SHARE_CHARS ? "" : `${window.location.origin}/view/#${code}`);
+          setLink(
+            code.length > MAX_SHARE_CHARS
+              ? ""
+              : `${window.location.origin}${BASE_PATH}/${locale}/view/#${code}`,
+          );
       })
       .catch(() => live && setLink(""));
     return () => {
       live = false;
     };
-  }, [open, resume]);
+  }, [open, resume, locale]);
   return link;
 };

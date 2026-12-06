@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { policy, proxyOrigin } from "../../../scripts/build/postbuild";
+import { policy, proxyOrigin, redirectPage } from "../../../scripts/build/postbuild";
 
 const html = `<head><script src="/a.js"></script><script>self.__next_f.push([1,"x"])</script><script id="r">go()</script><style>a{}</style></head>`;
 
@@ -49,4 +49,13 @@ test("policy opens only the configured Worker origin, and Turnstile only with a 
   const both = policy(html, { proxy: "https://w.example.com", sitekey: "k" });
   expect(both).toMatch(/script-src [^;]* https:\/\/challenges\.cloudflare\.com;/);
   expect(both).toContain("frame-src blob: https://challenges.cloudflare.com");
+});
+
+test("redirectPage keeps the hash of a shared link and still redirects without JavaScript", () => {
+  const html = redirectPage("/en/view/");
+  const script = html.match(/<script>([^<]*)<\/script>/)?.[1] ?? "";
+  const location = { search: "?a=1", hash: "#code", replace: (to: string) => to };
+  expect(new Function("location", `return ${script}`)(location)).toBe("/en/view/?a=1#code");
+  expect(html).toContain('http-equiv="refresh" content="0;url=/en/view/"');
+  expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("refresh"));
 });

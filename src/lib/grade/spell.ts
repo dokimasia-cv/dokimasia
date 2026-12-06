@@ -1,6 +1,6 @@
+import { BASE_PATH } from "@/const/site";
 import type { SpellCheck } from "./types";
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const cache = new Map<string, Promise<SpellCheck>>();
 
 async function text(url: string): Promise<string> {

@@ -14,6 +14,7 @@ import {
   Loading,
   Textarea,
 } from "@/components/ui";
+import { BASE_PATH } from "@/const/site";
 import { CERT } from "@/lib/certs";
 import { buildContext } from "@/lib/grade/context";
 import type { GradeOptions } from "@/lib/grade/types";
@@ -31,7 +32,6 @@ import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
 
 type Target = NonNullable<NonNullable<Resume["meta"]>["dokimasia"]>["job"];
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const MODES = [
   { id: "pick", label: "pick a listing" },
   { id: "paste", label: "paste a description" },

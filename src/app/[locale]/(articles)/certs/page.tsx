@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { setRequestLocale } from "next-intl/server";
 import { ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK_QUIET } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { CERTS, type Cert } from "@/lib/certs";
 import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
-import LISTINGS from "../../../../public/data/listings.json";
+import LISTINGS from "../../../../../public/data/listings.json";
 
 export const metadata = pageMeta(ROUTES.certs);
 
@@ -69,7 +70,8 @@ const LD = {
   })),
 };
 
-export default function Certs() {
+export default async function Certs({ params }: PageProps<"/[locale]/certs">) {
+  setRequestLocale((await params).locale);
   return (
     <>
       <JsonLd data={LD} />
