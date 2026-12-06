@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { readLocal, writeLocal } from "@/lib/utils/storage";
 import type { LayoutFacts } from "../grade";
 import type { Resume } from "../resume/types";
@@ -8,6 +8,7 @@ import { deleteResume, listResumes, putResume, type SavedResume } from "./db";
 import { cleanResume } from "./guard";
 import { registerOffline } from "./offline";
 import { contentKey } from "./original";
+import { createSaver } from "./saver";
 
 const CURRENT = "dokimasia:current";
 
@@ -24,19 +25,10 @@ export function useLibrary() {
   const [ready, setReady] = useState(false);
   // Set when the browser refused a write (storage full, private mode): edits since then live only in memory.
   const [saveError, setSaveError] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const pending = useRef<SavedResume | null>(null);
-
-  // Writes the edit that is still waiting, if any.
-  const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    const record = pending.current;
-    pending.current = null;
-    if (record)
-      putResume(record)
-        .then(() => setSaveError(false))
-        .catch(() => setSaveError(true));
-  }, []);
+  const [saver] = useState(() =>
+    createSaver<SavedResume>({ save: putResume, delay: 400, onResult: (ok) => setSaveError(!ok) }),
+  );
+  const { flush } = saver;
 
   // A tab that is closed or hidden inside the pause must not lose the last edit.
   useEffect(() => {
@@ -74,14 +66,9 @@ export function useLibrary() {
   const save = useCallback(
     (record: SavedResume, immediate = false) => {
       setItems((prev) => [record, ...prev.filter((r) => r.id !== record.id)]);
-      // An edit to another resume that is still waiting is written first, not dropped.
-      if (pending.current && pending.current.id !== record.id) flush();
-      clearTimeout(timer.current);
-      pending.current = record;
-      if (immediate) flush();
-      else timer.current = setTimeout(flush, 400);
+      saver.queue(record, immediate);
     },
-    [flush],
+    [saver],
   );
 
   const create = useCallback(
@@ -126,10 +113,7 @@ export function useLibrary() {
   const remove = useCallback(
     (id: string) => {
       // A waiting write for this resume would bring it back after the delete.
-      if (pending.current?.id === id) {
-        clearTimeout(timer.current);
-        pending.current = null;
-      }
+      saver.drop(id);
       deleteResume(id).catch(() => setSaveError(true));
       setItems((prev) => {
         const next = prev.filter((r) => r.id !== id);
@@ -137,7 +121,7 @@ export function useLibrary() {
         return next;
       });
     },
-    [currentId, select],
+    [currentId, select, saver],
   );
 
   return { items, current, ready, saveError, select, create, update, remove };
