@@ -127,7 +127,6 @@
   },
   "guides": "JSON Resume guides:",
   "how": {
-    "summary": "how we grade ({n} rules)",
     "about": "Points per rule and the studies behind them are on the <link>rule list</link>.",
     "flag": "flag, never scored",
     "groups": {
@@ -159,7 +158,7 @@
     "more": "more",
     "skim": "what a recruiter sees in 7 seconds",
     "ats": "what an ats sees",
-    "how": "how it grades",
+    "how": "how we grade ({n} rules)",
     "json": "parsed json resume ({n} lines)",
     "jsonHint": "Fix anything the parser got wrong, then regrade. The edit tab does the same with a form.",
     "jsonLabel": "Parsed JSON Resume",
