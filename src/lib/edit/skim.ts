@@ -8,6 +8,7 @@
  */
 
 import { type Msg, msg } from "@/i18n/msg";
+import { dateWordsFor, resumeLanguage } from "../lang";
 import { showRange } from "../render/dates";
 import type { Resume } from "../resume/types";
 
@@ -30,10 +31,11 @@ export type Skim = {
  */
 export const skim = (r: Resume): Skim => {
   const work = r.work ?? [];
+  const words = dateWordsFor(resumeLanguage(r));
   const roles = work.slice(0, 2).map((w) => ({
     title: w.position ?? "",
     company: w.name,
-    dates: showRange(w.startDate, w.endDate),
+    dates: showRange(w.startDate, w.endDate, words),
   }));
   const gaps: Msg[] = [];
   if (!r.basics.name) gaps.push(msg("grade.skim.noName"));

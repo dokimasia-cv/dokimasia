@@ -48,6 +48,9 @@ Write words in lowercase. Accents are optional: the site strips them from both s
   - `contactLabels`: labels before a contact value, such as "phone" in "Phone: ...".
   - `cvTitles`: titles printed above the name, such as "curriculum vitae".
   - `linkedin`: labels from a LinkedIn PDF export in your language. `contact` is the sidebar heading, `page` and `of` are the words in its "Page 1 of 2" footer, and `lessThanYear` is how it shows a role that lasted under a year.
+- **`write`**: how the site writes dates for a resume in your language, in the Markdown export, the skim view and the PDF.
+  - `months`: 12 short month names as they should appear, January first ("ene.", "Jan."). Use `[]` to fall back to English.
+  - `present`: the word for an ongoing role, as in "Mar 2023 - Present". One string, not a list.
 - **`grade`**: lists the grader matches. A check runs only when its lists are filled, so an empty list turns that check off for your language.
   - `actionVerbs`: strong verbs that open a bullet, in the past tense ("built", "led").
   - `weakOpeners`: phrases that open a weak bullet ("responsible for", "helped").

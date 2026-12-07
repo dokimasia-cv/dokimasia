@@ -176,6 +176,10 @@
       "lessThanYear": ["less than a year"]
     }
   },
+  "write": {
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "present": "Present"
+  },
   "grade": {
     "actionVerbs": [
       "built",

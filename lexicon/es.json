@@ -66,6 +66,23 @@
       "lessThanYear": ["menos de un ano"]
     }
   },
+  "write": {
+    "months": [
+      "ene.",
+      "feb.",
+      "mar.",
+      "abr.",
+      "may.",
+      "jun.",
+      "jul.",
+      "ago.",
+      "sept.",
+      "oct.",
+      "nov.",
+      "dic."
+    ],
+    "present": "actualidad"
+  },
   "grade": {
     "actionVerbs": [
       "desarrollé",

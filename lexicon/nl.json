@@ -41,6 +41,23 @@
       "lessThanYear": ["minder dan een jaar"]
     }
   },
+  "write": {
+    "months": [
+      "jan.",
+      "feb.",
+      "mrt.",
+      "apr.",
+      "mei",
+      "jun.",
+      "jul.",
+      "aug.",
+      "sep.",
+      "okt.",
+      "nov.",
+      "dec."
+    ],
+    "present": "heden"
+  },
   "grade": {
     "actionVerbs": [
       "ontwikkeld",

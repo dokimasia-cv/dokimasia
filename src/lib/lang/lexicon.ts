@@ -37,6 +37,9 @@ export type GradeWords = {
 /** A grading list a check can need: every list except the swap verbs. */
 export type WordList = Exclude<keyof GradeWords, "swapVerbs">;
 
+/** Words for writing a date range, as in "Mar 2023 - Present". */
+export type DateWords = { months: string[]; present: string };
+
 /** One lexicon file. Every list may be empty. */
 export type Lexicon = {
   detect: string[];
@@ -51,6 +54,8 @@ export type Lexicon = {
     cvTitles: string[];
     linkedin: { contact: string[]; page: string[]; of: string[]; lessThanYear: string[] };
   };
+  /** How dates are written in this language: 12 short month names and the word for an open end. */
+  write: DateWords;
   grade: GradeWords;
 };
 
@@ -116,3 +121,13 @@ export const alternation = (words: string[]): string =>
     .sort((a, b) => b.length - a.length)
     .map(escapeWord)
     .join("|");
+
+/**
+ * The words for writing dates in a language, English when its lexicon has none.
+ * @param lang - a language code
+ * @returns 12 month names and the word for an open end
+ */
+export const dateWordsFor = (lang?: string): DateWords => {
+  const w = LEXICONS[lang ?? "en"]?.write;
+  return w && w.months.length === 12 && w.present ? w : LEXICONS.en.write;
+};

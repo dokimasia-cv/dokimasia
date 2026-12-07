@@ -91,3 +91,12 @@ test("plain text drops the markup and capitalises section headings", () => {
   expect(txt).toContain("EXPERIENCE\n\nEngineer, Acme");
   expect(txt).toContain("- Languages: Go");
 });
+
+test("dates follow the resume's language", () => {
+  const md = toMarkdown({
+    basics: { name: "Ana Ruiz" },
+    meta: { dokimasia: { language: "es" } },
+    work: [{ name: "Acme", position: "Ingeniera", startDate: "2023-03" }],
+  });
+  expect(md).toContain("mar. 2023 - actualidad");
+});

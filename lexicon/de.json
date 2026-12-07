@@ -63,6 +63,23 @@
       "lessThanYear": ["weniger als ein jahr"]
     }
   },
+  "write": {
+    "months": [
+      "Jan.",
+      "Feb.",
+      "März",
+      "Apr.",
+      "Mai",
+      "Juni",
+      "Juli",
+      "Aug.",
+      "Sept.",
+      "Okt.",
+      "Nov.",
+      "Dez."
+    ],
+    "present": "heute"
+  },
   "grade": {
     "actionVerbs": [
       "entwickelt",

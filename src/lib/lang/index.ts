@@ -9,4 +9,5 @@
 export { detectLanguage, isLanguage, LANGUAGES, type ResumeLanguage } from "./detect";
 export { fold, foldSame } from "./fold";
 export * from "./lexicon";
+export { resumeLanguage } from "./resume";
 export { type Words, wordsFor } from "./words";

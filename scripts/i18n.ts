@@ -142,7 +142,7 @@ for (const locale of readdirSync(MESSAGES).filter((d) => d !== "en")) {
 }
 
 // 1c. Lexicons (lexicon/<code>.json): plain word lists. Each file must have English's shape:
-//     the same keys, with a list of strings, or 12 lists for months, at every leaf.
+//     the same keys, with a list of strings, 12 lists for months, or one string, at every leaf.
 const LEX = join(ROOT, "lexicon");
 const shape = (v: unknown, p: string, out: Map<string, string>) => {
   if (Array.isArray(v))
@@ -156,7 +156,7 @@ const shape = (v: unknown, p: string, out: Map<string, string>) => {
     );
   else if (v && typeof v === "object")
     for (const [k, x] of Object.entries(v)) shape(x, p ? `${p}.${k}` : k, out);
-  else out.set(p, "bad");
+  else out.set(p, typeof v === "string" ? "text" : "bad");
 };
 const lexShape = (f: string) => {
   const out = new Map<string, string>();
@@ -171,11 +171,18 @@ for (const f of readdirSync(LEX).filter((f) => f.endsWith(".json") && f !== "en.
     // Headings may name only the sections a language uses.
     if (!base && !k.startsWith("read.headings.")) errors.push(`lexicon/${f} ${k}: not in English`);
     else if (kind === "bad" || (base && kind !== base))
-      errors.push(`lexicon/${f} ${k}: not a ${base ?? "words"} list`);
+      errors.push(
+        `lexicon/${f} ${k}: not ${base === "text" ? "a string" : `a ${base ?? "words"} list`}`,
+      );
   }
   for (const k of enLex.keys())
     if (!tr.has(k) && !k.startsWith("read.headings."))
       errors.push(`lexicon/${f} ${k}: missing; use [] for none`);
+  const months = (
+    JSON.parse(readFileSync(join(LEX, f), "utf8")) as { write?: { months?: unknown[] } }
+  ).write?.months;
+  if (months && months.length !== 0 && months.length !== 12)
+    errors.push(`lexicon/${f} write.months: needs 12 names, or [] for English`);
 }
 
 // 2. Unused English keys. A key counts as used when a string literal in src names it, or a

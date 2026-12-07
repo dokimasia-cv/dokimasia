@@ -6,6 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { dateWordsFor, resumeLanguage } from "../lang";
 import type { Resume, SectionKey } from "../resume/types";
 import { sectionOrder } from "../resume/validate";
 import { showDate, showRange } from "./dates";
@@ -15,7 +16,7 @@ import { emphasisTerms, emphasizeMarkdown } from "./emphasis";
  * Format one list entry as - **Title**, detail (date) · url: summary.
  * @param title - bold lead text
  * @param detail - text after the title
- * @param date - date shown in brackets
+ * @param date - date shown in brackets, already formatted
  * @param url - link shown after a dot
  * @param summary - text after a colon
  * @returns the Markdown list line
@@ -28,7 +29,7 @@ const item = (
   summary?: string,
 ): string => {
   const head = [title ? `**${title}**` : "", detail].filter(Boolean).join(", ");
-  return `- ${head}${date ? ` (${showDate(date)})` : ""}${url ? ` · ${url}` : ""}${summary ? `: ${summary}` : ""}`;
+  return `- ${head}${date ? ` (${date})` : ""}${url ? ` · ${url}` : ""}${summary ? `: ${summary}` : ""}`;
 };
 
 /**
@@ -40,6 +41,7 @@ export const toMarkdown = (r: Resume): string => {
   const b = r.basics;
   const terms = emphasisTerms(r);
   const em = (t: string) => emphasizeMarkdown(t, terms);
+  const words = dateWordsFor(resumeLanguage(r));
   const out: string[] = [];
   if (b.name) out.push(`# ${b.name}`);
   if (b.label) out.push(`**${b.label}**`);
@@ -64,7 +66,7 @@ export const toMarkdown = (r: Resume): string => {
         out.push(
           "",
           `### ${title}`,
-          [showRange(w.startDate, w.endDate), w.url].filter(Boolean).join(" · "),
+          [showRange(w.startDate, w.endDate, words), w.url].filter(Boolean).join(" · "),
         );
         if (w.summary) out.push("", em(w.summary));
         if (w.highlights?.length) out.push("", ...w.highlights.map((h) => `- ${em(h)}`));
@@ -74,7 +76,7 @@ export const toMarkdown = (r: Resume): string => {
             out.push(
               "",
               `#### ${[e.position, e.name].filter(Boolean).join(", ")}`,
-              [showRange(e.startDate, e.endDate), e.url].filter(Boolean).join(" · "),
+              [showRange(e.startDate, e.endDate, words), e.url].filter(Boolean).join(" · "),
             );
             if (e.summary) out.push("", em(e.summary));
             if (e.highlights?.length) out.push("", ...e.highlights.map((h) => `- ${em(h)}`));
@@ -108,7 +110,7 @@ export const toMarkdown = (r: Resume): string => {
       out.push("", "## Education", "");
       for (const e of r.education) {
         const degree = [e.studyType, e.area].filter(Boolean).join(", ");
-        const dates = showRange(e.startDate, e.endDate);
+        const dates = showRange(e.startDate, e.endDate, words);
         out.push(
           `- **${e.institution ?? ""}**${degree ? `, ${degree}` : ""}${e.score ? `, ${/[a-z%/:]/i.test(e.score) ? e.score : `GPA ${e.score}`}` : ""}${dates ? ` (${dates})` : ""}`,
         );
@@ -121,7 +123,7 @@ export const toMarkdown = (r: Resume): string => {
         out.push(
           "",
           `### ${[v.position, v.organization].filter(Boolean).join(", ")}`,
-          [showRange(v.startDate, v.endDate), v.url].filter(Boolean).join(" · "),
+          [showRange(v.startDate, v.endDate, words), v.url].filter(Boolean).join(" · "),
         );
         if (v.summary) out.push("", em(v.summary));
         if (v.highlights?.length) out.push("", ...v.highlights.map((h) => `- ${em(h)}`));
@@ -130,18 +132,20 @@ export const toMarkdown = (r: Resume): string => {
     awards() {
       if (!r.awards?.length) return;
       out.push("", "## Awards", "");
-      for (const a of r.awards) out.push(item(a.title, a.awarder, a.date, undefined, a.summary));
+      for (const a of r.awards)
+        out.push(item(a.title, a.awarder, showDate(a.date, words), undefined, a.summary));
     },
     certificates() {
       if (!r.certificates?.length) return;
       out.push("", "## Certifications", "");
-      for (const c of r.certificates) out.push(item(c.name, c.issuer, c.date, c.url));
+      for (const c of r.certificates)
+        out.push(item(c.name, c.issuer, showDate(c.date, words), c.url));
     },
     publications() {
       if (!r.publications?.length) return;
       out.push("", "## Publications", "");
       for (const p of r.publications)
-        out.push(item(p.name, p.publisher, p.releaseDate, p.url, p.summary));
+        out.push(item(p.name, p.publisher, showDate(p.releaseDate, words), p.url, p.summary));
     },
     languages() {
       if (!r.languages?.length) return;
