@@ -7,9 +7,14 @@
  */
 import { defineRouting } from "next-intl/routing";
 
-/** English only for now; adding a locale means a messages file and an entry here. */
+/** The pseudo-locale: generated from English, served by `bun dev` only. */
+export const PSEUDO = "en-XA";
+
+/** Locales built for production. Adding one means a `messages/<locale>/` folder and an entry here. */
+export const LOCALES = ["en"] as const;
+
 export const routing = defineRouting({
-  locales: ["en"],
+  locales: process.env.NODE_ENV === "production" ? [...LOCALES] : [...LOCALES, PSEUDO],
   defaultLocale: "en",
   localePrefix: "always",
 });

@@ -1,0 +1,40 @@
+/**
+ * @file src/i18n/types.ts
+ * @desc Message types taken from the English files, so a key that does not exist fails tsc on
+ *       both the server (next-intl) and the client (useT).
+ * @author David @dvhsh (https://dvh.sh)
+ * @created Sun Dec 6, 2026
+ * @modified Sun Dec 6, 2026
+ */
+import type common from "../../messages/en/common.json";
+
+/** Every namespace's English messages. */
+export type Messages = {
+  common: typeof common;
+};
+
+/**
+ * Dot paths to every message in a tree.
+ * @example Paths<{ a: { b: string } }> is "a.b"
+ */
+export type Paths<T, P extends string = ""> = {
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Paths<T[K], `${P}${K}.`>;
+}[keyof T & string];
+
+/**
+ * Dot paths to every subtree, for scoping useT to part of a namespace.
+ */
+export type Scopes<T, P extends string = ""> = {
+  [K in keyof T & string]: T[K] extends string ? never : `${P}${K}` | Scopes<T[K], `${P}${K}.`>;
+}[keyof T & string];
+
+/**
+ * The subtree at a dot path.
+ */
+export type At<T, P extends string> = P extends `${infer H}.${infer R}`
+  ? H extends keyof T
+    ? At<T[H], R>
+    : never
+  : P extends keyof T
+    ? T[P]
+    : never;

@@ -9,8 +9,9 @@ import { Geist_Mono } from "next/font/google";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
-import { PRIMARY_NAV } from "@/const/nav";
+import { type NavLink, PRIMARY_NAV } from "@/const/nav";
 import { BASE_PATH, NAME, ORG_URL, REPO, SITE } from "@/const/site";
+import { Messages } from "@/i18n/provider";
 import { routing } from "@/i18n/routing";
 import { ORG_ID, ROUTES, url } from "@/lib/seo/meta";
 import { Footer } from "./footer";
@@ -48,15 +49,14 @@ const SITE_LD = {
 /**
  * Renders the page document for a locale. The locale layout and the root 404 both use it,
  * because the root layout cannot know the locale and so renders no <html> of its own.
- * Callers run setRequestLocale first.
  * @param locale - the page's locale, for lang and messages
  * @param children - the page
  */
 export const Document = async ({ locale, children }: { locale: string; children: ReactNode }) => {
-  const t = await getTranslations("layout");
-  const tn = await getTranslations("nav");
+  const t = await getTranslations({ locale, namespace: "common.layout" });
+  const tn = await getTranslations({ locale, namespace: "common.nav" });
   const nav = Object.fromEntries(
-    ["label", ...PRIMARY_NAV.map((n) => n.key)].map((k) => [k, tn(k)]),
+    ["label", ...PRIMARY_NAV.map((n) => n.key)].map((k) => [k, tn(k as "label" | NavLink["key"])]),
   );
   return (
     // theme.js sets data-theme on <html> before hydration, hence the suppression.
@@ -80,13 +80,15 @@ export const Document = async ({ locale, children }: { locale: string; children:
         >
           {t("skip")}
         </a>
-        <ToastProvider>
-          <Header nav={nav} />
-          <div id="content" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </div>
-          <Footer />
-        </ToastProvider>
+        <Messages locale={locale} ns={["common"]}>
+          <ToastProvider>
+            <Header nav={nav} />
+            <div id="content" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </div>
+            <Footer locale={locale} />
+          </ToastProvider>
+        </Messages>
       </body>
     </html>
   );

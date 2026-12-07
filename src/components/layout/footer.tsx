@@ -5,7 +5,7 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Icon } from "@/components/ui";
 import { FOOTER_NAV } from "@/const/nav";
 import { LICENSE_URL, REPO } from "@/const/site";
@@ -17,9 +17,10 @@ const LINK =
 
 /**
  * Bottom of every page.
+ * @param props.locale - the page's locale
  */
-export const Footer = () => {
-  const t = useTranslations();
+export const Footer = async ({ locale }: { locale: string }) => {
+  const t = await getTranslations({ locale, namespace: "common" });
   return (
     <footer className="mt-g7 border-line border-t text-muted text-xs">
       <div className="mx-auto flex max-w-6xl flex-col gap-g1 px-g4 py-g4 sm:flex-row sm:items-center sm:justify-between">

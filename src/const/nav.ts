@@ -6,8 +6,10 @@
  * @modified Sun Dec 6, 2026
  */
 
-/** One internal navigation link. `key` names its label under "nav" in messages/<locale>.json. */
-export type NavLink = { href: string; key: string };
+import type { Messages } from "@/i18n/types";
+
+/** One internal navigation link. `key` names its label under "nav" in messages/<locale>/common.json. */
+export type NavLink = { href: string; key: Exclude<keyof Messages["common"]["nav"], "label"> };
 
 /** The three tools, in the header. */
 export const PRIMARY_NAV: NavLink[] = [

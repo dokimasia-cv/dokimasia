@@ -26,6 +26,7 @@ jobs:
       - run: bun audit
       - run: bun run test
       - run: bun run check
+      - run: bun run i18n
       # Route types (LayoutProps) are generated, so tsc needs them first.
       - run: bunx next typegen
       - run: bunx tsc --noEmit
