@@ -17,6 +17,7 @@ import { HowWeGrade } from "@/components/features/grade/rules";
 import { Scores } from "@/components/features/grade/scores";
 import { SkimView } from "@/components/features/grade/skim";
 import { Alert, Button, HINT, Panel, Textarea, useToast } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { applyFixes } from "@/lib/edit/fixes";
 import type { Finding, GradeResult } from "@/lib/grade";
 import { download, slug } from "@/lib/render/download";
@@ -56,6 +57,7 @@ export const GradeView = ({
   const [json, setJson] = useState(() => JSON.stringify(resume, null, 2));
   const [synced, setSynced] = useState(resume);
   const [error, setError] = useState("");
+  const tc = useT("common");
   const [show, setShow] = useState<(typeof SHOW)[number]>("all");
   const list = useRef<HTMLDivElement>(null);
 
@@ -92,7 +94,7 @@ export const GradeView = ({
       setError("");
       onChange(parsed.resume);
       toast("regraded from the json");
-    } else setError(parsed.error);
+    } else setError(tc.msg(parsed.error));
   };
 
   const fileName = `${slug(resume.basics.name)}_resume.json`;

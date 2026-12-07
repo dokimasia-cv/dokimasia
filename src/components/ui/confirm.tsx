@@ -7,6 +7,7 @@
  */
 
 import type { ReactNode } from "react";
+import { useT } from "@/i18n/client";
 import { cx } from "@/lib/utils/cx";
 import { Button } from "./button";
 
@@ -37,25 +38,28 @@ export const Confirm = ({
   tone = "danger",
   className,
   children,
-}: ConfirmProps) => (
-  <div
-    role="alertdialog"
-    aria-label={label}
-    className={cx(
-      "flex animate-enter flex-wrap items-center gap-x-g4 gap-y-g2 border px-g3 py-g2",
-      tone === "danger" ? "border-bad" : "border-warn",
-      className,
-    )}
-    onKeyDown={(e) => {
-      if (e.key === "Escape") onCancel();
-    }}
-  >
-    <p className="min-w-0 flex-1 basis-56 break-words">{children}</p>
-    <div className="flex gap-g2">
-      <Button variant={tone === "danger" ? "danger" : "default"} autoFocus onClick={onConfirm}>
-        {action}
-      </Button>
-      <Button onClick={onCancel}>cancel</Button>
+}: ConfirmProps) => {
+  const t = useT("common");
+  return (
+    <div
+      role="alertdialog"
+      aria-label={label}
+      className={cx(
+        "flex animate-enter flex-wrap items-center gap-x-g4 gap-y-g2 border px-g3 py-g2",
+        tone === "danger" ? "border-bad" : "border-warn",
+        className,
+      )}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+    >
+      <p className="min-w-0 flex-1 basis-56 break-words">{children}</p>
+      <div className="flex gap-g2">
+        <Button variant={tone === "danger" ? "danger" : "default"} autoFocus onClick={onConfirm}>
+          {action}
+        </Button>
+        <Button onClick={onCancel}>{t("actions.cancel")}</Button>
+      </div>
     </div>
-  </div>
-);
+  );
+};

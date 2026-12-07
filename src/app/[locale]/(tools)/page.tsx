@@ -6,27 +6,34 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { setRequestLocale } from "next-intl/server";
-import { FAQ, FaqList, REGION_COUNT } from "@/components/features/home/faq";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { type Faq, FaqList, getFaq, REGION_COUNT } from "@/components/features/home/faq";
 import { Workspace } from "@/components/features/workspace/workspace";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK, TermList } from "@/components/ui";
 import { SCORE_ROWS } from "@/const/scores";
 import { NAME } from "@/const/site";
 import { STUDIES } from "@/data/studies";
+import type { Namespace } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
+import { Messages } from "@/i18n/provider";
 import { RULES } from "@/lib/grade";
 import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
 
 export const metadata = pageMeta(ROUTES.home);
 
-/** Scores explained under "How it grades"; match needs a job, so it is left out. */
-const SCORES = SCORE_ROWS.filter((r) => r.key !== "match").map((r) => ({
-  name: r.label,
-  text: r.hint,
-}));
+/** Namespaces the workspace and its tabs read in the browser. */
+const WORKSPACE_NS = ["workspace", "grade", "editor"] as const satisfies Namespace[];
 
-const LD = {
+/** Scores explained under "How it grades"; match needs a job, so it is left out. */
+const SCORE_KEYS = SCORE_ROWS.filter((k) => k !== "match");
+
+/**
+ * Structured data for the page: the app and its questions.
+ * @param faq - the questions in the page's locale
+ * @param browser - the browser requirement line
+ */
+const ld = (faq: Faq[], browser: string) => ({
   "@graph": [
     {
       "@type": "WebApplication",
@@ -35,7 +42,7 @@ const LD = {
       description: ROUTES.home.description,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Any",
-      browserRequirements: "Requires JavaScript.",
+      browserRequirements: browser,
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
       license: "https://opensource.org/licenses/MIT",
@@ -43,62 +50,74 @@ const LD = {
     },
     {
       "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({
+      mainEntity: faq.map((f) => ({
         "@type": "Question",
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.text },
       })),
     },
   ],
-};
+});
 
 /**
  * Home: server-rendered intro, the workspace, then how grading works and the FAQ.
  */
 const Home = async ({ params }: PageProps<"/[locale]">) => {
   setRequestLocale((await params).locale);
+  const [t, ts, faq] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("grade.scores"),
+    getFaq(),
+  ]);
+  const scores = SCORE_KEYS.map((k) => ({ name: ts(`${k}.label`), text: ts(`${k}.hint`) }));
   return (
     <>
-      <JsonLd data={LD} />
+      <JsonLd data={ld(faq, t("ld.browser"))} />
       {/* Server-rendered so search engines see what the page is. Collapses to the heading once a resume is open (globals.css). */}
       <header className="intro">
         <h1 className="max-w-[30ch] font-semibold text-xl tracking-tight sm:text-2xl">
-          Free resume checker that runs in your browser
+          {t("intro.title")}
         </h1>
         <p className="intro-more mt-g4 max-w-prose text-muted leading-relaxed">
-          Dokimasia grades a PDF or JSON Resume against {RULES.length} public rules, adjusted for{" "}
-          {REGION_COUNT} regions, then lets you fix it and export it. It gives five scores and shows
-          the line behind every point. Your resume is not uploaded. The weights come from{" "}
-          <Link className={LINK} href="/sources/">
-            {STUDIES.length} hiring studies
-          </Link>
-          .
+          {t.rich("intro.body", {
+            rules: RULES.length,
+            regions: REGION_COUNT,
+            studies: STUDIES.length,
+            link: (chunks) => (
+              <Link className={LINK} href="/sources/">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </header>
 
-      <Workspace />
+      <Messages ns={WORKSPACE_NS}>
+        <Workspace />
+      </Messages>
 
       <div className="intro-more mt-g7 grid gap-g6 border-line border-t pt-g5 lg:grid-cols-2">
         <section aria-labelledby="how">
           <h2 id="how" className="font-semibold text-base">
-            How it grades
+            {t("how.title")}
           </h2>
-          <TermList rows={SCORES} grid="grid-cols-[16ch_minmax(0,1fr)]" className="mt-g4" />
+          <TermList rows={scores} grid="grid-cols-[16ch_minmax(0,1fr)]" className="mt-g4" />
           <p className="mt-g4 max-w-prose text-muted leading-relaxed">
-            ATS checks the layout: of your PDF when you upload one, otherwise of the PDF Dokimasia
-            exports. Flags such as an employment gap are shown but never scored. The{" "}
-            <Link className={LINK} href="/rules/">
-              full rule list
-            </Link>{" "}
-            gives every rule, its points and its sources.
+            {t.rich("how.body", {
+              link: (chunks) => (
+                <Link className={LINK} href="/rules/">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </section>
 
         <section aria-labelledby="faq">
           <h2 id="faq" className="font-semibold text-base">
-            Questions
+            {t("faqTitle")}
           </h2>
-          <FaqList />
+          <FaqList faq={faq} />
         </section>
       </div>
     </>

@@ -7,9 +7,17 @@
  * @modified Sun Dec 6, 2026
  */
 import type common from "../../messages/en/common.json";
+import type editor from "../../messages/en/editor.json";
+import type grade from "../../messages/en/grade.json";
+import type home from "../../messages/en/home.json";
+import type workspace from "../../messages/en/workspace.json";
 
 /** Every namespace's English messages. */
 export type Messages = {
+  editor: typeof editor;
+  grade: typeof grade;
+  workspace: typeof workspace;
+  home: typeof home;
   common: typeof common;
 };
 

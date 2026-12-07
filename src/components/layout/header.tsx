@@ -41,6 +41,7 @@ export const Header = ({ nav }: { nav: Record<string, string> }) => {
           <span aria-hidden="true" className="mr-[1ch] font-normal text-muted">
             ┌
           </span>
+          {/* i18n-ignore: the product name */}
           dokimasia
         </Link>
         <nav

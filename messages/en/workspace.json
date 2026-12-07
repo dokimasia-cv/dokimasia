@@ -1,0 +1,124 @@
+{
+  "features": {
+    "grade": {
+      "name": "grade",
+      "text": "Five scores from a public rule list. Every point shows the line that earned or lost it."
+    },
+    "edit": {
+      "name": "edit",
+      "text": "A form editor with a live PDF preview."
+    },
+    "export": {
+      "name": "export",
+      "text": "PDF, Markdown or JSON Resume, or a public copy without your phone or street address."
+    },
+    "compare": {
+      "name": "compare",
+      "text": "Two versions side by side: every changed line and how each score moved."
+    },
+    "job": {
+      "name": "job match",
+      "text": "Score your resume against a real listing, a description you paste or a JSON Resume job file, with the company's stack."
+    },
+    "letter": {
+      "name": "cover letter",
+      "text": "A draft built only from your resume and the job, then checked: company named, skills backed up, no stock phrases."
+    },
+    "portfolio": {
+      "name": "portfolio",
+      "text": "Checks your site, your GitHub and your LinkedIn profile, and whether LinkedIn matches your resume."
+    },
+    "oa": {
+      "name": "oa practice",
+      "text": "Practice for online assessments."
+    },
+    "behavioral": {
+      "name": "behavioral",
+      "text": "Practice \"tell me about a time\" questions with stories from your resume."
+    }
+  },
+  "start": {
+    "title": "start",
+    "aiNote": "One exception: the optional AI review sends resume text to a model, and says so before it sends anything. See <link>privacy</link>.",
+    "noResume": "no resume at hand?",
+    "sample": "try a sample resume",
+    "blank": "start from scratch"
+  },
+  "drop": {
+    "reading": "reading file",
+    "release": "release to grade it",
+    "drop": "drop your resume here",
+    "click": "or click to choose a file",
+    "types": ".pdf, a LinkedIn profile PDF, or .json (JSON Resume)"
+  },
+  "notices": {
+    "saveError": "Couldn't save to this browser, so recent changes may be lost when you close the tab. Download the JSON from the edit tab to keep them.",
+    "misread": "This PDF may not have been read correctly, so the scores may be off. Check it on the edit tab."
+  },
+  "gradedAs": {
+    "title": "graded as",
+    "region": "region",
+    "docType": "document type",
+    "stage": "career stage",
+    "auto": "auto ({stage})",
+    "spellFailed": "Spell check didn't load, so spelling isn't graded.",
+    "spellLoading": "loading spell check"
+  },
+  "share": {
+    "label": "Share a link",
+    "about": "The link holds the whole resume, compressed after the <code>#</code>. That part of a link never reaches a server, so nothing is uploaded or stored. Anyone you give the link to can read the resume, the same as sending them the PDF.",
+    "tooLong": "This resume is too long to share as a link. Send the JSON instead.",
+    "field": "Share link",
+    "copy": "copy link",
+    "copied": "link copied",
+    "copyFailed": "couldn't copy: the link is selected, copy it by hand"
+  },
+  "toolbar": {
+    "resume": "resume",
+    "name": "name",
+    "upload": "upload",
+    "new": "new",
+    "duplicate": "duplicate",
+    "share": "share",
+    "delete": "delete",
+    "actions": "actions"
+  },
+  "tabs": {
+    "label": "Resume tools",
+    "grade": "grade",
+    "edit": "edit",
+    "job": "job",
+    "letter": "letter",
+    "review": "review",
+    "portfolio": "portfolio",
+    "compare": "compare",
+    "targetSet": " (target set)"
+  },
+  "loading": "loading",
+  "grading": "grading",
+  "readingFile": "reading file",
+  "savedHere": "saved in this browser only",
+  "savedHereLine": "Saved in this browser only.",
+  "toast": {
+    "read": "read {file}",
+    "sample": "sample resume loaded",
+    "duplicated": "duplicated as \"{name}\"",
+    "deleted": "deleted \"{name}\""
+  },
+  "readError": "Could not read {file}: {error}",
+  "confirmDelete": {
+    "label": "Confirm delete",
+    "body": "Delete \"{name}\" from this browser? This cannot be undone."
+  },
+  "copyName": "{name} copy",
+  "untitled": "untitled",
+  "pasted": "pasted",
+  "targetJob": "target job",
+  "issues": {
+    "noName": "No name was found at the top.",
+    "nameContact": "The name was read as \"{name}\", which looks like contact details.",
+    "noSections": "No work, education or skills sections were found.",
+    "noDates": "None of the jobs has a date.",
+    "longSummary": "The summary is {words} words long, so other sections probably ended up in it."
+  }
+}

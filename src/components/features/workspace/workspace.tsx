@@ -13,6 +13,7 @@ import { Confirm, Loading, Panel, type TabItem, TabPanel, Tabs, useToast } from 
 import { WORKSPACE_TABS, type WorkspaceTab } from "@/const/workspace";
 import { useDocumentFlag } from "@/hooks/use-document-flag";
 import { useGrade } from "@/hooks/use-grade";
+import { useT } from "@/i18n/client";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { isStage } from "@/lib/grade/stage";
 import { letterKey } from "@/lib/letter/key";
@@ -33,7 +34,12 @@ import { useSpell } from "./use-spell";
 import { setTab, useTab } from "./use-tab";
 
 /** Placeholder while a tab's code loads. */
-const loading = () => <Loading>loading</Loading>;
+const loading = () => <TabLoading />;
+
+/**
+ * The loading line, translated. A component so the dynamic() loaders above can use a hook.
+ */
+const TabLoading = () => <Loading>{useT("workspace")("loading")}</Loading>;
 
 // Each tab's code loads the first time the tab is opened.
 /** Loaded on demand with the grader; an empty workspace shows only the start screen. */
@@ -73,6 +79,8 @@ const Review = dynamic(() => import("@/components/features/review/review").then(
 export const Workspace = () => {
   const lib = useLibrary();
   const toast = useToast();
+  const t = useT("workspace");
+  const tc = useT("common");
   const tab = useTab();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -123,22 +131,24 @@ export const Workspace = () => {
     try {
       const read = await readResumeFile(file);
       if (!read.ok) {
-        setError(read.error);
+        setError(tc.msg(read.error));
         return;
       }
       const name = read.resume.basics.name || fileStem(file.name);
       lib.create(read.resume, name, read.layout, file.name, read.original);
       setTab("grade");
-      toast(`read ${file.name}`);
+      toast(t("toast.read", { file: file.name }));
     } catch (e) {
-      setError(`Could not read ${file.name}: ${e instanceof Error ? e.message : String(e)}`);
+      setError(
+        t("readError", { file: file.name, error: e instanceof Error ? e.message : String(e) }),
+      );
     } finally {
       setBusy(false);
     }
   };
 
   const startBlank = () => {
-    lib.create({ basics: {} }, "untitled");
+    lib.create({ basics: {} }, t("untitled"));
     setTab("edit");
   };
 
@@ -156,11 +166,11 @@ export const Workspace = () => {
           import("@/data/sample-resume").then(({ SAMPLE_NAME, SAMPLE_RESUME }) => {
             lib.create(structuredClone(SAMPLE_RESUME), SAMPLE_NAME);
             setTab("grade");
-            toast("sample resume loaded");
+            toast(t("toast.sample"));
           })
         }
         onPaste={(r) => {
-          lib.create(r, r.basics.name || "pasted");
+          lib.create(r, r.basics.name || t("pasted"));
           setTab("grade");
         }}
         notices={notices}
@@ -174,28 +184,29 @@ export const Workspace = () => {
       </div>
     );
   }
-  if (!result) return <Loading className="mt-g5">grading</Loading>;
+  if (!result) return <Loading className="mt-g5">{t("grading")}</Loading>;
 
   const duplicate = () => {
-    lib.create(structuredClone(record.resume), `${record.name} copy`, record.layout);
-    toast(`duplicated as "${record.name} copy"`);
+    const name = t("copyName", { name: record.name });
+    lib.create(structuredClone(record.resume), name, record.layout);
+    toast(t("toast.duplicated", { name }));
   };
   const remove = () => {
     lib.remove(record.id);
     setConfirmDelete(false);
-    toast(`deleted "${record.name}"`);
+    toast(t("toast.deleted", { name: record.name }));
   };
 
-  const tabs: TabItem<WorkspaceTab>[] = WORKSPACE_TABS.map((t) => ({
-    id: t,
+  const tabs: TabItem<WorkspaceTab>[] = WORKSPACE_TABS.map((id) => ({
+    id,
     label:
-      t === "job" && job ? (
+      id === "job" && job ? (
         <>
-          job <span aria-hidden="true">●</span>
-          <span className="sr-only"> (target set)</span>
+          {t("tabs.job")} <span aria-hidden="true">●</span>
+          <span className="sr-only">{t("tabs.targetSet")}</span>
         </>
       ) : (
-        t
+        t(`tabs.${id}`)
       ),
   }));
 
@@ -218,29 +229,29 @@ export const Workspace = () => {
 
       {confirmDelete && (
         <Confirm
-          label="Confirm delete"
-          action="delete"
+          label={t("confirmDelete.label")}
+          action={t("toolbar.delete")}
           onConfirm={remove}
           onCancel={() => setConfirmDelete(false)}
           className="mt-g3"
         >
-          Delete &quot;{record.name}&quot; from this browser? This cannot be undone.
+          {t("confirmDelete.body", { name: record.name })}
         </Confirm>
       )}
       {sharing && <ShareDialog link={shareLink} onClose={() => setSharing(false)} />}
-      {busy && <Loading className="mt-g3">reading file</Loading>}
+      {busy && <Loading className="mt-g3">{t("readingFile")}</Loading>}
       {notices}
 
       <div className="sticky top-0 z-10 -mx-g4 mt-g4 flex items-center justify-between gap-g4 border-line border-b bg-bg px-g4 sm:mx-0 sm:px-0">
         <Tabs
           idBase="main"
-          label="Resume tools"
+          label={t("tabs.label")}
           tabs={tabs}
           value={tab}
           onChange={setTab}
           className="-mb-px"
         />
-        <p className="hidden shrink-0 text-muted text-xs md:block">saved in this browser only</p>
+        <p className="hidden shrink-0 text-muted text-xs md:block">{t("savedHere")}</p>
       </div>
 
       <div className="pt-g5">
@@ -284,7 +295,7 @@ export const Workspace = () => {
         )}
         {tab === "job" && (
           <TabPanel idBase="main" id="job" className="max-w-3xl">
-            <Panel title="target job">
+            <Panel title={t("targetJob")}>
               <JobPicker
                 value={job}
                 onChange={(next) => setMeta({ job: next })}
@@ -330,7 +341,7 @@ export const Workspace = () => {
           </TabPanel>
         )}
       </div>
-      <p className="mt-g5 text-muted text-xs md:hidden">Saved in this browser only.</p>
+      <p className="mt-g5 text-muted text-xs md:hidden">{t("savedHereLine")}</p>
     </div>
   );
 };

@@ -19,17 +19,17 @@ test("each sign of a bad parse is reported", () => {
   expect(
     parseIssues({ basics: { name: "Telephone: +44 7000 000000" }, work: [{ name: "Acme" }] }),
   ).toEqual([
-    expect.stringContaining("contact details"),
-    expect.stringContaining("None of the jobs has a date"),
+    { key: "issues.nameContact", values: { name: "Telephone: +44 7000 000000" } },
+    { key: "issues.noDates" },
   ]);
   expect(parseIssues({ basics: {} })).toEqual([
-    expect.stringContaining("No name"),
-    expect.stringContaining("No work, education or skills"),
+    { key: "issues.noName" },
+    { key: "issues.noSections" },
   ]);
   expect(
     parseIssues({
       basics: { name: "Jane Doe", summary: "word ".repeat(300) },
       skills: [{ keywords: ["Go"] }],
     })[0],
-  ).toContain("300 words");
+  ).toEqual({ key: "issues.longSummary", values: { words: 300 } });
 });

@@ -21,11 +21,78 @@
   "error": {
     "title": "Something broke on this page.",
     "body": "Your saved resumes are still in this browser. Try again, or reload the page.",
-    "retry": "try again"
+    "retry": "try again",
+    "globalTitle": "Dokimasia hit an error."
   },
   "notFound": {
     "title": "This page does not exist.",
     "body": "The link may be old, or the address mistyped.",
     "home": "back to the resume checker"
+  },
+  "regions": {
+    "us": "United States",
+    "ca": "Canada",
+    "uk": "United Kingdom",
+    "ie": "Ireland",
+    "dach": "Germany / Austria / Switzerland",
+    "nl": "Netherlands",
+    "nordics": "Nordics",
+    "fr": "France",
+    "lt": "Lithuania",
+    "baltics": "Latvia / Estonia",
+    "pl": "Poland",
+    "in": "India",
+    "jp": "Japan",
+    "au": "Australia",
+    "sg": "Singapore"
+  },
+  "stages": {
+    "student": "student",
+    "new-grad": "new grad",
+    "early": "early career",
+    "changer": "career changer",
+    "founder": "founder / self-employed",
+    "experienced": "experienced (8+ years)"
+  },
+  "docTypes": {
+    "resume": "resume",
+    "cv": "cv"
+  },
+  "actions": {
+    "cancel": "cancel",
+    "delete": "delete",
+    "confirm": "confirm",
+    "close": "close",
+    "loading": "loading",
+    "copy": "copy",
+    "download": "download"
+  },
+  "toast": {
+    "ok": "ok"
+  },
+  "theme": {
+    "auto": "auto",
+    "light": "light",
+    "dark": "dark",
+    "label": "Theme: {current}. Switch to {next}.",
+    "title": "Theme: {current}",
+    "prefix": "theme:"
+  },
+  "rating": {
+    "low": "low",
+    "high": "high",
+    "some": "some",
+    "good": "good",
+    "weak": "weak",
+    "ok": "ok"
+  },
+  "read": {
+    "jsonTooLarge": "That JSON file is too large to be a resume.",
+    "pdfTooLarge": "That PDF is over {mb} MB.",
+    "tooLarge": "Too large to be a resume.",
+    "notJson": "Not valid JSON.",
+    "notObject": "Expected a JSON Resume object.",
+    "noBasics": "Missing \"basics\" object. Is this a JSON Resume file?",
+    "notArray": "\"{key}\" should be an array."
   }
 }

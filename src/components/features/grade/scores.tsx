@@ -7,6 +7,7 @@
  */
 import { Badge, Meter } from "@/components/ui";
 import { SCORE_ROWS } from "@/const/scores";
+import { useT } from "@/i18n/client";
 import type { GradeResult } from "@/lib/grade";
 import { rate } from "./rate";
 
@@ -24,10 +25,13 @@ export const Scores = ({
   fromExport?: boolean;
   exportFailed?: boolean;
 }) => {
+  const t = useT("grade");
+  const tc = useT("common");
   return (
     <div>
       <dl className="space-y-g4">
-        {SCORE_ROWS.map(({ key, label, hint }) => {
+        {SCORE_ROWS.map((key) => {
+          const label = t(`scores.${key}.label`);
           const s = result[key];
           if (key === "match" && !s) return null;
           const r = s ? rate(key, s.score) : null;
@@ -39,11 +43,11 @@ export const Scores = ({
                   <span className="block text-muted text-xs">
                     {!s
                       ? exportFailed
-                        ? "could not read the exported pdf; upload yours"
-                        : "reading the exported pdf"
+                        ? t("scores.exportFailed")
+                        : t("scores.exportReading")
                       : key === "ats" && fromExport
-                        ? "graded on the exported pdf; upload yours to check it"
-                        : hint}
+                        ? t("scores.fromExport")
+                        : t(`scores.${key}.hint`)}
                   </span>
                 </dt>
                 <dd className="flex shrink-0 items-baseline gap-g2">
@@ -51,16 +55,21 @@ export const Scores = ({
                     <>
                       <span className="font-semibold text-lg tabular-nums">{s.score}</span>
                       <Badge tone={r.tone} className="min-w-[6ch] justify-center">
-                        {r.word}
+                        {tc(`rating.${r.word}`)}
                       </Badge>
                     </>
                   ) : (
-                    <span className="text-muted">n/a</span>
+                    <span className="text-muted">{t("scores.none")}</span>
                   )}
                 </dd>
               </div>
               {s && r && (
-                <Meter className="mt-g2" value={s.score} tone={r.tone} label={`${label} score`} />
+                <Meter
+                  className="mt-g2"
+                  value={s.score}
+                  tone={r.tone}
+                  label={t("scores.meter", { label })}
+                />
               )}
             </div>
           );

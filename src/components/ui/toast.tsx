@@ -8,6 +8,7 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 
 /** One visible toast. */
 type Toast = { id: number; text: string };
@@ -29,6 +30,7 @@ export const useToast = () => useContext(ToastContext);
  */
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const ok = useT("common")("toast.ok");
   const next = useRef(0);
   const show = useCallback((text: string) => {
     const id = next.current++;
@@ -48,7 +50,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             key={t.id}
             className="max-w-full animate-enter border border-fg bg-bg px-g3 py-g2 text-sm"
           >
-            <span className="text-good">ok</span> <span className="text-muted">·</span> {t.text}
+            <span className="text-good">{ok}</span> <span className="text-muted">·</span> {t.text}
           </p>
         ))}
       </div>

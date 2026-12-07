@@ -7,7 +7,9 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+
 import { readFileSync, writeFileSync } from "node:fs";
+import { english } from "../i18n/english";
 import { previewFixes } from "../lib/edit/fixes";
 import { grade } from "../lib/grade";
 import { isRegion, REGIONS } from "../lib/grade/region";
@@ -43,7 +45,7 @@ if (command === "answer") {
 }
 const parsed = parseResumeJson(readFileSync(file, "utf8"));
 if (!parsed.ok) {
-  console.error(`not a JSON Resume: ${parsed.error}`);
+  console.error(`not a JSON Resume: ${english("common", parsed.error)}`);
   process.exit(1);
 }
 const meta = parsed.resume.meta?.dokimasia ?? {};

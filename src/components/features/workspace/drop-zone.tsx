@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { Loading } from "@/components/ui";
 import { RESUME_ACCEPT } from "@/const/workspace";
+import { useT } from "@/i18n/client";
 import { cx } from "@/lib/utils/cx";
 
 /** Props of DropZone. */
@@ -25,6 +26,7 @@ type DropZoneProps = {
  * input sits inside the label, so keyboard users get one focus stop.
  */
 export const DropZone = ({ busy, onFile }: DropZoneProps) => {
+  const t = useT("workspace", "drop");
   const [drag, setDrag] = useState(false);
   return (
     <label
@@ -51,19 +53,17 @@ export const DropZone = ({ busy, onFile }: DropZoneProps) => {
         onChange={(e) => onFile(e.target.files?.[0])}
       />
       {busy ? (
-        <Loading>reading file</Loading>
+        <Loading>{t("reading")}</Loading>
       ) : drag ? (
-        <span>release to grade it</span>
+        <span>{t("release")}</span>
       ) : (
         <>
           <span aria-hidden="true" className="text-lg text-muted">
             ↓
           </span>
-          <span>drop your resume here</span>
-          <span className="text-muted">or click to choose a file</span>
-          <span className="mt-g2 text-muted text-xs">
-            .pdf, a LinkedIn profile PDF, or .json (JSON Resume)
-          </span>
+          <span>{t("drop")}</span>
+          <span className="text-muted">{t("click")}</span>
+          <span className="mt-g2 text-muted text-xs">{t("types")}</span>
         </>
       )}
     </label>

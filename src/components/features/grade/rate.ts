@@ -9,7 +9,7 @@
 import type { Tone } from "@/components/ui";
 
 /** A score's tone and the word that says the same thing as the colour. */
-export type Rating = { tone: Tone; word: string };
+export type Rating = { tone: Tone; word: "low" | "high" | "some" | "good" | "weak" | "ok" };
 
 /**
  * Rate a 0 to 100 score. A word goes next to every number, so colour is never

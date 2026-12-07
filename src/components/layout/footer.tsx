@@ -32,6 +32,7 @@ export const Footer = async ({ locale }: { locale: string }) => {
             target="_blank"
             rel="noreferrer"
           >
+            {/* i18n-ignore: the licence name */}
             MIT
           </a>
           .

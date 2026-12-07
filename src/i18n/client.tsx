@@ -12,6 +12,7 @@
 import { createContext, Fragment, type ReactNode, useContext, useMemo } from "react";
 import { parsed, render, type Values } from "./icu";
 import type { Namespace } from "./messages";
+import type { Msg } from "./msg";
 import type { At, Messages, Paths, Scopes } from "./types";
 
 type Tree = { [key: string]: string | Tree };
@@ -65,6 +66,8 @@ export type Translator<T> = {
   dynamic: (key: string, values?: Values) => string;
   /** Whether a runtime key exists. */
   has: (key: string) => boolean;
+  /** Format a message reference produced by library code. */
+  msg: (m: Msg) => string;
 };
 
 /**
@@ -98,6 +101,7 @@ export const translator = <T,>(tree: Tree | undefined, locale: string, where: st
   const t = ((key: string, values?: Values) => text(key, values)) as Translator<T>;
   t.dynamic = text;
   t.has = (key) => lookup(tree, key) !== undefined;
+  t.msg = (m) => text(m.key, m.values);
   t.rich = (key, values = {}) => {
     const src = lookup(tree, key);
     if (src === undefined) return `${where}.${key}`;

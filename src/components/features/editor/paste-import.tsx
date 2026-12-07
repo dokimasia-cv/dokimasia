@@ -9,6 +9,7 @@
 
 import { useId, useState } from "react";
 import { Alert, Button, HINT, Textarea } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { textToResume } from "@/lib/parse/text";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
@@ -27,6 +28,7 @@ export const PasteImport = ({
   const id = useId();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const t = useT("editor", "paste");
 
   const run = () => {
     const resume = textToResume(text);
@@ -37,9 +39,7 @@ export const PasteImport = ({
       (resume.skills?.length ?? 0);
     // A name needs letters: a line of punctuation is not a resume.
     if (!/\p{L}{2}/u.test(resume.basics.name ?? "") && !found) {
-      setError(
-        "Nothing could be read from that text. Keep the section headings (Experience, Education, Skills) on their own lines.",
-      );
+      setError(t("nothing"));
       return;
     }
     setError("");
@@ -49,13 +49,10 @@ export const PasteImport = ({
 
   return (
     <details open={open}>
-      <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-        paste resume text
-      </summary>
+      <summary className="disclosure flex min-h-10 items-center sm:min-h-8">{t("summary")}</summary>
       <div className="mt-g2 flex flex-col gap-g2">
         <label htmlFor={id} className={cx(HINT)}>
-          Headings on their own lines, one bullet per line, dates at the end of the title line.
-          Check the result afterwards: plain text has no layout to go on.
+          {t("hint")}
         </label>
         {/* Keeps its own text, so the browser's undo applies here, not the editor's. */}
         <Textarea
@@ -63,6 +60,7 @@ export const PasteImport = ({
           data-native-undo
           className="h-40 text-xs! leading-normal!"
           spellCheck={false}
+          // i18n-ignore: sample input; the text reader looks for English headings.
           placeholder={
             "Jane Doe\njane@example.com\n\nExperience\nSoftware Engineer, Acme  2022-03 to present\n- Cut build time from 12 minutes to 4"
           }
@@ -72,7 +70,7 @@ export const PasteImport = ({
         <Alert>{error}</Alert>
         <div>
           <Button disabled={!text.trim()} onClick={run}>
-            import text
+            {t("import")}
           </Button>
         </div>
       </div>

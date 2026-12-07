@@ -1,0 +1,8 @@
+{
+  "paste": {
+    "summary": "paste resume text",
+    "hint": "Headings on their own lines, one bullet per line, dates at the end of the title line. Check the result afterwards: plain text has no layout to go on.",
+    "nothing": "Nothing could be read from that text. Keep the section headings (Experience, Education, Skills) on their own lines.",
+    "import": "import text"
+  }
+}
