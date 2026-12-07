@@ -72,8 +72,13 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     larp: [],
     flag: [],
   };
+  let skipped = 0;
   for (const r of rules) {
     if (r.meta.score === "ats" && !ctx.layout) continue;
+    if (r.meta.english && ctx.language !== "en") {
+      skipped++;
+      continue;
+    }
     // One broken check must not take down the grade: skip it and say so.
     try {
       by[r.meta.score].push(...r.run(ctx));
@@ -86,6 +91,15 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
       });
     }
   }
+  if (skipped)
+    by.flag.push({
+      id: "language",
+      delta: 0,
+      message: msg("rules.language.message", {
+        language: msg(`rules.language.names.${ctx.language}`),
+        n: skipped,
+      }),
+    });
   // Most writing checks only take points away, so a clean resume needs a win for being clean
   // or it can never reach 100.
   if (!by.professionalism.some((f) => f.delta < 0))
@@ -117,6 +131,7 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     hirability: total("hirability", by.hirability, 100 / hirabilityCeiling(ctx.early)),
     larp: total("larp", by.larp),
     match,
+    language: ctx.language,
     flags: by.flag.map((f) => ({ ...f, delta: 0 })),
   };
 };

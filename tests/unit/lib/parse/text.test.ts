@@ -68,3 +68,48 @@ test("pasted text becomes a resume", () => {
 test("text with nothing recognisable gives an empty resume, not an error", () => {
   expect(textToResume("\n\n").basics).toEqual({});
 });
+
+const SPANISH = `María Ejemplo
+Ingeniera de Software
+maria@example.dev | Madrid
+
+Experiencia profesional
+Ingeniera Backend, Acme    marzo de 2021 - actualidad
+- Reduje la latencia de la API un 40 % con una caché en Redis
+
+Desarrolladora | Globex (01/2018 – 12/2020)
+- Construí el servicio de facturación en Go
+
+Formación
+Universidad Complutense, Grado en Informática  2014 - 2018
+
+Habilidades
+Go, Python, TypeScript
+`;
+
+test("a Spanish resume finds its sections and dates", () => {
+  const r = textToResume(SPANISH);
+  expect(r.basics.name).toBe("María Ejemplo");
+  expect(r.work?.map((w) => [w.startDate, w.endDate])).toEqual([
+    ["2021-03", undefined],
+    ["2018-01", "2020-12"],
+  ]);
+  expect(r.education?.[0]?.startDate).toBe("2014");
+  expect(r.skills?.length).toBeGreaterThan(0);
+});
+
+test("German headings and dotted dates parse", () => {
+  const r = textToResume(`Max Muster
+Entwickler
+
+Berufserfahrung
+Entwickler, Beispiel GmbH    03.2019 – heute
+- Baute die Zahlungsplattform
+
+Ausbildung
+TU München, Informatik  10.2014 – 09.2018
+`);
+  expect(r.work?.[0]).toMatchObject({ startDate: "2019-03" });
+  expect(r.work?.[0]?.endDate).toBeUndefined();
+  expect(r.education?.[0]).toMatchObject({ startDate: "2014-10", endDate: "2018-09" });
+});

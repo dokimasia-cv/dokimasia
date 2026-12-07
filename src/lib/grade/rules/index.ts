@@ -22,6 +22,23 @@ import { summaryRules } from "./summary";
 import type { Rule, RuleGroup } from "./types";
 import { writingRules } from "./writing";
 
+// Checks that read English words. On a resume in another language they would misfire, so they
+// are skipped and the grade says so.
+const ENGLISH_ONLY = new Set([
+  "gerund-opener",
+  "filler",
+  "verbs",
+  "title-case",
+  "first-person",
+  "passive",
+  "tense",
+  "repeated-verb",
+  "spelling",
+  "spelling-variant",
+  "reading-level",
+  "ai-tell",
+  "vague",
+]);
 const BULLETS = new Set(["xyz", "real-figures", "verbs", "tutorial-clone", "scope"]);
 /**
  * Stamp each rule with its topic group. A rule's own group wins, then the picker, then the
@@ -38,7 +55,11 @@ const tag = (
 ): Rule[] =>
   rules.map((r) => ({
     ...r,
-    meta: { ...r.meta, group: r.meta.group ?? pick?.(r.meta.id) ?? group },
+    meta: {
+      ...r.meta,
+      group: r.meta.group ?? pick?.(r.meta.id) ?? group,
+      english: ENGLISH_ONLY.has(r.meta.id) || undefined,
+    },
   }));
 
 export const RULES: Rule[] = [

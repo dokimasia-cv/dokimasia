@@ -30,6 +30,8 @@ export type RuleMeta = {
   group?: RuleGroup;
   score: ScoreKey | "flag";
   source?: string;
+  /** Reads English wording, so it only runs on English resumes. Set by the registry. */
+  english?: boolean;
 };
 
 export type Rule = { meta: RuleMeta; run: (ctx: GradeContext) => Finding[] };

@@ -9,6 +9,7 @@
 
 import type { Region } from "@/lib/resume/types";
 import type { Resume, Stage } from "../resume/types";
+import { detectLanguage, type ResumeLanguage } from "./language";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";
@@ -41,6 +42,8 @@ export type GradeContext = {
   skills: { terms: string[]; hard: string[]; soft: string[] };
   early: boolean;
   spell?: SpellCheck;
+  /** The resume's language; checks that read English wording skip other languages. */
+  language: ResumeLanguage;
 };
 
 /**
@@ -71,6 +74,7 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
   const soft: string[] = [];
   for (const t of terms) (findSkill(t)?.kind === "soft" ? soft : hard).push(t);
   const lines = located(resume);
+  const text = corpus(resume);
   const today = opts.today?.match(/^(\d{4})-(\d{2})/);
   const real = new Date();
   const month = today
@@ -90,7 +94,7 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
     regionId: opts.region in REGIONS ? opts.region : "us",
     stage,
     now,
-    corpus: corpus(resume),
+    corpus: text,
     body: corpus(resume, false),
     bullets: lines.map((l) => l.text),
     lines,
@@ -100,5 +104,6 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
     skills: { terms, hard, soft },
     early: ["student", "new-grad", "founder"].includes(stage) || now - firstJob <= 4,
     spell: opts.spell,
+    language: opts.language ?? detectLanguage(text),
   };
 };

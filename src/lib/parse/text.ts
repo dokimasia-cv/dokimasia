@@ -9,18 +9,17 @@
 
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Resume } from "../resume/types";
+import { foldSame, OPEN, POINT, SEP } from "./dates";
 import { toLines } from "./lines";
 import { isKnownHeading } from "./sections";
 import { linesToResume } from "./to-resume";
 
 const SIZE = 10;
 const CHAR = SIZE * 0.5;
-const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
-const POINT = `(?:\\d{4}-\\d{2}|\\d{1,2}/\\d{4}|${MONTH}\\s+\\d{4}|\\d{4})`;
 // A date range at the end of a line, with whatever separates it from the text before.
 const TAIL_DATES = new RegExp(
-  `^(.*?\\S)[\\s,|(–—-]+(${POINT}\\s*(?:[-–—]|to)\\s*(?:${POINT}|present|current|now|ongoing))\\)?\\s*$`,
-  "i",
+  `^(.*?\\S)[\\s,|(–—-]+(${POINT}\\s*${SEP}\\s*(?:${POINT}|${OPEN}))\\)?\\s*$`,
+  "id",
 );
 
 /**
@@ -36,8 +35,11 @@ export const textToDoc = (text: string): PdfDoc => {
     const line = raw.replace(/ /g, " ").trimEnd();
     if (!line.trim()) return;
     const heading = isKnownHeading(line.trim().replace(/:$/, ""));
-    const dated = line.match(TAIL_DATES);
-    const cells = (dated ? [dated[1], dated[2]] : [line])
+    // Matched on folded text (same length), cut from the original so accents survive.
+    const m = foldSame(line).match(TAIL_DATES);
+    const at = m?.indices;
+    const dated = at?.[1] && at[2] ? [line.slice(...at[1]), line.slice(...at[2])] : null;
+    const cells = (dated ?? [line])
       .flatMap((part, i) => (i === 0 ? part.split(/\t+|\s{3,}|\s+\|\s+/) : [part]))
       .map((c) => c.trim())
       .filter(Boolean);

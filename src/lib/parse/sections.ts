@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { FOREIGN_HEADINGS, fold } from "./lexicon";
 import type { Line } from "./lines";
 
 export type SectionName =
@@ -185,16 +186,18 @@ const NAMES: [SectionName, string[]][] = [
 ];
 
 const LOOKUP = new Map<string, SectionName>();
-for (const [name, words] of NAMES) for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
+for (const [name, words] of [...NAMES, ...FOREIGN_HEADINGS])
+  for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
 
 /**
- * Lowercase text and keep only letters and ampersands, so letter-spaced headings still match.
+ * Lowercase text, strip accents and keep only letters and ampersands, so letter-spaced and
+ * accented headings still match.
  * @param text - heading text
  * @returns the lookup key
  */
 const normalise = (text: string): string => {
   // Spaces dropped so letter-spaced headings ("O P E N S O U R C E") still match.
-  return text.toLowerCase().replace(/[^a-z&]/g, "");
+  return fold(text).replace(/[^a-z&]/g, "");
 };
 
 // "Selected Honors", "Relevant Coursework": a qualifier in front of a known name.
@@ -225,7 +228,8 @@ const lookup = (text: string): SectionName | undefined => {
   const t = text.trim();
   const found = single(t);
   if (found) return found;
-  const parts = t.split(/\s*(?:&|\+|\/|,|\band\b)\s*/i).filter(Boolean);
+  // "and" in each language the parser reads: Formación y experiencia, Ausbildung und Studium.
+  const parts = t.split(/\s*(?:&|\+|\/|,|\b(?:and|y|et|und|e|ed|en)\b)\s*/i).filter(Boolean);
   if (parts.length < 2 || parts.length > 3) return undefined;
   const names = parts.map(single);
   return names.every(Boolean) ? names[0] : undefined;
@@ -240,7 +244,7 @@ const lookup = (text: string): SectionName | undefined => {
  * @returns true when it looks like a heading
  */
 const styled = (text: string, bold: boolean, size: number, bodySize: number) => {
-  const letters = text.replace(/[^A-Za-z]/g, "");
+  const letters = text.replace(/[^\p{L}]/gu, "");
   const upper = letters.length > 0 && letters === letters.toUpperCase();
   return bold || upper || size > bodySize + 0.5;
 };

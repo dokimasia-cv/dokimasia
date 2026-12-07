@@ -9,6 +9,7 @@
 
 import type { Msg } from "@/i18n/msg";
 import type { DocType, Region, Stage } from "../resume/types";
+import type { ResumeLanguage } from "./language";
 
 export type Finding = {
   id: string;
@@ -57,6 +58,8 @@ export type GradeOptions = {
   today?: string;
   spell?: SpellCheck;
   job?: JobTarget;
+  /** The resume's language. Guessed from its text when left out. */
+  language?: ResumeLanguage;
 };
 
 export type ScoreKey = "ats" | "professionalism" | "personality" | "hirability" | "larp";
@@ -71,6 +74,8 @@ export type GradeResult = {
   hirability: Score;
   larp: Score;
   match?: Score;
+  /** The language the resume was graded as. */
+  language: ResumeLanguage;
   flags: Finding[];
 };
 

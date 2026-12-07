@@ -261,3 +261,28 @@ test("a clean resume earns a professionalism win, so a flawless page can reach 1
     false,
   );
 });
+
+test("a resume in another language skips the English wording checks and says so", () => {
+  const es = base({
+    basics: { name: "María Ejemplo", label: "Ingeniera de software" },
+    work: [
+      {
+        name: "Acme",
+        position: "Ingeniera backend",
+        startDate: "2021-03",
+        highlights: [
+          "Reduje la latencia de la API un 40 % con una caché en Redis para los clientes de la empresa",
+          "Diseñé el servicio de pagos con Go y Postgres para la plataforma de la empresa",
+          "Lideré la migración de los datos de los clientes a la nueva base de datos en la nube",
+          "Escribí las pruebas del sistema de facturación y la documentación de la API para el equipo",
+        ],
+      },
+    ],
+  });
+  const r = grade(es, US);
+  expect(r.language).toBe("es");
+  expect(r.flags.some((f) => f.id === "language")).toBe(true);
+  const ids = [r.professionalism, r.hirability, r.larp].flatMap((s) => s.findings.map((f) => f.id));
+  expect(ids).not.toContain("first-person");
+  expect(grade(base(), US).language).toBe("en");
+});

@@ -14,7 +14,8 @@ Every piece of text on the site lives in a locale folder. You never need to touc
 
 1. Copy `messages/en/` to `messages/<code>/` and `content/en/` to `content/<code>/`. Use a BCP 47 code such as `de`, `pt-BR` or `ja`.
 2. Translate the values. Keep every key and the JSON structure as they are.
-3. Ask a maintainer to add the code to `LOCALES` in `src/i18n/routing.ts`.
+3. Ask a maintainer to add the code to `LOCALES` in `src/i18n/routing.ts`, and the language's own name for it (Deutsch, Español) to `LOCALE_NAMES` so it shows in the footer's language menu.
+4. If resumes in your language use section headings, month names or words for "present" that the parser misses, add them to `src/lib/parse/lexicon.ts`.
 
 A file or key you have not translated yet falls back to English, so you can ship a locale part-done. You can also delete a key from your copy instead of leaving it in English: the check counts it as untranslated and shows the English.
 
