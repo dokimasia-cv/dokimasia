@@ -13,7 +13,6 @@ import { monthIndex } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Grading Evidence";
 const ISO = /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/;
 // Roles that normally run beside a main job or a degree.
 const SIDE =
@@ -102,7 +101,6 @@ export const dateRules = [
     {
       id: "date-format",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const bad = datedEntries(c).flatMap((e) =>
@@ -152,7 +150,6 @@ export const dateRules = [
     {
       id: "date-future",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const bad = datedEntries(c).filter(

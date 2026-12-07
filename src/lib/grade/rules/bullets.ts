@@ -12,7 +12,6 @@ import { monthIndex, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Static Text Heuristics";
 // -ing words that open a bullet as a noun or a preposition, not as a verb.
 const NOT_GERUND = new Set([
   "engineering",
@@ -84,7 +83,6 @@ export const bulletRules = [
     {
       id: "gerund-opener",
       score: "hirability",
-      source: SRC,
     },
     (c) => {
       const hits = c.highlights.filter((h) => !h.current && isGerundOpener(h.text));
@@ -175,7 +173,6 @@ export const bulletRules = [
     {
       id: "trailing-period",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const ends = c.points.filter((p) => /[.!?]$/.test(p.text.trim()));
@@ -198,7 +195,6 @@ export const bulletRules = [
     {
       id: "filler",
       score: "personality",
-      source: SRC,
     },
     (c) => {
       const hits = c.points.filter((p) => c.words.filler(p.text).length);
@@ -220,7 +216,6 @@ export const bulletRules = [
     {
       id: "duplicate-bullet",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const ps = c.points.filter((p) => wordCount(p.text) >= 5);

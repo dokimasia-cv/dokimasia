@@ -12,14 +12,11 @@ import { maxPages } from "../region";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: ATS Internals";
-
 export const atsRules = [
   rule(
     {
       id: "image-only",
       score: "ats",
-      source: SRC,
     },
     (c) =>
       c.layout?.imageOnly
@@ -30,7 +27,6 @@ export const atsRules = [
     {
       id: "columns",
       score: "ats",
-      source: SRC,
     },
     (c) => (c.layout?.columns ? [finding("columns", W.columns, msg("rules.columns.message"))] : []),
   ),
@@ -38,7 +34,6 @@ export const atsRules = [
     {
       id: "contact-margin",
       score: "ats",
-      source: SRC,
     },
     (c) =>
       c.layout?.contactInMargin
@@ -49,7 +44,6 @@ export const atsRules = [
     {
       id: "pages",
       score: "ats",
-      source: SRC,
     },
     (c) => {
       if (!c.layout) return [];
@@ -69,7 +63,6 @@ export const atsRules = [
     {
       id: "photo",
       score: "ats",
-      source: SRC,
     },
     (c) => (c.layout?.hasPhoto ? [finding("photo", W.photo, msg("rules.photo.message"))] : []),
   ),
@@ -77,7 +70,6 @@ export const atsRules = [
     {
       id: "hidden-text",
       score: "ats",
-      source: "Research: Grading Evidence",
     },
     (c) =>
       (c.layout?.tinyText ?? 0) >= 3
@@ -95,7 +87,6 @@ export const atsRules = [
     {
       id: "skill-graphics",
       score: "ats",
-      source: SRC,
     },
     (c) =>
       c.layout?.skillGraphics
@@ -106,7 +97,6 @@ export const atsRules = [
     {
       id: "sections-found",
       score: "ats",
-      source: SRC,
     },
     (c) => {
       if (!c.layout) return [];
@@ -126,7 +116,6 @@ export const atsRules = [
     {
       id: "icon-glyphs",
       score: "ats",
-      source: SRC,
     },
     (c) =>
       (c.layout?.glyphs ?? 0) > 0
@@ -144,7 +133,6 @@ export const atsRules = [
     {
       id: "odd-heading",
       score: "ats",
-      source: SRC,
     },
     (c) => {
       const odd = c.layout?.oddHeadings ?? [];

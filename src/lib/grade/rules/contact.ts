@@ -372,7 +372,6 @@ export const contactRules = [
     {
       id: "street-address",
       score: "professionalism",
-      source: "Research: Grading Evidence (region norms)",
     },
     (c) => {
       const address = c.resume.basics.location?.address;

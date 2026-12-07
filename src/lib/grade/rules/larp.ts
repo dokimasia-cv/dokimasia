@@ -13,8 +13,6 @@ import { MONEY, SCALE } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const EVIDENCE = "Research: Grading Evidence";
-
 const TITLE_DOMAINS: [RegExp, string[]][] = [
   [/\b(?:ml|machine learning|ai engineer|data scientist|deep learning)\b/i, ["ml"]],
   [/\bdata engineer/i, ["data"]],
@@ -65,7 +63,6 @@ export const larpRules = [
     {
       id: "skill-count",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const n = c.skills.terms.length;
@@ -84,7 +81,6 @@ export const larpRules = [
     {
       id: "expert-everything",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const experts = (c.resume.skills ?? []).filter((s) =>
@@ -106,7 +102,6 @@ export const larpRules = [
     {
       id: "unused-skills",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const described = c.skills.hard.filter(
@@ -183,7 +178,6 @@ export const larpRules = [
     {
       id: "vague",
       score: "larp",
-      source: "Research: Static Text Heuristics",
     },
     (c) => {
       const hits = c.lines
@@ -207,7 +201,6 @@ export const larpRules = [
     {
       id: "no-baseline",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       // Impossible figures are scored by their own rule, not twice.
@@ -268,7 +261,6 @@ export const larpRules = [
     {
       id: "title-scope",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const hits = (c.resume.work ?? []).filter((w) => {
@@ -294,7 +286,6 @@ export const larpRules = [
     {
       id: "founder-entity",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const vague = (c.resume.work ?? []).filter((w) => {
@@ -320,7 +311,6 @@ export const larpRules = [
     {
       id: "implausible-metric",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const hits = c.lines.map((l) => ({ l, m: implausible(l.text) })).filter((h) => h.m);
@@ -341,7 +331,6 @@ export const larpRules = [
     {
       id: "metric-reused",
       score: "larp",
-      source: EVIDENCE,
     },
     (c) => {
       const seen = new Map<string, string[]>();

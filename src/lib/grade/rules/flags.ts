@@ -127,7 +127,6 @@ export const flagRules = [
     {
       id: "ai-tell",
       score: "flag",
-      source: "Research: Static Text Heuristics",
     },
     (c) => {
       const tells = c.words.aiTells(c.corpus);

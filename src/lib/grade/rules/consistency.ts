@@ -13,7 +13,6 @@ import { ODD_CHARS } from "../text";
 import { W } from "../weights";
 import { finding, rule } from "./types";
 
-const SRC = "Research: Static Text Heuristics";
 const SMALL = new Set([
   "a",
   "an",
@@ -104,7 +103,6 @@ export const consistencyRules = [
     {
       id: "location-format",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const locs = (c.resume.work ?? [])
@@ -131,7 +129,6 @@ export const consistencyRules = [
     {
       id: "odd-chars",
       score: "professionalism",
-      source: "Research: ATS Internals",
     },
     (c) => {
       const kinds = new Set<string>();

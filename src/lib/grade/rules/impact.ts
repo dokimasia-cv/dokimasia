@@ -15,7 +15,6 @@ import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
 const BOCK = "Laszlo Bock, XYZ formula (2014)";
-const EVIDENCE = "Research: Grading Evidence";
 const SENIOR = /\b(?:senior|sr\.?|lead|principal|staff|head of|director|vp|chief)\b/i;
 const SCOPE =
   /\b(?:team of \d+|\d+\s+(?:engineers|people|reports|developers)|led|owned|managed|mentored|hired|architected|roadmap|org-wide|company-wide|across \d+)\b/i;
@@ -93,7 +92,6 @@ export const impactRules = [
     {
       id: "real-figures",
       score: "hirability",
-      source: EVIDENCE,
     },
     (c) => {
       const figures = [
@@ -121,7 +119,6 @@ export const impactRules = [
     {
       id: "verbs",
       score: "hirability",
-      source: "Research: Static Text Heuristics",
     },
     (c) => {
       const hs = c.highlights.map((h) => h.text);
@@ -149,7 +146,6 @@ export const impactRules = [
     {
       id: "live-links",
       score: "hirability",
-      source: EVIDENCE,
     },
     (c) =>
       [...allWork(c.resume), ...(c.resume.projects ?? [])].some((e) => e.url)
@@ -188,7 +184,6 @@ export const impactRules = [
     {
       id: "seniority",
       score: "hirability",
-      source: EVIDENCE,
     },
     (c) => {
       const work = c.resume.work ?? [];
@@ -206,7 +201,6 @@ export const impactRules = [
     {
       id: "gpa",
       score: "professionalism",
-      source: EVIDENCE,
     },
     (c) => {
       const at = (c.resume.education ?? [])
@@ -244,7 +238,6 @@ export const impactRules = [
     {
       id: "tutorial-clone",
       score: "hirability",
-      source: EVIDENCE,
     },
     (c) => {
       const clones = (c.resume.projects ?? []).filter((p) => {

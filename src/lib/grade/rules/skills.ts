@@ -13,7 +13,6 @@ import { findSkill, mentions, SKILLS } from "../skills";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Grading Evidence";
 const LEVEL =
   /\b(?:expert|advanced|intermediate|beginner|proficient|basic|novice)\b|\b\d{1,2}\s?\/\s?(?:5|10)\b|\d{2,3}\s?%|[★☆●○■□]{2,}/i;
 // Concepts and platforms: named in bullets all the time without belonging in a skills list.
@@ -65,7 +64,6 @@ export const skillRules = [
     {
       id: "skill-levels",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const rated = [
@@ -99,7 +97,6 @@ export const skillRules = [
     {
       id: "trivial-skill",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const hits = terms(c).filter((t) => TRIVIAL.test(t.term.trim()));
@@ -120,7 +117,6 @@ export const skillRules = [
     {
       id: "skill-casing",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const listed = terms(c);
@@ -155,7 +151,6 @@ export const skillRules = [
     {
       id: "skill-duplicate",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const seen = new Set<string>();
@@ -183,7 +178,6 @@ export const skillRules = [
     {
       id: "missing-skill",
       score: "hirability",
-      source: SRC,
     },
     (c) => {
       if (!c.skills.terms.length) return [];

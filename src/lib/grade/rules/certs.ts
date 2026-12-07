@@ -12,7 +12,6 @@ import { SECTIONS } from "../../resume/types";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Certifications";
 const PENDING =
   /\b(?:in progress|pursuing|studying for|working towards?|preparing for|expected|candidate)\b/i;
 const YEAR = /\b(?:19|20)\d{2}\b/g;
@@ -52,7 +51,6 @@ export const certRules = [
     {
       id: "cert-expired",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const certs = c.resume.certificates ?? [];
@@ -86,7 +84,6 @@ export const certRules = [
     {
       id: "cert-undated",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const bad = (c.resume.certificates ?? [])
@@ -111,7 +108,6 @@ export const certRules = [
     {
       id: "cert-in-progress",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const bad = (c.resume.certificates ?? [])

@@ -137,7 +137,6 @@ export const summaryRules = [
     {
       id: "soft-standalone",
       score: "personality",
-      source: "Research: Grading Evidence",
     },
     (c) => {
       const listed = c.skills.terms.filter(

@@ -13,14 +13,12 @@ import { finding, rule } from "./types";
 
 const SENSITIVE =
   /\b(?:date of birth|d\.o\.b|dob|born on|marital status|married(?![ \t]+[a-z])|nationality|religion|gender|sex:)\b/i;
-const SRC = "Research: Grading Evidence (region norms)";
 
 export const regionalRules = [
   rule(
     {
       id: "photo-rule",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const hasPhoto =
@@ -52,7 +50,6 @@ export const regionalRules = [
     {
       id: "personal-data",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const m = c.corpus.match(SENSITIVE);
@@ -72,7 +69,6 @@ export const regionalRules = [
     {
       id: "length",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const pages = c.layout?.pages;
@@ -96,7 +92,6 @@ export const regionalRules = [
     {
       id: "date-mixed",
       score: "professionalism",
-      source: "Research: Grading Evidence",
     },
     (c) => {
       const dates = [

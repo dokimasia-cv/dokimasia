@@ -13,7 +13,6 @@ import { isPassive, leadVerb, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Static Text Heuristics";
 // "lead" and "work" are left out: "Lead engineer on..." is a noun phrase.
 const PRESENT_START =
   /^(?:build|design|develop|manage|own|run|write|maintain|create|ship|drive|help|mentor)s?\b/i;
@@ -49,7 +48,6 @@ export const writingRules = [
     {
       id: "first-person",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const hits = c.lines.filter((l) => c.words.firstPerson(l.text));
@@ -71,7 +69,6 @@ export const writingRules = [
     {
       id: "passive",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const hits = c.lines.filter((l) => isPassive(l.text));
@@ -92,7 +89,6 @@ export const writingRules = [
     {
       id: "tense",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const wrong = c.highlights.filter(
@@ -115,7 +111,6 @@ export const writingRules = [
     {
       id: "bullet-length",
       score: "hirability",
-      source: SRC,
     },
     (c) => {
       const bad = c.highlights.filter((h) => {
@@ -139,7 +134,6 @@ export const writingRules = [
     {
       id: "repeated-verb",
       score: "personality",
-      source: SRC,
     },
     (c) => {
       const counts = new Map<string, number>();
@@ -166,7 +160,6 @@ export const writingRules = [
     {
       id: "spelling",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       if (!c.spell) return [];
@@ -186,7 +179,6 @@ export const writingRules = [
     {
       id: "spelling-variant",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const gb = c.corpus.match(BRITISH);
@@ -220,7 +212,6 @@ export const writingRules = [
     {
       id: "reading-level",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const text = c.bullets.join(". ");

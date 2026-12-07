@@ -14,7 +14,6 @@ import { wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
-const SRC = "Research: Grading Evidence";
 const HIGH_SCHOOL =
   /\b(?:high school|secondary school|sixth form|gcse|a[- ]levels?|gymnasium|lyc[ée]e|abitur|hsc|ssc)\b/i;
 const HIGHER =
@@ -52,7 +51,6 @@ export const structureRules = [
     {
       id: "word-count",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const words = wordCount(`${c.corpus}\n${c.skills.terms.join(" ")}`);
@@ -79,7 +77,6 @@ export const structureRules = [
     {
       id: "sections",
       score: "professionalism",
-      source: "Research: ATS Internals",
     },
     (c) => {
       if (c.layout) return [];
@@ -114,7 +111,6 @@ export const structureRules = [
     {
       id: "empty-entry",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const r = c.resume;
@@ -145,7 +141,6 @@ export const structureRules = [
     {
       id: "project-no-tech",
       score: "hirability",
-      source: SRC,
     },
     (c) => {
       const bare = (c.resume.projects ?? [])
@@ -176,7 +171,6 @@ export const structureRules = [
     {
       id: "high-school",
       score: "professionalism",
-      source: SRC,
     },
     (c) => {
       const edu = (c.resume.education ?? []).map((e, i) => ({
