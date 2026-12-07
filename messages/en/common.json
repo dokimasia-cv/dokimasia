@@ -17,7 +17,8 @@
     "github": "Source on GitHub",
     "githubNewTab": "Source on GitHub (opens in a new tab)",
     "footerLabel": "Footer",
-    "language": "Language"
+    "language": "Language",
+    "builtBy": "Built by"
   },
   "error": {
     "title": "Something broke on this page.",

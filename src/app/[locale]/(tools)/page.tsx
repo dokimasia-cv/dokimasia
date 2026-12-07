@@ -12,7 +12,7 @@ import { Workspace } from "@/components/features/workspace/workspace";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK, TermList } from "@/components/ui";
 import { SCORE_ROWS } from "@/const/scores";
-import { NAME } from "@/const/site";
+import { AUTHOR, NAME } from "@/const/site";
 import { STUDIES } from "@/data/studies";
 import type { Namespace } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
@@ -60,6 +60,8 @@ const ld = (description: string, faq: Faq[], browser: string) => ({
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
       license: "https://opensource.org/licenses/MIT",
       publisher: { "@id": ORG_ID },
+      author: { "@id": AUTHOR.id },
+      creator: { "@id": AUTHOR.id },
     },
     {
       "@type": "FAQPage",

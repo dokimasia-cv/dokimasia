@@ -1,6 +1,6 @@
 /**
  * @file src/components/layout/footer.tsx
- * @desc Site footer: privacy line, licence, reference pages, the GitHub link and the language
+ * @desc Site footer: privacy line, licence, author credit, reference pages, the GitHub link and the language
  *       menu.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
@@ -9,7 +9,7 @@
 import { getTranslations } from "next-intl/server";
 import { Icon } from "@/components/ui";
 import { FOOTER_NAV } from "@/const/nav";
-import { LICENSE_URL, REPO } from "@/const/site";
+import { AUTHOR, LICENSE_URL, REPO } from "@/const/site";
 import { Link } from "@/i18n/navigation";
 import { LanguageMenu } from "./language-menu";
 
@@ -36,6 +36,16 @@ export const Footer = async ({ locale }: { locale: string }) => {
           >
             {/* i18n-ignore: the licence name */}
             MIT
+          </a>
+          . {t("layout.builtBy")}{" "}
+          <a
+            className="underline-offset-4 hover:underline"
+            href={AUTHOR.url}
+            target="_blank"
+            rel="author noreferrer"
+          >
+            {/* i18n-ignore: a person's name */}
+            {AUTHOR.name}
           </a>
           .
         </p>
