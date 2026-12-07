@@ -24,9 +24,9 @@ export type DateRead = { ok: true; value: string | undefined } | { ok: false; er
  */
 const iso = (y: string | number, m?: string | number): DateRead => {
   const [year, month] = [Number(y), m === undefined ? undefined : Number(m)];
-  if (year < 1900 || year > 2100) return { ok: false, error: msg("checks.year") };
+  if (year < 1900 || year > 2100) return { ok: false, error: msg("editor.checks.year") };
   if (month !== undefined && (month < 1 || month > 12))
-    return { ok: false, error: msg("checks.month") };
+    return { ok: false, error: msg("editor.checks.month") };
   return {
     ok: true,
     value: month === undefined ? String(year) : `${year}-${String(month).padStart(2, "0")}`,
@@ -48,7 +48,7 @@ export const readDate = (input: string): DateRead => {
     const month = iso(m[1], m[2]);
     return month.ok && Number(m[3]) >= 1 && Number(m[3]) <= 31
       ? { ok: true, value: `${month.value}-${m[3]}` }
-      : { ok: false, error: msg("checks.realDate") };
+      : { ok: false, error: msg("editor.checks.realDate") };
   }
   m = t.match(/^(\d{4})\s?[-/ ]\s?(\d{1,2})$/);
   if (m) return iso(m[1], m[2]);
@@ -66,5 +66,5 @@ export const readDate = (input: string): DateRead => {
     if (idx >= 0 && (name === "sept" || FULL[idx].startsWith(name)))
       return iso(year.length === 2 ? `${Number(year) > 50 ? 19 : 20}${year}` : year, idx + 1);
   }
-  return { ok: false, error: msg("checks.dateShape") };
+  return { ok: false, error: msg("editor.checks.dateShape") };
 };

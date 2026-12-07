@@ -5,65 +5,56 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+"use client";
 import { LINK_QUIET } from "@/components/ui";
+import { GROUPS } from "@/const/rule-groups";
 import { cite, studiesFor } from "@/data/studies";
+import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
-import type { RuleGroup } from "@/lib/grade/rules";
 import { GuideLinks } from "./guide-links";
-
-// By topic, so a reader can find "everything about dates" in one place.
-export const GROUPS: [RuleGroup, string][] = [
-  ["ats", "ats and layout"],
-  ["contact", "contact and links"],
-  ["dates", "dates and timeline"],
-  ["bullets", "bullets and writing"],
-  ["skills", "skills"],
-  ["structure", "structure and sections"],
-  ["consistency", "consistency"],
-  ["certs", "certifications"],
-  ["summary", "summary and identity"],
-  ["region", "region norms"],
-  ["honesty", "honesty"],
-];
 
 /**
  * Renders a disclosure with every rule grouped by topic, so a reader can find everything about
  * dates in one place.
  */
 export const HowWeGrade = () => {
+  const t = useT("grade");
+  const tr = useT("rules");
   return (
     <details>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-0">
-        how we grade ({RULES.length} rules)
+        {t("how.summary", { n: RULES.length })}
       </summary>
       <div className="mt-g4 space-y-g5">
         <p className="text-muted text-xs">
-          Points per rule and the studies behind them are on the{" "}
-          <Link href="/rules/" className={LINK_QUIET}>
-            rule list
-          </Link>
-          .
+          {t.rich("how.about", {
+            link: (chunks) => (
+              <Link href="/rules/" className={LINK_QUIET}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
-        {GROUPS.map(([group, label]) => {
+        {GROUPS.map((group) => {
           const rules = RULES.filter((r) => r.meta.group === group);
           if (!rules.length) return null;
           return (
             <div key={group}>
               <h3 className="flex items-baseline gap-g3 border-line border-b pb-g1 font-semibold">
-                {label}
+                {t(`how.groups.${group}`)}
                 <span className="font-normal text-muted text-xs tabular-nums">{rules.length}</span>
               </h3>
               <GuideLinks group={group} />
               <ul className="mt-g2 space-y-g3">
                 {rules.map((r) => (
                   <li key={r.meta.id} className="max-w-prose">
-                    {r.meta.title}
+                    {tr.dynamic(`${r.meta.id}.title`)}
                     <span className="ml-g2 text-muted text-xs">
-                      {r.meta.score === "flag" ? "flag, never scored" : r.meta.score}
+                      {r.meta.score === "flag" ? t("how.flag") : t(`scores.${r.meta.score}.label`)}
                     </span>
                     <span className="mt-0.5 block text-muted text-xs">
-                      {r.meta.why}
+                      {tr.dynamic(`${r.meta.id}.why`)}
                       {r.meta.source && ` (${r.meta.source})`}
                       {studiesFor(r.meta.id).map((st) => (
                         <Link

@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Msg } from "@/i18n/msg";
 import type { GradeContext } from "../context";
 import type { Finding, ScoreKey } from "../types";
 
@@ -28,8 +29,6 @@ export type RuleMeta = {
   /** Topic, for grouping in the UI. Set by the registry. */
   group?: RuleGroup;
   score: ScoreKey | "flag";
-  title: string;
-  why: string;
   source?: string;
 };
 
@@ -58,7 +57,7 @@ export const rule = (meta: RuleMeta, run: Rule["run"]): Rule => {
 export const finding = (
   id: string,
   delta: number,
-  message: string,
+  message: Msg | string,
   evidence?: string,
   at?: { paths?: string[]; fix?: string },
 ): Finding => {

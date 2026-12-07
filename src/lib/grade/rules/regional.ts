@@ -6,6 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { maxPages } from "../region";
 import { W } from "../weights";
 import { finding, rule } from "./types";
@@ -19,8 +20,6 @@ export const regionalRules = [
     {
       id: "photo-rule",
       score: "professionalism",
-      title: "Photo matches region",
-      why: "Photos are expected in German and French CVs and a liability in US, UK, Australian and Singapore applications.",
       source: SRC,
     },
     (c) => {
@@ -32,7 +31,7 @@ export const regionalRules = [
           finding(
             "photo-avoid",
             W["photo-avoid"],
-            `${c.region.label}: a photo invites bias concerns and many recruiters discard these.`,
+            msg("rules.photo-avoid.message", { label: msg(`common.regions.${c.regionId}`) }),
           ),
         ];
       if (rule === "expected" && !hasPhoto)
@@ -40,7 +39,10 @@ export const regionalRules = [
           finding(
             "photo-expected",
             W["photo-expected"],
-            `${c.region.label} ${c.opts.docType === "cv" ? "CV" : "resume"}: a professional photo is expected.`,
+            msg("rules.photo-expected.message", {
+              label: msg(`common.regions.${c.regionId}`),
+              doc: c.opts.docType,
+            }),
           ),
         ];
       return [];
@@ -50,8 +52,6 @@ export const regionalRules = [
     {
       id: "personal-data",
       score: "professionalism",
-      title: "Personal data",
-      why: "Where employers cannot legally ask, including it invites bias and looks out of touch.",
       source: SRC,
     },
     (c) => {
@@ -61,7 +61,7 @@ export const regionalRules = [
             finding(
               "personal-data",
               W["personal-data"],
-              `${c.region.label}: leave out birth date, marital status and nationality.`,
+              msg("rules.personal-data.message", { label: msg(`common.regions.${c.regionId}`) }),
               m[0],
             ),
           ]
@@ -72,8 +72,6 @@ export const regionalRules = [
     {
       id: "length",
       score: "professionalism",
-      title: "Length fits stage and region",
-      why: "US early-career resumes are expected on one page; longer only with 10+ years.",
       source: SRC,
     },
     (c) => {
@@ -84,7 +82,11 @@ export const regionalRules = [
             finding(
               "length",
               W.length,
-              `${pages} pages is long for this stage in ${c.region.label} (max ${max}).`,
+              msg("rules.length.message", {
+                pages,
+                label: msg(`common.regions.${c.regionId}`),
+                max,
+              }),
             ),
           ]
         : [];
@@ -94,8 +96,6 @@ export const regionalRules = [
     {
       id: "date-mixed",
       score: "professionalism",
-      title: "One date style",
-      why: "Mixed date formats read as copy-pasted.",
       source: "Research: Grading Evidence",
     },
     (c) => {
@@ -110,13 +110,7 @@ export const regionalRules = [
       // JSON Resume stores ISO dates, so only a year/month mix is visible here.
       const yearOnlyWork = (c.resume.work ?? []).some((w) => w.startDate?.length === 4);
       return styles.size > 1 && yearOnlyWork
-        ? [
-            finding(
-              "date-mixed",
-              W["date-mixed"],
-              "Some jobs show month and year, others only the year. Pick one.",
-            ),
-          ]
+        ? [finding("date-mixed", W["date-mixed"], msg("rules.date-mixed.message"))]
         : [];
     },
   ),

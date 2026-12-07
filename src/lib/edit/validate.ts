@@ -17,7 +17,7 @@ import { readDate } from "./dates";
  * @returns the problem (a key under "checks" in editor.json), or undefined when valid or empty
  */
 export const checkEmail = (v: string): Msg | undefined => {
-  return !v.trim() || EMAIL_OK.test(v.trim()) ? undefined : msg("checks.email");
+  return !v.trim() || EMAIL_OK.test(v.trim()) ? undefined : msg("editor.checks.email");
 };
 
 /**
@@ -28,8 +28,8 @@ export const checkEmail = (v: string): Msg | undefined => {
 export const checkUrl = (v: string): Msg | undefined => {
   const t = v.trim();
   if (!t) return undefined;
-  if (!URL_OK.test(t)) return msg("checks.url");
-  return /^http:\/\//i.test(t) ? msg("checks.http") : undefined;
+  if (!URL_OK.test(t)) return msg("editor.checks.url");
+  return /^http:\/\//i.test(t) ? msg("editor.checks.http") : undefined;
 };
 
 /**
@@ -41,8 +41,13 @@ export const checkPhone = (v: string): Msg | undefined => {
   const t = v.trim();
   if (!t) return undefined;
   const digits = t.replace(/\D/g, "").length;
-  if (/[a-z]/i.test(t.replace(/\b(?:ext|x)\.?\s*\d+$/i, ""))) return msg("checks.phoneLetters");
-  return digits < 7 ? msg("checks.fewDigits") : digits > 15 ? msg("checks.manyDigits") : undefined;
+  if (/[a-z]/i.test(t.replace(/\b(?:ext|x)\.?\s*\d+$/i, "")))
+    return msg("editor.checks.phoneLetters");
+  return digits < 7
+    ? msg("editor.checks.fewDigits")
+    : digits > 15
+      ? msg("editor.checks.manyDigits")
+      : undefined;
 };
 
 /**

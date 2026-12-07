@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { maxPages } from "../region";
 import { mentions, SKILLS } from "../skills";
 import { wordCount } from "../text";
@@ -26,8 +27,6 @@ export const structureRules = [
     {
       id: "section-order",
       score: "professionalism",
-      title: "Strongest section first",
-      why: "The top third of page one gets most of the reading time. With real work history, experience goes above education; students lead with education.",
       source: "Ladders eye-tracking (2018)",
     },
     (c) => {
@@ -41,7 +40,7 @@ export const structureRules = [
             finding(
               "section-order",
               W["section-order"],
-              "Education sits above experience. Lead with the work.",
+              msg("rules.section-order.message"),
               undefined,
               { paths: ["education"], fix: "experience-first" },
             ),
@@ -53,8 +52,6 @@ export const structureRules = [
     {
       id: "word-count",
       score: "professionalism",
-      title: "Length in words",
-      why: "Without a PDF the page count is unknown, so length is judged by words: about 650 fit a dense page. Under 60 words leaves a reader nothing to go on.",
       source: SRC,
     },
     (c) => {
@@ -65,18 +62,16 @@ export const structureRules = [
           finding(
             "length-words",
             W["length-words"],
-            `About ${words} words, more than fits on ${max} page${max === 1 ? "" : "s"} for this stage in ${c.region.label}.`,
+            msg("rules.length-words.message", {
+              words,
+              max,
+              label: msg(`common.regions.${c.regionId}`),
+            }),
           ),
         ];
       const entries = (c.resume.work?.length ?? 0) + (c.resume.projects?.length ?? 0);
       return entries && words < 60
-        ? [
-            finding(
-              "thin",
-              W.thin,
-              `Only about ${words} words. Add what you did and what came of it.`,
-            ),
-          ]
+        ? [finding("thin", W.thin, msg("rules.thin.message", { words }))]
         : [];
     },
   ),
@@ -84,8 +79,6 @@ export const structureRules = [
     {
       id: "sections",
       score: "professionalism",
-      title: "Core sections present",
-      why: "Readers look for skills and education by heading. From a PDF this is scored under ATS instead.",
       source: "Research: ATS Internals",
     },
     (c) => {
@@ -94,16 +87,22 @@ export const structureRules = [
       const any = c.resume.work?.length || c.resume.projects?.length;
       if (any && !c.resume.skills?.length)
         out.push(
-          finding("no-skills-section", W["no-skills-section"], "No skills section.", undefined, {
-            paths: ["skills"],
-          }),
+          finding(
+            "no-skills-section",
+            W["no-skills-section"],
+            msg("rules.no-skills-section.message"),
+            undefined,
+            {
+              paths: ["skills"],
+            },
+          ),
         );
       if (any && !c.resume.education?.length && c.stage !== "experienced")
         out.push(
           finding(
             "no-education-section",
             W["no-education-section"],
-            "No education section.",
+            msg("rules.no-education-section.message"),
             undefined,
             { paths: ["education"] },
           ),
@@ -115,8 +114,6 @@ export const structureRules = [
     {
       id: "empty-entry",
       score: "professionalism",
-      title: "No empty entries",
-      why: "An entry with no title or organisation is a leftover from a template or a parsing slip, and it renders as a blank line.",
       source: SRC,
     },
     (c) => {
@@ -137,9 +134,7 @@ export const structureRules = [
         finding(
           "empty-entry",
           c.layout ? 0 : capped(empty.length, W["empty-entry"], W["empty-entry-cap"]),
-          c.layout
-            ? "Entries the parser could not read a title for. Check them in the edit tab."
-            : "Entries with no title or organisation. Fill them in or remove them.",
+          c.layout ? msg("rules.empty-entry.parsed") : msg("rules.empty-entry.message"),
           empty.join(", "),
           { paths: empty },
         ),
@@ -150,8 +145,6 @@ export const structureRules = [
     {
       id: "project-no-tech",
       score: "hirability",
-      title: "Projects name their stack",
-      why: "A project is evidence for a skill only when it says what it was built with.",
       source: SRC,
     },
     (c) => {
@@ -171,7 +164,7 @@ export const structureRules = [
             finding(
               "project-no-tech",
               capped(bare.length, W["project-no-tech"], W["project-no-tech-cap"]),
-              "Project does not say what it is built with.",
+              msg("rules.project-no-tech.message"),
               bare.map(({ p }) => p.name).join(", "),
               { paths: bare.map(({ i }) => `projects[${i}]`) },
             ),
@@ -183,8 +176,6 @@ export const structureRules = [
     {
       id: "high-school",
       score: "professionalism",
-      title: "Drop high school",
-      why: "Once a degree is listed, high school adds a line and no information.",
       source: SRC,
     },
     (c) => {
@@ -201,7 +192,7 @@ export const structureRules = [
             finding(
               "high-school",
               W["high-school"],
-              "High school listed next to a degree. Remove it.",
+              msg("rules.high-school.message"),
               school.map((e) => e.text.trim()).join(", "),
               { paths: school.map((e) => `education[${e.i}]`) },
             ),

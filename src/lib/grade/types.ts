@@ -7,12 +7,15 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Msg } from "@/i18n/msg";
 import type { DocType, Region, Stage } from "../resume/types";
 
 export type Finding = {
   id: string;
   delta: number;
-  message: string;
+  /** What the finding says, as a message reference. Plain strings are left from producers that
+   *  are not translated yet. */
+  message: Msg | string;
   evidence?: string;
   /** The most this finding could have earned, for findings that are a share of a total (job match parts). */
   max?: number;

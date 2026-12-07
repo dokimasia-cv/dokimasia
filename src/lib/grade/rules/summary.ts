@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { findSkill } from "../skills";
 import { allWork, BUZZWORDS, countMatches } from "../text";
 import { BASE } from "../types";
@@ -50,8 +51,6 @@ export const summaryRules = [
     {
       id: "summary",
       score: "personality",
-      title: "Summary fits the document",
-      why: "A one-page resume says who you are in the headline; a summary paragraph belongs on a CV, or on a resume for a career change.",
     },
     (c) => {
       const summary = c.resume.basics.summary?.trim();
@@ -62,7 +61,7 @@ export const summaryRules = [
               finding(
                 "summary-resume",
                 W["summary-resume"],
-                "Resumes usually skip the summary. Let the headline say it and spend the space on work.",
+                msg("rules.summary-resume.message"),
                 summary.slice(0, 80),
               ),
             ]
@@ -70,13 +69,9 @@ export const summaryRules = [
       }
       if (!summary)
         return [
-          finding(
-            "summary-missing",
-            W["summary-missing"],
-            "No summary. Two lines on what you build and for whom go a long way.",
-          ),
+          finding("summary-missing", W["summary-missing"], msg("rules.summary-missing.message")),
         ];
-      const out = [finding("summary", W.summary, "Has a summary.")];
+      const out = [finding("summary", W.summary, msg("rules.summary.message"))];
       const buzz = countMatches(summary, BUZZWORDS);
       const concrete = concreteTokens(summary);
       if (concrete.length >= 3 && buzz.length <= 1)
@@ -84,7 +79,7 @@ export const summaryRules = [
           finding(
             "summary-concrete",
             W["summary-concrete"],
-            "Summary is specific: names, numbers or tools.",
+            msg("rules.summary-concrete.message"),
             concrete.slice(0, 6).join(", "),
           ),
         );
@@ -93,18 +88,12 @@ export const summaryRules = [
           finding(
             "summary-buzz",
             W["summary-buzz"] * buzz.length,
-            "Summary leans on buzzwords.",
+            msg("rules.summary-buzz.message"),
             buzz.join(", "),
           ),
         );
       if (OBJECTIVE.test(summary))
-        out.push(
-          finding(
-            "objective",
-            W.objective,
-            "Generic objective statement. Say what you do, not what you want.",
-          ),
-        );
+        out.push(finding("objective", W.objective, msg("rules.objective.message")));
       return out;
     },
   ),
@@ -112,44 +101,28 @@ export const summaryRules = [
     {
       id: "identity",
       score: "personality",
-      title: "Headline, projects, links",
-      why: "Named, clickable work makes you memorable.",
     },
     (c) => {
       const out = [];
       if (c.resume.basics.label)
-        out.push(finding("label", W.label, "Headline says what you do.", c.resume.basics.label));
+        out.push(finding("label", W.label, msg("rules.label.message"), c.resume.basics.label));
       else if (c.opts.docType === "resume")
-        out.push(
-          finding(
-            "label-missing",
-            W["label-missing"],
-            "No headline. One line under your name saying what you do.",
-          ),
-        );
+        out.push(finding("label-missing", W["label-missing"], msg("rules.label-missing.message")));
       const projects = (c.resume.projects ?? []).filter((p) => p.name);
       if (projects.length)
         out.push(
           finding(
             "projects",
             Math.min(projects.length, 3) * W.project,
-            "Named projects.",
+            msg("rules.projects.message"),
             projects.map((p) => p.name).join(", "),
           ),
         );
       const linked = [...(c.resume.projects ?? []), ...allWork(c.resume)].filter((e) => e.url);
       if (linked.length)
-        out.push(
-          finding("links", W.links, "Projects or work you can click.", `${linked.length} links`),
-        );
+        out.push(finding("links", W.links, msg("rules.links.message"), `${linked.length} links`));
       if ((c.resume.interests ?? []).some((i) => i.name))
-        out.push(
-          finding(
-            "interests",
-            W.interests,
-            "Interests listed. They read as class and identity signals, so keep only ones that relate to the job.",
-          ),
-        );
+        out.push(finding("interests", W.interests, msg("rules.interests.message")));
       return out;
     },
   ),
@@ -157,8 +130,6 @@ export const summaryRules = [
     {
       id: "soft-standalone",
       score: "personality",
-      title: "Soft skills shown, not listed",
-      why: "Adjectives like 'team player' in a list carry no evidence; show them in a bullet instead.",
       source: "Research: Grading Evidence",
     },
     (c) => {
@@ -170,7 +141,7 @@ export const summaryRules = [
         finding(
           "soft-standalone",
           Math.max(listed.length * W["soft-standalone"], W["soft-standalone-cap"]),
-          "Soft skills listed with no evidence. Show them in a bullet instead.",
+          msg("rules.soft-standalone.message"),
           listed.join(", "),
         ),
       ];

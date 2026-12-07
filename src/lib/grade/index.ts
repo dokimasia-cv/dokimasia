@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { matchScore } from "../jobs/match";
 import type { Resume } from "../resume/types";
 import { buildContext } from "./context";
@@ -47,7 +48,7 @@ const total = (key: ScoreKey, findings: Finding[], scale = 1): Score => {
     scaled.push({
       id: "capped",
       delta: over,
-      message: `Capped at ${score}: the points above add up to ${Math.round(sum)}.`,
+      message: msg("rules.capped.message", { score, sum: Math.round(sum) }),
     });
   return { score, findings: scaled, start };
 };
@@ -80,7 +81,7 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
       by.flag.push({
         id: "check-failed",
         delta: 0,
-        message: `A check failed to run and was skipped: ${r.meta.title}.`,
+        message: msg("rules.check-failed.message", { title: msg(`rules.${r.meta.id}.title`) }),
         evidence: r.meta.id,
       });
     }
@@ -91,7 +92,7 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     by.professionalism.push({
       id: "clean",
       delta: W.clean,
-      message: "No writing or format slips found.",
+      message: msg("rules.clean.message"),
     });
   let match: GradeResult["match"];
   try {
@@ -100,7 +101,7 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
     by.flag.push({
       id: "check-failed",
       delta: 0,
-      message: "The job match failed to run and was skipped.",
+      message: msg("rules.check-failed.match"),
     });
   }
   return {

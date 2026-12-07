@@ -6,11 +6,11 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
-import { setRequestLocale } from "next-intl/server";
-import { GROUPS } from "@/components/features/grade/rules";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArticleTitle } from "@/components/layout/article";
 import { JsonLd } from "@/components/layout/json-ld";
 import { LINK_QUIET } from "@/components/ui";
+import { GROUPS } from "@/const/rule-groups";
 import { cite, STUDIES, type Study } from "@/data/studies";
 import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
@@ -21,28 +21,30 @@ import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
 export const metadata = pageMeta(ROUTES.sources);
 
 const groupOf = new Map(RULES.map((r) => [r.meta.id, r.meta.group]));
-const titleOf = new Map(RULES.map((r) => [r.meta.id, r.meta.title]));
 
 /**
  * Group the studies under the topic of the first rule each one backs, newest first, leaving out topics with no studies.
- * @returns tuples of group id, label and its studies
+ * @returns tuples of group id and its studies
  */
-const byGroup = (): [RuleGroup, string, Study[]][] => {
+const byGroup = (): [RuleGroup, Study[]][] => {
   return GROUPS.map(
-    ([g, label]) =>
-      [
-        g,
-        label,
-        STUDIES.filter((s) => groupOf.get(s.rules[0]) === g).sort((a, b) => b.year - a.year),
-      ] as [RuleGroup, string, Study[]],
-  ).filter(([, , list]) => list.length);
+    (g) =>
+      [g, STUDIES.filter((s) => groupOf.get(s.rules[0]) === g).sort((a, b) => b.year - a.year)] as [
+        RuleGroup,
+        Study[],
+      ],
+  ).filter(([, list]) => list.length);
 };
 
 const UPDATED = lastModified(ROUTES.sources.source);
 
-const LD = {
+/**
+ * Structured data for the page.
+ * @param name - the page's name
+ */
+const ld = (name: string) => ({
   "@type": "CollectionPage",
-  name: "Research behind the resume rules",
+  name,
   url: url(ROUTES.sources.path),
   description: ROUTES.sources.description,
   dateModified: UPDATED.toISOString(),
@@ -56,44 +58,54 @@ const LD = {
     sameAs: `https://doi.org/${s.doi}`,
     isPartOf: { "@type": "Periodical", name: s.venue },
   })),
-};
+});
 
 /**
  * The research sources article page, with CollectionPage JSON-LD for search engines.
  * @param props - <PageProps> for /[locale]/sources, read for the locale
  */
 const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
-  setRequestLocale((await params).locale);
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const [t, ta, tg, trRaw] = await Promise.all([
+    getTranslations("sources"),
+    getTranslations("articles"),
+    getTranslations("grade.how.groups"),
+    getTranslations("rules"),
+  ]);
+  const tr = (key: string) => trRaw(key as never);
+  const st = (key: string) => t(key as never);
   const groups = byGroup();
   return (
     <>
-      <JsonLd data={LD} />
-      <ArticleTitle>Sources</ArticleTitle>
+      <JsonLd data={ld(t("ldName"))} />
+      <ArticleTitle>{t("title")}</ArticleTitle>
       <p className="mt-g3 leading-relaxed">
-        {STUDIES.length} peer-reviewed studies set the weights of the grading rules. Each DOI was
-        checked. Most studies looked at entry-level clerical, sales or graduate jobs, not software
-        roles, so every entry says who was studied. Each study lists the{" "}
-        <Link href="/rules/" className={LINK_QUIET}>
-          rules
-        </Link>{" "}
-        it backs.
+        {t.rich("intro", {
+          n: STUDIES.length,
+          link: (chunks) => (
+            <Link href="/rules/" className={LINK_QUIET}>
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
       <p className="mt-g2 text-muted text-xs">
-        Last updated{" "}
-        <time dateTime={UPDATED.toISOString()}>
-          {UPDATED.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
-        </time>
+        {ta.rich("updated", {
+          date: UPDATED.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }),
+          time: (chunks) => <time dateTime={UPDATED.toISOString()}>{chunks}</time>,
+        })}
       </p>
-      <nav aria-label="Topics" className="mt-g5 flex flex-wrap gap-g2 text-xs">
-        {groups.map(([g, label, list]) => (
+      <nav aria-label={ta("topics")} className="mt-g5 flex flex-wrap gap-g2 text-xs">
+        {groups.map(([g, list]) => (
           <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
-            {label} <span className="text-muted tabular-nums">{list.length}</span>
+            {tg(g)} <span className="text-muted tabular-nums">{list.length}</span>
           </a>
         ))}
       </nav>
-      {groups.map(([g, label, list]) => (
+      {groups.map(([g, list]) => (
         <section key={g} id={g} className="mt-g6 scroll-mt-g5">
-          <h2 className="border-line border-t pt-g4 font-semibold text-base">{label}</h2>
+          <h2 className="border-line border-t pt-g4 font-semibold text-base">{tg(g)}</h2>
           <ol className="mt-g4 divide-y divide-line">
             {list.map((s) => (
               <li key={s.id} id={s.id} className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface">
@@ -108,16 +120,18 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
                 <p className="mt-g1 text-muted text-xs">
                   {cite(s)} · <i>{s.venue}</i>
                 </p>
-                <p className="mt-g2 text-sm leading-relaxed">{s.finding}</p>
-                <p className="mt-g2 text-muted text-xs">Studied: {s.population}</p>
-                <ul className="mt-g2 flex flex-wrap gap-g2 text-xs" aria-label="Rules it backs">
+                <p className="mt-g2 text-sm leading-relaxed">{st(`studies.${s.id}.finding`)}</p>
+                <p className="mt-g2 text-muted text-xs">
+                  {t("studied", { population: st(`studies.${s.id}.population`) })}
+                </p>
+                <ul className="mt-g2 flex flex-wrap gap-g2 text-xs" aria-label={t("backs")}>
                   {s.rules.map((r) => (
                     <li key={r}>
                       <Link
                         href={`/rules/#${r}`}
                         className="block border border-line px-g2 py-0.5 hover:text-fg"
                       >
-                        {titleOf.get(r) ?? r}
+                        {tr(`${r}.title`)}
                       </Link>
                     </li>
                   ))}
@@ -128,11 +142,13 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
         </section>
       ))}
       <p className="mt-g6 text-muted text-xs">
-        Rules with no study here rest on practitioner guides or parser behaviour; the{" "}
-        <Link href="/rules/" className="underline">
-          rule list
-        </Link>{" "}
-        names their source.
+        {t.rich("footer", {
+          link: (chunks) => (
+            <Link href="/rules/" className="underline">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </>
   );

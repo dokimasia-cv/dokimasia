@@ -9,9 +9,12 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STUDIES } from "../../src/data/studies";
+import { english } from "../../src/i18n/english";
+import { msg } from "../../src/i18n/msg";
 import { RULES } from "../../src/lib/grade";
 import { REGIONS } from "../../src/lib/grade/region";
 import { STAGES } from "../../src/lib/grade/stage";
@@ -52,7 +55,7 @@ for (const [score, list] of byScore) {
       .filter(([k]) => k === r.meta.id || k.startsWith(`${r.meta.id}-`))
       .map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`);
     rules.push(
-      `- **${r.meta.title}** (\`${r.meta.id}\`): ${r.meta.why}${pts.length ? ` Points: ${pts.join(", ")}.` : ""}${r.meta.source ? ` Source: ${r.meta.source}.` : ""}`,
+      `- **${english(msg(`rules.${r.meta.id}.title`))}** (\`${r.meta.id}\`): ${english(msg(`rules.${r.meta.id}.why`))}${pts.length ? ` Points: ${pts.join(", ")}.` : ""}${r.meta.source ? ` Source: ${r.meta.source}.` : ""}`,
     );
   }
   rules.push("");
@@ -91,8 +94,8 @@ for (const st of [...STUDIES].sort((a, b) => b.year - a.year))
     `## ${st.authors[0]?.split(",")[0]}${st.authors.length > 1 ? " et al." : ""} ${st.year}: ${st.title}`,
     "",
     `- ${st.venue}. https://doi.org/${st.doi}`,
-    `- Who: ${st.population}`,
-    `- Found: ${st.finding}`,
+    `- Who: ${english(msg(`sources.studies.${st.id}.population`))}`,
+    `- Found: ${english(msg(`sources.studies.${st.id}.finding`))}`,
     `- For the grader: ${st.direction}. Rules: ${st.rules.map((r) => `\`${r}\``).join(", ")}`,
     "",
   );

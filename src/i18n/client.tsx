@@ -12,7 +12,7 @@
 import { createContext, Fragment, type ReactNode, useContext, useMemo } from "react";
 import { parsed, render, type Values } from "./icu";
 import type { Namespace } from "./messages";
-import type { Msg } from "./msg";
+import { type Msg, resolve } from "./msg";
 import type { At, Messages, Paths, Scopes } from "./types";
 
 type Tree = { [key: string]: string | Tree };
@@ -66,8 +66,9 @@ export type Translator<T> = {
   dynamic: (key: string, values?: Values) => string;
   /** Whether a runtime key exists. */
   has: (key: string) => boolean;
-  /** Format a message reference produced by library code. */
-  msg: (m: Msg) => string;
+  /** Format a message reference produced by library code. Its key starts with the namespace,
+   *  which must be provided on the page. */
+  msg: (m: Msg | string) => string;
 };
 
 /**
@@ -90,9 +91,15 @@ const lookup = (tree: Tree | undefined, path: string): string | undefined => {
  * @param tree - the namespace or subtree
  * @param locale - for plurals and numbers
  * @param where - the namespace path, for the missing-key fallback
+ * @param all - every namespace on the page, for message references
  * @returns the translator
  */
-export const translator = <T,>(tree: Tree | undefined, locale: string, where: string) => {
+export const translator = <T,>(
+  tree: Tree | undefined,
+  locale: string,
+  where: string,
+  all: Tree = {},
+) => {
   const text = (key: string, values: Values = {}): string => {
     const src = lookup(tree, key);
     if (src === undefined) return `${where}.${key}`;
@@ -101,7 +108,13 @@ export const translator = <T,>(tree: Tree | undefined, locale: string, where: st
   const t = ((key: string, values?: Values) => text(key, values)) as Translator<T>;
   t.dynamic = text;
   t.has = (key) => lookup(tree, key) !== undefined;
-  t.msg = (m) => text(m.key, m.values);
+  t.msg = (m) =>
+    typeof m === "string"
+      ? m
+      : resolve(m, (key, values) => {
+          const src = lookup(all, key);
+          return src === undefined ? key : render(parsed(src), values, locale).map(String).join("");
+        });
   t.rich = (key, values = {}) => {
     const src = lookup(tree, key);
     if (src === undefined) return `${where}.${key}`;
@@ -135,6 +148,6 @@ export const useT = <N extends Namespace, S extends Scopes<Messages[N]> | "" = "
   return useMemo(() => {
     let tree: Tree | undefined = messages[ns];
     for (const k of sub ? String(sub).split(".") : []) tree = tree?.[k] as Tree | undefined;
-    return translator(tree, locale, sub ? `${ns}.${sub}` : ns);
+    return translator(tree, locale, sub ? `${ns}.${sub}` : ns, messages as Tree);
   }, [messages, locale, ns, sub]);
 };

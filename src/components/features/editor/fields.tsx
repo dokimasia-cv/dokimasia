@@ -109,7 +109,7 @@ export const Notes = ({
               <span className="sr-only">{te.msg(label)}:</span>
             </span>
             <span className="min-w-0">
-              <span className="block text-muted">{f.message}</span>
+              <span className="block text-muted">{te.msg(f.message)}</span>
               {fix && (
                 <Button
                   variant="small"
@@ -262,7 +262,7 @@ export const Area = ({
   path: string;
 }) => {
   const id = useId();
-  const te = useT("editor");
+  const _te = useT("editor");
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
       <label htmlFor={id} className={LABEL}>

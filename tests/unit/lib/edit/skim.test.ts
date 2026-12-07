@@ -20,5 +20,5 @@ test("keeps the two latest roles and names what is missing", () => {
   });
   expect(s.roles.map((r) => r.company)).toEqual(["Acme", "Beta"]);
   expect(s.skipped).toEqual({ bullets: 3, summary: true, skills: 0, projects: 0 });
-  expect(s.gaps).toEqual(["The previous role has no title."]);
+  expect(s.gaps).toEqual([{ key: "grade.skim.roleNoTitle", values: { which: "previous" } }]);
 });

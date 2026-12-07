@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { Field, HINT, Panel, Select } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { compareGrades, lineDiff } from "@/lib/edit/diff";
 import { type GradeOptions, type GradeResult, grade } from "@/lib/grade";
 import { toMarkdown } from "@/lib/render/markdown";
@@ -33,6 +34,7 @@ export const Compare = ({
   result: GradeResult;
   opts: Omit<GradeOptions, "layout">;
 }) => {
+  const tg = useT("grade");
   const others = items.filter((r) => r.id !== current.id);
   const [otherId, setOtherId] = useState(others[0]?.id ?? "");
   const other = others.find((r) => r.id === otherId) ?? others[0];
@@ -100,15 +102,15 @@ export const Compare = ({
                 </p>
                 {(s.gained.length > 0 || s.lost.length > 0) && (
                   <ul className="mt-g1 space-y-0.5 text-sm">
-                    {keyed(s.gained, (m) => m).map(({ key, item: m }) => (
+                    {keyed(s.gained, (m) => JSON.stringify(m)).map(({ key, item: m }) => (
                       <li key={`g${key}`}>
                         <span className="text-muted">new: </span>
-                        {m}
+                        {tg.msg(m)}
                       </li>
                     ))}
-                    {keyed(s.lost, (m) => m).map(({ key, item: m }) => (
+                    {keyed(s.lost, (m) => JSON.stringify(m)).map(({ key, item: m }) => (
                       <li key={`l${key}`} className="text-muted">
-                        gone: {m}
+                        gone: {tg.msg(m)}
                       </li>
                     ))}
                   </ul>

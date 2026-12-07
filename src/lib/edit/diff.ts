@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Finding } from "@/lib/grade/types";
 import type { GradeResult, ScoreKey } from "../grade";
 
 export type DiffLine = { op: "same" | "add" | "del"; text: string };
@@ -44,8 +45,8 @@ export type ScoreChange = {
   key: Key;
   before: number;
   after: number;
-  gained: string[];
-  lost: string[];
+  gained: Finding["message"][];
+  lost: Finding["message"][];
 };
 
 const KEYS: Key[] = ["professionalism", "personality", "hirability", "larp"];
@@ -54,7 +55,7 @@ const KEYS: Key[] = ["professionalism", "personality", "hirability", "larp"];
  * @param f - the finding
  * @returns a comparison key
  */
-const sig = (f: { id: string; message: string }) => `${f.id}\u0000${f.message}`;
+const sig = (f: Finding) => `${f.id}\u0000${JSON.stringify(f.message)}`;
 
 /**
  * Compare two grades score by score, giving the before and after numbers and the findings only one side has. The "capped" finding is ignored.

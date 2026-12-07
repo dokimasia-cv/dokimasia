@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { english } from "@/i18n/english";
 import { list, obj, str } from "@/lib/utils/coerce";
 import type { GradeResult } from "../grade";
 import type { Resume, Work } from "../resume/types";
@@ -104,10 +105,10 @@ export const findingsForReview = (
   const leaks = (t?: string) => !!t && leaksContact(t, contact);
   return SCORES.flatMap((score) =>
     (result[score]?.findings ?? [])
-      .filter((f) => f.delta !== 0 && !leaks(f.message))
+      .filter((f) => f.delta !== 0 && !leaks(english(f.message)))
       .map((f) => ({
         score,
-        message: f.message,
+        message: english(f.message),
         evidence: leaks(f.evidence) ? undefined : f.evidence,
       })),
   );

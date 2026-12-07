@@ -80,7 +80,10 @@ describe("ats layout rules", () => {
 describe("parsing and spelling fixes (Dec 2026)", () => {
   test("a UK national number on a US resume gets +44 advice; abroad it passes", () => {
     const r = resume({ basics: { name: "Jane", phone: "07700 900482" } });
-    expect(find(r, "phone-format")?.message).toContain("+44 7700 900482");
+    expect(find(r, "phone-format")?.message).toMatchObject({
+      key: "rules.phone-format.ukMobile",
+      values: { phone: "7700 900482" },
+    });
     expect(find(r, "phone-format", { ...US, region: "uk" })).toBeUndefined();
   });
   test("the other English spelling is not a typo; a real typo still is", () => {

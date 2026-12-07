@@ -45,7 +45,7 @@ if (command === "answer") {
 }
 const parsed = parseResumeJson(readFileSync(file, "utf8"));
 if (!parsed.ok) {
-  console.error(`not a JSON Resume: ${english("common", parsed.error)}`);
+  console.error(`not a JSON Resume: ${english(parsed.error)}`);
   process.exit(1);
 }
 const meta = parsed.resume.meta?.dokimasia ?? {};

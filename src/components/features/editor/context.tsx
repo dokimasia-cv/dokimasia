@@ -50,8 +50,8 @@ const GROUPS = ["ats", "professionalism", "personality", "hirability", "larp"] a
  * @returns the note to draw beside a field
  */
 const note = (f: Finding, group: string): Note => {
-  if (group === "flag") return { f, mark: "[!]", tone: "warn", label: msg("notes.flag") };
-  if (f.delta === 0) return { f, mark: "·", tone: "muted", label: msg("notes.note") };
+  if (group === "flag") return { f, mark: "[!]", tone: "warn", label: msg("editor.notes.flag") };
+  if (f.delta === 0) return { f, mark: "·", tone: "muted", label: msg("editor.notes.note") };
   // For LARP, points added are bad.
   const good = group === "larp" ? f.delta < 0 : f.delta > 0;
   return {

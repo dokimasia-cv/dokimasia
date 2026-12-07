@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import type { DocType } from "../resume/types";
 import type { Finding, GradeResult, ScoreKey } from "./types";
 import { BASE } from "./types";
@@ -18,15 +19,15 @@ import { W } from "./weights";
 export type Step = {
   /** Points the score would gain, already scaled like the findings. */
   gain: number;
-  text: string;
-  evidence?: string;
+  text: Finding["message"];
+  evidence?: Msg | string;
   /** A finding to fix or jump from, when the step is a lost point. */
   finding?: Finding;
 };
 
 export type Path = { key: ScoreKey; score: number; target: number; steps: Step[] };
 
-type Win = { id: string; max: number; how: string };
+type Win = { id: string; max: number; how: Msg };
 
 /**
  * List the unscaled best value of every win a score can earn and how to earn it.
@@ -41,34 +42,34 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       {
         id: "email-own-domain",
         max: W["email-own-domain"],
-        how: "Use an email on a domain you own.",
+        how: msg("grade.path.wins.email-own-domain"),
       },
       {
         id: "email-matches-site",
         max: W["email-matches-site"],
-        how: "Use an email on the same domain as your website.",
+        how: msg("grade.path.wins.email-matches-site"),
       },
-      { id: "location", max: W.location, how: "Add a city, or a city and country." },
-      { id: "website", max: W.website, how: "Add a personal website." },
+      { id: "location", max: W.location, how: msg("grade.path.wins.location") },
+      { id: "website", max: W.website, how: msg("grade.path.wins.website") },
       {
         id: "profiles",
         max: 2 * W.profile,
-        how: "Link two profiles, such as GitHub and LinkedIn.",
+        how: msg("grade.path.wins.profiles"),
       },
     ];
   if (key === "personality") {
     const summary = docType === "cv" || r.stage === "changer";
     return [
-      { id: "label", max: W.label, how: "Add a headline under your name that says what you do." },
-      { id: "projects", max: 3 * W.project, how: "Name three projects." },
-      { id: "links", max: W.links, how: "Give a project or role a link people can click." },
+      { id: "label", max: W.label, how: msg("grade.path.wins.label") },
+      { id: "projects", max: 3 * W.project, how: msg("grade.path.wins.projects") },
+      { id: "links", max: W.links, how: msg("grade.path.wins.links") },
       ...(summary
         ? [
-            { id: "summary", max: W.summary, how: "Add a short summary." },
+            { id: "summary", max: W.summary, how: msg("grade.path.wins.summary") },
             {
               id: "summary-concrete",
               max: W["summary-concrete"],
-              how: "Put three specifics in the summary: names, numbers or tools.",
+              how: msg("grade.path.wins.summary-concrete"),
             },
           ]
         : []),
@@ -79,23 +80,23 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       {
         id: "xyz",
         max: W["quantified-cap"],
-        how: `Give bullets a number and how you got it: each is worth ${W.xyz}, a number alone ${W["metric-only"]}.`,
+        how: msg("grade.path.wins.xyz", { xyz: W.xyz, metric: W["metric-only"] }),
       },
       {
         id: "real-figures",
         max: W["real-figures-cap"] * (r.early ? W["early-multiplier"] : 1),
-        how: "Name real revenue, users or clients, a different figure in each bullet.",
+        how: msg("grade.path.wins.real-figures"),
       },
       {
         id: "action-verbs",
         max: W["action-verbs"],
-        how: "Start at least 6 in 10 bullets with an action verb.",
+        how: msg("grade.path.wins.action-verbs"),
       },
-      { id: "live-links", max: W["live-links"], how: "Link a shipped project or product." },
+      { id: "live-links", max: W["live-links"], how: msg("grade.path.wins.live-links") },
       {
         id: "hard-skills",
         max: W["hard-skill-cap"],
-        how: `List ${W["hard-skill-cap"] / W["hard-skill"]} hard skills.`,
+        how: msg("grade.path.wins.hard-skills", { n: W["hard-skill-cap"] / W["hard-skill"] }),
       },
     ];
   return [];
@@ -136,13 +137,15 @@ export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
         steps.push({
           gain: gap,
           text: w.how,
-          evidence: got ? `${round1(got)} of ${round1(w.max * scale)} earned` : undefined,
+          evidence: got
+            ? msg("grade.path.earned", { got: round1(got), max: round1(w.max * scale) })
+            : undefined,
         });
     }
     if (key === "professionalism" && !real.some((f) => f.id === "clean"))
       steps.push({
         gain: W.clean,
-        text: "Clear every writing and format slip above for the clean bonus.",
+        text: msg("grade.path.clean"),
       });
     if (s.score === target) return [{ key, score: s.score, target, steps: [] }];
     return [{ key, score: s.score, target, steps: steps.sort((a, b) => b.gain - a.gain) }];

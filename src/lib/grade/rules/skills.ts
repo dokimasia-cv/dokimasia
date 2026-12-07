@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { canonicalSkill, casingHits } from "../casing";
 import { findSkill, mentions, SKILLS } from "../skills";
 import { W } from "../weights";
@@ -64,8 +65,6 @@ export const skillRules = [
     {
       id: "skill-levels",
       score: "professionalism",
-      title: "No self-rated levels",
-      why: "'Python: 4/5' is a self-assessment nobody can check, and readers discount it. Show the level through what you built.",
       source: SRC,
     },
     (c) => {
@@ -85,7 +84,7 @@ export const skillRules = [
             finding(
               "skill-bars",
               W["skill-bars"],
-              "Skills carry self-rated levels. Drop the ratings.",
+              msg("rules.skill-bars.message"),
               rated
                 .slice(0, 5)
                 .map((r) => r.text)
@@ -100,8 +99,6 @@ export const skillRules = [
     {
       id: "trivial-skill",
       score: "professionalism",
-      title: "Skills worth the space",
-      why: "Word, email and web browsing are assumed of every applicant. Listing them suggests there was nothing stronger to list.",
       source: SRC,
     },
     (c) => {
@@ -111,7 +108,7 @@ export const skillRules = [
             finding(
               "trivial-skill",
               capped(hits.length, W["trivial-skill"], W["trivial-skill-cap"]),
-              "Skills every applicant has. Remove them.",
+              msg("rules.trivial-skill.message"),
               hits.map((t) => t.term).join(", "),
               { paths: [...new Set(hits.map((t) => t.path))] },
             ),
@@ -123,8 +120,6 @@ export const skillRules = [
     {
       id: "skill-casing",
       score: "professionalism",
-      title: "Tech names spelled right",
-      why: "'Javascript' and 'Github' are small tells that someone has not spent much time around the tool. The canonical names are JavaScript and GitHub.",
       source: SRC,
     },
     (c) => {
@@ -149,7 +144,7 @@ export const skillRules = [
         finding(
           "skill-casing",
           capped(pairs.length, W["skill-casing"], W["skill-casing-cap"]),
-          "Tech names with the wrong capitalisation.",
+          msg("rules.skill-casing.message"),
           pairs.join(", "),
           { paths: [...new Set(all.map((h) => h.path))], fix: "tech-casing" },
         ),
@@ -160,8 +155,6 @@ export const skillRules = [
     {
       id: "skill-duplicate",
       score: "professionalism",
-      title: "Each skill once",
-      why: "A skill listed twice pads the list and looks unedited.",
       source: SRC,
     },
     (c) => {
@@ -178,7 +171,7 @@ export const skillRules = [
             finding(
               "skill-duplicate",
               W["skill-duplicate"],
-              "Skills listed more than once.",
+              msg("rules.skill-duplicate.message"),
               dupes.map((t) => t.term).join(", "),
               { paths: [...new Set(dupes.map((t) => t.path))], fix: "dedupe-skills" },
             ),
@@ -190,8 +183,6 @@ export const skillRules = [
     {
       id: "missing-skill",
       score: "hirability",
-      title: "Skills section matches the work",
-      why: "Recruiters and keyword filters read the skills section first. A tool you describe using in a bullet should be listed there too. A tip only: no points.",
       source: SRC,
     },
     (c) => {
@@ -212,7 +203,7 @@ export const skillRules = [
             finding(
               "missing-skill",
               0,
-              "Tools used in your bullets but missing from the skills section.",
+              msg("rules.missing-skill.message"),
               missing
                 .slice(0, 8)
                 .map((s) => s.name)

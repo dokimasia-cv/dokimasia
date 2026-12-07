@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { Alert, Button, HINT } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { atsFields, naiveOrder, type ReadLine, readingOrder } from "@/lib/parse/ats-view";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
@@ -25,9 +26,14 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [naive, setNaive] = useState(false);
+  const t = useT("grade", "ats");
+  const tg = useT("grade");
   const groups = atsFields(resume);
+  const title = (g: (typeof groups)[number]) => g.name ?? t(`groups.${g.kind}`);
   const blanks = groups.flatMap((g) =>
-    g.fields.filter((f) => !f.value && f.label !== "phone").map((f) => `${g.title}: ${f.label}`),
+    g.fields
+      .filter((f) => !f.value && f.id !== "phone")
+      .map((f) => t("blankItem", { group: title(g), field: t.dynamic(`fields.${f.id}`) })),
   );
 
   const readPdf = async () => {
@@ -39,7 +45,7 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
       const doc = await extractPdf(await original.arrayBuffer());
       setRead({ lines: readingOrder(doc, resume), naive: naiveOrder(doc) });
     } catch (e) {
-      setError(`Could not read the PDF: ${e instanceof Error ? e.message : String(e)}`);
+      setError(t("readError", { error: e instanceof Error ? e.message : String(e) }));
     } finally {
       setBusy(false);
     }
@@ -48,41 +54,35 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
   const dropped = read?.lines.filter((l) => !l.kept).length ?? 0;
   return (
     <div className="space-y-g4">
-      <p className={HINT}>
-        Systems like Workday, Greenhouse and Lever read your file into an application form. This is
-        that form, filled from what Dokimasia read. A blank field is one the recruiter sees empty,
-        or one you retype by hand.
-      </p>
+      <p className={HINT}>{t("about")}</p>
       {blanks.length > 0 && (
         <p className="text-sm">
-          <span className="text-warn">
-            {blanks.length} blank {blanks.length === 1 ? "field" : "fields"}:
-          </span>{" "}
+          <span className="text-warn">{t("blank", { n: blanks.length })}</span>{" "}
           <span className="text-muted">{blanks.join(", ")}</span>
         </p>
       )}
       <details>
         <summary className="disclosure flex min-h-10 items-center sm:min-h-0">
-          the form ({groups.length} sections)
+          {t("form", { n: groups.length })}
         </summary>
         <div className="mt-g3 space-y-g4">
-          {keyed(groups, (g) => g.title).map(({ key, item: g }) => (
+          {keyed(groups, (g) => `${g.kind}:${g.name ?? ""}`).map(({ key, item: g }) => (
             <div key={key}>
-              <h3 className="font-semibold text-xs">{g.title}</h3>
+              <h3 className="font-semibold text-xs">{title(g)}</h3>
               <dl className="mt-g1 border-line border-t text-sm">
                 {g.fields.map((f) => (
                   <div
-                    key={f.label}
+                    key={f.id}
                     className="grid grid-cols-[14ch_minmax(0,1fr)] gap-x-g3 border-line border-b py-g1"
                   >
-                    <dt className="text-muted">{f.label}</dt>
+                    <dt className="text-muted">{t.dynamic(`fields.${f.id}`)}</dt>
                     <dd
                       className={cx(
                         "whitespace-pre-line break-words",
                         !f.value && "text-muted italic",
                       )}
                     >
-                      {f.value ?? "empty"}
+                      {f.value ? tg.msg(f.value) : t("empty")}
                     </dd>
                   </div>
                 ))}
@@ -93,14 +93,14 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
       </details>
       {original && !read && (
         <Button busy={busy} onClick={() => void readPdf()}>
-          show the text of my pdf
+          {t("showText")}
         </Button>
       )}
       <Alert>{error}</Alert>
       {read && (
         <div>
           <fieldset
-            aria-label="Reading order"
+            aria-label={t("order")}
             className="flex min-w-0 flex-wrap items-center gap-g1 text-xs"
           >
             {[false, true].map((n) => (
@@ -116,16 +116,12 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
                     : "border-line text-muted hover:border-fg hover:text-fg",
                 )}
               >
-                {n ? "straight across" : "column aware"}
+                {n ? t("straight") : t("columns")}
               </button>
             ))}
           </fieldset>
           <p className={cx(HINT, "mt-g2")}>
-            {naive
-              ? "A simple text extractor reads each line across the whole page. With two columns, their lines come out mixed together."
-              : dropped
-                ? `${dropped} ${dropped === 1 ? "line" : "lines"} struck through never reached the parsed resume. An ATS would likely lose them too.`
-                : "Every line reached the parsed resume."}
+            {naive ? t("naiveNote") : dropped ? t("dropped", { n: dropped }) : t("allKept")}
           </p>
           <pre className="mt-g2 max-h-96 overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
             {naive
@@ -133,7 +129,7 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
               : keyed(read.lines, (l) => `${l.page}:${l.text}`).map(({ key, item: l }) => (
                   <span key={key} className={cx("block", !l.kept && "text-bad line-through")}>
                     {l.text}
-                    {!l.kept && <span className="sr-only"> (dropped)</span>}
+                    {!l.kept && <span className="sr-only">{t("droppedMark")}</span>}
                   </span>
                 ))}
           </pre>

@@ -1,0 +1,230 @@
+{
+  "title": "Sources",
+  "ldName": "Research behind the resume rules",
+  "intro": "{n} peer-reviewed studies set the weights of the grading rules. Each DOI was checked. Most studies looked at entry-level clerical, sales or graduate jobs, not software roles, so every entry says who was studied. Each study lists the <link>rules</link> it backs.",
+  "studied": "Studied: {population}",
+  "backs": "Rules it backs",
+  "footer": "Rules with no study here rest on practitioner guides or parser behaviour; the <link>rule list</link> names their source.",
+  "studies": {
+    "acquisti2020": {
+      "finding": "Evidence that employers search candidates online. No national callback gap Muslim vs Christian or gay vs straight, but significant anti-Muslim bias in Republican areas.",
+      "population": "US employers; social profiles manipulated"
+    },
+    "agrawal2016standardized": {
+      "finding": "Verified, standardized work-history information raised hiring odds and benefited contractors from less developed countries disproportionately.",
+      "population": "Contractors on an online contract-labor platform"
+    },
+    "ahmed2012soft": {
+      "finding": "Communication skills appeared in 92% of ads, analytical and problem-solving in 69%, team player in 66%; innovation (9%) and fast learner (6%) were rare.",
+      "population": "IT job ads in North America, Europe, Asia and elsewhere"
+    },
+    "baert2018": {
+      "finding": "Candidates with the most beneficial Facebook profile picture got about 38% more interview invitations than those with the least beneficial one.",
+      "population": "Fictitious applications to real openings in Belgium"
+    },
+    "baltes2018expertise": {
+      "finding": "Expertise self-assessments were context-dependent, and experience was not necessarily related to expertise.",
+      "population": "Software developers"
+    },
+    "barrick1991": {
+      "finding": "Conscientiousness related to all criteria across all occupational groups; other traits varied, some with small correlations (rho < .10).",
+      "population": "Professionals, police, managers, sales, skilled/semi-skilled"
+    },
+    "bartos2016": {
+      "finding": "Negatively stereotyped minority names reduce employers' effort to inspect resumes.",
+      "population": "Czech Republic and Germany (labour and rental markets)"
+    },
+    "becker2019": {
+      "finding": "For part-time jobs, married women with older children are favoured and married childless women are disadvantaged versus single childless women. No such effects for full-time jobs.",
+      "population": "Germany, Switzerland, Austria"
+    },
+    "chen2018": {
+      "finding": "Sites did not use inferred gender as an explicit ranking feature, yet tests found indirect unfairness in rankings.",
+      "population": "Indeed, Monster, CareerBuilder resume search"
+    },
+    "cole2007": {
+      "finding": "Perceived academic qualifications, work experience and extracurricular activities interacted to predict perceived employability.",
+      "population": "Experienced recruiters rating real resumes of recent or soon graduates"
+    },
+    "correll2007": {
+      "finding": "Lab: mothers penalised on competence and recommended salary; fathers not. Audit: employers discriminated against mothers but not fathers.",
+      "population": "US (lab and audit)"
+    },
+    "derous2016": {
+      "finding": "Equally qualified applicants with a dark skin tone got lower suitability ratings than light skin tone, depending on client contact and industry status.",
+      "population": "HR professionals screening resumes"
+    },
+    "derous2017age": {
+      "finding": "Implicit age cues (older names, old-fashioned activities) lowered older applicants' hirability; concealing date of birth led to overall lower ratings.",
+      "population": "HR professionals"
+    },
+    "derous2019": {
+      "finding": "Presents a three-stage model of biased resume screening and reviews contingencies and interventions for ethnic bias.",
+      "population": "Review of resume-screening bias"
+    },
+    "exley2022": {
+      "finding": "Large gender gap in subjective self-evaluation on male-typed math/science tasks, present even without incentives to promote; absent on a female-typed task.",
+      "population": "US online participants and school children"
+    },
+    "ford2019beyond": {
+      "finding": "After the code snippet (57% of fixation time), programmers spent most time on supplemental technical signals such as previous contributions and popular repositories (32%), and fixated on social signals more than they recalled.",
+      "population": "Programmers evaluating pull requests with eye tracking"
+    },
+    "garousi2019aligning": {
+      "finding": "Requirements, design and testing were rated the most important skills; largest gaps were configuration management, SE process, design and testing.",
+      "population": "SE graduates and industry"
+    },
+    "hann2013allnotequal": {
+      "finding": "Merit-based rank in Apache projects was associated with up to 18% higher wages; project-management roles paid off when the paid job was IT management.",
+      "population": "Apache Software Foundation contributors over six years"
+    },
+    "higgins2004": {
+      "finding": "Ingratiation raised perceived fit and hiring recommendations; self-promotion effects were weak and non-significant.",
+      "population": "Applicants and recruiters (field study)"
+    },
+    "hosoda2003": {
+      "finding": "Attractive targets fared better; weighted mean d = .37. Bias held with high job-relevant information, held for professionals as for students, for men as for women, and had decreased over time.",
+      "population": "Experimental studies of attractiveness and job outcomes"
+    },
+    "hunter1984": {
+      "finding": "For entry-level jobs no predictor matched ability (mean validity .53); for selection on current performance, work sample tests (.54) were slightly better.",
+      "population": "US entry-level jobs, including federal jobs"
+    },
+    "jakesch2023": {
+      "finding": "Participants could not detect AI-generated self-presentations and relied on flawed cues such as first-person pronouns and family topics.",
+      "population": "Self-presentations in professional, hospitality and dating contexts"
+    },
+    "kang2016": {
+      "finding": "Minority applicants 'whiten' resumes; pro-diversity statements were not associated with less discrimination against unwhitened resumes.",
+      "population": "US/Canada racial minority students; resume audit"
+    },
+    "kokkodis2016reputation": {
+      "finding": "Category-specific feedback models predicted worker quality up to 25% more accurately than feedback baselines; past performance in other categories is a weaker signal.",
+      "population": "oDesk workers"
+    },
+    "kristal2023": {
+      "finding": "Listing years in each role instead of start and end dates raised callbacks by about 8% versus no-gap resumes and about 15% versus resumes showing gaps; pre-registered.",
+      "population": "UK job applications; lab follow-ups"
+    },
+    "kroft2013": {
+      "finding": "Callback likelihood falls significantly with unemployment spell length, with most of the decline in the first eight months. Duration dependence is stronger in tighter local labor markets.",
+      "population": "Real job postings in 100 US cities"
+    },
+    "lahey2008": {
+      "finding": "A younger worker is more than 40 percent more likely to be offered an interview than an older worker. Evidence leans to statistical rather than taste-based discrimination.",
+      "population": "Older women, entry-level jobs in two US cities"
+    },
+    "levashina2007": {
+      "finding": "Over 90% of undergraduate candidates faked in interviews, 28% to 75% in forms closer to lying; faking scores related to second interviews or offers; past-behaviour questions resisted faking more than situational ones and follow-up questioning increased faking.",
+      "population": "Mostly undergraduate job candidates"
+    },
+    "li2015great": {
+      "finding": "Interviews with 59 experienced Microsoft engineers produced 53 attributes of great engineers, spanning technical expertise and personal, decision-making and teamwork attributes.",
+      "population": "Experienced engineers across 13 divisions at Microsoft"
+    },
+    "lippens2023": {
+      "finding": "Hiring discrimination against candidates with disabilities, older candidates and less physically attractive candidates is about as severe as discrimination against candidates with salient racial or ethnic characteristics. Age discrimination is stronger in Europe than in the US. No structural evidence of recent change over time once group and country are controlled.",
+      "population": "Correspondence experiments published 2005 to 2020, many countries"
+    },
+    "madera2009": {
+      "finding": "Letters described women as more communal and less agentic; communal characteristics related negatively to hiring decisions.",
+      "population": "Academic letters of recommendation"
+    },
+    "marlow2013traces": {
+      "finding": "Employers and job seekers said GitHub cues were more reliable indicators of technical ability and motivation than resume claims, because work traces are transparent and hard to manipulate.",
+      "population": "GitHub users involved in hiring"
+    },
+    "martinlacroux2016": {
+      "finding": "Spelling errors cut shortlisting chances as much as a lack of professional experience; recruiters' own spelling skill moderated the penalty.",
+      "population": "French recruiters rating application forms"
+    },
+    "mckinney2003": {
+      "finding": "In-major GPA related more to screening (p=0.18) than overall GPA (p=0.06). The most common pattern (42% of decision sets) suggested GPA was not used; 81 of 548 sets selected against high GPAs. GPA use looked idiosyncratic to recruiters.",
+      "population": "US college recruiting program"
+    },
+    "montandon2021skills": {
+      "finding": "Programming languages were the most demanded hard skills; communication, collaboration and problem-solving the most demanded soft skills. Authors recommend tailoring resumes to the position.",
+      "population": "Stack Overflow Jobs postings"
+    },
+    "mossracusin2010": {
+      "finding": "Fear of backlash disrupted women's self-promotion; self-promoting women were less successful than self-promoting men or peer-promoting women.",
+      "population": "US undergraduates; interview and written self-promotion"
+    },
+    "murcianogoroff2022": {
+      "finding": "Self-reported programming skills were quantitatively important predictors of recruiter interest. Women with prior experience in a language were 11.07% less likely than men to list it; recruiters were 6.47% less likely to contact a woman with comparable qualifications.",
+      "population": "Software engineers on a recruiting platform, skills checked against open-source code"
+    },
+    "neumark2019": {
+      "finding": "Clear evidence of age discrimination against older women, especially near retirement age; much less evidence against men.",
+      "population": "US"
+    },
+    "nunley2016intern": {
+      "finding": "Working-paper version (2014): no evidence that business degrees or particular majors raise interview requests; internship experience raises the interview-request rate by about 14 percent (about 2.2 percentage points).",
+      "population": "Recent US college graduates applying to business-related jobs (banking, finance, insurance, management, marketing, sales)"
+    },
+    "oppenheimer2006": {
+      "finding": "Increasing text complexity lowered judged intelligence of the author, mediated by processing fluency; hard-to-read fonts had the same effect.",
+      "population": "Undergraduates rating texts"
+    },
+    "pallais2014inefficient": {
+      "finding": "Randomly hiring inexperienced workers and giving detailed public evaluations substantially improved their later employment outcomes.",
+      "population": "Workers on an online marketplace (oDesk)"
+    },
+    "quadlin2018": {
+      "finding": "Higher GPA did not raise men's callbacks; women got the most callbacks at a moderate GPA, not a high one.",
+      "population": "US entry-level openings, 2,106 applications to 1,053 jobs; GPA, gender and major varied"
+    },
+    "quillian2019": {
+      "finding": "Significant discrimination against nonwhite natives in all nine countries. In high-discrimination countries white natives get nearly twice the callbacks of nonwhites; in low-discrimination countries about 25 percent more. France highest, then Sweden.",
+      "population": "Nine countries in Europe and North America"
+    },
+    "raghavan2020": {
+      "finding": "Reviews what vendors disclose about building, validating and de-biasing their tools; disclosures are limited and technical choices carry trade-offs.",
+      "population": "Vendors of pre-employment assessments"
+    },
+    "rooth2009": {
+      "finding": "Callback was six percentage points lower for men and eight for women with the weight-manipulated photo.",
+      "population": "Sweden"
+    },
+    "ruffle2015": {
+      "finding": "Attractive men get significantly more callbacks than men with no photo or plain-looking men, nearly double the latter. Attractive women get no premium; women with no picture get more callbacks than attractive or plain women.",
+      "population": "Israel"
+    },
+    "sackett2022": {
+      "finding": "Range-restriction corrections in earlier meta-analyses overcorrected; revised validities are .10-.20 lower than prior estimates, ranking is mostly unchanged, and structured interviews emerged as the top-ranked selection procedure.",
+      "population": "Prior selection meta-analyses, mostly US employees across many occupations"
+    },
+    "schmidt1998": {
+      "finding": "Validity of 19 selection procedures summarised; the highest combinations were GMA plus work sample (.63), GMA plus integrity test (.65) and GMA plus structured interview (.63).",
+      "population": "85 years of validity studies, mostly US"
+    },
+    "sterkens2023": {
+      "finding": "Error-laden resumes had 18.5 percentage points lower interview probability and resumes with fewer errors 7.3 points lower than error-free ones; about half the penalty ran through perceived lower interpersonal skills, conscientiousness and mental ability.",
+      "population": "Belgian recruiters; extends beyond white-collar jobs"
+    },
+    "terrell2017gender": {
+      "finding": "Women's pull requests were accepted more often overall, but among outsiders whose gender was identifiable, men's acceptance rates were higher.",
+      "population": "GitHub contributors"
+    },
+    "tsai2010": {
+      "finding": "Work experience and educational background raised hiring recommendations via perceived person-job fit; work experience also worked via person-organisation fit.",
+      "population": "Campus recruitment at seven universities, Taiwan"
+    },
+    "weichselbaumer2020": {
+      "finding": "Women with a Turkish migration background were less likely to be invited; discrimination increased substantially with a headscarf.",
+      "population": "Germany"
+    },
+    "wiles2025": {
+      "finding": "Jobseekers randomly given algorithmic writing assistance on their resumes were hired 8% more often at 10% higher wages; their resumes had fewer errors and were easier to read; no evidence employers were less satisfied.",
+      "population": "Jobseekers on an online labor market (freelance platform), global"
+    },
+    "deming2016value": {
+      "finding": "For-profit credentials drew fewer callbacks than public ones, except for health jobs that require an occupational licence, where the gap disappeared.",
+      "population": "10,492 fictitious resumes sent to US job postings in five metro areas"
+    },
+    "carranza2022job": {
+      "finding": "Skill certificates that employers could see raised employment from 31% to 36%. Certificates only the job seeker saw had no effect.",
+      "population": "6,891 young job seekers in Johannesburg, South Africa"
+    }
+  }
+}

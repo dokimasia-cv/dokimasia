@@ -23,7 +23,7 @@ import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
 export const metadata = pageMeta(ROUTES.home);
 
 /** Namespaces the workspace and its tabs read in the browser. */
-const WORKSPACE_NS = ["workspace", "grade", "editor"] as const satisfies Namespace[];
+const WORKSPACE_NS = ["workspace", "grade", "editor", "rules"] as const satisfies Namespace[];
 
 /** Scores explained under "How it grades"; match needs a job, so it is left out. */
 const SCORE_KEYS = SCORE_ROWS.filter((k) => k !== "match");

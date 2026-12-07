@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { mapStrings } from "../../resume/walk";
 import { ODD_CHARS } from "../text";
 import { W } from "../weights";
@@ -70,8 +71,6 @@ export const consistencyRules = [
     {
       id: "title-case",
       score: "professionalism",
-      title: "Job titles capitalised alike",
-      why: "'Software Engineer' in one entry and 'software engineer' in the next looks unedited. Titles are scanned first, so the slip is seen.",
       source: "Ladders eye-tracking (2018)",
     },
     (c) => {
@@ -94,7 +93,7 @@ export const consistencyRules = [
         finding(
           "title-case",
           W["title-case"],
-          "Job titles are capitalised differently from each other.",
+          msg("rules.title-case.message"),
           lower.map((x) => x.t).join(", "),
           { paths: lower.map((x) => x.path), fix: "title-case" },
         ),
@@ -105,8 +104,6 @@ export const consistencyRules = [
     {
       id: "location-format",
       score: "professionalism",
-      title: "Locations written alike",
-      why: "'Austin, TX' beside 'Seattle, Washington' or a bare 'Boston' is a small slip that a careful reader counts.",
       source: SRC,
     },
     (c) => {
@@ -123,7 +120,7 @@ export const consistencyRules = [
         finding(
           "location-format",
           W["location-format"],
-          `Work locations use different formats. Most are "${common}".`,
+          msg("rules.location-format.message", { common }),
           odd.map((l) => l.loc).join("; "),
           { paths: odd.map((l) => l.path) },
         ),
@@ -134,8 +131,6 @@ export const consistencyRules = [
     {
       id: "odd-chars",
       score: "professionalism",
-      title: "Plain characters",
-      why: "Zero-width characters, ligatures and icon glyphs come along when text is copied from a PDF or a design tool. They break search and keyword matching.",
       source: "Research: ATS Internals",
     },
     (c) => {
@@ -154,7 +149,7 @@ export const consistencyRules = [
             finding(
               "odd-chars",
               W["odd-chars"],
-              "Hidden or special characters in the text.",
+              msg("rules.odd-chars.message"),
               [...kinds].join(", "),
               { paths, fix: "clean-text" },
             ),

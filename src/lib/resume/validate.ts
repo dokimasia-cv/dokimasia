@@ -32,23 +32,23 @@ export type ParseResult = { ok: true; resume: Resume } | { ok: false; error: Msg
  * @returns the resume, or an error (a key under "read" in common.json)
  */
 export const parseResumeJson = (text: string): ParseResult => {
-  if (text.length > 2_000_000) return { ok: false, error: msg("read.tooLarge") };
+  if (text.length > 2_000_000) return { ok: false, error: msg("common.read.tooLarge") };
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, error: msg("read.notJson") };
+    return { ok: false, error: msg("common.read.notJson") };
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return { ok: false, error: msg("read.notObject") };
+    return { ok: false, error: msg("common.read.notObject") };
   }
   const obj = data as Record<string, unknown>;
   if (!obj.basics || typeof obj.basics !== "object" || Array.isArray(obj.basics)) {
-    return { ok: false, error: msg("read.noBasics") };
+    return { ok: false, error: msg("common.read.noBasics") };
   }
   for (const key of ARRAYS) {
     if (key in obj && !Array.isArray(obj[key])) {
-      return { ok: false, error: msg("read.notArray", { key }) };
+      return { ok: false, error: msg("common.read.notArray", { key }) };
     }
   }
   return { ok: true, resume: obj as Resume };

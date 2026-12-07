@@ -18,14 +18,14 @@ import type { Resume } from "../resume/types";
 export const parseIssues = (resume: Resume): Msg[] => {
   const out: Msg[] = [];
   const name = resume.basics.name?.trim() ?? "";
-  if (!name) out.push(msg("issues.noName"));
+  if (!name) out.push(msg("workspace.issues.noName"));
   else if (/\d{3}|@|\b(?:tel(?:ephone)?|phone|mobile|email)\b/i.test(name))
-    out.push(msg("issues.nameContact", { name }));
+    out.push(msg("workspace.issues.nameContact", { name }));
   const work = resume.work ?? [];
   if (!work.length && !resume.education?.length && !resume.skills?.length)
-    out.push(msg("issues.noSections"));
-  else if (work.length && !work.some((w) => w.startDate)) out.push(msg("issues.noDates"));
+    out.push(msg("workspace.issues.noSections"));
+  else if (work.length && !work.some((w) => w.startDate)) out.push(msg("workspace.issues.noDates"));
   const words = resume.basics.summary?.trim().split(/\s+/).length ?? 0;
-  if (words > 250) out.push(msg("issues.longSummary", { words }));
+  if (words > 250) out.push(msg("workspace.issues.longSummary", { words }));
   return out;
 };

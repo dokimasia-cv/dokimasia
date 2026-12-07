@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { findSkill, mentions, SKILLS, TOOLING_DOMAINS, UNIVERSAL_DOMAINS } from "../skills";
 import { MONEY, SCALE, VAGUE } from "../text";
 import { W } from "../weights";
@@ -64,8 +65,6 @@ export const larpRules = [
     {
       id: "skill-count",
       score: "larp",
-      title: "Skill count",
-      why: "Nobody is fluent in 40 tools. Long lists dilute the ones that matter.",
       source: EVIDENCE,
     },
     (c) => {
@@ -76,7 +75,7 @@ export const larpRules = [
         finding(
           "skill-count",
           Math.min(over * W["skill-count"], W["skill-count-cap"]),
-          `${n} skills listed. Nobody is good at all of these.`,
+          msg("rules.skill-count.message", { n }),
         ),
       ];
     },
@@ -85,8 +84,6 @@ export const larpRules = [
     {
       id: "expert-everything",
       score: "larp",
-      title: "Expert in everything",
-      why: "Self-rated expertise on many skills is a known inflation tell.",
       source: EVIDENCE,
     },
     (c) => {
@@ -98,7 +95,7 @@ export const larpRules = [
             finding(
               "expert-everything",
               W["expert-everything"],
-              `"Expert" on ${experts.length} skills.`,
+              msg("rules.expert-everything.message", { n: experts.length }),
               experts.map((s) => s.name).join(", "),
             ),
           ]
@@ -109,8 +106,6 @@ export const larpRules = [
     {
       id: "unused-skills",
       score: "larp",
-      title: "Skills backed by experience",
-      why: "A skill that never appears in a job or project is a claim with no evidence.",
       source: EVIDENCE,
     },
     (c) => {
@@ -124,7 +119,7 @@ export const larpRules = [
         finding(
           "unused-skills",
           Math.min(unused.length * W["unused-skill"], W["unused-skill-cap"]),
-          `${unused.length} skills never show up in your experience or projects.`,
+          msg("rules.unused-skills.message", { n: unused.length }),
           unused.join(", "),
         ),
       ];
@@ -134,8 +129,6 @@ export const larpRules = [
     {
       id: "title-mismatch",
       score: "larp",
-      title: "Title backed by skills",
-      why: "Claiming a specialty with none of its tools anywhere is the clearest LARP signal.",
     },
     (c) => {
       const title = [c.resume.basics.label, c.resume.work?.[0]?.position].filter(Boolean).join(" ");
@@ -154,7 +147,10 @@ export const larpRules = [
             finding(
               "title-mismatch",
               W["title-mismatch"],
-              `Title claims ${title.match(re)?.[0]} but no matching skills (e.g. ${examples.join(", ")}).`,
+              msg("rules.title-mismatch.message", {
+                claim: title.match(re)?.[0] ?? "",
+                examples: examples.join(", "),
+              }),
               title,
             ),
           ];
@@ -167,8 +163,6 @@ export const larpRules = [
     {
       id: "tool-age",
       score: "larp",
-      title: "Years vs tool age",
-      why: "Ten years of a tool released three years ago is not possible.",
     },
     (c) =>
       [...c.corpus.matchAll(YEARS_WITH)].flatMap((m) => {
@@ -178,7 +172,7 @@ export const larpRules = [
               finding(
                 "tool-age",
                 W["tool-age"],
-                `${m[1]} years of ${def.name}, which came out in ${def.since}.`,
+                msg("rules.tool-age.message", { years: m[1], name: def.name, since: def.since }),
                 m[0],
               ),
             ]
@@ -189,8 +183,6 @@ export const larpRules = [
     {
       id: "vague",
       score: "larp",
-      title: "Vague impact",
-      why: "'Significantly improved' with no number reads as filler.",
       source: "Research: Static Text Heuristics",
     },
     (c) => {
@@ -203,7 +195,7 @@ export const larpRules = [
             finding(
               "vague",
               Math.min(vague.length * W.vague, W["vague-cap"]),
-              "Vague impact phrases.",
+              msg("rules.vague.message"),
               [...new Set(vague)].join(", "),
               { paths: hits.map((h) => h.l.path) },
             ),
@@ -215,8 +207,6 @@ export const larpRules = [
     {
       id: "no-baseline",
       score: "larp",
-      title: "Numbers with context",
-      why: "'Improved performance by 40%' with no baseline or timeframe cannot be judged.",
       source: EVIDENCE,
     },
     (c) => {
@@ -233,7 +223,7 @@ export const larpRules = [
             finding(
               "no-baseline",
               capped(bare.length, W["no-baseline"], W["no-baseline-cap"]),
-              "Percentages with no baseline, scale or timeframe.",
+              msg("rules.no-baseline.message"),
               bare[0].text,
               { paths: bare.map((l) => l.path) },
             ),
@@ -245,20 +235,16 @@ export const larpRules = [
     {
       id: "soft-heavy",
       score: "larp",
-      title: "Hard over soft",
-      why: "More soft skills than hard skills on a technical resume reads as padding.",
     },
     (c) =>
       c.skills.soft.length >= 5 && c.skills.soft.length > c.skills.hard.length
-        ? [finding("soft-heavy", W["soft-heavy"], "More soft skills than hard skills.")]
+        ? [finding("soft-heavy", W["soft-heavy"], msg("rules.soft-heavy.message"))]
         : [],
   ),
   rule(
     {
       id: "scattered",
       score: "larp",
-      title: "Focused skills",
-      why: "Five unrelated specialties at once is rarely real depth.",
     },
     (c) => {
       const listed = new Set(
@@ -271,7 +257,7 @@ export const larpRules = [
             finding(
               "scattered",
               W.scattered,
-              `Skills span ${listed.size} unrelated specialties.`,
+              msg("rules.scattered.message", { size: listed.size }),
               [...listed].join(", "),
             ),
           ]
@@ -282,8 +268,6 @@ export const larpRules = [
     {
       id: "title-scope",
       score: "larp",
-      title: "Senior title, senior scope",
-      why: "Lead/Senior with under 2 years in the role and no scope words looks inflated.",
       source: EVIDENCE,
     },
     (c) => {
@@ -299,7 +283,7 @@ export const larpRules = [
             finding(
               "title-scope",
               W["title-scope"],
-              "Senior title, short tenure, no scope (team, ownership, people).",
+              msg("rules.title-scope.message"),
               hits.map((w) => `${w.position} @ ${w.name}`).join(", "),
             ),
           ]
@@ -310,8 +294,6 @@ export const larpRules = [
     {
       id: "founder-entity",
       score: "larp",
-      title: "Checkable founder claims",
-      why: "Recruiters verify founder claims through a company name, domain or named clients. Specifics help; vagueness hurts.",
       source: EVIDENCE,
     },
     (c) => {
@@ -327,7 +309,7 @@ export const larpRules = [
             finding(
               "founder-entity",
               W["founder-entity"],
-              "Founder/freelance role with nothing checkable: add the company name, a domain, or named clients.",
+              msg("rules.founder-entity.message"),
               vague.map((w) => w.position ?? w.name).join(", "),
             ),
           ]
@@ -338,8 +320,6 @@ export const larpRules = [
     {
       id: "implausible-metric",
       score: "larp",
-      title: "Believable numbers",
-      why: "Nothing can be cut by more than 100%, and a 1000% gain or a 100x multiple needs a baseline to be believed. One such figure makes a reader doubt the rest.",
       source: EVIDENCE,
     },
     (c) => {
@@ -349,7 +329,7 @@ export const larpRules = [
             finding(
               "implausible-metric",
               capped(hits.length, W["implausible-metric"], W["implausible-metric-cap"]),
-              "Figure that is impossible or needs a baseline to be believed.",
+              msg("rules.implausible-metric.message"),
               hits[0].l.text,
               { paths: hits.map((h) => h.l.path) },
             ),
@@ -361,8 +341,6 @@ export const larpRules = [
     {
       id: "metric-reused",
       score: "larp",
-      title: "Numbers that differ",
-      why: "The same percentage in three or more bullets looks estimated, not measured.",
       source: EVIDENCE,
     },
     (c) => {
@@ -378,7 +356,7 @@ export const larpRules = [
             finding(
               "metric-reused",
               capped(reused.length, W["metric-reused"], W["metric-reused-cap"]),
-              "The same percentage appears in several bullets.",
+              msg("rules.metric-reused.message"),
               reused.map(([m, paths]) => `${m} in ${paths.length} bullets`).join(", "),
               { paths: reused.flatMap(([, paths]) => paths) },
             ),

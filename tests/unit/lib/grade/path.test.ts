@@ -28,7 +28,7 @@ test("an unearned win becomes a step, an earned one does not", () => {
     "resume",
   );
   const steps = bare.find((p) => p.key === "professionalism")!.steps.map((s) => s.text);
-  expect(steps.some((t) => /website/.test(t))).toBe(true);
+  expect(steps).toContainEqual({ key: "grade.path.wins.website" });
   const site = pathTo100(
     grade({ basics: { name: "Ada", email: "ada@gmail.com", url: "https://ada.dev" } }, opts),
     "resume",
@@ -36,6 +36,6 @@ test("an unearned win becomes a step, an earned one does not", () => {
   expect(
     site
       .find((p) => p.key === "professionalism")!
-      .steps.some((s) => /personal website/.test(s.text)),
+      .steps.some((s) => typeof s.text === "object" && s.text.key === "grade.path.wins.website"),
   ).toBe(false);
 });

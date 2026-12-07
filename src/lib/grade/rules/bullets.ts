@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { monthIndex, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -120,8 +121,6 @@ export const bulletRules = [
     {
       id: "gerund-opener",
       score: "hirability",
-      title: "Verbs, not -ing forms",
-      why: "'Developing features' in a finished role reads as a duty list. The past-tense verb says it got done.",
       source: SRC,
     },
     (c) => {
@@ -131,7 +130,7 @@ export const bulletRules = [
             finding(
               "gerund-opener",
               capped(hits.length, W["gerund-opener"], W["gerund-opener-cap"]),
-              "Bullets open with an -ing form in a role that has ended. Use the past-tense verb.",
+              msg("rules.gerund-opener.message"),
               hits[0].text,
               { paths: hits.map((h) => h.path) },
             ),
@@ -143,8 +142,6 @@ export const bulletRules = [
     {
       id: "bullets-per-role",
       score: "hirability",
-      title: "Bullets per role",
-      why: "Recent roles carry the weight: one bullet undersells them, more than seven buries the best one, and old roles need the fewest.",
       source: "Gergely Orosz, The Tech Resume Inside Out",
     },
     (c) => {
@@ -169,7 +166,7 @@ export const bulletRules = [
           finding(
             "bullets-few",
             W["bullets-few"],
-            "A recent role has one bullet or none. Two to five is the usual range.",
+            msg("rules.bullets-few.message"),
             few.map(label).join("; "),
             { paths: few.map((i) => `work[${i}]`) },
           ),
@@ -180,7 +177,7 @@ export const bulletRules = [
           finding(
             "bullets-many",
             capped(many.length, W["bullets-many"], W["bullets-many-cap"]),
-            "More than seven bullets in one role. Keep the strongest five.",
+            msg("rules.bullets-many.message"),
             many.map((i) => `${label(i)}: ${count(i)}`).join("; "),
             { paths: many.map((i) => `work[${i}]`) },
           ),
@@ -203,7 +200,7 @@ export const bulletRules = [
           finding(
             "bullets-old",
             W["bullets-old"],
-            "A role that ended 10+ years ago has as many bullets as the latest one. Cut it to two or three.",
+            msg("rules.bullets-old.message"),
             old.map(label).join("; "),
             { paths: old.map((i) => `work[${i}]`) },
           ),
@@ -215,8 +212,6 @@ export const bulletRules = [
     {
       id: "trailing-period",
       score: "professionalism",
-      title: "Bullet punctuation",
-      why: "Some bullets ending in a period and others not is the most visible consistency slip on a page.",
       source: SRC,
     },
     (c) => {
@@ -229,7 +224,7 @@ export const bulletRules = [
         finding(
           "trailing-period",
           W["trailing-period"],
-          "Some bullets end with a period and some do not. Pick one.",
+          msg("rules.trailing-period.message"),
           `${ends.length} with, ${open.length} without`,
           { paths: minority.map((p) => p.path), fix: "bullet-periods" },
         ),
@@ -240,8 +235,6 @@ export const bulletRules = [
     {
       id: "filler",
       score: "personality",
-      title: "No filler words",
-      why: "'Successfully', 'utilized' and 'in order to' add length and no information. Cutting them makes room for the result.",
       source: SRC,
     },
     (c) => {
@@ -252,7 +245,7 @@ export const bulletRules = [
             finding(
               "filler",
               capped(hits.length, W.filler, W["filler-cap"]),
-              "Filler words in bullets. Cut them.",
+              msg("rules.filler.message"),
               words.join(", "),
               { paths: hits.map((p) => p.path) },
             ),
@@ -264,8 +257,6 @@ export const bulletRules = [
     {
       id: "duplicate-bullet",
       score: "professionalism",
-      title: "No repeated bullets",
-      why: "The same bullet under two roles reads as copy-paste and wastes a line.",
       source: SRC,
     },
     (c) => {
@@ -279,7 +270,7 @@ export const bulletRules = [
             finding(
               "duplicate-bullet",
               capped(pairs.length, W["duplicate-bullet"], W["duplicate-bullet-cap"]),
-              "Two bullets say nearly the same thing.",
+              msg("rules.duplicate-bullet.message"),
               pairs[0][1].text,
               { paths: [...new Set(pairs.flatMap(([a, b]) => [a.path, b.path]))] },
             ),

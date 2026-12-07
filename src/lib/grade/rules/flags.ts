@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { MONEY, monthIndex, SCALE } from "../text";
 import { finding, rule } from "./types";
 
@@ -46,8 +47,6 @@ export const flagRules = [
     {
       id: "founder-no-figures",
       score: "flag",
-      title: "Founder figures",
-      why: "Recruiters will ask about revenue, users or clients.",
     },
     (c) =>
       (c.resume.work ?? []).flatMap((w) => {
@@ -57,14 +56,7 @@ export const flagRules = [
           !MONEY.test(text) &&
           !SCALE.test(text) &&
           !/\d+\+?\s+clients/i.test(text)
-          ? [
-              finding(
-                "founder-no-figures",
-                0,
-                "Founder/owner role with no revenue, users or client count. Recruiters will ask.",
-                role.trim(),
-              ),
-            ]
+          ? [finding("founder-no-figures", 0, msg("rules.founder-no-figures.message"), role.trim())]
           : [];
       }),
   ),
@@ -72,8 +64,6 @@ export const flagRules = [
     {
       id: "gap",
       score: "flag",
-      title: "Employment gaps",
-      why: "Gaps over 6 months get asked about; have the answer ready. Time in education counts as explained.",
     },
     (c) => {
       if (c.stage === "student") return [];
@@ -112,56 +102,49 @@ export const flagRules = [
       for (const s of spans) {
         if (s.work && reach !== -Infinity && s.start - reach > 6)
           out.push(
-            finding("gap", 0, `Gap of ${s.start - reach} months before ${s.label}.`, undefined, {
-              paths: [s.path],
-            }),
+            finding(
+              "gap",
+              0,
+              msg("rules.gap.message", { months: s.start - reach, label: s.label ?? "" }),
+              undefined,
+              {
+                paths: [s.path],
+              },
+            ),
           );
         reach = Math.max(reach, s.end);
       }
       return out;
     },
   ),
-  rule(
-    { id: "scanned", score: "flag", title: "Scanned PDF", why: "Nothing could be read." },
-    (c) =>
-      c.layout?.imageOnly
-        ? [finding("scanned", 0, "Looks scanned or image-only. Nothing could be read.")]
-        : [],
+  rule({ id: "scanned", score: "flag" }, (c) =>
+    c.layout?.imageOnly ? [finding("scanned", 0, msg("rules.scanned.message"))] : [],
   ),
   rule(
     {
       id: "personal-data-flag",
       score: "flag",
-      title: "Personal data",
-      why: "Shown everywhere so you can decide per application.",
     },
     (c) => {
       const m = JSON.stringify(c.resume).match(SENSITIVE);
-      return m
-        ? [
-            finding(
-              "personal-data",
-              0,
-              "Contains personal data (birth date, marital status or nationality).",
-              m[0],
-            ),
-          ]
-        : [];
+      return m ? [finding("personal-data", 0, msg("rules.personal-data.message"), m[0])] : [];
     },
   ),
-  rule(
-    { id: "photo-neutral", score: "flag", title: "Photo", why: "Photo norms vary in this region." },
-    (c) =>
-      c.region.photo[c.opts.docType] === "neutral" && c.layout?.hasPhoto
-        ? [finding("photo", 0, `Photo included. Norms vary in ${c.region.label}.`)]
-        : [],
+  rule({ id: "photo-neutral", score: "flag" }, (c) =>
+    c.region.photo[c.opts.docType] === "neutral" && c.layout?.hasPhoto
+      ? [
+          finding(
+            "photo",
+            0,
+            msg("rules.photo.message", { label: msg(`common.regions.${c.regionId}`) }),
+          ),
+        ]
+      : [],
   ),
   rule(
     {
       id: "ai-tell",
       score: "flag",
-      title: "Overused phrasing",
-      why: "Several stock phrases plus uniform bullets read as template text. Never scored: false positives are common.",
       source: "Research: Static Text Heuristics",
     },
     (c) => {
@@ -172,14 +155,7 @@ export const flagRules = [
       const uniform = lengths.length >= 5 && Math.sqrt(variance(lengths)) < 3;
       const dashes = c.bullets.filter((b) => b.includes("—")).length >= 3;
       return uniform || dashes
-        ? [
-            finding(
-              "ai-tell",
-              0,
-              "Stock phrasing and very even bullets. Rewrite a few in your own words.",
-              tells.join(", "),
-            ),
-          ]
+        ? [finding("ai-tell", 0, msg("rules.ai-tell.message"), tells.join(", "))]
         : [];
     },
   ),
@@ -187,12 +163,10 @@ export const flagRules = [
     {
       id: "hidden-text-flag",
       score: "flag",
-      title: "Hidden text",
-      why: "Integrity: hidden keywords are spotted and held against you.",
     },
     (c) =>
       (c.layout?.tinyText ?? 0) >= 3
-        ? [finding("hidden-text", 0, "Possible hidden text (tiny or off-page).")]
+        ? [finding("hidden-text", 0, msg("rules.hidden-text.message"))]
         : [],
   ),
 ];

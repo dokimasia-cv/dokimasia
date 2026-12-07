@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SharedView } from "@/components/features/share/shared-view";
 import { NAME } from "@/const/site";
+import { Messages } from "@/i18n/provider";
 
 // Each link carries someone's resume, so none of them belongs in a search index.
 export const metadata: Metadata = {
@@ -28,7 +29,9 @@ const Page = async ({ params }: PageProps<"/[locale]/view">) => {
   return (
     <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
       <h1 className="text-lg">shared resume</h1>
-      <SharedView />
+      <Messages ns={["grade", "rules", "workspace", "editor"]}>
+        <SharedView />
+      </Messages>
     </main>
   );
 };

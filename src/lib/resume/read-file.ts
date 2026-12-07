@@ -22,7 +22,7 @@ export type ReadFile =
  * @param file - the uploaded .json file
  */
 const readJson = async (file: File): Promise<ReadFile> => {
-  if (file.size > MAX_JSON_BYTES) return { ok: false, error: msg("read.jsonTooLarge") };
+  if (file.size > MAX_JSON_BYTES) return { ok: false, error: msg("common.read.jsonTooLarge") };
   const parsed = parseResumeJson(await file.text());
   return parsed.ok ? { ok: true, resume: parsed.resume } : { ok: false, error: parsed.error };
 };
@@ -39,7 +39,7 @@ const readPdf = async (file: File): Promise<ReadFile> => {
     import("@/lib/parse/to-resume"),
   ]);
   if (file.size > MAX_PDF_BYTES)
-    return { ok: false, error: msg("read.pdfTooLarge", { mb: MAX_PDF_BYTES / 1_000_000 }) };
+    return { ok: false, error: msg("common.read.pdfTooLarge", { mb: MAX_PDF_BYTES / 1_000_000 }) };
   const bytes = await file.arrayBuffer();
   // Copied before pdf.js reads (and may detach) the buffer.
   const original = new Blob([bytes.slice(0)], { type: "application/pdf" });

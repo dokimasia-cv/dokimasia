@@ -1,0 +1,615 @@
+{
+  "image-only": {
+    "title": "Selectable text",
+    "why": "Scanned or image-only PDFs read as blank to every parser.",
+    "message": "No selectable text. An ATS sees a blank page. Export from the source, not a scan."
+  },
+  "columns": {
+    "title": "Single column",
+    "why": "Multi-column layouts are the most common parse failure.",
+    "message": "Multi-column layout. Many parsers read straight across both columns."
+  },
+  "contact-margin": {
+    "title": "Contact outside header/footer",
+    "why": "Some parsers skip the page header and footer zones.",
+    "message": "Contact details sit in the page header/footer zone, which some parsers skip."
+  },
+  "pages": {
+    "title": "Page count",
+    "why": "Very long files get truncated or skimmed.",
+    "message": "{pages} pages."
+  },
+  "photo": {
+    "title": "No images",
+    "why": "Images can confuse parsers.",
+    "message": "Photo included. Norms vary in {label}."
+  },
+  "hidden-text": {
+    "title": "No hidden text",
+    "why": "Tiny or off-page text is a known keyword-stuffing trick and recruiters treat it as dishonest.",
+    "message": "Possible hidden text (tiny or off-page)."
+  },
+  "skill-graphics": {
+    "title": "No skill graphics",
+    "why": "Bars and dots carry no text, so a parser reads nothing.",
+    "message": "Skill bars or rating graphics. A parser reads nothing from them."
+  },
+  "sections-found": {
+    "title": "Standard sections",
+    "why": "Parsers look for standard headings like Experience, Education, Skills."
+  },
+  "no-email": {
+    "message": "Parser could not find an email."
+  },
+  "no-work": {
+    "message": "Parser could not find an experience section.",
+    "title": "Has experience",
+    "why": "Recruiters scan titles and dates first."
+  },
+  "no-education": {
+    "message": "Parser could not find an education section."
+  },
+  "no-skills": {
+    "message": "Parser could not find a skills section."
+  },
+  "icon-glyphs": {
+    "title": "No icon-font glyphs",
+    "why": "Icon fonts put private-use characters in the text layer. A parser reads them as junk next to your phone number and email.",
+    "message": "Icon-font or unmapped characters in the text. Use plain labels or none."
+  },
+  "odd-heading": {
+    "title": "Standard heading names",
+    "why": "Parsers file content by heading. Under a heading they do not know, the content lands in the previous section or is dropped.",
+    "message": "Section headings a parser may not recognise. Use names like Experience, Projects, Skills, Education."
+  },
+  "gerund-opener": {
+    "title": "Verbs, not -ing forms",
+    "why": "'Developing features' in a finished role reads as a duty list. The past-tense verb says it got done.",
+    "message": "Bullets open with an -ing form in a role that has ended. Use the past-tense verb."
+  },
+  "bullets-per-role": {
+    "title": "Bullets per role",
+    "why": "Recent roles carry the weight: one bullet undersells them, more than seven buries the best one, and old roles need the fewest."
+  },
+  "bullets-few": {
+    "message": "A recent role has one bullet or none. Two to five is the usual range."
+  },
+  "bullets-many": {
+    "message": "More than seven bullets in one role. Keep the strongest five."
+  },
+  "bullets-old": {
+    "message": "A role that ended 10+ years ago has as many bullets as the latest one. Cut it to two or three."
+  },
+  "trailing-period": {
+    "title": "Bullet punctuation",
+    "why": "Some bullets ending in a period and others not is the most visible consistency slip on a page.",
+    "message": "Some bullets end with a period and some do not. Pick one."
+  },
+  "filler": {
+    "title": "No filler words",
+    "why": "'Successfully', 'utilized' and 'in order to' add length and no information. Cutting them makes room for the result.",
+    "message": "Filler words in bullets. Cut them."
+  },
+  "duplicate-bullet": {
+    "title": "No repeated bullets",
+    "why": "The same bullet under two roles reads as copy-paste and wastes a line.",
+    "message": "Two bullets say nearly the same thing."
+  },
+  "cert-expired": {
+    "title": "Certs still current",
+    "why": "Many certs lapse unless renewed (CompTIA and ISC2 every 3 years, AWS every 3, GitHub every 2). A lapsed cert listed as held reads as careless or misleading, and a posting that requires it is not met.",
+    "message": "{list} {n, plural, one {looks} other {look}} lapsed by the date given. If you renewed, show the renewal or expiry date; if not, drop it or mark it expired."
+  },
+  "cert-undated": {
+    "title": "Certs name the issuer and date",
+    "why": "A reader checks a cert by issuer and year, and a date shows whether it is current. Without them a cert is hard to believe.",
+    "message": "{n, plural, one {# cert lacks} other {# certs lack}} an issuer or date."
+  },
+  "cert-in-progress": {
+    "title": "Certs in progress have a date",
+    "why": "\"In progress\" with no exam date can mean years away. A target month tells the reader it is real.",
+    "message": "{list}: give the month you expect to sit the exam."
+  },
+  "cert-buried": {
+    "title": "Required certs near the top",
+    "why": "Early in a career a licence or required cert is often the strongest thing on the page, and postings that require one are screened for it first.",
+    "message": "{name} is required for some jobs ({by}). Move certifications up so a screener sees it first."
+  },
+  "title-case": {
+    "title": "Job titles capitalised alike",
+    "why": "'Software Engineer' in one entry and 'software engineer' in the next looks unedited. Titles are scanned first, so the slip is seen.",
+    "message": "Job titles are capitalised differently from each other."
+  },
+  "location-format": {
+    "title": "Locations written alike",
+    "why": "'Austin, TX' beside 'Seattle, Washington' or a bare 'Boston' is a small slip that a careful reader counts.",
+    "message": "Work locations use different formats. Most are \"{common}\"."
+  },
+  "odd-chars": {
+    "title": "Plain characters",
+    "why": "Zero-width characters, ligatures and icon glyphs come along when text is copied from a PDF or a design tool. They break search and keyword matching.",
+    "message": "Hidden or special characters in the text."
+  },
+  "email": {
+    "title": "Email address",
+    "why": "An address on your own domain signals care; joke handles and dated providers cost credibility."
+  },
+  "email-missing": {
+    "message": "No email address found."
+  },
+  "email-syntax": {
+    "message": "Email address is not valid. A typo here means no reply ever reaches you."
+  },
+  "email-handle": {
+    "message": "Email handle reads as a joke or gamer tag."
+  },
+  "email-legacy": {
+    "message": "Hotmail/AOL/Yahoo addresses read as dated."
+  },
+  "email-own-domain": {
+    "message": "Email on your own domain."
+  },
+  "email-matches-site": {
+    "message": "Email domain matches your website."
+  },
+  "contact": {
+    "title": "Contact details",
+    "why": "Recruiters need a way to reach you and somewhere to look."
+  },
+  "phone": {
+    "message": "Phone number listed. Not scored: email is enough for a first reply."
+  },
+  "location": {
+    "message": "Location listed."
+  },
+  "website": {
+    "message": "Personal website listed."
+  },
+  "profiles": {
+    "message": "GitHub/LinkedIn linked."
+  },
+  "profiles-missing": {
+    "message": "No GitHub or LinkedIn link."
+  },
+  "placeholder-link": {
+    "title": "Real links",
+    "why": "Template placeholders left in links look careless.",
+    "message": "Link still has template placeholder text."
+  },
+  "phone-format": {
+    "title": "Dialable phone number",
+    "why": "E.164 allows at most 15 digits, and a number with letters or too few digits cannot be dialled. US and Canadian numbers have 10 digits.",
+    "message": "This number is written for dialling inside its own country. For jobs in {label}, add + and the country code and drop the leading 0.",
+    "ukMobile": "This number is written for dialling inside its own country. For jobs in {label}, add + and the country code and drop the leading 0: +44 {phone} for a UK mobile.",
+    "dialableNa": "Phone number does not look dialable. Use 10 digits, or + and the country code.",
+    "dialable": "Phone number does not look dialable. Use + and the country code."
+  },
+  "links": {
+    "title": "Links that work",
+    "why": "A recruiter clicks at most once. A broken, duplicated or insecure link wastes that click.",
+    "message": "Projects or work you can click."
+  },
+  "url-malformed": {
+    "message": "Link is not a valid web address."
+  },
+  "url-http": {
+    "message": "Link uses http. Browsers warn on these; use https."
+  },
+  "duplicate-link": {
+    "message": "The same link is listed twice."
+  },
+  "profile-shape": {
+    "title": "Profile links point at you",
+    "why": "A LinkedIn link should be linkedin.com/in/name and a GitHub link github.com/name. Anything else lands on a login page or someone else's profile.",
+    "message": "LinkedIn link is not a profile address. Use linkedin.com/in/yourname.",
+    "message2": "GitHub link has no username. Use github.com/yourname."
+  },
+  "linkedin-default": {
+    "message": "LinkedIn link still has the generated number suffix. Set a custom URL in LinkedIn settings."
+  },
+  "street-address": {
+    "title": "City, not street address",
+    "why": "A full street address adds nothing a recruiter needs and exposes where you live. City and country are enough; some regions still expect more.",
+    "hurts": "{label}: drop the street address. City and state or country are enough.",
+    "listed": "Street address listed. City and country are usually enough."
+  },
+  "date-format": {
+    "title": "Readable dates",
+    "why": "A date that is not year or year-month cannot be sorted or checked, by this grader or by an ATS.",
+    "message": "Dates that are not in YYYY-MM form."
+  },
+  "date-order": {
+    "title": "End after start",
+    "why": "An end date before the start date is a typo a recruiter will notice in the first scan.",
+    "message": "End date is before the start date."
+  },
+  "date-future": {
+    "title": "No future start dates",
+    "why": "A job that starts in the future has not happened yet. Label it 'incoming' or leave it off.",
+    "message": "Start date is in the future. Mark the role as incoming or remove it."
+  },
+  "chronology": {
+    "title": "Newest first",
+    "why": "Recruiters read the top entry as your current level. Reverse-chronological order is the convention in every region covered.",
+    "message": "{section, select, work {Experience} other {Education}} is not newest first."
+  },
+  "overlap": {
+    "title": "Overlapping roles",
+    "why": "Two full-time roles at once invite a question. Say which one was part-time, contract or a side business.",
+    "message": "Two roles overlap by {n, plural, one {# month} other {# months}}. Say if one was part-time or contract."
+  },
+  "multi-present": {
+    "title": "Several current roles",
+    "why": "Three or more roles marked present usually means an end date is missing.",
+    "message": "{n} roles have no end date. Check that each one is still current."
+  },
+  "timeline": {
+    "title": "Plausible timeline",
+    "why": "Dates far outside a working life, or one degree that runs for a decade, are almost always typos.",
+    "message": "Date is outside a plausible range. Check the year.",
+    "message2": "One education entry spans {years} years. Check the dates."
+  },
+  "founder-no-figures": {
+    "title": "Founder figures",
+    "why": "Recruiters will ask about revenue, users or clients.",
+    "message": "Founder/owner role with no revenue, users or client count. Recruiters will ask."
+  },
+  "gap": {
+    "title": "Employment gaps",
+    "why": "Gaps over 6 months get asked about; have the answer ready. Time in education counts as explained.",
+    "message": "Gap of {months} months before {label}."
+  },
+  "scanned": {
+    "title": "Scanned PDF",
+    "why": "Nothing could be read.",
+    "message": "Looks scanned or image-only. Nothing could be read."
+  },
+  "personal-data-flag": {
+    "title": "Personal data",
+    "why": "Shown everywhere so you can decide per application."
+  },
+  "personal-data": {
+    "message": "{label}: leave out birth date, marital status and nationality.",
+    "title": "Personal data",
+    "why": "Where employers cannot legally ask, including it invites bias and looks out of touch."
+  },
+  "photo-neutral": {
+    "title": "Photo",
+    "why": "Photo norms vary in this region."
+  },
+  "ai-tell": {
+    "title": "Overused phrasing",
+    "why": "Several stock phrases plus uniform bullets read as template text. Never scored: false positives are common.",
+    "message": "Stock phrasing and very even bullets. Rewrite a few in your own words."
+  },
+  "hidden-text-flag": {
+    "title": "Hidden text",
+    "why": "Integrity: hidden keywords are spotted and held against you."
+  },
+  "no-work-hire": {
+    "message": "No work experience found."
+  },
+  "xyz": {
+    "title": "Impact bullets (XYZ)",
+    "why": "Accomplished X, measured by Y, by doing Z. A number plus how you got it beats a number alone.",
+    "message": "Bullets with numbers."
+  },
+  "no-numbers": {
+    "message": "No numbers anywhere. Add users, %, $, time saved."
+  },
+  "real-figures": {
+    "title": "Revenue, users, clients",
+    "why": "Real figures are checkable and rare, more so early in a career.",
+    "early": "Real revenue/user figures this early in a career stand out.",
+    "message": "Real revenue/user figures."
+  },
+  "verbs": {
+    "title": "Strong openers",
+    "why": "Bullets that start with what you did read faster than ones that start with a duty."
+  },
+  "weak-opener": {
+    "message": "Weak openers. Lead with the action."
+  },
+  "action-verbs": {
+    "message": "Bullets start with action verbs."
+  },
+  "live-links": {
+    "title": "Shipped work",
+    "why": "A live link is proof.",
+    "message": "Shipped work with live links."
+  },
+  "skills-listed": {
+    "title": "Skills",
+    "why": "Hard skills count for more than soft skills, about three to one."
+  },
+  "hard-skills": {
+    "message": "Hard skills listed."
+  },
+  "soft-skills": {
+    "message": "Soft skills count for about a third of hard skills."
+  },
+  "seniority": {
+    "title": "Title fits experience",
+    "why": "A senior title with under 3 years reads as inflated.",
+    "message": "Senior title with under 3 years of experience."
+  },
+  "no-dates": {
+    "message": "Work entries have no dates."
+  },
+  "gpa": {
+    "title": "Grades",
+    "why": "Show grades only when they help: students and new grads with 3.5+ of 4, a First or 2:1, 7.5+ of 10 or 75%+. After a first job nobody reads them.",
+    "message": "{label} is below the usual bar for listing grades. Leave it off."
+  },
+  "gpa-stale": {
+    "message": "{label} listed with 8+ years of work. Drop it and use the space for work."
+  },
+  "gpa-strong": {
+    "message": "{label} helps at this stage."
+  },
+  "tutorial-clone": {
+    "title": "Beyond tutorials",
+    "why": "Clone projects with no users or scale look like coursework.",
+    "message": "Tutorial-style project with no users or scale. Add who uses it or what is hard about it."
+  },
+  "scope": {
+    "title": "Scope at seniority",
+    "why": "Experienced candidates are judged on scope: team size, systems owned, people led."
+  },
+  "scope-missing": {
+    "message": "No scope language for 8+ years: team size, what you owned, who you led."
+  },
+  "skill-count": {
+    "title": "Skill count",
+    "why": "Nobody is fluent in 40 tools. Long lists dilute the ones that matter.",
+    "message": "{n} skills listed. Nobody is good at all of these."
+  },
+  "expert-everything": {
+    "title": "Expert in everything",
+    "why": "Self-rated expertise on many skills is a known inflation tell.",
+    "message": "\"Expert\" on {n} skills."
+  },
+  "unused-skills": {
+    "title": "Skills backed by experience",
+    "why": "A skill that never appears in a job or project is a claim with no evidence.",
+    "message": "{n} skills never show up in your experience or projects."
+  },
+  "title-mismatch": {
+    "title": "Title backed by skills",
+    "why": "Claiming a specialty with none of its tools anywhere is the clearest LARP signal.",
+    "message": "Title claims {claim} but no matching skills (e.g. {examples})."
+  },
+  "tool-age": {
+    "title": "Years vs tool age",
+    "why": "Ten years of a tool released three years ago is not possible.",
+    "message": "{years} years of {name}, which came out in {since}."
+  },
+  "vague": {
+    "title": "Vague impact",
+    "why": "'Significantly improved' with no number reads as filler.",
+    "message": "Vague impact phrases."
+  },
+  "no-baseline": {
+    "title": "Numbers with context",
+    "why": "'Improved performance by 40%' with no baseline or timeframe cannot be judged.",
+    "message": "Percentages with no baseline, scale or timeframe."
+  },
+  "soft-heavy": {
+    "title": "Hard over soft",
+    "why": "More soft skills than hard skills on a technical resume reads as padding.",
+    "message": "More soft skills than hard skills."
+  },
+  "scattered": {
+    "title": "Focused skills",
+    "why": "Five unrelated specialties at once is rarely real depth.",
+    "message": "Skills span {size} unrelated specialties."
+  },
+  "title-scope": {
+    "title": "Senior title, senior scope",
+    "why": "Lead/Senior with under 2 years in the role and no scope words looks inflated.",
+    "message": "Senior title, short tenure, no scope (team, ownership, people)."
+  },
+  "founder-entity": {
+    "title": "Checkable founder claims",
+    "why": "Recruiters verify founder claims through a company name, domain or named clients. Specifics help; vagueness hurts.",
+    "message": "Founder/freelance role with nothing checkable: add the company name, a domain, or named clients."
+  },
+  "implausible-metric": {
+    "title": "Believable numbers",
+    "why": "Nothing can be cut by more than 100%, and a 1000% gain or a 100x multiple needs a baseline to be believed. One such figure makes a reader doubt the rest.",
+    "message": "Figure that is impossible or needs a baseline to be believed."
+  },
+  "metric-reused": {
+    "title": "Numbers that differ",
+    "why": "The same percentage in three or more bullets looks estimated, not measured.",
+    "message": "The same percentage appears in several bullets."
+  },
+  "photo-rule": {
+    "title": "Photo matches region",
+    "why": "Photos are expected in German and French CVs and a liability in US, UK, Australian and Singapore applications."
+  },
+  "photo-avoid": {
+    "message": "{label}: a photo invites bias concerns and many recruiters discard these."
+  },
+  "photo-expected": {
+    "message": "{label} {doc, select, cv {CV} other {resume}}: a professional photo is expected."
+  },
+  "length": {
+    "title": "Length fits stage and region",
+    "why": "US early-career resumes are expected on one page; longer only with 10+ years.",
+    "message": "{pages} pages is long for this stage in {label} (max {max})."
+  },
+  "date-mixed": {
+    "title": "One date style",
+    "why": "Mixed date formats read as copy-pasted.",
+    "message": "Some jobs show month and year, others only the year. Pick one."
+  },
+  "skill-levels": {
+    "title": "No self-rated levels",
+    "why": "'Python: 4/5' is a self-assessment nobody can check, and readers discount it. Show the level through what you built."
+  },
+  "skill-bars": {
+    "message": "Skills carry self-rated levels. Drop the ratings."
+  },
+  "trivial-skill": {
+    "title": "Skills worth the space",
+    "why": "Word, email and web browsing are assumed of every applicant. Listing them suggests there was nothing stronger to list.",
+    "message": "Skills every applicant has. Remove them."
+  },
+  "skill-casing": {
+    "title": "Tech names spelled right",
+    "why": "'Javascript' and 'Github' are small tells that someone has not spent much time around the tool. The canonical names are JavaScript and GitHub.",
+    "message": "Tech names with the wrong capitalisation."
+  },
+  "skill-duplicate": {
+    "title": "Each skill once",
+    "why": "A skill listed twice pads the list and looks unedited.",
+    "message": "Skills listed more than once."
+  },
+  "missing-skill": {
+    "title": "Skills section matches the work",
+    "why": "Recruiters and keyword filters read the skills section first. A tool you describe using in a bullet should be listed there too. A tip only: no points.",
+    "message": "Tools used in your bullets but missing from the skills section."
+  },
+  "section-order": {
+    "title": "Strongest section first",
+    "why": "The top third of page one gets most of the reading time. With real work history, experience goes above education; students lead with education.",
+    "message": "Education sits above experience. Lead with the work."
+  },
+  "word-count": {
+    "title": "Length in words",
+    "why": "Without a PDF the page count is unknown, so length is judged by words: about 650 fit a dense page. Under 60 words leaves a reader nothing to go on."
+  },
+  "length-words": {
+    "message": "About {words} words, more than fits on {max, plural, one {# page} other {# pages}} for this stage in {label}."
+  },
+  "thin": {
+    "message": "Only about {words} words. Add what you did and what came of it."
+  },
+  "sections": {
+    "title": "Core sections present",
+    "why": "Readers look for skills and education by heading. From a PDF this is scored under ATS instead."
+  },
+  "no-skills-section": {
+    "message": "No skills section."
+  },
+  "no-education-section": {
+    "message": "No education section."
+  },
+  "empty-entry": {
+    "title": "No empty entries",
+    "why": "An entry with no title or organisation is a leftover from a template or a parsing slip, and it renders as a blank line.",
+    "parsed": "Entries the parser could not read a title for. Check them in the edit tab.",
+    "message": "Entries with no title or organisation. Fill them in or remove them."
+  },
+  "project-no-tech": {
+    "title": "Projects name their stack",
+    "why": "A project is evidence for a skill only when it says what it was built with.",
+    "message": "Project does not say what it is built with."
+  },
+  "high-school": {
+    "title": "Drop high school",
+    "why": "Once a degree is listed, high school adds a line and no information.",
+    "message": "High school listed next to a degree. Remove it."
+  },
+  "summary": {
+    "title": "Summary fits the document",
+    "why": "A one-page resume says who you are in the headline; a summary paragraph belongs on a CV, or on a resume for a career change.",
+    "message": "Has a summary."
+  },
+  "summary-resume": {
+    "message": "Resumes usually skip the summary. Let the headline say it and spend the space on work."
+  },
+  "summary-missing": {
+    "message": "No summary. Two lines on what you build and for whom go a long way."
+  },
+  "summary-concrete": {
+    "message": "Summary is specific: names, numbers or tools."
+  },
+  "summary-buzz": {
+    "message": "Summary leans on buzzwords."
+  },
+  "objective": {
+    "message": "Generic objective statement. Say what you do, not what you want."
+  },
+  "identity": {
+    "title": "Headline, projects, links",
+    "why": "Named, clickable work makes you memorable."
+  },
+  "label": {
+    "message": "Headline says what you do."
+  },
+  "label-missing": {
+    "message": "No headline. One line under your name saying what you do."
+  },
+  "projects": {
+    "message": "Named projects."
+  },
+  "interests": {
+    "message": "Interests listed. They read as class and identity signals, so keep only ones that relate to the job."
+  },
+  "soft-standalone": {
+    "title": "Soft skills shown, not listed",
+    "why": "Adjectives like 'team player' in a list carry no evidence; show them in a bullet instead.",
+    "message": "Soft skills listed with no evidence. Show them in a bullet instead."
+  },
+  "first-person": {
+    "title": "No I/me/my",
+    "why": "Resume bullets start with the verb; pronouns waste the first word.",
+    "message": "Bullets use I/me/my. Start with the verb instead."
+  },
+  "passive": {
+    "title": "Active voice",
+    "why": "Passive bullets hide who did the work.",
+    "message": "Passive voice. Say what you did."
+  },
+  "tense": {
+    "title": "Consistent tense",
+    "why": "Past tense for finished roles, present for the current one. Past tense in a current role is left alone: finished work there is normally written that way."
+  },
+  "tense-mixed": {
+    "message": "Present tense in a role that has ended."
+  },
+  "bullet-length": {
+    "title": "Bullet length",
+    "why": "Under 6 words says nothing; over 40 words runs past three lines and gets skipped.",
+    "message": "Bullets that are too short or too long."
+  },
+  "repeated-verb": {
+    "title": "Varied verbs",
+    "why": "Starting every bullet with the same verb reads as a template.",
+    "message": "\"{verb}\" starts {n} bullets."
+  },
+  "spelling": {
+    "title": "Spelling",
+    "why": "Typos are the fastest way to lose a careful reader."
+  },
+  "typo": {
+    "message": "{n} possible typos."
+  },
+  "spelling-variant": {
+    "title": "One spelling variant",
+    "why": "Mixing US and UK spelling looks unedited.",
+    "message": "Mixes US and UK spelling.",
+    "message2": "{label} usually expects {variant, select, us {US} other {UK}} spelling."
+  },
+  "reading-level": {
+    "title": "Reading level (info)",
+    "why": "Flesch-Kincaid is built for prose, not bullets, so this is shown for interest only.",
+    "message": "Reading level about grade {grade}."
+  },
+  "email-school": {
+    "studying": "School email. Fine while studying, but it may stop working after you graduate.",
+    "graduated": "School email after graduating. These accounts get closed; use an address you control."
+  },
+  "capped": {
+    "message": "Capped at {score}: the points above add up to {sum}."
+  },
+  "check-failed": {
+    "message": "A check failed to run and was skipped: {title}.",
+    "match": "The job match failed to run and was skipped."
+  },
+  "clean": {
+    "message": "No writing or format slips found."
+  }
+}

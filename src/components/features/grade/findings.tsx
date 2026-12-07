@@ -5,7 +5,10 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+"use client";
 import { BUTTON_SMALL as SMALL } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { type Msg, msg } from "@/i18n/msg";
 import type { Finding, GradeResult } from "@/lib/grade";
 import { keyed } from "@/lib/utils/keys";
 
@@ -21,15 +24,18 @@ const GROUPS = ["match", "ats", "professionalism", "personality", "hirability", 
 const sign = (
   group: string,
   f: Finding,
-): { mark: string; cls: string; kind: "good" | "bad" | "neutral"; label: string } => {
-  if (f.delta === 0) return { mark: "·", cls: "text-muted", kind: "neutral", label: "no points" };
+): { mark: string; cls: string; kind: "good" | "bad" | "neutral"; label: Msg } => {
+  if (f.delta === 0)
+    return { mark: "·", cls: "text-muted", kind: "neutral", label: msg("grade.findings.noPoints") };
   // For LARP, points added are bad.
   const good = group === "larp" ? f.delta < 0 : f.delta > 0;
   return {
     mark: `${f.delta > 0 ? "+" : "−"}${Math.abs(f.delta)}`,
     cls: good ? "text-good" : "text-bad",
     kind: good ? "good" : "bad",
-    label: `${f.delta > 0 ? "plus" : "minus"} ${Math.abs(f.delta)}`,
+    label: msg(f.delta > 0 ? "grade.findings.plus" : "grade.findings.minus", {
+      n: Math.abs(f.delta),
+    }),
   };
 };
 
@@ -45,17 +51,18 @@ type Actions = {
  * @param props - the finding and the fix and jump handlers
  */
 const Buttons = ({ f, onFix, onJump }: { f: Finding } & Actions) => {
+  const t = useT("grade", "findings");
   if (!(f.fix && onFix) && !(f.path && onJump)) return null;
   return (
     <span className="mt-g1 flex gap-g1">
       {f.fix && onFix && (
         <button type="button" className={SMALL} onClick={() => onFix(f)}>
-          fix
+          {t("fix")}
         </button>
       )}
       {f.path && onJump && (
         <button type="button" className={SMALL} onClick={() => onJump(f)}>
-          edit
+          {t("edit")}
         </button>
       )}
     </span>
@@ -79,6 +86,7 @@ export const FindingList = ({
   onFix,
   onJump,
 }: { findings: Finding[]; group?: string; className?: string } & Actions) => {
+  const t = useT("grade");
   const sorted = [...findings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   return (
     <ul className={`${LIST} ${className}`}>
@@ -88,10 +96,10 @@ export const FindingList = ({
           <li key={key} data-kind={kind} className={ITEM}>
             <span className={`${MARK} ${cls}`}>
               <span aria-hidden="true">{mark}</span>
-              <span className="sr-only">{label}</span>
+              <span className="sr-only">{t.msg(label)}</span>
             </span>
             <span className={BODY}>
-              {f.message}
+              {t.msg(f.message)}
               {f.evidence && <span className={EVIDENCE}>{f.evidence}</span>}
               <Buttons f={f} onFix={onFix} onJump={onJump} />
             </span>
@@ -107,6 +115,7 @@ export const FindingList = ({
  * @param props - the grade and the fix and jump handlers
  */
 export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Actions) => {
+  const t = useT("grade");
   return (
     <div className="space-y-g2">
       {GROUPS.map((g) => {
@@ -117,15 +126,16 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
         return (
           <details key={g} open className="border-line border-t pt-g2 first:border-t-0 first:pt-0">
             <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
-              <h3 className="font-semibold">{g}</h3>
+              <h3 className="font-semibold">{t(`scores.${g}.label`)}</h3>
               <span className="text-muted tabular-nums">{s.score}</span>
               <span className="text-muted text-xs">
-                starts at{" "}
-                {Math.round(s.start ?? s.score - s.findings.reduce((n, f) => n + f.delta, 0))}
+                {t("findings.startsAt", {
+                  n: Math.round(s.start ?? s.score - s.findings.reduce((n, f) => n + f.delta, 0)),
+                })}
               </span>
               <span className="ml-auto text-muted text-xs">
-                {issues} {issues === 1 ? "issue" : "issues"} · {wins} {wins === 1 ? "win" : "wins"}
-                {g === "larp" && " · added points are bad"}
+                {t("findings.counts", { issues, wins })}
+                {g === "larp" && t("findings.larpNote")}
               </span>
             </summary>
             <FindingList
@@ -147,17 +157,18 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
  * @param props - the flags and the jump handler
  */
 export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "onJump">) => {
-  if (!flags.length) return <p className="text-muted">Nothing flagged.</p>;
+  const t = useT("grade");
+  if (!flags.length) return <p className="text-muted">{t("findings.nothingFlagged")}</p>;
   return (
     <ul className="space-y-g2">
       {keyed(flags, (f) => f.id).map(({ key, item: f }) => (
         <li key={key} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
           <span className="text-right text-warn">
             <span aria-hidden="true">[!]</span>
-            <span className="sr-only">Flag:</span>
+            <span className="sr-only">{t("findings.flag")}</span>
           </span>
           <span className={BODY}>
-            {f.message}
+            {t.msg(f.message)}
             {f.evidence && <span className={EVIDENCE}>{f.evidence}</span>}
             <Buttons f={f} onJump={onJump} />
           </span>

@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { typos as findTypos } from "../spelling";
 import { FIRST_PERSON, isPassive, leadVerb, wordCount } from "../text";
 import { W } from "../weights";
@@ -48,8 +49,6 @@ export const writingRules = [
     {
       id: "first-person",
       score: "professionalism",
-      title: "No I/me/my",
-      why: "Resume bullets start with the verb; pronouns waste the first word.",
       source: SRC,
     },
     (c) => {
@@ -60,7 +59,7 @@ export const writingRules = [
             finding(
               "first-person",
               W["first-person"],
-              "Bullets use I/me/my. Start with the verb instead.",
+              msg("rules.first-person.message"),
               hits[0].text,
               { paths: hits.map((l) => l.path), fix: "strip-pronouns" },
             ),
@@ -72,8 +71,6 @@ export const writingRules = [
     {
       id: "passive",
       score: "professionalism",
-      title: "Active voice",
-      why: "Passive bullets hide who did the work.",
       source: SRC,
     },
     (c) => {
@@ -83,7 +80,7 @@ export const writingRules = [
             finding(
               "passive",
               capped(hits.length, W.passive, W["passive-cap"]),
-              "Passive voice. Say what you did.",
+              msg("rules.passive.message"),
               hits[0].text,
               { paths: hits.map((l) => l.path) },
             ),
@@ -95,8 +92,6 @@ export const writingRules = [
     {
       id: "tense",
       score: "professionalism",
-      title: "Consistent tense",
-      why: "Past tense for finished roles, present for the current one. Past tense in a current role is left alone: finished work there is normally written that way.",
       source: SRC,
     },
     (c) => {
@@ -108,7 +103,7 @@ export const writingRules = [
             finding(
               "tense-mixed",
               W["tense-mixed"],
-              "Present tense in a role that has ended.",
+              msg("rules.tense-mixed.message"),
               wrong[0].text,
               { paths: wrong.map((h) => h.path) },
             ),
@@ -120,8 +115,6 @@ export const writingRules = [
     {
       id: "bullet-length",
       score: "hirability",
-      title: "Bullet length",
-      why: "Under 6 words says nothing; over 40 words runs past three lines and gets skipped.",
       source: SRC,
     },
     (c) => {
@@ -134,7 +127,7 @@ export const writingRules = [
             finding(
               "bullet-length",
               capped(bad.length, W["bullet-length"], W["bullet-length-cap"]),
-              "Bullets that are too short or too long.",
+              msg("rules.bullet-length.message"),
               bad[0].text,
               { paths: bad.map((h) => h.path) },
             ),
@@ -146,8 +139,6 @@ export const writingRules = [
     {
       id: "repeated-verb",
       score: "personality",
-      title: "Varied verbs",
-      why: "Starting every bullet with the same verb reads as a template.",
       source: SRC,
     },
     (c) => {
@@ -163,7 +154,7 @@ export const writingRules = [
             finding(
               "repeated-verb",
               W["repeated-verb"],
-              `"${top[0]}" starts ${top[1]} bullets.`,
+              msg("rules.repeated-verb.message", { verb: top[0], n: top[1] }),
               undefined,
               { paths: c.highlights.filter((h) => leadVerb(h.text) === top[0]).map((h) => h.path) },
             ),
@@ -175,8 +166,6 @@ export const writingRules = [
     {
       id: "spelling",
       score: "professionalism",
-      title: "Spelling",
-      why: "Typos are the fastest way to lose a careful reader.",
       source: SRC,
     },
     (c) => {
@@ -187,7 +176,7 @@ export const writingRules = [
         finding(
           "typo",
           Math.max(typos.length * W.typo, W["typo-cap"]),
-          `${typos.length} possible typos.`,
+          msg("rules.typo.message", { n: typos.length }),
           typos.slice(0, 12).join(", "),
         ),
       ];
@@ -197,8 +186,6 @@ export const writingRules = [
     {
       id: "spelling-variant",
       score: "professionalism",
-      title: "One spelling variant",
-      why: "Mixing US and UK spelling looks unedited.",
       source: SRC,
     },
     (c) => {
@@ -209,7 +196,7 @@ export const writingRules = [
           finding(
             "spelling-variant",
             W["spelling-variant"],
-            "Mixes US and UK spelling.",
+            msg("rules.spelling-variant.message"),
             `${us[0]} / ${gb[0]}`,
           ),
         ];
@@ -219,7 +206,10 @@ export const writingRules = [
             finding(
               "spelling-variant",
               0,
-              `${c.region.label} usually expects ${c.region.spelling === "us" ? "US" : "UK"} spelling.`,
+              msg("rules.spelling-variant.message2", {
+                label: msg(`common.regions.${c.regionId}`),
+                variant: c.region.spelling,
+              }),
               wrong[0],
             ),
           ]
@@ -230,8 +220,6 @@ export const writingRules = [
     {
       id: "reading-level",
       score: "professionalism",
-      title: "Reading level (info)",
-      why: "Flesch-Kincaid is built for prose, not bullets, so this is shown for interest only.",
       source: SRC,
     },
     (c) => {
@@ -243,7 +231,13 @@ export const writingRules = [
         0.39 * (words.length / sentences) +
         11.8 * (words.reduce((n, w) => n + syllables(w), 0) / words.length) -
         15.59;
-      return [finding("reading-level", 0, `Reading level about grade ${Math.round(grade)}.`)];
+      return [
+        finding(
+          "reading-level",
+          0,
+          msg("rules.reading-level.message", { grade: Math.round(grade) }),
+        ),
+      ];
     },
   ),
 ];

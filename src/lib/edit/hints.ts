@@ -52,14 +52,14 @@ export const bulletHints = (text: string, opts: { current?: boolean } = {}): Bul
   const weak = t.match(WEAK_OPENER)?.[0];
   const verb = leadVerb(t);
   const problems: Msg[] = [];
-  if (words > 0 && words < WORDS_MIN) problems.push(msg("hints.short", { n: WORDS_MIN }));
-  if (words > WORDS_MAX) problems.push(msg("hints.long", { n: WORDS_MAX }));
-  if (weak) problems.push(msg("hints.weak", { word: weak.toLowerCase() }));
-  else if (!opts.current && isGerundOpener(t)) problems.push(msg("hints.gerund"));
-  if (isPassive(t)) problems.push(msg("hints.passive"));
-  if (t.match(FIRST_PERSON)) problems.push(msg("hints.firstPerson"));
+  if (words > 0 && words < WORDS_MIN) problems.push(msg("editor.hints.short", { n: WORDS_MIN }));
+  if (words > WORDS_MAX) problems.push(msg("editor.hints.long", { n: WORDS_MAX }));
+  if (weak) problems.push(msg("editor.hints.weak", { word: weak.toLowerCase() }));
+  else if (!opts.current && isGerundOpener(t)) problems.push(msg("editor.hints.gerund"));
+  if (isPassive(t)) problems.push(msg("editor.hints.passive"));
+  if (t.match(FIRST_PERSON)) problems.push(msg("editor.hints.firstPerson"));
   const filler = fillerIn(t);
-  if (filler.length) problems.push(msg("hints.filler", { words: filler.join(", ") }));
+  if (filler.length) problems.push(msg("editor.hints.filler", { words: filler.join(", ") }));
   return {
     words,
     chars: t.length,

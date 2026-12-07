@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { plural } from "@/lib/utils/text";
+import { msg } from "@/i18n/msg";
 import type { GradeContext } from "../context";
 import { monthIndex } from "../text";
 import { W } from "../weights";
@@ -102,8 +102,6 @@ export const dateRules = [
     {
       id: "date-format",
       score: "professionalism",
-      title: "Readable dates",
-      why: "A date that is not year or year-month cannot be sorted or checked, by this grader or by an ATS.",
       source: SRC,
     },
     (c) => {
@@ -117,7 +115,7 @@ export const dateRules = [
             finding(
               "date-format",
               capped(bad.length, W["date-format"], W["date-format-cap"]),
-              "Dates that are not in YYYY-MM form.",
+              msg("rules.date-format.message"),
               bad.map((d) => d.value).join(", "),
               { paths: bad.map((d) => d.path), fix: "normalise-dates" },
             ),
@@ -129,8 +127,6 @@ export const dateRules = [
     {
       id: "date-order",
       score: "professionalism",
-      title: "End after start",
-      why: "An end date before the start date is a typo a recruiter will notice in the first scan.",
       source: "Ladders eye-tracking (2018)",
     },
     (c) => {
@@ -144,7 +140,7 @@ export const dateRules = [
             finding(
               "date-order",
               capped(bad.length, W["date-order"], W["date-order-cap"]),
-              "End date is before the start date.",
+              msg("rules.date-order.message"),
               bad.map((e) => `${e.label}: ${e.start} to ${e.end}`).join("; "),
               { paths: bad.map((e) => `${e.path}.endDate`) },
             ),
@@ -156,8 +152,6 @@ export const dateRules = [
     {
       id: "date-future",
       score: "professionalism",
-      title: "No future start dates",
-      why: "A job that starts in the future has not happened yet. Label it 'incoming' or leave it off.",
       source: SRC,
     },
     (c) => {
@@ -172,7 +166,7 @@ export const dateRules = [
             finding(
               "date-future",
               W["date-future"],
-              "Start date is in the future. Mark the role as incoming or remove it.",
+              msg("rules.date-future.message"),
               bad.map((e) => `${e.label}: ${e.start}`).join("; "),
               { paths: bad.map((e) => `${e.path}.startDate`) },
             ),
@@ -184,8 +178,6 @@ export const dateRules = [
     {
       id: "chronology",
       score: "professionalism",
-      title: "Newest first",
-      why: "Recruiters read the top entry as your current level. Reverse-chronological order is the convention in every region covered.",
       source: "Ladders eye-tracking (2018)",
     },
     (c) =>
@@ -204,7 +196,7 @@ export const dateRules = [
           finding(
             "chronology",
             W.chronology,
-            `${section === "work" ? "Experience" : "Education"} is not newest first.`,
+            msg("rules.chronology.message", { section }),
             list[at]?.label,
             { paths: [section], fix: "sort-chronological" },
           ),
@@ -215,8 +207,6 @@ export const dateRules = [
     {
       id: "overlap",
       score: "flag",
-      title: "Overlapping roles",
-      why: "Two full-time roles at once invite a question. Say which one was part-time, contract or a side business.",
     },
     (c) => {
       if (c.stage === "student") return [];
@@ -240,7 +230,7 @@ export const dateRules = [
               finding(
                 "overlap",
                 0,
-                `Two roles overlap by ${plural(overlap, "month")}. Say if one was part-time or contract.`,
+                msg("rules.overlap.message", { n: overlap }),
                 `${a.label} / ${b.label}`,
                 { paths: [a.path, b.path] },
               ),
@@ -254,8 +244,6 @@ export const dateRules = [
     {
       id: "multi-present",
       score: "flag",
-      title: "Several current roles",
-      why: "Three or more roles marked present usually means an end date is missing.",
     },
     (c) => {
       const open = datedEntries(c).filter(
@@ -266,7 +254,7 @@ export const dateRules = [
             finding(
               "multi-present",
               0,
-              `${open.length} roles have no end date. Check that each one is still current.`,
+              msg("rules.multi-present.message", { n: open.length }),
               open.map((e) => e.label).join("; "),
               { paths: open.map((e) => `${e.path}.endDate`) },
             ),
@@ -278,8 +266,6 @@ export const dateRules = [
     {
       id: "timeline",
       score: "flag",
-      title: "Plausible timeline",
-      why: "Dates far outside a working life, or one degree that runs for a decade, are almost always typos.",
     },
     (c) => {
       const year = Math.floor(c.month / 12);
@@ -294,7 +280,7 @@ export const dateRules = [
             finding(
               "timeline",
               0,
-              "Date is outside a plausible range. Check the year.",
+              msg("rules.timeline.message"),
               `${e.label}: ${[e.start, e.end].filter(Boolean).join(" to ")}`,
               { paths: [e.path] },
             ),
@@ -305,7 +291,7 @@ export const dateRules = [
             finding(
               "timeline",
               0,
-              `One education entry spans ${Math.round(span)} years. Check the dates.`,
+              msg("rules.timeline.message2", { years: Math.round(span) }),
               e.label,
               { paths: [e.path] },
             ),

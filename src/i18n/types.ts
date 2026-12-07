@@ -6,14 +6,21 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+
+import type articles from "../../messages/en/articles.json";
 import type common from "../../messages/en/common.json";
 import type editor from "../../messages/en/editor.json";
 import type grade from "../../messages/en/grade.json";
 import type home from "../../messages/en/home.json";
+import type rules from "../../messages/en/rules.json";
+import type sources from "../../messages/en/sources.json";
 import type workspace from "../../messages/en/workspace.json";
 
 /** Every namespace's English messages. */
 export type Messages = {
+  sources: typeof sources;
+  articles: typeof articles;
+  rules: typeof rules;
   editor: typeof editor;
   grade: typeof grade;
   workspace: typeof workspace;

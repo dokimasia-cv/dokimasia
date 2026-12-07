@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import type { PdfDoc } from "../pdf/types";
 import type { Resume, Work } from "../resume/types";
 import { splitColumns } from "./columns";
@@ -17,8 +18,14 @@ import { isKnownHeading } from "./sections";
 // What an applicant tracking system pulls out of a resume: the fields it fills
 // into its application form, and, for a PDF, the text in the order it reads it.
 
-export type AtsField = { label: string; value?: string };
-export type AtsGroup = { title: string; fields: AtsField[] };
+/** One form field: its id (a key under "ats.fields" in grade.json) and what was read into it. */
+export type AtsField = { id: string; value?: string | Msg };
+/** One form section: its kind (a key under "ats.groups"), and a name read from the resume. */
+export type AtsGroup = {
+  kind: "contact" | "role" | "school" | "skills";
+  name?: string;
+  fields: AtsField[];
+};
 
 /**
  * Format a start and end date as a single range, using a question mark for a missing start and present for a missing end.
@@ -26,7 +33,10 @@ export type AtsGroup = { title: string; fields: AtsField[] };
  * @param b - end date
  * @returns the range text, or undefined when both are missing
  */
-const range = (a?: string, b?: string) => (a || b ? `${a ?? "?"} to ${b ?? "present"}` : undefined);
+const range = (a?: string, b?: string): Msg | undefined =>
+  a || b
+    ? msg("grade.ats.range", { start: a ?? "?", end: b ?? msg("grade.ats.present") })
+    : undefined;
 
 /**
  * Turn a work entry into a group of ATS fields.
@@ -35,14 +45,15 @@ const range = (a?: string, b?: string) => (a || b ? `${a ?? "?"} to ${b ?? "pres
  */
 const role = (w: Work): AtsGroup => {
   return {
-    title: [w.position, w.name].filter(Boolean).join(" at ") || "role",
+    kind: "role",
+    name: [w.position, w.name].filter(Boolean).join(" @ ") || undefined,
     fields: [
-      { label: "job title", value: w.position },
-      { label: "company", value: w.name },
-      { label: "dates", value: range(w.startDate, w.endDate) },
-      { label: "location", value: w.location },
+      { id: "jobTitle", value: w.position },
+      { id: "company", value: w.name },
+      { id: "dates", value: range(w.startDate, w.endDate) },
+      { id: "location", value: w.location },
       {
-        label: "description",
+        id: "description",
         value:
           [w.summary, ...(w.highlights ?? []).map((h) => `• ${h}`)].filter(Boolean).join("\n") ||
           undefined,
@@ -61,20 +72,20 @@ export const atsFields = (r: Resume): AtsGroup[] => {
   const loc = b.location;
   return [
     {
-      title: "contact",
+      kind: "contact",
       fields: [
-        { label: "name", value: b.name },
-        { label: "email", value: b.email },
-        { label: "phone", value: b.phone },
+        { id: "name", value: b.name },
+        { id: "email", value: b.email },
+        { id: "phone", value: b.phone },
         {
-          label: "location",
+          id: "location",
           value:
             [loc?.address, loc?.city, loc?.region, loc?.countryCode].filter(Boolean).join(", ") ||
             undefined,
         },
-        { label: "website", value: b.url },
+        { id: "website", value: b.url },
         {
-          label: "profiles",
+          id: "profiles",
           value:
             (b.profiles ?? []).map((p) => p.url ?? `${p.network}: ${p.username}`).join("\n") ||
             undefined,
@@ -83,19 +94,20 @@ export const atsFields = (r: Resume): AtsGroup[] => {
     },
     ...(r.work ?? []).flatMap((w) => [role(w), ...(w.engagements ?? []).map(role)]),
     ...(r.education ?? []).map((e) => ({
-      title: e.institution || "school",
+      kind: "school" as const,
+      name: e.institution || undefined,
       fields: [
-        { label: "school", value: e.institution },
-        { label: "degree", value: e.studyType },
-        { label: "field of study", value: e.area },
-        { label: "dates", value: range(e.startDate, e.endDate) },
+        { id: "school", value: e.institution },
+        { id: "degree", value: e.studyType },
+        { id: "field", value: e.area },
+        { id: "dates", value: range(e.startDate, e.endDate) },
       ],
     })),
     {
-      title: "skills",
+      kind: "skills",
       fields: [
         {
-          label: "skills",
+          id: "skills",
           value:
             (r.skills ?? [])
               .flatMap((s) => [s.name, ...(s.keywords ?? [])])

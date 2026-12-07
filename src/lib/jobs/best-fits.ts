@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Finding } from "@/lib/grade/types";
 import { buildContext } from "../grade/context";
 import { mentions } from "../grade/skills";
 import type { GradeOptions } from "../grade/types";
@@ -23,24 +24,21 @@ export type Fit = { listing: JobListing; score: number; missing: string[]; gaps:
  * @param missing - required skills the resume does not mention
  * @returns the gap phrases, most important first
  */
-const gapsOf = (
-  findings: { id: string; message: string; evidence?: string }[],
-  missing: string[],
-): string[] => {
+const gapsOf = (findings: Finding[], missing: string[]): string[] => {
   const out: string[] = [];
   if (missing.length) out.push(`missing ${missing.join(", ")}`);
   // Skills named only in the skills list earn part credit: worth backing with a bullet.
-  const partly = findings
-    .find((f) => f.id === "required-skills")
-    ?.message.match(/Partly shown: (.*)\.$/)?.[1];
-  if (partly) out.push(`only in your skills list: ${partly}`);
+  const partly = findings.find((f) => f.id === "required-skills")?.message;
+  const partlyText =
+    typeof partly === "string" ? partly.match(/Partly shown: (.*)\.$/)?.[1] : undefined;
+  if (partlyText) out.push(`only in your skills list: ${partlyText}`);
   const pref = findings.find((f) => f.id === "preferred-skills")?.evidence;
   if (pref) out.push(`nice-to-have ${pref}`);
   // Years are shown on every row next to the company, so they are not repeated here.
-  const level = findings.find((f) => f.id === "level" && f.message.startsWith("This is a"));
-  if (level)
+  const level = findings.find((f) => f.id === "level")?.message;
+  if (typeof level === "string" && level.startsWith("This is a"))
     out.push(
-      level.message.replace(
+      level.replace(
         /^This is a (\w+) role; your experience reads as (\w+)\.$/,
         "$1 role, you read as $2",
       ),

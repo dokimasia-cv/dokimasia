@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Region } from "@/lib/resume/types";
 import type { Resume, Stage } from "../resume/types";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
@@ -19,6 +20,8 @@ export type GradeContext = {
   opts: GradeOptions;
   layout?: LayoutFacts;
   region: RegionRules;
+  /** The region's key, for its translated name. */
+  regionId: Region;
   stage: Stage;
   now: number;
   /** All prose including job titles. */
@@ -84,6 +87,7 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
     opts,
     layout: opts.layout,
     region: REGIONS[opts.region] ?? REGIONS.us,
+    regionId: opts.region in REGIONS ? opts.region : "us",
     stage,
     now,
     corpus: corpus(resume),

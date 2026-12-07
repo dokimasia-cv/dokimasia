@@ -1,7 +1,8 @@
 /**
  * @file src/data/studies.ts
  * @desc The peer-reviewed studies behind the grader's weights, built from the research
- *       library (fixtures/private/research). Every entry was checked by DOI.
+ *       library (fixtures/private/research). Every entry was checked by DOI. Who each study looked
+ *       at and what it found are text, under "studies" in messages/<locale>/sources.json.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
@@ -15,8 +16,6 @@ export type Study = {
   title: string;
   venue: string;
   doi: string;
-  population: string;
-  finding: string;
   direction: string;
   rules: string[];
 };

@@ -10,13 +10,13 @@ import { expect, test } from "vitest";
 import { parseResumeJson } from "@/lib/resume/validate";
 
 test("rejects invalid JSON", () => {
-  expect(parseResumeJson("{nope")).toEqual({ ok: false, error: { key: "read.notJson" } });
+  expect(parseResumeJson("{nope")).toEqual({ ok: false, error: { key: "common.read.notJson" } });
 });
 
 test("rejects objects without basics", () => {
   const r = parseResumeJson("{}");
   expect(r.ok).toBe(false);
-  expect(!r.ok && r.error).toEqual({ key: "read.noBasics" });
+  expect(!r.ok && r.error).toEqual({ key: "common.read.noBasics" });
 });
 
 test("rejects non-array sections", () => {

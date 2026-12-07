@@ -6,6 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { CERT, expiresAt, resumeCerts } from "../../certs";
 import { SECTIONS } from "../../resume/types";
 import { W } from "../weights";
@@ -51,8 +52,6 @@ export const certRules = [
     {
       id: "cert-expired",
       score: "professionalism",
-      title: "Certs still current",
-      why: "Many certs lapse unless renewed (CompTIA and ISC2 every 3 years, AWS every 3, GitHub every 2). A lapsed cert listed as held reads as careless or misleading, and a posting that requires it is not met.",
       source: SRC,
     },
     (c) => {
@@ -73,7 +72,10 @@ export const certRules = [
         finding(
           "cert-expired",
           capped(out.length, W["cert-expired"], W["cert-expired-cap"]),
-          `${out.map((o) => o.name).join(", ")} ${out.length > 1 ? "look" : "looks"} lapsed by the date given. If you renewed, show the renewal or expiry date; if not, drop it or mark it expired.`,
+          msg("rules.cert-expired.message", {
+            list: out.map((o) => o.name).join(", "),
+            n: out.length,
+          }),
           out.map((o) => `expired ${o.end}`).join(", "),
           { paths: out.map((o) => o.path) },
         ),
@@ -84,8 +86,6 @@ export const certRules = [
     {
       id: "cert-undated",
       score: "professionalism",
-      title: "Certs name the issuer and date",
-      why: "A reader checks a cert by issuer and year, and a date shows whether it is current. Without them a cert is hard to believe.",
       source: SRC,
     },
     (c) => {
@@ -100,7 +100,7 @@ export const certRules = [
         finding(
           "cert-undated",
           capped(bad.length, W["cert-undated"], W["cert-undated-cap"]),
-          `${bad.length} cert${bad.length > 1 ? "s lack" : " lacks"} an issuer or date.`,
+          msg("rules.cert-undated.message", { n: bad.length }),
           bad.map(({ x }) => x.name).join(", "),
           { paths: bad.map(({ i }) => `certificates[${i}]`) },
         ),
@@ -111,8 +111,6 @@ export const certRules = [
     {
       id: "cert-in-progress",
       score: "professionalism",
-      title: "Certs in progress have a date",
-      why: '"In progress" with no exam date can mean years away. A target month tells the reader it is real.',
       source: SRC,
     },
     (c) => {
@@ -127,7 +125,7 @@ export const certRules = [
         finding(
           "cert-in-progress",
           W["cert-in-progress"],
-          `${bad.map(({ x }) => x.name).join(", ")}: give the month you expect to sit the exam.`,
+          msg("rules.cert-in-progress.message", { list: bad.map(({ x }) => x.name).join(", ") }),
           undefined,
           { paths: bad.map(({ i }) => `certificates[${i}]`) },
         ),
@@ -138,8 +136,6 @@ export const certRules = [
     {
       id: "cert-buried",
       score: "professionalism",
-      title: "Required certs near the top",
-      why: "Early in a career a licence or required cert is often the strongest thing on the page, and postings that require one are screened for it first.",
       source: "Deming et al. (2016)",
     },
     (c) => {
@@ -158,7 +154,10 @@ export const certRules = [
             finding(
               "cert-buried",
               W["cert-buried"],
-              `${CERT.get(held[0].id)?.name} is required for some jobs (${CERT.get(held[0].id)?.required?.by}). Move certifications up so a screener sees it first.`,
+              msg("rules.cert-buried.message", {
+                name: CERT.get(held[0].id)?.name ?? "",
+                by: CERT.get(held[0].id)?.required?.by ?? "",
+              }),
               undefined,
               { paths: ["certificates"] },
             ),

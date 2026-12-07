@@ -213,7 +213,12 @@ test("a check that throws is skipped and flagged; the rest of the grade still ru
   };
   const r = grade(base(), US, [broken, ...RULES.slice(1)]);
   expect(
-    r.flags.some((f) => f.id === "check-failed" && f.message.includes(RULES[0].meta.title)),
+    r.flags.some(
+      (f) =>
+        f.id === "check-failed" &&
+        typeof f.message === "object" &&
+        f.message.key === "rules.check-failed.message",
+    ),
   ).toBe(true);
   expect(r.professionalism.score).toBeGreaterThan(0);
 });

@@ -19,17 +19,17 @@ test("each sign of a bad parse is reported", () => {
   expect(
     parseIssues({ basics: { name: "Telephone: +44 7000 000000" }, work: [{ name: "Acme" }] }),
   ).toEqual([
-    { key: "issues.nameContact", values: { name: "Telephone: +44 7000 000000" } },
-    { key: "issues.noDates" },
+    { key: "workspace.issues.nameContact", values: { name: "Telephone: +44 7000 000000" } },
+    { key: "workspace.issues.noDates" },
   ]);
   expect(parseIssues({ basics: {} })).toEqual([
-    { key: "issues.noName" },
-    { key: "issues.noSections" },
+    { key: "workspace.issues.noName" },
+    { key: "workspace.issues.noSections" },
   ]);
   expect(
     parseIssues({
       basics: { name: "Jane Doe", summary: "word ".repeat(300) },
       skills: [{ keywords: ["Go"] }],
     })[0],
-  ).toEqual({ key: "issues.longSummary", values: { words: 300 } });
+  ).toEqual({ key: "workspace.issues.longSummary", values: { words: 300 } });
 });

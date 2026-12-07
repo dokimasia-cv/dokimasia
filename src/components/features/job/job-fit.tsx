@@ -5,6 +5,7 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+import { useT } from "@/i18n/client";
 import type { Finding } from "@/lib/grade/types";
 import { cx } from "@/lib/utils/cx";
 
@@ -23,6 +24,7 @@ const LABELS: Record<string, string> = {
  */
 export const FitBreakdown = ({ score, findings }: { score: number; findings: Finding[] }) => {
   const parts = findings.flatMap((f) => (f.max && LABELS[f.id] ? [{ ...f, max: f.max }] : []));
+  const tg = useT("grade");
   const tone = score >= 75 ? "text-good" : score >= 50 ? "text-warn" : "text-bad";
   return (
     <div className="grid gap-g4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-g5">
@@ -53,7 +55,7 @@ export const FitBreakdown = ({ score, findings }: { score: number; findings: Fin
             <dd className="text-right tabular-nums">
               {Math.round(f.delta)}
               <span className="text-muted">/{Math.round(f.max)}</span>
-              <span className="sr-only"> points: {f.message}</span>
+              <span className="sr-only"> points: {tg.msg(f.message)}</span>
             </dd>
           </div>
         ))}

@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import type { Resume } from "../../resume/types";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -106,47 +107,33 @@ export const contactRules = [
     {
       id: "email",
       score: "professionalism",
-      title: "Email address",
-      why: "An address on your own domain signals care; joke handles and dated providers cost credibility.",
     },
     (c) => {
       const email = c.resume.basics.email?.trim().toLowerCase();
       const at = { paths: ["basics.email"] };
       if (!email)
         return [
-          finding("email-missing", W["email-missing"], "No email address found.", undefined, at),
+          finding(
+            "email-missing",
+            W["email-missing"],
+            msg("rules.email-missing.message"),
+            undefined,
+            at,
+          ),
         ];
       if (!EMAIL_OK.test(email))
         return [
-          finding(
-            "email-syntax",
-            W["email-syntax"],
-            "Email address is not valid. A typo here means no reply ever reaches you.",
-            email,
-            at,
-          ),
+          finding("email-syntax", W["email-syntax"], msg("rules.email-syntax.message"), email, at),
         ];
       const [handle, domain] = email.split("@");
       const out = [];
       if (JOKE.test(handle))
         out.push(
-          finding(
-            "email-handle",
-            W["email-handle"],
-            "Email handle reads as a joke or gamer tag.",
-            email,
-            at,
-          ),
+          finding("email-handle", W["email-handle"], msg("rules.email-handle.message"), email, at),
         );
       if (LEGACY.includes(domain))
         out.push(
-          finding(
-            "email-legacy",
-            W["email-legacy"],
-            "Hotmail/AOL/Yahoo addresses read as dated.",
-            email,
-            at,
-          ),
+          finding("email-legacy", W["email-legacy"], msg("rules.email-legacy.message"), email, at),
         );
       else if (/\.edu$|\.ac\.[a-z]{2}$|\.edu\.[a-z]{2}$/.test(domain)) {
         const studying = c.stage === "student" || c.stage === "new-grad";
@@ -154,16 +141,19 @@ export const contactRules = [
           finding(
             "email-school",
             studying ? 0 : W["email-school"],
-            studying
-              ? "School email. Fine while studying, but it may stop working after you graduate."
-              : "School email after graduating. These accounts get closed; use an address you control.",
+            studying ? msg("rules.email-school.studying") : msg("rules.email-school.graduated"),
             email,
             at,
           ),
         );
       } else if (!FREE.includes(domain)) {
         out.push(
-          finding("email-own-domain", W["email-own-domain"], "Email on your own domain.", email),
+          finding(
+            "email-own-domain",
+            W["email-own-domain"],
+            msg("rules.email-own-domain.message"),
+            email,
+          ),
         );
         const site = domainOf(c.resume.basics.url);
         if (site && (site === domain || site.endsWith(`.${domain}`))) {
@@ -171,7 +161,7 @@ export const contactRules = [
             finding(
               "email-matches-site",
               W["email-matches-site"],
-              "Email domain matches your website.",
+              msg("rules.email-matches-site.message"),
               `${email} / ${site}`,
             ),
           );
@@ -184,23 +174,14 @@ export const contactRules = [
     {
       id: "contact",
       score: "professionalism",
-      title: "Contact details",
-      why: "Recruiters need a way to reach you and somewhere to look.",
     },
     (c) => {
       const b = c.resume.basics;
       const out = [];
-      if (b.phone)
-        out.push(
-          finding(
-            "phone",
-            W.phone,
-            "Phone number listed. Not scored: email is enough for a first reply.",
-          ),
-        );
+      if (b.phone) out.push(finding("phone", W.phone, msg("rules.phone.message")));
       if (b.location?.city || b.location?.address || b.location?.countryCode)
-        out.push(finding("location", W.location, "Location listed."));
-      if (b.url) out.push(finding("website", W.website, "Personal website listed.", b.url));
+        out.push(finding("location", W.location, msg("rules.location.message")));
+      if (b.url) out.push(finding("website", W.website, msg("rules.website.message"), b.url));
       const profiles = (b.profiles ?? []).filter((p) =>
         /github|linkedin|gitlab/i.test(`${p.network} ${p.url}`),
       );
@@ -209,12 +190,14 @@ export const contactRules = [
           finding(
             "profiles",
             Math.min(profiles.length, 2) * W.profile,
-            "GitHub/LinkedIn linked.",
+            msg("rules.profiles.message"),
             profiles.map((p) => p.url ?? p.username).join(", "),
           ),
         );
       else
-        out.push(finding("profiles-missing", W["profiles-missing"], "No GitHub or LinkedIn link."));
+        out.push(
+          finding("profiles-missing", W["profiles-missing"], msg("rules.profiles-missing.message")),
+        );
       return out;
     },
   ),
@@ -222,8 +205,6 @@ export const contactRules = [
     {
       id: "placeholder-link",
       score: "professionalism",
-      title: "Real links",
-      why: "Template placeholders left in links look careless.",
     },
     (c) => {
       const bad = links(c.resume).filter((l) => PLACEHOLDER.test(l.url));
@@ -232,7 +213,7 @@ export const contactRules = [
             finding(
               "placeholder-link",
               W["placeholder-link"],
-              "Link still has template placeholder text.",
+              msg("rules.placeholder-link.message"),
               bad.map((l) => l.url).join(", "),
               { paths: bad.map((l) => l.path) },
             ),
@@ -244,8 +225,6 @@ export const contactRules = [
     {
       id: "phone-format",
       score: "professionalism",
-      title: "Dialable phone number",
-      why: "E.164 allows at most 15 digits, and a number with letters or too few digits cannot be dialled. US and Canadian numbers have 10 digits.",
     },
     (c) => {
       const phone = c.resume.basics.phone?.trim();
@@ -271,7 +250,12 @@ export const contactRules = [
           finding(
             "phone-format",
             W["phone-format"],
-            `This number is written for dialling inside its own country. For jobs in ${c.region.label}, add + and the country code and drop the leading 0${digits.startsWith("07") && digits.length === 11 ? `: +44 ${phone.replace(/^0/, "")} for a UK mobile` : ""}.`,
+            digits.startsWith("07") && digits.length === 11
+              ? msg("rules.phone-format.ukMobile", {
+                  label: msg(`common.regions.${c.regionId}`),
+                  phone: phone.replace(/^0/, ""),
+                })
+              : msg("rules.phone-format.message", { label: msg(`common.regions.${c.regionId}`) }),
             phone,
             { paths: ["basics.phone"] },
           ),
@@ -281,9 +265,7 @@ export const contactRules = [
             finding(
               "phone-format",
               W["phone-format"],
-              na
-                ? "Phone number does not look dialable. Use 10 digits, or + and the country code."
-                : "Phone number does not look dialable. Use + and the country code.",
+              na ? msg("rules.phone-format.dialableNa") : msg("rules.phone-format.dialable"),
               phone,
               { paths: ["basics.phone"] },
             ),
@@ -295,8 +277,6 @@ export const contactRules = [
     {
       id: "links",
       score: "professionalism",
-      title: "Links that work",
-      why: "A recruiter clicks at most once. A broken, duplicated or insecure link wastes that click.",
     },
     (c) => {
       const all = links(c.resume);
@@ -307,7 +287,7 @@ export const contactRules = [
           finding(
             "url-malformed",
             capped(broken.length, W["url-malformed"], W["url-malformed-cap"]),
-            "Link is not a valid web address.",
+            msg("rules.url-malformed.message"),
             broken.map((l) => l.url).join(", "),
             { paths: broken.map((l) => l.path) },
           ),
@@ -318,7 +298,7 @@ export const contactRules = [
           finding(
             "url-http",
             W["url-http"],
-            "Link uses http. Browsers warn on these; use https.",
+            msg("rules.url-http.message"),
             http.map((l) => l.url).join(", "),
             { paths: http.map((l) => l.path), fix: "tidy-urls" },
           ),
@@ -336,7 +316,7 @@ export const contactRules = [
           finding(
             "duplicate-link",
             W["duplicate-link"],
-            "The same link is listed twice.",
+            msg("rules.duplicate-link.message"),
             dupes.map((l) => l.url).join(", "),
             { paths: dupes.map((l) => l.path), fix: "dedupe-links" },
           ),
@@ -348,8 +328,6 @@ export const contactRules = [
     {
       id: "profile-shape",
       score: "professionalism",
-      title: "Profile links point at you",
-      why: "A LinkedIn link should be linkedin.com/in/name and a GitHub link github.com/name. Anything else lands on a login page or someone else's profile.",
     },
     (c) => {
       const out = [];
@@ -361,7 +339,7 @@ export const contactRules = [
               finding(
                 "profile-shape",
                 W["profile-shape"],
-                "LinkedIn link is not a profile address. Use linkedin.com/in/yourname.",
+                msg("rules.profile-shape.message"),
                 l.url,
                 { paths: [l.path] },
               ),
@@ -371,7 +349,7 @@ export const contactRules = [
               finding(
                 "linkedin-default",
                 W["linkedin-default"],
-                "LinkedIn link still has the generated number suffix. Set a custom URL in LinkedIn settings.",
+                msg("rules.linkedin-default.message"),
                 l.url,
                 { paths: [l.path] },
               ),
@@ -381,7 +359,7 @@ export const contactRules = [
             finding(
               "profile-shape",
               W["profile-shape"],
-              "GitHub link has no username. Use github.com/yourname.",
+              msg("rules.profile-shape.message2"),
               l.url,
               { paths: [l.path] },
             ),
@@ -394,8 +372,6 @@ export const contactRules = [
     {
       id: "street-address",
       score: "professionalism",
-      title: "City, not street address",
-      why: "A full street address adds nothing a recruiter needs and exposes where you live. City and country are enough; some regions still expect more.",
       source: "Research: Grading Evidence (region norms)",
     },
     (c) => {
@@ -406,8 +382,8 @@ export const contactRules = [
           "street-address",
           c.region.personalDataHurts ? W["street-address"] : 0,
           c.region.personalDataHurts
-            ? `${c.region.label}: drop the street address. City and state or country are enough.`
-            : "Street address listed. City and country are usually enough.",
+            ? msg("rules.street-address.hurts", { label: msg(`common.regions.${c.regionId}`) })
+            : msg("rules.street-address.listed"),
           address,
           { paths: ["basics.location"] },
         ),

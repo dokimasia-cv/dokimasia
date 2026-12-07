@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { showRange } from "../render/dates";
 import type { Resume } from "../resume/types";
 
@@ -18,7 +19,8 @@ export type Skim = {
   roles: { title: string; company?: string; dates: string }[];
   education?: string;
   skipped: { bullets: number; summary: boolean; skills: number; projects: number };
-  gaps: string[];
+  /** Keys under "skim" in grade.json. */
+  gaps: Msg[];
 };
 
 /**
@@ -33,14 +35,13 @@ export const skim = (r: Resume): Skim => {
     company: w.name,
     dates: showRange(w.startDate, w.endDate),
   }));
-  const gaps: string[] = [];
-  if (!r.basics.name) gaps.push("No name at the top.");
-  if (!work.length)
-    gaps.push("No job titles to read. The skim lands on projects or education instead.");
+  const gaps: Msg[] = [];
+  if (!r.basics.name) gaps.push(msg("grade.skim.noName"));
+  if (!work.length) gaps.push(msg("grade.skim.noTitles"));
   roles.forEach((x, i) => {
     const which = i === 0 ? "current" : "previous";
-    if (!x.title) gaps.push(`The ${which} role has no title.`);
-    if (!x.dates) gaps.push(`The ${which} role has no dates.`);
+    if (!x.title) gaps.push(msg("grade.skim.roleNoTitle", { which }));
+    if (!x.dates) gaps.push(msg("grade.skim.roleNoDates", { which }));
   });
   const e = r.education?.[0];
   return {

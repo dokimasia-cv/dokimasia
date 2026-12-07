@@ -8,14 +8,31 @@
  * @modified Sun Dec 6, 2026
  */
 
-/** A message key, relative to the namespace that shows it, with its argument values. */
-export type Msg = { key: string; values?: Record<string, string | number> };
+/** A full message key, namespace first ("editor.checks.url"), with its argument values. */
+export type Msg = { key: string; values?: Record<string, string | number | Msg> };
 
 /**
  * Build a Msg.
- * @param key - the message key
+ * @param key - the full message key, namespace first
  * @param values - its arguments
  * @returns the message reference
  */
 export const msg = (key: string, values?: Msg["values"]): Msg =>
   values ? { key, values } : { key };
+
+/**
+ * Resolve a message reference with a formatter, translating any values that are themselves
+ * message references (a region name inside a finding).
+ * @param m - the reference
+ * @param text - formats one key with plain values
+ * @returns the text
+ */
+export const resolve = (
+  m: Msg,
+  text: (key: string, values: Record<string, string | number>) => string,
+): string => {
+  const values: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(m.values ?? {}))
+    values[k] = typeof v === "object" ? resolve(v, text) : v;
+  return text(m.key, values);
+};

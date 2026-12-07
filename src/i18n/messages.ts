@@ -11,7 +11,16 @@ import { pseudoTree } from "./pseudo";
 import { PSEUDO } from "./routing";
 
 /** One file per area of the site, so each translator gets small files with clear owners. */
-export const NAMESPACES = ["common", "home", "workspace", "grade", "editor"] as const;
+export const NAMESPACES = [
+  "common",
+  "home",
+  "workspace",
+  "grade",
+  "editor",
+  "rules",
+  "articles",
+  "sources",
+] as const;
 
 /** A namespace name. */
 export type Namespace = (typeof NAMESPACES)[number];

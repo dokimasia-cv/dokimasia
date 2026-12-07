@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { msg } from "@/i18n/msg";
 import { yearOf } from "../../parse/dates";
 import {
   ACTION_VERBS,
@@ -60,21 +61,17 @@ export const impactRules = [
     {
       id: "no-work",
       score: "hirability",
-      title: "Has experience",
-      why: "Recruiters scan titles and dates first.",
       source: "Ladders eye-tracking (2018)",
     },
     (c) =>
       c.resume.work?.length
         ? []
-        : [finding("no-work-hire", W["no-work-hire"], "No work experience found.")],
+        : [finding("no-work-hire", W["no-work-hire"], msg("rules.no-work-hire.message"))],
   ),
   rule(
     {
       id: "xyz",
       score: "hirability",
-      title: "Impact bullets (XYZ)",
-      why: "Accomplished X, measured by Y, by doing Z. A number plus how you got it beats a number alone.",
       source: BOCK,
     },
     (c) => {
@@ -87,13 +84,7 @@ export const impactRules = [
       }
       if (!xyz && !metric) {
         return c.bullets.length >= 3
-          ? [
-              finding(
-                "no-numbers",
-                W["no-numbers"],
-                "No numbers anywhere. Add users, %, $, time saved.",
-              ),
-            ]
+          ? [finding("no-numbers", W["no-numbers"], msg("rules.no-numbers.message"))]
           : [];
       }
       const pts = Math.min(xyz * W.xyz + metric * W["metric-only"], W["quantified-cap"]);
@@ -101,7 +92,7 @@ export const impactRules = [
         finding(
           "xyz",
           pts,
-          "Bullets with numbers.",
+          msg("rules.xyz.message"),
           `${xyz} with a method, ${metric} number only, of ${c.bullets.length}`,
         ),
       ];
@@ -111,8 +102,6 @@ export const impactRules = [
     {
       id: "real-figures",
       score: "hirability",
-      title: "Revenue, users, clients",
-      why: "Real figures are checkable and rare, more so early in a career.",
       source: EVIDENCE,
     },
     (c) => {
@@ -131,9 +120,7 @@ export const impactRules = [
         finding(
           "real-figures",
           pts,
-          c.early
-            ? "Real revenue/user figures this early in a career stand out."
-            : "Real revenue/user figures.",
+          c.early ? msg("rules.real-figures.early") : msg("rules.real-figures.message"),
           figures.slice(0, 4).join(", "),
         ),
       ];
@@ -143,8 +130,6 @@ export const impactRules = [
     {
       id: "verbs",
       score: "hirability",
-      title: "Strong openers",
-      why: "Bullets that start with what you did read faster than ones that start with a duty.",
       source: "Research: Static Text Heuristics",
     },
     (c) => {
@@ -156,7 +141,7 @@ export const impactRules = [
           finding(
             "weak-opener",
             capped(weak.length, W["weak-opener"], W["weak-opener-cap"]),
-            "Weak openers. Lead with the action.",
+            msg("rules.weak-opener.message"),
             weak[0].text,
             { paths: weak.map((h) => h.path) },
           ),
@@ -164,7 +149,7 @@ export const impactRules = [
       if (hs.length >= 3) {
         const strong = hs.filter((h) => ACTION_VERBS.has(leadVerb(h)));
         if (strong.length / hs.length >= 0.6)
-          out.push(finding("action-verbs", W["action-verbs"], "Bullets start with action verbs."));
+          out.push(finding("action-verbs", W["action-verbs"], msg("rules.action-verbs.message")));
       }
       return out;
     },
@@ -173,21 +158,17 @@ export const impactRules = [
     {
       id: "live-links",
       score: "hirability",
-      title: "Shipped work",
-      why: "A live link is proof.",
       source: EVIDENCE,
     },
     (c) =>
       [...allWork(c.resume), ...(c.resume.projects ?? [])].some((e) => e.url)
-        ? [finding("live-links", W["live-links"], "Shipped work with live links.")]
+        ? [finding("live-links", W["live-links"], msg("rules.live-links.message"))]
         : [],
   ),
   rule(
     {
       id: "skills-listed",
       score: "hirability",
-      title: "Skills",
-      why: "Hard skills count for more than soft skills, about three to one.",
     },
     (c) => {
       const out = [];
@@ -196,7 +177,7 @@ export const impactRules = [
           finding(
             "hard-skills",
             Math.min(c.skills.hard.length * W["hard-skill"], W["hard-skill-cap"]),
-            "Hard skills listed.",
+            msg("rules.hard-skills.message"),
             `${c.skills.hard.length}`,
           ),
         );
@@ -205,7 +186,7 @@ export const impactRules = [
           finding(
             "soft-skills",
             Math.min(c.skills.soft.length * W["soft-skill"], W["soft-skill-cap"]),
-            "Soft skills count for about a third of hard skills.",
+            msg("rules.soft-skills.message"),
             c.skills.soft.join(", "),
           ),
         );
@@ -216,8 +197,6 @@ export const impactRules = [
     {
       id: "seniority",
       score: "hirability",
-      title: "Title fits experience",
-      why: "A senior title with under 3 years reads as inflated.",
       source: EVIDENCE,
     },
     (c) => {
@@ -226,16 +205,9 @@ export const impactRules = [
       const first = Math.min(...work.map((w) => yearOf(w.startDate) ?? c.now), c.now);
       const out = [];
       if (SENIOR.test(title) && c.now - first < 3 && !/founder/i.test(title))
-        out.push(
-          finding(
-            "seniority",
-            W.seniority,
-            "Senior title with under 3 years of experience.",
-            title,
-          ),
-        );
+        out.push(finding("seniority", W.seniority, msg("rules.seniority.message"), title));
       if (work.length && work.every((w) => !w.startDate))
-        out.push(finding("no-dates", W["no-dates"], "Work entries have no dates."));
+        out.push(finding("no-dates", W["no-dates"], msg("rules.no-dates.message")));
       return out;
     },
   ),
@@ -243,8 +215,6 @@ export const impactRules = [
     {
       id: "gpa",
       score: "professionalism",
-      title: "Grades",
-      why: "Show grades only when they help: students and new grads with 3.5+ of 4, a First or 2:1, 7.5+ of 10 or 75%+. After a first job nobody reads them.",
       source: EVIDENCE,
     },
     (c) => {
@@ -259,27 +229,19 @@ export const impactRules = [
           finding(
             "gpa-stale",
             W["gpa-stale"],
-            `${label} listed with 8+ years of work. Drop it and use the space for work.`,
+            msg("rules.gpa-stale.message", { label }),
             undefined,
             where,
           ),
         ];
       if (!strong)
-        return [
-          finding(
-            "gpa",
-            W.gpa,
-            `${label} is below the usual bar for listing grades. Leave it off.`,
-            undefined,
-            where,
-          ),
-        ];
+        return [finding("gpa", W.gpa, msg("rules.gpa.message", { label }), undefined, where)];
       return ["student", "new-grad"].includes(c.stage)
         ? [
             finding(
               "gpa-strong",
               W["gpa-strong"],
-              `${label} helps at this stage.`,
+              msg("rules.gpa-strong.message", { label }),
               undefined,
               where,
             ),
@@ -291,8 +253,6 @@ export const impactRules = [
     {
       id: "tutorial-clone",
       score: "hirability",
-      title: "Beyond tutorials",
-      why: "Clone projects with no users or scale look like coursework.",
       source: EVIDENCE,
     },
     (c) => {
@@ -305,7 +265,7 @@ export const impactRules = [
             finding(
               "tutorial-clone",
               W["tutorial-clone"] * clones.length,
-              "Tutorial-style project with no users or scale. Add who uses it or what is hard about it.",
+              msg("rules.tutorial-clone.message"),
               clones.map((p) => p.name).join(", "),
             ),
           ]
@@ -316,19 +276,11 @@ export const impactRules = [
     {
       id: "scope",
       score: "hirability",
-      title: "Scope at seniority",
-      why: "Experienced candidates are judged on scope: team size, systems owned, people led.",
       source: "Gergely Orosz, The Tech Resume Inside Out",
     },
     (c) =>
       c.stage === "experienced" && !SCOPE.test(c.body)
-        ? [
-            finding(
-              "scope-missing",
-              W["scope-missing"],
-              "No scope language for 8+ years: team size, what you owned, who you led.",
-            ),
-          ]
+        ? [finding("scope-missing", W["scope-missing"], msg("rules.scope-missing.message"))]
         : [],
   ),
 ];

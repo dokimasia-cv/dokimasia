@@ -58,6 +58,7 @@ export const GradeView = ({
   const [synced, setSynced] = useState(resume);
   const [error, setError] = useState("");
   const tc = useT("common");
+  const t = useT("grade", "view");
   const [show, setShow] = useState<(typeof SHOW)[number]>("all");
   const list = useRef<HTMLDivElement>(null);
 
@@ -71,11 +72,7 @@ export const GradeView = ({
     if (!f.fix) return;
     const { resume: next, changes } = applyFixes(resume, [f.fix], f.paths);
     onChange(next);
-    toast(
-      changes.length
-        ? `fixed ${changes.length} ${changes.length === 1 ? "place" : "places"}`
-        : "nothing to fix",
-    );
+    toast(t("fixed", { n: changes.length }));
     // The finding and its button go away with the fix. Keep the keyboard in the list.
     requestAnimationFrame(() => document.activeElement === document.body && list.current?.focus());
   };
@@ -93,7 +90,7 @@ export const GradeView = ({
     if (parsed.ok) {
       setError("");
       onChange(parsed.resume);
-      toast("regraded from the json");
+      toast(t("regraded"));
     } else setError(tc.msg(parsed.error));
   };
 
@@ -102,22 +99,22 @@ export const GradeView = ({
   return (
     <div className="grid gap-g5 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <div className="space-y-g5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
-        <Panel title="scores">
+        <Panel title={t("scores")}>
           <Scores result={result} fromExport={fromExport} exportFailed={exportFailed} />
         </Panel>
         {controls}
       </div>
 
       <div className="min-w-0 space-y-g5 lg:pt-g3">
-        <Panel title="path to 100">
+        <Panel title={t("path")}>
           <PathTo100 result={result} docType={docType} onFix={fix} onJump={jump} />
         </Panel>
-        <Panel title="findings">
+        <Panel title={t("findings")}>
           <fieldset
-            aria-label="Show findings"
+            aria-label={t("showLabel")}
             className="mb-g4 flex min-w-0 flex-wrap items-center gap-x-g1 gap-y-g2 text-xs"
           >
-            <span className="mr-g2 text-muted">show</span>
+            <span className="mr-g2 text-muted">{t("show")}</span>
             {SHOW.map((s) => (
               <button
                 key={s}
@@ -131,7 +128,7 @@ export const GradeView = ({
                 )}
                 onClick={() => setShow(s)}
               >
-                {s}
+                {t(`showOptions.${s}`)}
               </button>
             ))}
           </fieldset>
@@ -139,14 +136,17 @@ export const GradeView = ({
             <Findings result={result} onFix={fix} onJump={jump} />
           </div>
         </Panel>
-        <Panel title="flags" aside={<span className="tabular-nums">{result.flags.length}</span>}>
+        <Panel
+          title={t("flags")}
+          aside={<span className="tabular-nums">{result.flags.length}</span>}
+        >
           <Flags flags={result.flags} onJump={jump} />
         </Panel>
         {/* Reference material, closed until asked for. */}
-        <Panel title="more">
+        <Panel title={t("more")}>
           <details className="border-line border-b pb-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-              what a recruiter sees in 7 seconds
+              {t("skim")}
             </summary>
             <div className="mt-g3">
               <SkimView resume={resume} />
@@ -154,7 +154,7 @@ export const GradeView = ({
           </details>
           <details className="border-line border-b py-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-              what an ats sees
+              {t("ats")}
             </summary>
             <div className="mt-g3">
               <AtsView key={original ? "pdf" : "none"} resume={resume} original={original} />
@@ -162,7 +162,7 @@ export const GradeView = ({
           </details>
           <details className="border-line border-b py-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-              how it grades
+              {t("how")}
             </summary>
             <div className="mt-g3">
               <HowWeGrade />
@@ -170,14 +170,11 @@ export const GradeView = ({
           </details>
           <details className="pt-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-              parsed json resume ({json.split("\n").length} lines)
+              {t("json", { n: json.split("\n").length })}
             </summary>
-            <p className={cx(HINT, "mt-g3")}>
-              Fix anything the parser got wrong, then regrade. The edit tab does the same with a
-              form.
-            </p>
+            <p className={cx(HINT, "mt-g3")}>{t("jsonHint")}</p>
             <Textarea
-              aria-label="Parsed JSON Resume"
+              aria-label={t("jsonLabel")}
               className="mt-g3 h-80 text-xs! leading-normal!"
               spellCheck={false}
               value={json}
@@ -185,14 +182,14 @@ export const GradeView = ({
             />
             <Alert className="mt-g2">{error}</Alert>
             <div className="mt-g3 flex flex-wrap gap-g2">
-              <Button onClick={regrade}>regrade</Button>
+              <Button onClick={regrade}>{t("regrade")}</Button>
               <Button
                 onClick={() => {
                   download(new Blob([json], { type: "application/json" }), fileName);
-                  toast(`saved ${fileName}`);
+                  toast(t("saved", { file: fileName }));
                 }}
               >
-                download json
+                {t("download")}
               </Button>
             </div>
           </details>
