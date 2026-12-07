@@ -9,7 +9,7 @@
 
 import { msg } from "@/i18n/msg";
 import { findSkill, mentions, SKILLS, TOOLING_DOMAINS, UNIVERSAL_DOMAINS } from "../skills";
-import { MONEY, SCALE, VAGUE } from "../text";
+import { MONEY, SCALE } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
@@ -187,7 +187,7 @@ export const larpRules = [
     },
     (c) => {
       const hits = c.lines
-        .map((l) => ({ l, words: VAGUE.filter((v) => new RegExp(`\\b${v}\\b`, "i").test(l.text)) }))
+        .map((l) => ({ l, words: c.words.vague(l.text) }))
         .filter((h) => h.words.length);
       const vague = hits.flatMap((h) => h.words);
       return vague.length

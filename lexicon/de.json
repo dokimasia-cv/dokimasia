@@ -1,0 +1,77 @@
+{
+  "detect": ["der", "die", "das", "und", "mit", "fur", "von", "den", "im", "zur", "auf", "ein"],
+  "read": {
+    "headings": {
+      "summary": [
+        "profil",
+        "kurzprofil",
+        "zusammenfassung",
+        "uber mich",
+        "persoenliches profil",
+        "personliches profil"
+      ],
+      "work": [
+        "berufserfahrung",
+        "berufliche erfahrung",
+        "beruflicher werdegang",
+        "werdegang",
+        "praktika",
+        "erfahrung"
+      ],
+      "education": ["ausbildung", "bildung", "bildungsweg", "studium", "schulbildung"],
+      "skills": [
+        "top kenntnisse",
+        "kenntnisse",
+        "fahigkeiten",
+        "faehigkeiten",
+        "kompetenzen",
+        "fachkenntnisse",
+        "it kenntnisse"
+      ],
+      "projects": ["projekte"],
+      "certificates": ["zertifikate", "zertifizierungen"],
+      "awards": ["auszeichnungen"],
+      "languages": ["sprachen", "sprachkenntnisse"],
+      "interests": ["interessen", "hobbys"],
+      "volunteer": ["ehrenamt", "ehrenamtliches engagement"],
+      "other": ["personliche daten", "persoenliche daten", "angaben zur person", "referenzen"]
+    },
+    "months": [
+      ["januar", "jan"],
+      ["februar", "feb"],
+      ["marz", "maerz"],
+      ["april", "apr"],
+      ["mai"],
+      ["juni", "jun"],
+      ["juli", "jul"],
+      ["august", "aug"],
+      ["september", "sep"],
+      ["oktober", "okt"],
+      ["november", "nov"],
+      ["dezember", "dez"]
+    ],
+    "present": ["heute", "aktuell", "jetzt", "laufend"],
+    "to": ["bis"],
+    "since": ["seit", "ab"],
+    "and": ["und"],
+    "contactLabels": ["e-mail", "telefon", "handy", "mobil", "webseite"],
+    "cvTitles": ["lebenslauf"],
+    "linkedin": {
+      "contact": ["kontakt"],
+      "page": ["seite"],
+      "of": ["von"],
+      "lessThanYear": ["weniger als ein jahr"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

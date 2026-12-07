@@ -8,6 +8,7 @@
  */
 
 import { msg } from "@/i18n/msg";
+import { wordsFor } from "../../lang";
 import { monthIndex, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -37,43 +38,14 @@ const NOT_GERUND = new Set([
   "nothing",
   "everything",
 ]);
-// Words that take up room and say nothing. Kept narrow: "dynamic" and "dedicated" are real technical words.
-const FILLER = [
-  "successfully",
-  "utilized",
-  "utilised",
-  "utilizing",
-  "utilising",
-  "in order to",
-  "results-driven",
-  "synergy",
-  "go-getter",
-  "rockstar",
-  "ninja",
-  "guru",
-  "team player",
-  "self-starter",
-  "proven track record",
-  "thought leader",
-  "out of the box",
-  "best-in-class",
-  "cutting-edge",
-  "world-class",
-  "passionate",
-  "hands-on experience",
-  "day-to-day",
-  "on a daily basis",
-];
-const FILLER_RE = new RegExp(`\\b(?:${FILLER.join("|")})\\b`, "gi");
 
 /**
  * Find filler phrases in a bullet.
  * @param text - bullet text
- * @returns the distinct filler phrases found, lowercased
+ * @param lang - the language whose filler list to use
+ * @returns the distinct filler phrases found, folded
  */
-export const fillerIn = (text: string): string[] => {
-  return [...new Set((text.match(FILLER_RE) ?? []).map((w) => w.toLowerCase()))];
-};
+export const fillerIn = (text: string, lang = "en"): string[] => wordsFor(lang).filler(text);
 
 /**
  * Tell whether a bullet opens with an -ing word used as a verb. Words like "engineering" and
@@ -238,8 +210,8 @@ export const bulletRules = [
       source: SRC,
     },
     (c) => {
-      const hits = c.points.filter((p) => fillerIn(p.text).length);
-      const words = [...new Set(hits.flatMap((p) => fillerIn(p.text)))];
+      const hits = c.points.filter((p) => c.words.filler(p.text).length);
+      const words = [...new Set(hits.flatMap((p) => c.words.filler(p.text)))];
       return hits.length
         ? [
             finding(

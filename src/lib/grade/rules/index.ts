@@ -6,6 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { GradeWords } from "../../lang";
 import { atsRules } from "./ats";
 import { bulletRules } from "./bullets";
 import { certRules } from "./certs";
@@ -22,23 +23,27 @@ import { summaryRules } from "./summary";
 import type { Rule, RuleGroup } from "./types";
 import { writingRules } from "./writing";
 
-// Checks that read English words. On a resume in another language they would misfire, so they
-// are skipped and the grade says so.
-const ENGLISH_ONLY = new Set([
+// Checks that read English grammar (endings, tense, syllables, title case, the spelling
+// dictionaries). They only run on English resumes.
+const GRAMMAR = new Set([
   "gerund-opener",
-  "filler",
-  "verbs",
   "title-case",
-  "first-person",
   "passive",
   "tense",
   "repeated-verb",
   "spelling",
   "spelling-variant",
   "reading-level",
-  "ai-tell",
-  "vague",
 ]);
+// Checks that match a word list from lexicon/<language>.json. They run in any language whose
+// file fills the lists, and are skipped where a list is empty.
+const NEEDS: Record<string, (keyof GradeWords)[]> = {
+  filler: ["filler"],
+  verbs: ["actionVerbs", "weakOpeners"],
+  "first-person": ["firstPerson"],
+  "ai-tell": ["aiTells"],
+  vague: ["vague"],
+};
 const BULLETS = new Set(["xyz", "real-figures", "verbs", "tutorial-clone", "scope"]);
 /**
  * Stamp each rule with its topic group. A rule's own group wins, then the picker, then the
@@ -58,7 +63,8 @@ const tag = (
     meta: {
       ...r.meta,
       group: r.meta.group ?? pick?.(r.meta.id) ?? group,
-      english: ENGLISH_ONLY.has(r.meta.id) || undefined,
+      english: GRAMMAR.has(r.meta.id) || undefined,
+      words: NEEDS[r.meta.id],
     },
   }));
 

@@ -7,29 +7,23 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { foldSame, MONTH_WORDS, OPEN_WORDS } from "../lang";
+import { alternation, foldSame, MONTH_WORDS, OPEN_WORDS, SINCE_WORDS, TO_WORDS } from "../lang";
 
 export type DateRange = { start?: string; end?: string; current: boolean };
 
-const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
 // Longest first, so "sept" wins over "sep". Matched against folded text (no accents).
-const MONTH = `\\b(?:${Object.keys(MONTH_WORDS)
-  .sort((a, b) => b.length - a.length)
-  .join("|")})[a-z]*\\.?`;
+const MONTH = `\\b(?:${alternation(Object.keys(MONTH_WORDS))})[a-z]*\\.?`;
 /** One date: 2020-03, 26/08/2025, 03/2020, 03.2020, Mar 2020, enero de 2020, 2020. */
 export const POINT = `(?:\\d{4}-\\d{2}|\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}|\\d{1,2}[/.]\\d{4}|${MONTH}\\s+(?:de\\s+)?\\d{4}|\\d{4})`;
 /** A word that ends an ongoing range, in any language the parser reads. */
-export const OPEN = `(?:${[...OPEN_WORDS]
-  .sort((a, b) => b.length - a.length)
-  .map(esc)
-  .join("|")})`;
+export const OPEN = `(?:${alternation(OPEN_WORDS)})`;
 /** What sits between the two ends of a range: a dash or "to" in one of the languages. */
-export const SEP = "(?:[-–—]|\\b(?:to|until|bis|hasta|al|a|au|ate|tot|fino\\s+a)\\b)";
+export const SEP = `(?:[-–—]|\\b(?:${alternation(TO_WORDS)})\\b)`;
 const RANGE = new RegExp(`(${POINT})\\s*${SEP}\\s*(${POINT}|${OPEN})`, "i");
 // "Mar. 2010 Aug. 2017": two month-year points with no separator (Awesome-CV).
 const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, "i");
 // "since 2021", "seit 03.2021", "desde 2020": an open range with only a start.
-const SINCE = new RegExp(`\\b(?:since|seit|ab|desde|depuis|dal|sinds)\\s+(${POINT})`, "i");
+const SINCE = new RegExp(`\\b(?:${alternation(SINCE_WORDS)})\\s+(${POINT})`, "i");
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
 
 /**

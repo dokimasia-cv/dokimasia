@@ -1,0 +1,59 @@
+{
+  "detect": ["o", "os", "as", "e", "do", "da", "dos", "com", "para", "em", "uma", "na"],
+  "read": {
+    "headings": {
+      "summary": ["sobre", "sobre mim", "resumo", "resumo profissional", "objetivo profissional"],
+      "work": ["experiencia profissional", "historico profissional", "estagios"],
+      "education": ["educacao", "formacao", "formacao academica"],
+      "skills": [
+        "principais competencias",
+        "habilidades",
+        "competencias tecnicas",
+        "conhecimentos"
+      ],
+      "projects": ["projetos"],
+      "certificates": ["certificacoes"],
+      "awards": ["premios e reconhecimentos"],
+      "languages": ["idiomas", "linguas"],
+      "interests": ["interesses"],
+      "other": ["dados pessoais", "referencias"]
+    },
+    "months": [
+      ["janeiro", "jan"],
+      ["fevereiro", "fev"],
+      ["marco", "mar"],
+      ["abril", "abr"],
+      ["maio", "mai"],
+      ["junho", "jun"],
+      ["julho", "jul"],
+      ["agosto", "ago"],
+      ["setembro", "set"],
+      ["outubro", "out"],
+      ["novembro", "nov"],
+      ["dezembro", "dez"]
+    ],
+    "present": ["atual", "atualmente", "o momento", "presente"],
+    "to": ["a", "ate"],
+    "since": ["desde"],
+    "and": ["e"],
+    "contactLabels": ["telefone", "telemovel", "celular", "site"],
+    "cvTitles": ["curriculo"],
+    "linkedin": {
+      "contact": ["contato"],
+      "page": ["pagina"],
+      "of": ["de"],
+      "lessThanYear": ["menos de um ano"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

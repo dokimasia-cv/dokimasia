@@ -7,63 +7,8 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { fold } from "../lang";
 import type { Resume, Work } from "../resume/types";
-
-export const BUZZWORDS = [
-  "passionate",
-  "results-driven",
-  "results driven",
-  "dynamic",
-  "synergy",
-  "go-getter",
-  "rockstar",
-  "ninja",
-  "guru",
-  "detail-oriented",
-  "hard-working",
-  "hardworking",
-  "team player",
-  "self-starter",
-  "motivated",
-  "innovative",
-  "dedicated",
-  "enthusiastic",
-  "proven track record",
-  "thought leader",
-  "visionary",
-  "out of the box",
-  "fast-paced",
-  "highly skilled",
-  "seasoned",
-  "wizard",
-  "leverage",
-  "best-in-class",
-];
-
-export const ACTION_VERBS = new Set(
-  (
-    "built shipped led designed engineered launched created developed implemented architected migrated " +
-    "reduced cut increased grew improved automated scaled founded delivered owned wrote rewrote optimized " +
-    "deployed integrated managed mentored drove established extended set refactored maintained ran " +
-    "contributed co-designed co-founded prototyped published hired trained negotiated secured raised sold " +
-    "analyzed researched replaced introduced organized coordinated produced redesigned streamlined"
-  ).split(" "),
-);
-
-export const VAGUE = [
-  "significantly",
-  "greatly",
-  "various",
-  "numerous",
-  "many",
-  "helped with",
-  "responsible for",
-  "worked on",
-  "involved in",
-  "assisted with",
-  "duties included",
-  "etc",
-];
 
 export const QUANTIFIED = /\d+(?:[.,]\d+)?\s?(?:%|x\b|k\b|m\b|ms\b|\+)|\$\s?\d|\b\d{2,}\b/i;
 export const METHOD =
@@ -174,9 +119,6 @@ export const monthIndex = (iso?: string, end = false): number | undefined => {
   return Number(m[1]) * 12 + (m[2] ? Number(m[2]) - 1 : end ? 11 : 0);
 };
 
-export const WEAK_OPENER =
-  /^(?:responsible for|helped|help|worked on|assisted|involved in|tasked with|participated in|duties included|in charge of)\b/i;
-export const FIRST_PERSON = /\b(?:I|me|my|myself)\b/g;
 const PASSIVE = /\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+(?:ed|en))\b/i;
 // Participles that read as adjectives after "is/was".
 const ADJECTIVE_PARTICIPLES = new Set([
@@ -218,12 +160,12 @@ export const wordCount = (text: string): number => {
 };
 
 /**
- * Take the first word of a bullet, lowercased, letters only.
+ * Take the first word of a bullet, folded (lowercase, no accents), letters only.
  * @param text - bullet text
  * @returns the first word
  */
 export const leadVerb = (text: string): string => {
-  return (text.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z-]/g, "");
+  return fold(text.trim().split(/\s+/)[0] ?? "").replace(/[^a-z-]/g, "");
 };
 
 /**

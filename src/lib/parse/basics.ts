@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { CONTACT_LABELS, CV_TITLES, fold, foldSame } from "../lang";
+import { alternation, CONTACT_LABELS, CV_TITLES, fold, foldSame } from "../lang";
 import type { Resume } from "../resume/types";
 import { clean, EMAIL, joinWrapped, ROLE, urlOf } from "./entries";
 import type { Line } from "./lines";
@@ -24,7 +24,7 @@ const NETWORKS: Record<string, string> = {
 };
 
 // "Teléfono: ...", "E-Mail: ...": a contact label in any language, dropped before the value.
-const LABEL = new RegExp(`^(?:${CONTACT_LABELS.join("|")})\\s*:\\s*`, "i");
+const LABEL = new RegExp(`^(?:${alternation(CONTACT_LABELS)})\\s*:\\s*`, "i");
 
 /**
  * Drop a leading contact label, matched without accents.

@@ -1,0 +1,80 @@
+{
+  "detect": ["el", "la", "los", "las", "y", "del", "con", "para", "por", "una", "en", "mi"],
+  "read": {
+    "headings": {
+      "summary": [
+        "extracto",
+        "perfil",
+        "perfil profesional",
+        "resumen",
+        "resumen profesional",
+        "sobre mi",
+        "acerca de mi",
+        "objetivo",
+        "objetivo profesional"
+      ],
+      "work": [
+        "experiencia",
+        "experiencia laboral",
+        "experiencia profesional",
+        "historial laboral",
+        "trayectoria profesional",
+        "practicas"
+      ],
+      "education": ["educacion", "formacion", "formacion academica", "estudios"],
+      "skills": [
+        "aptitudes principales",
+        "habilidades",
+        "competencias",
+        "conocimientos",
+        "habilidades tecnicas",
+        "aptitudes"
+      ],
+      "projects": ["proyectos", "proyectos personales"],
+      "certificates": ["certificaciones", "certificados"],
+      "awards": ["premios", "logros", "reconocimientos y premios"],
+      "languages": ["idiomas"],
+      "interests": ["intereses", "aficiones"],
+      "volunteer": ["voluntariado"],
+      "publications": ["publicaciones"],
+      "other": ["datos personales", "referencias"]
+    },
+    "months": [
+      ["enero", "ene"],
+      ["febrero", "feb"],
+      ["marzo", "mar"],
+      ["abril", "abr"],
+      ["mayo", "may"],
+      ["junio", "jun"],
+      ["julio", "jul"],
+      ["agosto", "ago"],
+      ["septiembre", "setiembre", "sep", "sept"],
+      ["octubre", "oct"],
+      ["noviembre", "nov"],
+      ["diciembre", "dic"]
+    ],
+    "present": ["actualidad", "actual", "presente", "hoy"],
+    "to": ["a", "hasta", "al"],
+    "since": ["desde"],
+    "and": ["y"],
+    "contactLabels": ["correo", "correo electronico", "telefono", "movil", "celular", "sitio web"],
+    "cvTitles": ["hoja de vida"],
+    "linkedin": {
+      "contact": ["contactar"],
+      "page": ["pagina"],
+      "of": ["de"],
+      "lessThanYear": ["menos de un ano"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

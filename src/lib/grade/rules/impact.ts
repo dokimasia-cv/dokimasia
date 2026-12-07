@@ -9,16 +9,7 @@
 
 import { msg } from "@/i18n/msg";
 import { yearOf } from "../../parse/dates";
-import {
-  ACTION_VERBS,
-  allWork,
-  leadVerb,
-  METHOD,
-  MONEY,
-  QUANTIFIED,
-  SCALE,
-  WEAK_OPENER,
-} from "../text";
+import { allWork, leadVerb, METHOD, MONEY, QUANTIFIED, SCALE } from "../text";
 import { BASE } from "../types";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -135,7 +126,7 @@ export const impactRules = [
     (c) => {
       const hs = c.highlights.map((h) => h.text);
       const out = [];
-      const weak = c.highlights.filter((h) => WEAK_OPENER.test(h.text));
+      const weak = c.highlights.filter((h) => c.words.weakOpener(h.text));
       if (weak.length)
         out.push(
           finding(
@@ -147,7 +138,7 @@ export const impactRules = [
           ),
         );
       if (hs.length >= 3) {
-        const strong = hs.filter((h) => ACTION_VERBS.has(leadVerb(h)));
+        const strong = hs.filter((h) => c.words.actionVerbs.has(leadVerb(h)));
         if (strong.length / hs.length >= 0.6)
           out.push(finding("action-verbs", W["action-verbs"], msg("rules.action-verbs.message")));
       }

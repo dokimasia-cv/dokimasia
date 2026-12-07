@@ -13,24 +13,6 @@ import { finding, rule } from "./types";
 
 const FOUNDER = /\b(?:founder|co-founder|ceo|cto|owner|self-employed|freelance)\b/i;
 const SENSITIVE = /\b(?:date of birth|dob|marital status|nationality|religion)\b/i;
-const AI_TELLS = [
-  "spearheaded",
-  "leveraged",
-  "leveraging",
-  "delve",
-  "seamless",
-  "seamlessly",
-  "robust",
-  "pivotal",
-  "showcasing",
-  "intricate",
-  "realm",
-  "tapestry",
-  "meticulous",
-  "fostered",
-  "orchestrated",
-  "synergy",
-];
 
 /**
  * Compute the population variance of a list of numbers.
@@ -148,8 +130,7 @@ export const flagRules = [
       source: "Research: Static Text Heuristics",
     },
     (c) => {
-      const lower = c.corpus.toLowerCase();
-      const tells = AI_TELLS.filter((w) => new RegExp(`\\b${w}\\b`).test(lower));
+      const tells = c.words.aiTells(c.corpus);
       if (tells.length < 3) return [];
       const lengths = c.highlights.map((h) => h.text.split(/\s+/).length);
       const uniform = lengths.length >= 5 && Math.sqrt(variance(lengths)) < 3;

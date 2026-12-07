@@ -2,13 +2,14 @@
  * @file src/lib/lang/detect.ts
  * @desc Guesses which language a resume is written in from its common short words. Checks
  *       that read English wording (spelling, verbs, first person, passive voice) only run on
- *       English resumes.
+ *       English resumes. The words are each lexicon file's `detect` list.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
 
 import { fold } from "./fold";
+import { DETECT_WORDS } from "./lexicon";
 
 /** Languages the readers and graders know, English first. */
 export const LANGUAGES = ["en", "es", "fr", "de", "pt", "it", "nl"] as const;
@@ -24,17 +25,6 @@ export type ResumeLanguage = (typeof LANGUAGES)[number];
 export const isLanguage = (v: unknown): v is ResumeLanguage =>
   typeof v === "string" && (LANGUAGES as readonly string[]).includes(v);
 
-// Short function words that are common in each language and rare in the others.
-const WORDS: Record<ResumeLanguage, string[]> = {
-  en: ["the", "and", "of", "to", "with", "for", "in", "on", "by", "from", "using", "my"],
-  es: ["el", "la", "los", "las", "y", "del", "con", "para", "por", "una", "en", "mi"],
-  fr: ["le", "la", "les", "et", "des", "du", "avec", "pour", "une", "dans", "sur", "au"],
-  de: ["der", "die", "das", "und", "mit", "fur", "von", "den", "im", "zur", "auf", "ein"],
-  pt: ["o", "os", "as", "e", "do", "da", "dos", "com", "para", "em", "uma", "na"],
-  it: ["il", "la", "le", "e", "di", "del", "della", "con", "per", "in", "una", "nel"],
-  nl: ["de", "het", "een", "en", "van", "met", "voor", "op", "in", "bij", "naar", "te"],
-};
-
 /**
  * Guess the language of resume text. Short or mixed text stays English, so a resume with a
  * few foreign words is graded as before.
@@ -46,8 +36,9 @@ export const detectLanguage = (text: string): ResumeLanguage => {
   if (tokens.length < 40) return "en";
   const counts = new Map<string, number>();
   for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const score = (l: ResumeLanguage) => WORDS[l].reduce((n, w) => n + (counts.get(w) ?? 0), 0);
-  const ranked = (Object.keys(WORDS) as ResumeLanguage[])
+  const score = (l: ResumeLanguage) =>
+    (DETECT_WORDS[l] ?? []).reduce((n, w) => n + (counts.get(w) ?? 0), 0);
+  const ranked = LANGUAGES.filter((l) => DETECT_WORDS[l]?.length)
     .map((l) => [l, score(l)] as const)
     .sort((a, b) => b[1] - a[1]);
   const en = score("en");

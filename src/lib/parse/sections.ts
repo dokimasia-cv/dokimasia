@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { FOREIGN_HEADINGS, fold } from "../lang";
+import { AND_WORDS, alternation, fold, HEADINGS } from "../lang";
 import type { Line } from "./lines";
 
 export type SectionName =
@@ -24,170 +24,9 @@ export type SectionName =
   | "publications"
   | "other";
 
-const NAMES: [SectionName, string[]][] = [
-  [
-    "summary",
-    [
-      "summary",
-      "profile",
-      "about",
-      "about me",
-      "professional summary",
-      "objective",
-      "bio",
-      "background",
-      "background information",
-      "personal statement",
-      "personal profile",
-    ],
-  ],
-  [
-    "work",
-    [
-      "experience",
-      "work experience",
-      "professional experience",
-      "career",
-      "employment",
-      "work history",
-      "employment history",
-      "relevant experience",
-      "technical experience",
-      "research experience",
-      "industry experience",
-      "internships",
-      "prior experience",
-      "previous experience",
-      "earlier experience",
-      "earlier roles",
-    ],
-  ],
-  [
-    "education",
-    [
-      "education",
-      "academics",
-      "academic background",
-      "qualifications",
-      "academic qualifications",
-      "education and training",
-    ],
-  ],
-  [
-    "skills",
-    [
-      "skills",
-      "technical skills",
-      "technologies",
-      "tech stack",
-      "core skills",
-      "competencies",
-      "tools",
-      "programming skills",
-      "skills & tools",
-      "technical proficiencies",
-      "languages and technologies",
-      "skills summary",
-    ],
-  ],
-  [
-    "projects",
-    [
-      "projects",
-      "select projects",
-      "selected projects",
-      "personal projects",
-      "side projects",
-      "open source",
-      "portfolio",
-      "technical projects",
-      "academic projects",
-    ],
-  ],
-  [
-    "certificates",
-    [
-      "certifications",
-      "certificates",
-      "certification",
-      "licenses",
-      "licenses & certifications",
-      "certifications & training",
-      "certification training",
-      "certifications training",
-      "certifications and training",
-    ],
-  ],
-  [
-    "awards",
-    [
-      "awards",
-      "honors",
-      "achievements",
-      "honors & awards",
-      "awards & honors",
-      "honors and awards",
-      "awards and honors",
-    ],
-  ],
-  ["languages", ["languages", "spoken languages"]],
-  ["interests", ["interests", "hobbies"]],
-  // Student activities fit JSON Resume's volunteer entries: an organisation, a role, dates, bullets.
-  [
-    "volunteer",
-    [
-      "volunteer",
-      "volunteering",
-      "volunteer experience",
-      "volunteer work",
-      "leadership",
-      "leadership experience",
-      "activities",
-      "extracurricular activities",
-      "extracurriculars",
-      "extra-curricular activities",
-      "student activities",
-      "student organizations",
-      "student organisations",
-      "student involvement",
-      "campus involvement",
-      "involvement",
-      "community service",
-      "community involvement",
-      "service",
-      "clubs",
-      "societies",
-      "clubs and societies",
-      "positions of responsibility",
-    ],
-  ],
-  ["publications", ["publications", "papers", "research"]],
-  // Known headings the model has no place for. Their lines are dropped, not glued onto the section above.
-  [
-    "other",
-    [
-      "coursework",
-      "relevant coursework",
-      "courses",
-      "references",
-      "additional information",
-      "talks",
-      "presentations",
-      "patents",
-      "teaching",
-      "teaching experience",
-      "committees",
-      "writing",
-      "memberships",
-      "affiliations",
-      "training",
-    ],
-  ],
-];
-
 const LOOKUP = new Map<string, SectionName>();
-for (const [name, words] of [...NAMES, ...FOREIGN_HEADINGS])
-  for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
+// Headings in every language, from lexicon/*.json.
+for (const [name, words] of HEADINGS) for (const w of words) LOOKUP.set(w.replace(/ /g, ""), name);
 
 /**
  * Lowercase text, strip accents and keep only letters and ampersands, so letter-spaced and
@@ -199,6 +38,8 @@ const normalise = (text: string): string => {
   // Spaces dropped so letter-spaced headings ("O P E N S O U R C E") still match.
   return fold(text).replace(/[^a-z&]/g, "");
 };
+
+const JOIN = new RegExp(`\\s*(?:&|\\+|\\/|,|\\b(?:${alternation(AND_WORDS)})\\b)\\s*`, "i");
 
 // "Selected Honors", "Relevant Coursework": a qualifier in front of a known name.
 const QUALIFIER = /^(?:selected|select|relevant|additional|notable|key|invited|other|recent)\s+/i;
@@ -228,8 +69,8 @@ const lookup = (text: string): SectionName | undefined => {
   const t = text.trim();
   const found = single(t);
   if (found) return found;
-  // "and" in each language the parser reads: Formación y experiencia, Ausbildung und Studium.
-  const parts = t.split(/\s*(?:&|\+|\/|,|\b(?:and|y|et|und|e|ed|en)\b)\s*/i).filter(Boolean);
+  // "and" in each language: Formación y experiencia, Ausbildung und Studium.
+  const parts = t.split(JOIN).filter(Boolean);
   if (parts.length < 2 || parts.length > 3) return undefined;
   const names = parts.map(single);
   return names.every(Boolean) ? names[0] : undefined;

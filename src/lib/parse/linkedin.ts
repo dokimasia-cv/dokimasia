@@ -8,7 +8,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { fold, LINKEDIN_CONTACT, LINKEDIN_DURATION, LINKEDIN_FOOTER } from "../lang";
+import { alternation, fold, LINKEDIN } from "../lang";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Education, Resume, Work } from "../resume/types";
 import { decodeEntities } from "../utils/html";
@@ -23,6 +23,14 @@ import { type SectionName, sectionOf } from "./sections";
 type Row = { text: string; size: number; x: number; y: number; page: number };
 
 const SIDEBAR_MAX_X = 200;
+// "Page 1 of 2" and "(2 years 3 months)" in every language, matched on folded text.
+const FOOTER = new RegExp(
+  `^(?:${alternation(LINKEDIN.page)}) \\d+ (?:${alternation(LINKEDIN.of)}) \\d+$`,
+);
+const DURATION = new RegExp(
+  `^\\(?\\s*(?:\\d+\\s+\\p{L}+(?:\\s+\\d+\\s+\\p{L}+)?|${alternation(LINKEDIN.lessThanYear)})\\s*\\)?$`,
+  "u",
+);
 // "(LinkedIn)", "(Mobile)", "(Móvil)": LinkedIn's label after each contact value.
 const CONTACT_LABEL = /\(([^()]{2,24})\)$/;
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
@@ -36,7 +44,7 @@ const MAIN: SectionName[] = ["summary", "work", "education", "volunteer", "certi
  * @returns "contact", a section name, or undefined
  */
 const boxName = (text: string): SectionName | "contact" | undefined =>
-  LINKEDIN_CONTACT.includes(fold(text)) ? "contact" : sectionOf(text);
+  LINKEDIN.contact.includes(fold(text)) ? "contact" : sectionOf(text);
 
 /**
  * Compare two font sizes with a small tolerance. Company names (12pt) and role titles (11.5pt) differ by half a point.
@@ -74,7 +82,7 @@ const rowsOf = (items: PdfItem[]): Row[] => {
     } else if (i.str.trim())
       out.push({ text: decodeEntities(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
-  return out.filter((r) => !LINKEDIN_FOOTER.test(fold(r.text)));
+  return out.filter((r) => !FOOTER.test(fold(r.text)));
 };
 
 /**
@@ -91,7 +99,7 @@ export const isLinkedIn = (doc: PdfDoc): boolean => {
     .map((i) => i.str)
     .join(" ");
   return (
-    /\b(?:page|pagina|seite) 1 (?:of|de|sur|von|di|van) \d+/.test(fold(footer)) &&
+    [...fold(footer).matchAll(/\S+ 1 \S+ \d+/g)].some((m) => FOOTER.test(m[0])) &&
     side.some((t) => boxName(t) === "contact" || boxName(t) === "skills") &&
     main.some((t) => ["summary", "work", "education"].includes(sectionOf(t) ?? ""))
   );
@@ -168,7 +176,7 @@ const readExperience = (list: Row[]): Work[] => {
         if (range.start) role.work.startDate = range.start;
         if (range.end) role.work.endDate = range.end;
         role.last = r;
-      } else if (!LINKEDIN_DURATION.test(fold(r.text))) role.body.push(r);
+      } else if (!DURATION.test(fold(r.text))) role.body.push(r);
     } else if (
       role.last &&
       !role.body.length &&

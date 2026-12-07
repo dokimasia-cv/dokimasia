@@ -1,0 +1,75 @@
+{
+  "detect": ["le", "la", "les", "et", "des", "du", "avec", "pour", "une", "dans", "sur", "au"],
+  "read": {
+    "headings": {
+      "summary": [
+        "profil",
+        "profil professionnel",
+        "resume",
+        "a propos",
+        "a propos de moi",
+        "objectif",
+        "objectif professionnel"
+      ],
+      "work": [
+        "experience",
+        "experiences",
+        "experience professionnelle",
+        "experiences professionnelles",
+        "parcours professionnel",
+        "stages"
+      ],
+      "education": ["formation", "formations", "etudes", "cursus", "diplomes"],
+      "skills": [
+        "principales competences",
+        "competences",
+        "competences techniques",
+        "savoir faire"
+      ],
+      "projects": ["projets", "projets personnels"],
+      "certificates": ["certifications"],
+      "awards": ["distinctions", "prix"],
+      "languages": ["langues"],
+      "interests": ["centres d'interet", "centres dinteret", "loisirs"],
+      "volunteer": ["benevolat", "engagement"],
+      "other": ["informations personnelles", "etat civil", "references"]
+    },
+    "months": [
+      ["janvier", "janv"],
+      ["fevrier", "fevr"],
+      ["mars"],
+      ["avril", "avr"],
+      ["mai"],
+      ["juin"],
+      ["juillet", "juil"],
+      ["aout"],
+      ["septembre", "sept"],
+      ["octobre", "oct"],
+      ["novembre", "nov"],
+      ["decembre", "dec"]
+    ],
+    "present": ["aujourd'hui", "present", "en cours"],
+    "to": ["a", "au"],
+    "since": ["depuis"],
+    "and": ["et"],
+    "contactLabels": ["courriel", "telephone", "portable", "site web"],
+    "cvTitles": [],
+    "linkedin": {
+      "contact": ["coordonnees"],
+      "page": ["page"],
+      "of": ["sur"],
+      "lessThanYear": ["moins d'un an"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

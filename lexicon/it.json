@@ -1,0 +1,63 @@
+{
+  "detect": ["il", "la", "le", "e", "di", "del", "della", "con", "per", "in", "una", "nel"],
+  "read": {
+    "headings": {
+      "summary": ["profilo", "profilo professionale", "riepilogo", "chi sono", "obiettivo"],
+      "work": [
+        "esperienza",
+        "esperienze",
+        "esperienza lavorativa",
+        "esperienze lavorative",
+        "esperienza professionale",
+        "esperienze professionali",
+        "tirocini"
+      ],
+      "education": ["istruzione", "formazione", "istruzione e formazione", "titoli di studio"],
+      "skills": ["competenze principali", "competenze", "competenze tecniche", "capacita"],
+      "projects": ["progetti"],
+      "certificates": ["certificazioni"],
+      "awards": ["premi", "riconoscimenti e premi", "riconoscimenti"],
+      "languages": ["lingue"],
+      "interests": ["interessi"],
+      "volunteer": ["volontariato"],
+      "other": ["informazioni personali", "dati personali", "referenze"]
+    },
+    "months": [
+      ["gennaio", "gen"],
+      ["febbraio", "feb"],
+      ["marzo", "mar"],
+      ["aprile", "apr"],
+      ["maggio", "mag"],
+      ["giugno", "giu"],
+      ["luglio", "lug"],
+      ["agosto", "ago"],
+      ["settembre", "set"],
+      ["ottobre", "ott"],
+      ["novembre", "nov"],
+      ["dicembre", "dic"]
+    ],
+    "present": ["oggi", "in corso", "attuale", "presente"],
+    "to": ["a", "al", "fino a"],
+    "since": ["dal", "da"],
+    "and": ["e", "ed"],
+    "contactLabels": ["telefono", "cellulare", "sito web"],
+    "cvTitles": [],
+    "linkedin": {
+      "contact": ["contatti"],
+      "page": ["pagina"],
+      "of": ["di"],
+      "lessThanYear": ["meno di un anno"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

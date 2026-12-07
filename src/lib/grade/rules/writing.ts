@@ -9,7 +9,7 @@
 
 import { msg } from "@/i18n/msg";
 import { typos as findTypos } from "../spelling";
-import { FIRST_PERSON, isPassive, leadVerb, wordCount } from "../text";
+import { isPassive, leadVerb, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
@@ -52,8 +52,8 @@ export const writingRules = [
       source: SRC,
     },
     (c) => {
-      const hits = c.lines.filter((l) => l.text.match(FIRST_PERSON));
-      const uses = hits.reduce((n, l) => n + (l.text.match(FIRST_PERSON)?.length ?? 0), 0);
+      const hits = c.lines.filter((l) => c.words.firstPerson(l.text));
+      const uses = hits.reduce((n, l) => n + c.words.firstPerson(l.text), 0);
       return uses >= 2
         ? [
             finding(

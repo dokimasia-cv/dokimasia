@@ -9,13 +9,13 @@ Every piece of text on the site lives in a locale folder. You never need to touc
 | `messages/en/*.json` | Buttons, labels, findings, articles, page titles. One file per area of the site. | ICU messages |
 | `messages/en/briefs/*.json` | The take-home practice briefs, one file per brief, plus `_pool.json` for the shared decisions and traps. | Plain text |
 | `content/en/*.mdx` | Long pages: privacy, terms and the Render API docs. | MDX (Markdown) |
+| `lexicon/<code>.json` | Words the site reads and grades resumes with in your language. | Word lists |
 
 ## Starting a locale
 
 1. Copy `messages/en/` to `messages/<code>/` and `content/en/` to `content/<code>/`. Use a BCP 47 code such as `de`, `pt-BR` or `ja`.
 2. Translate the values. Keep every key and the JSON structure as they are.
 3. Ask a maintainer to add the code to `LOCALES` in `src/i18n/routing.ts`, and the language's own name for it (Deutsch, Español) to `LOCALE_NAMES` so it shows in the footer's language menu.
-4. If resumes in your language use section headings, month names or words for "present" that the parser misses, add them to `src/lib/lang/words.ts`.
 
 A file or key you have not translated yet falls back to English, so you can ship a locale part-done. You can also delete a key from your copy instead of leaving it in English: the check counts it as untranslated and shows the English.
 
@@ -32,6 +32,36 @@ Most messages are plain sentences. Some have parts you must keep exactly as they
 ## Brief files
 
 The files in `briefs/` are plain text, not ICU. A `{` there is just a brace and nothing is filled in. Translate the string values; keep the keys, the arrays and their order.
+
+## Lexicon files
+
+`lexicon/<code>.json` is not translated text. It holds the words the site looks for in a resume written in your language. Seven files exist: `en`, `es`, `fr`, `de`, `pt`, `it` and `nl`. To add a language, copy `en.json` and replace every list, using `[]` for any list you leave empty.
+
+Write words in lowercase. Accents are optional: the site strips them from both sides before it compares, so `formacion` also matches "Formación". A phrase with spaces matches across line breaks.
+
+- **`detect`**: about a dozen short, common words ("the", "and", "of") that are frequent in your language and rare in the others. The site counts them to guess a resume's language.
+- **`read`**: what the parser looks for to read the resume.
+  - `headings`: section headings, by section (`work`, `education`, `skills` and the rest). Add every common wording.
+  - `months`: 12 lists, January first, each with the full name and its abbreviations.
+  - `present`, `to`, `since`: the words in "2021 – present", "2019 to 2021" and "since 2021".
+  - `and`: the word that joins two headings, as in "Skills and Tools".
+  - `contactLabels`: labels before a contact value, such as "phone" in "Phone: ...".
+  - `cvTitles`: titles printed above the name, such as "curriculum vitae".
+  - `linkedin`: labels from a LinkedIn PDF export in your language. `contact` is the sidebar heading, `page` and `of` are the words in its "Page 1 of 2" footer, and `lessThanYear` is how it shows a role that lasted under a year.
+- **`grade`**: lists the grader matches. A check runs only when its lists are filled, so an empty list turns that check off for your language.
+  - `actionVerbs`: strong verbs that open a bullet, in the past tense ("built", "led").
+  - `weakOpeners`: phrases that open a weak bullet ("responsible for", "helped").
+  - `filler`: words that take up room and say nothing ("successfully", "in order to").
+  - `vague`: words that hide the size of a claim ("various", "many", "worked on").
+  - `buzzwords`: clichés in a summary or cover letter ("passionate", "team player").
+  - `aiTells`: words that make writing read as AI-generated ("delve", "seamless").
+  - `firstPerson`: first-person pronouns that a resume normally leaves out ("i", "my").
+  - `letterOpeners`: stock cover-letter openings ("to whom it may concern").
+  - `askWords`: words that ask for a next step at the end of a letter ("interview", "call").
+
+Grammar checks (passive voice, tense, -ing openers, reading level, title case and spelling) work only in English. A lexicon cannot turn them on.
+
+`bun run i18n` reports a lexicon whose keys or lists differ from `en.json`.
 
 ## What stays in English
 

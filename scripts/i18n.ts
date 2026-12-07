@@ -3,7 +3,8 @@
  * @desc Checks the message files and the code that uses them. Errors: an English message that
  *       does not parse; a translation that does not parse, has a key English lacks, or uses
  *       different arguments, tags or select cases than English; a brief text file with a key
- *       English lacks. Warnings: a key a translation
+ *       English lacks; a lexicon file whose lists differ in shape from lexicon/en.json.
+ *       Warnings: a key a translation
  *       lacks (English shows instead), an English key no code seems to use, and visible text in
  *       JSX that does not come from a message. `--strict` turns the JSX text warnings into
  *       errors. Mark a deliberate literal with an `i18n-ignore` comment on its line or the line
@@ -138,6 +139,43 @@ for (const locale of readdirSync(MESSAGES).filter((d) => d !== "en")) {
     if (keys.length < base.size)
       warnings.push(`${locale} briefs/${f}: ${base.size - keys.length} texts untranslated`);
   }
+}
+
+// 1c. Lexicons (lexicon/<code>.json): plain word lists. Each file must have English's shape:
+//     the same keys, with a list of strings, or 12 lists for months, at every leaf.
+const LEX = join(ROOT, "lexicon");
+const shape = (v: unknown, p: string, out: Map<string, string>) => {
+  if (Array.isArray(v))
+    out.set(
+      p,
+      v.every((x) => typeof x === "string")
+        ? "words"
+        : v.length === 12 && v.every(Array.isArray)
+          ? "months"
+          : "bad",
+    );
+  else if (v && typeof v === "object")
+    for (const [k, x] of Object.entries(v)) shape(x, p ? `${p}.${k}` : k, out);
+  else out.set(p, "bad");
+};
+const lexShape = (f: string) => {
+  const out = new Map<string, string>();
+  shape(JSON.parse(readFileSync(join(LEX, f), "utf8")), "", out);
+  return out;
+};
+const enLex = lexShape("en.json");
+for (const f of readdirSync(LEX).filter((f) => f.endsWith(".json") && f !== "en.json")) {
+  const tr = lexShape(f);
+  for (const [k, kind] of tr) {
+    const base = enLex.get(k);
+    // Headings may name only the sections a language uses.
+    if (!base && !k.startsWith("read.headings.")) errors.push(`lexicon/${f} ${k}: not in English`);
+    else if (kind === "bad" || (base && kind !== base))
+      errors.push(`lexicon/${f} ${k}: not a ${base ?? "words"} list`);
+  }
+  for (const k of enLex.keys())
+    if (!tr.has(k) && !k.startsWith("read.headings."))
+      errors.push(`lexicon/${f} ${k}: missing; use [] for none`);
 }
 
 // 2. Unused English keys. A key counts as used when a string literal in src names it, or a

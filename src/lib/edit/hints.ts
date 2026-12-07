@@ -9,16 +9,8 @@
 
 import { type Msg, msg } from "@/i18n/msg";
 import { fillerIn, isGerundOpener } from "../grade/rules/bullets";
-import {
-  ACTION_VERBS,
-  FIRST_PERSON,
-  isPassive,
-  leadVerb,
-  METHOD,
-  QUANTIFIED,
-  WEAK_OPENER,
-  wordCount,
-} from "../grade/text";
+import { isPassive, leadVerb, METHOD, QUANTIFIED, wordCount } from "../grade/text";
+import { wordsFor } from "../lang";
 
 export type BulletHints = {
   words: number;
@@ -35,6 +27,9 @@ export type BulletHints = {
   problems: Msg[];
 };
 
+// The editor hints read English; the grade itself uses the resume's language.
+const EN = wordsFor("en");
+
 export const WORDS_MIN = 6;
 export const WORDS_MAX = 40;
 // Roughly two rendered lines in the classic template.
@@ -49,7 +44,7 @@ export const WORDS_GOOD = 28;
 export const bulletHints = (text: string, opts: { current?: boolean } = {}): BulletHints => {
   const t = text.replace(/\*\*(.+?)\*\*/g, "$1").trim();
   const words = wordCount(t);
-  const weak = t.match(WEAK_OPENER)?.[0];
+  const weak = EN.weakOpener(t);
   const verb = leadVerb(t);
   const problems: Msg[] = [];
   if (words > 0 && words < WORDS_MIN) problems.push(msg("editor.hints.short", { n: WORDS_MIN }));
@@ -57,7 +52,7 @@ export const bulletHints = (text: string, opts: { current?: boolean } = {}): Bul
   if (weak) problems.push(msg("editor.hints.weak", { word: weak.toLowerCase() }));
   else if (!opts.current && isGerundOpener(t)) problems.push(msg("editor.hints.gerund"));
   if (isPassive(t)) problems.push(msg("editor.hints.passive"));
-  if (t.match(FIRST_PERSON)) problems.push(msg("editor.hints.firstPerson"));
+  if (EN.firstPerson(t)) problems.push(msg("editor.hints.firstPerson"));
   const filler = fillerIn(t);
   if (filler.length) problems.push(msg("editor.hints.filler", { words: filler.join(", ") }));
   return {
@@ -66,7 +61,7 @@ export const bulletHints = (text: string, opts: { current?: boolean } = {}): Bul
     metric: QUANTIFIED.test(t),
     method: METHOD.test(t),
     verb,
-    strong: ACTION_VERBS.has(verb),
+    strong: EN.actionVerbs.has(verb),
     weak,
     problems,
   };

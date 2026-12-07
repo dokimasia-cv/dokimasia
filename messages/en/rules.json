@@ -613,7 +613,7 @@
     "message": "No writing or format slips found."
   },
   "language": {
-    "message": "Read as {language}. {n, plural, one {# check that reads English wording was} other {# checks that read English wording were}} skipped, so spelling, verbs and voice are not graded.",
+    "message": "Read as {language}. {n, plural, one {# check was} other {# checks were}} skipped: grammar and spelling checks read English, and word checks need lists this language does not have yet.",
     "names": {
       "en": "English",
       "es": "Spanish",

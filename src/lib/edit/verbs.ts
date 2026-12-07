@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { WEAK_OPENER } from "../grade/text";
+import { wordsFor } from "../lang";
 
 // Action verbs by what the bullet is about. Offered as choices; nothing is rewritten for the user.
 export const VERB_GROUPS: { intent: string; verbs: string[] }[] = [
@@ -64,7 +64,7 @@ export const VERB_GROUPS: { intent: string; verbs: string[] }[] = [
  * @returns the bullet with the new opener, or unchanged when it has no weak opener
  */
 export const swapOpener = (text: string, verb: string): string => {
-  const m = text.match(WEAK_OPENER);
+  const m = wordsFor("en").weakOpener(text);
   if (!m) return text;
-  return `${verb} ${text.slice(m[0].length).trimStart()}`;
+  return `${verb} ${text.slice(m.length).trimStart()}`;
 };

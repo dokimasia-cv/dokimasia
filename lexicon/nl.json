@@ -1,0 +1,55 @@
+{
+  "detect": ["de", "het", "een", "en", "van", "met", "voor", "op", "in", "bij", "naar", "te"],
+  "read": {
+    "headings": {
+      "summary": ["profiel", "samenvatting", "over mij", "doelstelling"],
+      "work": ["werkervaring", "ervaring", "loopbaan", "stages"],
+      "education": ["opleiding", "opleidingen", "onderwijs"],
+      "skills": ["belangrijkste vaardigheden", "vaardigheden", "competenties", "kennis"],
+      "projects": ["projecten"],
+      "certificates": ["certificaten", "certificeringen"],
+      "awards": ["prijzen"],
+      "languages": ["talen"],
+      "interests": ["hobby"],
+      "volunteer": ["vrijwilligerswerk"],
+      "other": ["persoonlijke gegevens", "personalia", "referenties"]
+    },
+    "months": [
+      ["januari", "jan"],
+      ["februari", "feb"],
+      ["maart", "mrt"],
+      ["april", "apr"],
+      ["mei"],
+      ["juni", "jun"],
+      ["juli", "jul"],
+      ["augustus", "aug"],
+      ["september", "sep"],
+      ["oktober", "okt"],
+      ["november", "nov"],
+      ["december", "dec"]
+    ],
+    "present": ["heden", "nu", "huidig"],
+    "to": ["tot"],
+    "since": ["sinds"],
+    "and": ["en"],
+    "contactLabels": ["telefoon", "mobiel", "website"],
+    "cvTitles": ["levensloop"],
+    "linkedin": {
+      "contact": ["contact"],
+      "page": ["pagina"],
+      "of": ["van"],
+      "lessThanYear": ["minder dan een jaar"]
+    }
+  },
+  "grade": {
+    "actionVerbs": [],
+    "weakOpeners": [],
+    "filler": [],
+    "vague": [],
+    "buzzwords": [],
+    "aiTells": [],
+    "firstPerson": [],
+    "letterOpeners": [],
+    "askWords": []
+  }
+}

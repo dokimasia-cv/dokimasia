@@ -75,7 +75,7 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
   let skipped = 0;
   for (const r of rules) {
     if (r.meta.score === "ats" && !ctx.layout) continue;
-    if (r.meta.english && ctx.language !== "en") {
+    if ((r.meta.english && ctx.language !== "en") || r.meta.words?.some((k) => !ctx.words.has(k))) {
       skipped++;
       continue;
     }

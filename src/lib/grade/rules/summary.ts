@@ -9,7 +9,7 @@
 
 import { msg } from "@/i18n/msg";
 import { findSkill } from "../skills";
-import { allWork, BUZZWORDS, countMatches } from "../text";
+import { allWork } from "../text";
 import { BASE } from "../types";
 import { W } from "../weights";
 import { finding, rule } from "./types";
@@ -72,7 +72,7 @@ export const summaryRules = [
           finding("summary-missing", W["summary-missing"], msg("rules.summary-missing.message")),
         ];
       const out = [finding("summary", W.summary, msg("rules.summary.message"))];
-      const buzz = countMatches(summary, BUZZWORDS);
+      const buzz = c.words.buzzwords(summary);
       const concrete = concreteTokens(summary);
       if (concrete.length >= 3 && buzz.length <= 1)
         out.push(

@@ -13,22 +13,14 @@ import { buildContext } from "../grade/context";
 import { finding } from "../grade/rules/types";
 import { covers, SKILLS } from "../grade/skills";
 import { typos } from "../grade/spelling";
-import { BUZZWORDS, QUANTIFIED, wordCount } from "../grade/text";
+import { QUANTIFIED, wordCount } from "../grade/text";
 import type { Finding, Score, SpellCheck } from "../grade/types";
 import { skillCredit } from "../jobs/match";
 import type { JobTarget } from "../jobs/types";
-import { detectLanguage } from "../lang";
+import { detectLanguage, wordsFor } from "../lang";
 import type { Resume } from "../resume/types";
 import { BLANK } from "./draft";
 
-const OPENERS = [
-  /\bI am writing to (?:apply|express)\b/i,
-  /\bto whom it may concern\b/i,
-  /\bdear sir(?: or madam|\/madam)?\b/i,
-  /\bdear hiring manager\b/i,
-  /\bplease accept (?:this|my) (?:letter|application)\b/i,
-];
-const ASK = /\b(?:interview|talk|chat|call|conversation|speak|discuss|meet)\b/i;
 const HARD = SKILLS.filter((s) => s.kind === "hard");
 
 /**
@@ -90,9 +82,11 @@ export const gradeLetter = (
   if (!n) return { score: 0, findings: [], start: 50 };
   const ctx = buildContext(resume, { region: "us", docType: "resume" });
   const all = sentences(text);
-  // Openers, buzzwords, "I" starts, the closing ask and spelling read English words.
+  // Openers, buzzwords and the closing ask use the letter language's lists; "I" starts and
+  // spelling are English only.
   const lang = detectLanguage(text);
   const english = lang === "en";
+  const words = wordsFor(lang);
   if (!english)
     add(
       "language",
@@ -167,13 +161,9 @@ export const gradeLetter = (
       msg("letter.check.lengthOkEvidence", { n: n }),
     );
 
-  for (const re of english ? OPENERS : []) {
-    const hit = all.find((s) => re.test(s));
-    if (hit) add("generic", -4, msg("letter.check.generic"), hit);
-  }
-  const buzz = (english ? BUZZWORDS : []).filter((b) =>
-    new RegExp(`\\b${b.replace(/[-\s]/g, "[-\\s]?")}\\b`, "i").test(text),
-  );
+  const opener = all.find((s) => words.letterOpener(s));
+  if (opener) add("generic", -4, msg("letter.check.generic"), opener);
+  const buzz = words.buzzwords(text);
   if (buzz.length)
     add("buzzwords", -Math.min(buzz.length * 2, 8), msg("letter.check.buzzwords"), buzz.join(", "));
 
@@ -199,8 +189,8 @@ export const gradeLetter = (
     .split(/\n\s*\n/)
     .slice(-2)
     .join(" ");
-  if (english) {
-    if (ASK.test(tail)) add("ask", 3, msg("letter.check.ask"));
+  if (words.has("askWords")) {
+    if (words.asks(tail)) add("ask", 3, msg("letter.check.ask"));
     else add("no-ask", -2, msg("letter.check.noAsk"));
   }
 
