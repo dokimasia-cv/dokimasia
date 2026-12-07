@@ -9,6 +9,7 @@
 
 import { memo, useCallback } from "react";
 import { Panel } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { checkEmail, checkPhone, checkUrl } from "@/lib/edit/validate";
 import type { Basics, Profile } from "@/lib/resume/types";
 import { Entries } from "./entries";
@@ -20,12 +21,13 @@ import type { Update } from "./use-history";
  * @param props - the entry, path and updater
  */
 const ProfileBody = ({ item: p, path, put }: BodyProps<Profile>) => {
+  const tf = useT("editor", "fields");
   const f = bind(p, path, put);
   return (
     <>
-      <Text {...f("network")} label="network" placeholder="GitHub" />
+      <Text {...f("network")} label={tf("network")} placeholder={tf("github")} />
       <Text
-        label="link"
+        label={tf("link")}
         type="url"
         value={p.url}
         path={`${path}.url`}
@@ -58,6 +60,8 @@ const profileSub = (p: Profile) => (p.network ? (p.url ?? "") : "");
  */
 export const BasicsFields = memo(
   ({ basics: b, emphasis, update }: { basics: Basics; emphasis?: string[]; update: Update }) => {
+    const tf = useT("editor", "fields");
+    const te = useT("editor");
     const f = bind(b, "basics", (fn, step) =>
       update((r) => ({ ...r, basics: fn(r.basics) }), step),
     );
@@ -71,31 +75,43 @@ export const BasicsFields = memo(
     );
     return (
       <>
-        <Panel title="contact">
+        <Panel title={te("sections.contact")}>
           <div className="grid gap-x-g3 gap-y-g3 sm:grid-cols-2" data-path="basics">
-            <Text label="name" autoComplete="name" {...f("name")} />
-            <Text label="headline" {...f("label")} placeholder="Backend Engineer" />
+            <Text label={tf("name")} autoComplete="name" {...f("name")} />
+            <Text label={tf("headline")} {...f("label")} placeholder={tf("backendEngineer")} />
             <Text
-              label="email"
+              label={tf("email")}
               type="email"
               autoComplete="email"
               {...f("email")}
               check={checkEmail}
             />
-            <Text label="phone" type="tel" autoComplete="tel" {...f("phone")} check={checkPhone} />
-            <Text label="website" type="url" autoComplete="url" {...f("url")} check={checkUrl} />
             <Text
-              label="location"
+              label={tf("phone")}
+              type="tel"
+              autoComplete="tel"
+              {...f("phone")}
+              check={checkPhone}
+            />
+            <Text
+              label={tf("website")}
+              type="url"
+              autoComplete="url"
+              {...f("url")}
+              check={checkUrl}
+            />
+            <Text
+              label={tf("location")}
               value={b.location?.address ?? b.location?.city}
               path="basics.location"
-              placeholder="City, region or country"
+              placeholder={tf("cityRegionOrCountry")}
               onChange={(address) =>
                 f("location").onChange(address ? { ...b.location, address } : undefined)
               }
             />
-            <Area label="summary (optional)" {...f("summary")} />
+            <Area label={tf("summaryOptional")} {...f("summary")} />
             <List
-              label="bold keywords, bolded wherever they appear"
+              label={tf("boldKeywordsBoldedWherever")}
               value={emphasis}
               path="meta.dokimasia.emphasis"
               onChange={(next) =>
@@ -108,7 +124,7 @@ export const BasicsFields = memo(
           </div>
         </Panel>
         <Entries<Profile>
-          title="profiles"
+          title={te("sections.profiles")}
           noun="profile"
           path="basics.profiles"
           items={b.profiles}

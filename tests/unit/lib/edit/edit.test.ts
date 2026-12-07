@@ -271,10 +271,13 @@ describe("hints and checks", () => {
     });
     const weak = bulletHints("Responsible for the billing service");
     expect(weak.weak).toBe("Responsible for");
-    expect(weak.problems).toEqual(["short: under 6 words", 'weak opener "responsible for"']);
-    expect(bulletHints("Developing the internal tools for support").problems).toContain(
-      "opens with an -ing form",
-    );
+    expect(weak.problems).toEqual([
+      { key: "hints.short", values: { n: 6 } },
+      { key: "hints.weak", values: { word: "responsible for" } },
+    ]);
+    expect(bulletHints("Developing the internal tools for support").problems).toContainEqual({
+      key: "hints.gerund",
+    });
     expect(
       bulletHints("Developing the internal tools for support", { current: true }).problems,
     ).toEqual([]);
@@ -290,7 +293,7 @@ describe("hints and checks", () => {
     expect(checkEmail("jane@example.dev")).toBeUndefined();
     expect(checkEmail("jane@example")).toBeDefined();
     expect(checkUrl("github.com/jane")).toBeUndefined();
-    expect(checkUrl("http://jane.dev")).toContain("https");
+    expect(checkUrl("http://jane.dev")).toEqual({ key: "checks.http" });
     expect(checkUrl("jane dot dev")).toBeDefined();
     expect(checkPhone("+1 (555) 010-0199")).toBeUndefined();
     expect(checkPhone("12345")).toBeDefined();

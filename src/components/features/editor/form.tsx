@@ -10,10 +10,13 @@
 
 import { memo, useCallback } from "react";
 import { Button, HINT, LABEL, Panel } from "@/components/ui";
+import type { Translator } from "@/i18n/client";
+import { useT } from "@/i18n/client";
+import type { Messages } from "@/i18n/types";
 import { type Resume, SECTIONS, type SectionKey } from "@/lib/resume/types";
 import { sectionOrder } from "@/lib/resume/validate";
 import { BasicsFields } from "./basics";
-import { LABELS, SECTION_PROPS } from "./bodies";
+import { SECTION_PROPS } from "./bodies";
 import { Entries } from "./entries";
 import { type BodyProps, IconButton, Notes, type SetList } from "./fields";
 import { focusSoon } from "./jump";
@@ -55,6 +58,7 @@ const SectionOrder = memo(
     /** Sections that have entries, in print order, space separated. */ used: string;
     update: Update;
   }) => {
+    const t = useT("editor");
     const shown = used.split(" ").filter(Boolean) as SectionKey[];
     if (shown.length < 2) return null;
     const move = (key: SectionKey, d: number) => {
@@ -74,19 +78,19 @@ const SectionOrder = memo(
       focusSoon([`[data-order="${key}"] [data-act="${d < 0 ? "up" : "down"}"]`]);
     };
     return (
-      <Panel title="section order">
+      <Panel title={t("order.title")}>
         <div data-path="meta.dokimasia.sectionOrder" className="space-y-g2">
-          <p className={HINT}>The order sections print in. The form above keeps its own order.</p>
+          <p className={HINT}>{t("order.hint")}</p>
           <Notes path="meta.dokimasia.sectionOrder" />
           <ol className="flex flex-wrap gap-g2">
             {shown.map((key, i) => (
               <li key={key} data-order={key} className="flex items-center border border-line pl-g2">
                 <span className="mr-g1">
-                  <span className="text-muted tabular-nums">{i + 1}</span> {LABELS[key]}
+                  <span className="text-muted tabular-nums">{i + 1}</span> {t(`sections.${key}`)}
                 </span>
                 <IconButton
                   act="up"
-                  label={`move ${LABELS[key]} earlier`}
+                  label={t("order.earlier", { section: t(`sections.${key}`) })}
                   off={i === 0}
                   onClick={() => move(key, -1)}
                 >
@@ -94,7 +98,7 @@ const SectionOrder = memo(
                 </IconButton>
                 <IconButton
                   act="down"
-                  label={`move ${LABELS[key]} later`}
+                  label={t("order.later", { section: t(`sections.${key}`) })}
                   off={i === shown.length - 1}
                   onClick={() => move(key, 1)}
                 >
@@ -116,11 +120,12 @@ const SectionOrder = memo(
  */
 const MoreSections = memo(
   ({ unused, update }: { /** Space separated. */ unused: string; update: Update }) => {
+    const t = useT("editor");
     const keys = unused.split(" ").filter(Boolean) as SectionKey[];
     if (!keys.length) return null;
     return (
-      <Panel title="more sections">
-        <p className={LABEL}>Add one only if it earns the space.</p>
+      <Panel title={t("more.title")}>
+        <p className={LABEL}>{t("more.hint")}</p>
         <div className="mt-g2 flex flex-wrap gap-g2">
           {keys.map((key) => (
             <Button
@@ -131,7 +136,7 @@ const MoreSections = memo(
                 focusSoon([`[data-path="${key}[0]"] fieldset :is(input, textarea)`]);
               }}
             >
-              + {LABELS[key]}
+              {t("more.add", { section: t(`sections.${key}`) })}
             </Button>
           ))}
         </div>
@@ -154,15 +159,16 @@ const Section = <K extends SectionKey>({
   update: Update;
 }) => {
   type Item = NonNullable<Resume[K]>[number];
+  const t = useT("editor");
   const p = SECTION_PROPS[id] as unknown as {
     noun: string;
     label: (x: Item) => string;
-    sub: (x: Item) => string;
+    sub: (x: Item, t: Translator<Messages["editor"]>) => string;
     Body: React.ComponentType<BodyProps<Item>>;
   };
   return (
     <Entries<Item>
-      title={LABELS[id]}
+      title={t(`sections.${id}`)}
       noun={p.noun}
       path={id}
       items={resume[id] as Item[] | undefined}

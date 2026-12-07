@@ -62,11 +62,13 @@ describe("icu subset", () => {
     expect(all.length).toBeGreaterThan(10);
   });
 
-  it.each(all)("%s matches next-intl", (_key, src) => {
-    for (const values of samples(parse(src))) {
+  it("formats every English message like next-intl", () => {
+    for (const [key, src] of all) {
       const theirs = createTranslator({ locale: "en", messages: { m: src } });
-      const expected = theirs.markup("m", values as never);
-      expect(format(src, values as never, "en")).toBe(expected);
+      for (const values of samples(parse(src))) {
+        const expected = theirs.markup("m", values as never);
+        expect(format(src, values as never, "en"), key).toBe(expected);
+      }
     }
   });
 
@@ -91,9 +93,11 @@ describe("icu subset", () => {
 });
 
 describe("pseudo-locale", () => {
-  it.each(all)("%s keeps its arguments", (_key, src) => {
-    const p = pseudo(src);
-    expect(signature(parse(p))).toEqual(signature(parse(src)));
-    expect(p.length).toBeGreaterThan(src.length);
+  it("keeps every message's arguments", () => {
+    for (const [key, src] of all) {
+      const p = pseudo(src);
+      expect(signature(parse(p)), key).toEqual(signature(parse(src)));
+      expect(p.length, key).toBeGreaterThan(src.length);
+    }
   });
 });

@@ -9,6 +9,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { type Msg, msg } from "@/i18n/msg";
 import { isUnder } from "@/lib/edit/paths";
 import type { Finding, GradeResult } from "@/lib/grade";
 
@@ -17,7 +18,8 @@ export type Note = {
   f: Finding;
   mark: string;
   tone: "good" | "bad" | "warn" | "muted";
-  label: string;
+  /** Spoken form of the mark, a key under "notes" in editor.json. */
+  label: Msg;
 };
 
 export type EditorHelp = {
@@ -48,15 +50,15 @@ const GROUPS = ["ats", "professionalism", "personality", "hirability", "larp"] a
  * @returns the note to draw beside a field
  */
 const note = (f: Finding, group: string): Note => {
-  if (group === "flag") return { f, mark: "[!]", tone: "warn", label: "flag" };
-  if (f.delta === 0) return { f, mark: "·", tone: "muted", label: "note" };
+  if (group === "flag") return { f, mark: "[!]", tone: "warn", label: msg("notes.flag") };
+  if (f.delta === 0) return { f, mark: "·", tone: "muted", label: msg("notes.note") };
   // For LARP, points added are bad.
   const good = group === "larp" ? f.delta < 0 : f.delta > 0;
   return {
     f,
     mark: `${f.delta > 0 ? "+" : "−"}${Math.abs(f.delta)}`,
     tone: good ? "good" : "bad",
-    label: `${f.delta > 0 ? "plus" : "minus"} ${Math.abs(f.delta)}`,
+    label: msg(f.delta > 0 ? "notes.plus" : "notes.minus", { n: Math.abs(f.delta) }),
   };
 };
 

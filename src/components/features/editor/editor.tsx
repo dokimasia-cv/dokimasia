@@ -27,6 +27,7 @@ import {
   useState,
 } from "react";
 import { Alert, Badge, Button, HINT, LABEL, Panel, Select, useToast } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { applyFixes } from "@/lib/edit/fixes";
 import { publicCopy } from "@/lib/edit/public-copy";
 import { tidy } from "@/lib/edit/tidy";
@@ -98,6 +99,7 @@ const Editor = ({
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState(0);
+  const t = useT("editor", "editor");
   const [view, setView] = useState<(typeof VIEWS)[number]>("form");
   const [isPublic, setPublic] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -139,11 +141,9 @@ const Editor = ({
         n = out.changes.length;
         return out.resume;
       }, true);
-      toast(
-        n ? `fixed ${n} ${n === 1 ? "place" : "places"}. undo brings it back` : "nothing to fix",
-      );
+      toast(t("fixed", { n }));
     },
-    [update, toast],
+    [update, toast, t],
   );
   const help = useMemo<EditorHelp>(() => {
     const map = indexFindings(graded);
@@ -200,10 +200,10 @@ const Editor = ({
     const left = (back ? undoSteps : redoSteps) - 1;
     if (!(back ? undo() : redo())) {
       caret.current = null;
-      setSaid(back ? "Nothing to undo." : "Nothing to redo.");
+      setSaid(back ? t("nothingUndo") : t("nothingRedo"));
       return;
     }
-    setSaid(`${back ? "Undone" : "Redone"}. ${left} more to ${back ? "undo" : "redo"}.`);
+    setSaid(t(back ? "undone" : "redone", { n: left }));
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -247,7 +247,7 @@ const Editor = ({
     try {
       save(await pdf(<ResumePdf resume={out()} />).toBlob(), "pdf");
     } catch (e) {
-      setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
+      setError(t("pdfError", { error: e instanceof Error ? e.message : String(e) }));
     } finally {
       setExporting(false);
     }
@@ -267,82 +267,76 @@ const Editor = ({
       <div ref={root} className="min-w-0" onKeyDown={onKeyDown}>
         <div
           role="toolbar"
-          aria-label="Editor"
+          aria-label={t("toolbar")}
           className="flex flex-wrap items-center gap-x-g4 gap-y-g3 border-line border-b pb-g4"
         >
           <div className="flex gap-g2">
             <Button
               aria-disabled={!undoSteps || undefined}
               aria-keyshortcuts="Control+Z Meta+Z"
-              title="Ctrl or Cmd + Z"
+              title={t("undoKeys")}
               onClick={() => step(true)}
             >
-              undo
+              {t("undo")}
             </Button>
             <Button
               aria-disabled={!redoSteps || undefined}
               aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
-              title="Shift + Ctrl or Cmd + Z"
+              title={t("redoKeys")}
               onClick={() => step(false)}
             >
-              redo
+              {t("redo")}
             </Button>
           </div>
           <FixPanel
             resume={resume}
             onApply={(next, n) => {
               replace(next);
-              toast(`applied ${n} ${n === 1 ? "fix" : "fixes"}. undo brings them back`);
+              toast(t("applied", { n }));
             }}
           />
           <p className="flex flex-wrap items-center gap-x-g2 text-muted text-xs">
-            <span className="tabular-nums">
-              {count} {count === 1 ? "word" : "words"}
-            </span>
+            <span className="tabular-nums">{t("words", { n: count })}</span>
             {pages > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  {pages} {pages === 1 ? "page" : "pages"}
-                </span>
+                <span className="tabular-nums">{t("pages", { n: pages })}</span>
                 <Badge tone={over ? "warn" : "muted"}>
-                  {over ? `over the ${target} page target` : `within the ${target} page target`}
+                  {over ? t("overTarget", { n: target }) : t("withinTarget", { n: target })}
                 </Badge>
               </>
             )}
           </p>
           <label className="flex items-center gap-g2 sm:ml-auto">
-            <span className={LABEL}>{docType === "cv" ? "cv template" : "resume template"}</span>
+            <span className={LABEL}>
+              {docType === "cv" ? t("cvTemplate") : t("resumeTemplate")}
+            </span>
             <Select value={template.id} onChange={(e) => pickTemplate(e.target.value)}>
               {template.id === "custom" && <option value="custom">{template.name}</option>}
-              {presetsFor(docType).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              {presetsFor(docType).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
                 </option>
               ))}
             </Select>
           </label>
-          <fieldset aria-label="Export" className="flex min-w-0 flex-wrap items-center gap-g2">
-            <span className={LABEL}>export</span>
+          <fieldset aria-label={t("export")} className="flex min-w-0 flex-wrap items-center gap-g2">
+            <span className={LABEL}>{t("exportLabel")}</span>
             {original && !isPublic && (
               <Button
                 onClick={() => save(original, "pdf")}
-                title={
-                  unedited
-                    ? "The PDF you uploaded, with its own formatting"
-                    : "The PDF you uploaded, without your edits since"
-                }
+                title={unedited ? t("originalTitle") : t("originalEditedTitle")}
               >
-                {unedited ? "original pdf" : "original (before edits)"}
+                {unedited ? t("original") : t("originalEdited")}
               </Button>
             )}
             <Button busy={exporting} onClick={exportPdf}>
-              {original && !isPublic ? "template pdf" : "pdf"}
+              {original && !isPublic ? t("templatePdf") : t("pdf")}
             </Button>
             <Button
               onClick={() => save(new Blob([toMarkdown(out())], { type: "text/markdown" }), "md")}
             >
-              markdown
+              {t("markdown")}
             </Button>
             <Button
               onClick={() =>
@@ -352,29 +346,29 @@ const Editor = ({
                 )
               }
             >
-              json
+              {t("json")}
             </Button>
             <Button
-              title="Plain text with no markup, for application forms that ask you to paste your resume"
+              title={t("copyTextTitle")}
               onClick={() =>
                 void navigator.clipboard.writeText(toPlainText(out())).then(
-                  () => toast("copied as plain text"),
+                  () => toast(t("copied")),
                   () => save(new Blob([toPlainText(out())], { type: "text/plain" }), "txt"),
                 )
               }
             >
-              copy text
+              {t("copyText")}
             </Button>
             <label
               className="flex min-h-10 cursor-pointer items-center gap-g2 text-xs sm:min-h-0"
-              title="Leaves out your phone number and street address, for a copy you post where anyone can read it"
+              title={t("publicTitle")}
             >
               <input
                 type="checkbox"
                 checked={isPublic}
                 onChange={(e) => setPublic(e.target.checked)}
               />
-              public copy <span className="text-muted">(no phone or street)</span>
+              {t("public")} <span className="text-muted">{t("publicNote")}</span>
             </label>
           </fieldset>
         </div>
@@ -389,7 +383,7 @@ const Editor = ({
         </p>
         <Alert className="mt-g3">{error}</Alert>
 
-        <fieldset aria-label="Show" className="mt-g4 flex min-w-0 text-xs lg:hidden">
+        <fieldset aria-label={t("show")} className="mt-g4 flex min-w-0 text-xs lg:hidden">
           {VIEWS.map((v) => (
             <button
               key={v}
@@ -403,7 +397,7 @@ const Editor = ({
               )}
               onClick={() => setView(v)}
             >
-              {v}
+              {t(`views.${v}`)}
             </button>
           ))}
         </fieldset>
@@ -411,18 +405,15 @@ const Editor = ({
         <div className="mt-g5 grid min-w-0 gap-g5 lg:mt-g5 lg:grid-cols-2">
           <div className={cx("min-w-0 space-y-g5 lg:block", view !== "form" && "hidden")}>
             {empty && (
-              <Panel title="start">
-                <p className={HINT}>
-                  Fill in the form below, or paste the text of a resume you already have and fix up
-                  what the parser read.
-                </p>
+              <Panel title={t("start")}>
+                <p className={HINT}>{t("startHint")}</p>
                 <div className="mt-g2">
                   <PasteImport
                     open
                     onImport={(next) => {
                       replace(next);
                       focusSoon(['[data-path="basics.name"]']);
-                      toast("read the pasted text. check each section");
+                      toast(t("pasted"));
                     }}
                   />
                 </div>

@@ -281,7 +281,7 @@ const FIXES: Fix[] = [
   textFix("tidy-urls", "use https and tidy links", (v, path) =>
     isUrl(path) ? tidyUrl(v) : undefined,
   ),
-  textFix("tech-casing", "fix the capitalisation of tech names", (v, path) =>
+  textFix("tech-casing", "correct the capitalisation of tech names", (v, path) =>
     /^(?:skills|projects)\[\d+\]\.keywords\[\d+\]$/.test(path)
       ? canonicalSkill(v)
       : isProse(path)

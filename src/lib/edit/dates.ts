@@ -5,6 +5,7 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+import { type Msg, msg } from "@/i18n/msg";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const FULL =
@@ -13,7 +14,7 @@ const FULL =
   );
 const OPEN = /^(?:present|current|currently|now|ongoing|today|to date)$/i;
 
-export type DateRead = { ok: true; value: string | undefined } | { ok: false; error: string };
+export type DateRead = { ok: true; value: string | undefined } | { ok: false; error: Msg };
 
 /**
  * Validate a year and optional month and format them as YYYY or YYYY-MM.
@@ -23,9 +24,9 @@ export type DateRead = { ok: true; value: string | undefined } | { ok: false; er
  */
 const iso = (y: string | number, m?: string | number): DateRead => {
   const [year, month] = [Number(y), m === undefined ? undefined : Number(m)];
-  if (year < 1900 || year > 2100) return { ok: false, error: "year looks wrong" };
+  if (year < 1900 || year > 2100) return { ok: false, error: msg("checks.year") };
   if (month !== undefined && (month < 1 || month > 12))
-    return { ok: false, error: "month must be 1 to 12" };
+    return { ok: false, error: msg("checks.month") };
   return {
     ok: true,
     value: month === undefined ? String(year) : `${year}-${String(month).padStart(2, "0")}`,
@@ -47,7 +48,7 @@ export const readDate = (input: string): DateRead => {
     const month = iso(m[1], m[2]);
     return month.ok && Number(m[3]) >= 1 && Number(m[3]) <= 31
       ? { ok: true, value: `${month.value}-${m[3]}` }
-      : { ok: false, error: "not a real date" };
+      : { ok: false, error: msg("checks.realDate") };
   }
   m = t.match(/^(\d{4})\s?[-/ ]\s?(\d{1,2})$/);
   if (m) return iso(m[1], m[2]);
@@ -65,5 +66,5 @@ export const readDate = (input: string): DateRead => {
     if (idx >= 0 && (name === "sept" || FULL[idx].startsWith(name)))
       return iso(year.length === 2 ? `${Number(year) > 50 ? 19 : 20}${year}` : year, idx + 1);
   }
-  return { ok: false, error: "use a year and month, like 2024-03 or Mar 2024" };
+  return { ok: false, error: msg("checks.dateShape") };
 };

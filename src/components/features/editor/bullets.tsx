@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button, LABEL, Textarea } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { bulletHints, WORDS_GOOD, WORDS_MAX, WORDS_MIN } from "@/lib/edit/hints";
 import { swapOpener, VERB_GROUPS } from "@/lib/edit/verbs";
 import { cx } from "@/lib/utils/cx";
@@ -46,6 +47,8 @@ type Props = {
  * @param props - label, accessible name, path, current values and the change handler
  */
 export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
+  const t = useT("editor", "bullets");
+  const te = useT("editor");
   const list = value ?? [];
   const root = useRef<HTMLFieldSetElement>(null);
   const focus = useRef<Focus | null>(null);
@@ -133,7 +136,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
     <fieldset
       ref={root}
       className="min-w-0 space-y-g2 sm:col-span-2"
-      aria-label={`${label}, ${what}`}
+      aria-label={t("label", { label, what })}
       data-path={path}
       onPointerDown={() => {
         pressed.current = true;
@@ -147,9 +150,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
       <div className="flex items-baseline justify-between gap-g3">
         <span className={LABEL}>{label}</span>
         {list.length > 0 && (
-          <span className="hidden text-muted text-xs sm:inline">
-            enter adds a bullet · alt + ↑ ↓ moves it
-          </span>
+          <span className="hidden text-muted text-xs sm:inline">{t("keys")}</span>
         )}
       </div>
       <Notes path={path} />
@@ -158,7 +159,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
           {list.map((text, i) => {
             const h = bulletHints(text, { current });
             const n = i + 1;
-            const name = `bullet ${n} of ${list.length}, ${what}`;
+            const name = t("name", { n, total: list.length, what });
             const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows are controlled inputs; a content key would remount the row on every keystroke.
@@ -192,30 +193,30 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                       {text.trim() ? (
                         <>
                           <span className="whitespace-nowrap tabular-nums">
-                            {h.words} {h.words === 1 ? "word" : "words"}
+                            {t("words", { n: h.words })}
                           </span>
                           {h.metric ? (
-                            <Hint good>number</Hint>
+                            <Hint good>{t("number")}</Hint>
                           ) : (
-                            h.words >= WORDS_MIN && <Hint>no number</Hint>
+                            h.words >= WORDS_MIN && <Hint>{t("noNumber")}</Hint>
                           )}
-                          {h.metric && h.method && <Hint good>says how</Hint>}
-                          {h.strong && <Hint good>action verb</Hint>}
+                          {h.metric && h.method && <Hint good>{t("saysHow")}</Hint>}
+                          {h.strong && <Hint good>{t("actionVerb")}</Hint>}
                           {h.problems.map((p) => (
-                            <Hint key={p} bad>
-                              {p}
+                            <Hint key={p.key} bad>
+                              {te.msg(p)}
                             </Hint>
                           ))}
-                          {long && <Hint bad>runs past two lines</Hint>}
+                          {long && <Hint bad>{t("longLines")}</Hint>}
                         </>
                       ) : (
-                        <span>empty · backspace removes it</span>
+                        <span>{t("empty")}</span>
                       )}
                     </p>
                     <div className="flex shrink-0">
                       <IconButton
                         act="up"
-                        label={`move ${name} up`}
+                        label={t("moveUp", { name })}
                         off={i === 0}
                         onClick={() => move(i, -1, { act: "up" })}
                       >
@@ -223,7 +224,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                       </IconButton>
                       <IconButton
                         act="down"
-                        label={`move ${name} down`}
+                        label={t("moveDown", { name })}
                         off={i === list.length - 1}
                         onClick={() => move(i, 1, { act: "down" })}
                       >
@@ -231,7 +232,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                       </IconButton>
                       <IconButton
                         act="remove"
-                        label={`remove ${name}`}
+                        label={t("remove", { name })}
                         onClick={() =>
                           remove(i, { index: Math.min(i, list.length - 2), act: "remove" })
                         }
@@ -245,21 +246,19 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                     text.trim() &&
                     (h.weak || (!h.metric && h.words >= WORDS_MIN) || (h.metric && !h.method)) && (
                       <div className="mt-g1 space-y-g1 border-edge border-l pl-g2 text-muted text-xs">
-                        {!h.metric && h.words >= WORDS_MIN && (
-                          <p>Try: accomplished X, measured by Y, by doing Z.</p>
-                        )}
-                        {h.metric && !h.method && (
-                          <p>It has a number. Say how: by doing what, or using what.</p>
-                        )}
+                        {!h.metric && h.words >= WORDS_MIN && <p>{t("tryShape")}</p>}
+                        {h.metric && !h.method && <p>{t("sayHow")}</p>}
                         {h.weak && (
                           <details>
                             <summary className="disclosure flex min-h-10 items-center sm:min-h-6">
-                              swap &quot;{h.weak.trim().toLowerCase()}&quot; for a verb
+                              {t("swap", { weak: h.weak.trim().toLowerCase() })}
                             </summary>
                             <div className="mt-g1 space-y-g1">
                               {VERB_GROUPS.map((g) => (
                                 <div key={g.intent} className="flex flex-wrap items-center gap-g1">
-                                  <span className="w-[13ch] shrink-0">{g.intent}</span>
+                                  <span className="w-[13ch] shrink-0">
+                                    {t.dynamic(`intents.${g.intent}`)}
+                                  </span>
                                   {g.verbs.map((v) => (
                                     <Button
                                       key={v}
@@ -276,7 +275,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                                   ))}
                                 </div>
                               ))}
-                              <p>Only the opener changes. Reword the rest so it reads right.</p>
+                              <p>{t("openerOnly")}</p>
                             </div>
                           </details>
                         )}
@@ -295,7 +294,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
         className="sm:min-h-7!"
         onClick={() => commit([...list, ""], { index: list.length })}
       >
-        + add bullet
+        {t("add")}
       </Button>
     </fieldset>
   );
@@ -315,6 +314,7 @@ const Hint = ({
   bad?: boolean;
   children: React.ReactNode;
 }) => {
+  const t = useT("editor", "bullets");
   return (
     <span className={cx(bad && "text-warn")}>
       <span aria-hidden="true" className="text-muted">
@@ -322,7 +322,7 @@ const Hint = ({
         ·{" "}
       </span>
       <span aria-hidden="true">{good ? "+ " : bad ? "! " : ""}</span>
-      <span className="sr-only">{good ? "has: " : bad ? "issue: " : ""}</span>
+      <span className="sr-only">{good ? t("has") : bad ? t("issue") : ""}</span>
       {children}
     </span>
   );

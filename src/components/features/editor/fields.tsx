@@ -10,6 +10,8 @@
 
 import { type ReactNode, useId, useState } from "react";
 import { Button, Input, LABEL, Textarea } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import type { Msg } from "@/i18n/msg";
 import { readDate } from "@/lib/edit/dates";
 import { getFix } from "@/lib/edit/fixes";
 import { checkDate } from "@/lib/edit/validate";
@@ -93,17 +95,18 @@ export const Notes = ({
   className?: string;
 }) => {
   const help = useHelp();
+  const te = useT("editor");
   const notes = help.at(path).filter((n) => !skip?.has(n.f.id));
   if (!notes.length) return null;
   return (
-    <ul className={cx("space-y-g1 text-xs", className)} aria-label="findings">
+    <ul className={cx("space-y-g1 text-xs", className)} aria-label={te("notes.label")}>
       {keyed(notes, (n) => n.f.id).map(({ key, item: { f, mark, tone, label } }) => {
         const fix = f.fix ? getFix(f.fix) : undefined;
         return (
           <li key={key} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
             <span className={cx("text-right tabular-nums", TONE[tone])}>
               <span aria-hidden="true">{mark}</span>
-              <span className="sr-only">{label}:</span>
+              <span className="sr-only">{te.msg(label)}:</span>
             </span>
             <span className="min-w-0">
               <span className="block text-muted">{f.message}</span>
@@ -116,7 +119,7 @@ export const Notes = ({
                     focusSoon([`[data-path="${focus}"]`]);
                   }}
                 >
-                  fix: {fix.title.replace(/^fix /, "")}
+                  {te("notes.fix", { title: te.dynamic(`fixes.${fix.id}`) })}
                 </Button>
               )}
             </span>
@@ -135,7 +138,7 @@ type FieldProps = {
   /** Where this value lives in the resume: findings show beside it and "edit" on the grade tab lands on it. */
   path: string;
   /** Returns the problem with the value, or undefined. Shown inline; never blocks typing. */
-  check?: (v: string) => string | undefined;
+  check?: (v: string) => Msg | undefined;
   type?: string;
   autoComplete?: string;
   placeholder?: string;
@@ -159,6 +162,7 @@ export const Text = ({
 }: FieldProps) => {
   const id = useId();
   const help = useHelp();
+  const te = useT("editor");
   // The grader says the same thing a moment later, with a fix button. Then its line stands in for this one.
   const problem =
     value && check && !help.at(path).some((n) => SAME.has(n.f.id)) ? check(value) : undefined;
@@ -179,7 +183,7 @@ export const Text = ({
         aria-describedby={problem ? `${id}-p` : undefined}
         onChange={(e) => onChange(e.target.value || undefined)}
       />
-      {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
+      {problem && <Problem id={`${id}-p`}>{te.msg(problem)}</Problem>}
       <Notes path={path} />
     </div>
   );
@@ -204,6 +208,7 @@ export const DateField = ({
   open?: boolean;
 }) => {
   const id = useId();
+  const te = useT("editor");
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value ?? "";
   const problem = shown ? checkDate(shown) : undefined;
@@ -226,14 +231,14 @@ export const DateField = ({
         data-native-undo={draft === null ? undefined : ""}
         autoComplete="off"
         value={shown}
-        placeholder={open ? "present" : "2024-03"}
+        placeholder={open ? te("entry.present") : te("datePlaceholder")}
         aria-invalid={problem ? true : undefined}
         aria-describedby={problem ? `${id}-p` : undefined}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && commit()}
       />
-      {problem && <Problem id={`${id}-p`}>{problem}</Problem>}
+      {problem && <Problem id={`${id}-p`}>{te.msg(problem)}</Problem>}
       <Notes path={path} />
     </div>
   );
@@ -257,6 +262,7 @@ export const Area = ({
   path: string;
 }) => {
   const id = useId();
+  const te = useT("editor");
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
       <label htmlFor={id} className={LABEL}>
@@ -292,10 +298,11 @@ export const List = ({
   path: string;
 }) => {
   const id = useId();
+  const te = useT("editor");
   return (
     <div className={cx("flex min-w-0 flex-col gap-g1", WIDE)}>
       <label htmlFor={id} className={LABEL}>
-        {label} <span aria-hidden="true">·</span> comma separated
+        {label} <span aria-hidden="true">·</span> {te("commaSeparated")}
       </label>
       <Input
         id={id}

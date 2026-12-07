@@ -139,7 +139,7 @@ const unused = [...en.keys()].filter((k) => !used(k));
 for (const k of unused) warnings.push(`unused? en ${k}`);
 
 // 3. Visible text in JSX that is not from a message.
-const TEXT_PROPS = new Set(["label", "title", "placeholder", "aria-label", "alt", "noun"]);
+const TEXT_PROPS = new Set(["label", "title", "placeholder", "aria-label", "alt"]);
 const jsx: string[] = [];
 for (const f of files.filter((f) => f.endsWith(".tsx"))) {
   const text = readFileSync(f, "utf8");

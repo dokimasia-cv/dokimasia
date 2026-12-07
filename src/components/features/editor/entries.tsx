@@ -10,10 +10,16 @@
 
 import { type ComponentType, memo, useCallback, useEffect, useId, useState } from "react";
 import { Badge, Button, LABEL, Panel, useToast } from "@/components/ui";
+import type { Translator } from "@/i18n/client";
+import { useT } from "@/i18n/client";
+import type { Messages } from "@/i18n/types";
 import { cx } from "@/lib/utils/cx";
 import { useHelp } from "./context";
 import { type BodyProps, IconButton, Notes, type SetList, WIDE } from "./fields";
 import { focusSoon, jumpsInto, onJump } from "./jump";
+
+/** The editor translator, handed to sub-line helpers. */
+type EditorT = Translator<Messages["editor"]>;
 
 const NONE: never[] = [];
 let nextKey = 0;
@@ -54,7 +60,7 @@ type RowProps<T> = {
   noun: string;
   setList: SetList<T>;
   label: (item: T) => string;
-  sub?: (item: T) => string;
+  sub?: (item: T, t: EditorT) => string;
   Body: ComponentType<BodyProps<T>>;
   onRemove: (index: number, name: string) => void;
 };
@@ -77,9 +83,11 @@ const RowInner = <T,>({
   onRemove,
 }: RowProps<T>) => {
   const help = useHelp();
+  const t = useT("editor");
   const id = useId();
   const name = label(item);
-  const detail = sub?.(item);
+  const detail = sub?.(item, t);
+  const nounName = t.dynamic(`nouns.${noun}.name`);
   // Open state lives here so typing a title does not collapse the entry.
   const [open, setOpen] = useState(() => !name || jumpsInto(path));
   useEffect(() => onJump(() => jumpsInto(path) && setOpen(true)), [path]);
@@ -99,7 +107,9 @@ const RowInner = <T,>({
     ]);
   };
   const notes = help.under(path);
-  const what = `${noun} ${index + 1}${name ? `, ${name}` : ""}`;
+  const what = name
+    ? t("entry.whatNamed", { noun: nounName, n: index + 1, name })
+    : t("entry.what", { noun: nounName, n: index + 1 });
   return (
     <li className="min-w-0 border border-line" data-path={path}>
       <div className={cx("flex items-center gap-g1 pr-g1", open && "bg-surface")}>
@@ -116,13 +126,13 @@ const RowInner = <T,>({
           </span>
           <span className="min-w-0 flex-1">
             <span className={cx("block truncate", !name && "text-muted")}>
-              {name || `new ${noun}`}
+              {name || t.dynamic(`nouns.${noun}.new`)}
             </span>
             {detail && <span className="block truncate text-muted text-xs">{detail}</span>}
           </span>
           {notes > 0 && (
             <Badge tone="warn" className="shrink-0">
-              {notes} {notes === 1 ? "note" : "notes"}
+              {t("entry.notes", { n: notes })}
             </Badge>
           )}
         </button>
@@ -130,7 +140,7 @@ const RowInner = <T,>({
           <>
             <IconButton
               act="up"
-              label={`move ${what} up`}
+              label={t("entry.moveUp", { what })}
               off={index === 0}
               onClick={() => move(-1)}
             >
@@ -138,7 +148,7 @@ const RowInner = <T,>({
             </IconButton>
             <IconButton
               act="down"
-              label={`move ${what} down`}
+              label={t("entry.moveDown", { what })}
               off={index === count - 1}
               onClick={() => move(1)}
             >
@@ -159,9 +169,9 @@ const RowInner = <T,>({
             <Button
               variant="ghost"
               className="text-xs! hover:border-bad hover:text-bad"
-              onClick={() => onRemove(index, name)}
+              onClick={() => onRemove(index, name || nounName)}
             >
-              remove {noun}
+              {t.dynamic(`nouns.${noun}.remove`)}
             </Button>
           </div>
         </fieldset>
@@ -174,7 +184,7 @@ const Row = memo(RowInner) as typeof RowInner;
 
 type EntriesProps<T> = {
   title: string;
-  /** Singular name for labels: "role", "project". */
+  /** Key of the entry's noun under "nouns" in editor.json: "role", "project". */
   noun: string;
   /** Path of the list in the resume: "work", "work[0].engagements". */
   path: string;
@@ -182,7 +192,7 @@ type EntriesProps<T> = {
   setList: SetList<T>;
   label: (item: T) => string;
   /** Second line of a collapsed entry: dates, counts. */
-  sub?: (item: T) => string;
+  sub?: (item: T, t: EditorT) => string;
   Body: ComponentType<BodyProps<T>>;
   /** Sits inside an entry instead of in its own panel. */
   nested?: boolean;
@@ -206,6 +216,7 @@ const EntriesInner = <T,>({
   nested,
 }: EntriesProps<T>) => {
   const toast = useToast();
+  const t = useT("editor");
   const list = items ?? (NONE as T[]);
   const keys = useKeys(list);
   const add = () => {
@@ -221,9 +232,9 @@ const EntriesInner = <T,>({
         `[data-path="${path}[${index - 1}]"] [data-focus]`,
         `[data-add="${path}"]`,
       ]);
-      toast(`removed ${name || noun}. undo brings it back`);
+      toast(t("entry.removed", { name }));
     },
-    [setList, path, noun, toast],
+    [setList, path, toast, t],
   );
   const body = (
     <div data-path={path} className="min-w-0 space-y-g2">
@@ -248,7 +259,7 @@ const EntriesInner = <T,>({
         </ol>
       ) : null}
       <Button variant="small" data-add={path} data-focus className="sm:min-h-7!" onClick={add}>
-        + add {noun}
+        {t.dynamic(`nouns.${noun}.add`)}
       </Button>
     </div>
   );

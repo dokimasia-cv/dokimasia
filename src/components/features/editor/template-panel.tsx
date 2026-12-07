@@ -11,6 +11,7 @@
 import { type FONTS, parseTemplate, type Template } from "@dokimasia/render";
 import { useState } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import type { DocType } from "@/lib/resume/types";
 
 type Props = {
@@ -21,11 +22,8 @@ type Props = {
   onChange: (t: Template) => void;
 };
 
-const FONT_NAMES: Record<keyof typeof FONTS, string> = {
-  helvetica: "Helvetica (sans)",
-  times: "Times (serif)",
-  courier: "Courier (mono)",
-};
+/** The fonts, in menu order; names are under "template.fonts" in editor.json. */
+const FONT_IDS: (keyof typeof FONTS)[] = ["helvetica", "times", "courier"];
 
 /**
  * Renders the template controls. Every change is checked by parseTemplate, the same check an
@@ -36,13 +34,14 @@ const FONT_NAMES: Record<keyof typeof FONTS, string> = {
 export const TemplatePanel = ({ template: t, docType, original, onChange }: Props) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const tt = useT("editor", "template");
 
   const set = (patch: Partial<Template>) => {
     const next = parseTemplate({
       ...t,
       ...patch,
       id: "custom",
-      name: t.id === "custom" ? t.name : `Custom ${t.name}`.slice(0, 60),
+      name: t.id === "custom" ? t.name : tt("customName", { name: t.name }).slice(0, 60),
       for: docType,
     });
     if (next) onChange(next);
@@ -60,7 +59,7 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
       ]);
       onChange(templateFromPdf(await extractPdf(await original.arrayBuffer()), docType));
     } catch (e) {
-      setError(`Could not read the uploaded PDF: ${e instanceof Error ? e.message : String(e)}`);
+      setError(tt("readError", { error: e instanceof Error ? e.message : String(e) }));
     } finally {
       setBusy(false);
     }
@@ -68,49 +67,47 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
 
   return (
     <details className="mt-g3 border border-line p-g3">
-      <summary className="cursor-pointer text-sm">customize template</summary>
+      <summary className="cursor-pointer text-sm">{tt("summary")}</summary>
       <p className="mt-g2 max-w-prose text-muted text-xs">
-        Changes make a custom template, saved inside this {docType === "cv" ? "CV" : "resume"} so it
-        exports the same anywhere.
-        {original &&
-          ' "Start from my upload" copies the page size, margins, font size and family, and header alignment of the PDF you uploaded. Colours, borders and columns don\'t carry over.'}
+        {tt("about", { doc: docType })}
+        {original && ` ${tt("aboutUpload")}`}
       </p>
       {original && (
         <Button className="mt-g2" busy={busy} onClick={() => void fromUpload()}>
-          start from my upload
+          {tt("fromUpload")}
         </Button>
       )}
       <Alert className="mt-g2">{error}</Alert>
       <div className="mt-g3 grid grid-cols-2 gap-g3 sm:grid-cols-4">
-        <Field label="body font">
+        <Field label={tt("bodyFont")}>
           <Select
             value={t.font.body}
             onChange={(e) =>
               set({ font: { ...t.font, body: e.target.value as Template["font"]["body"] } })
             }
           >
-            {Object.entries(FONT_NAMES).map(([id, n]) => (
+            {FONT_IDS.map((id) => (
               <option key={id} value={id}>
-                {n}
+                {tt(`fonts.${id}`)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="heading font">
+        <Field label={tt("headingFont")}>
           <Select
             value={t.font.heading}
             onChange={(e) =>
               set({ font: { ...t.font, heading: e.target.value as Template["font"]["heading"] } })
             }
           >
-            {Object.entries(FONT_NAMES).map(([id, n]) => (
+            {FONT_IDS.map((id) => (
               <option key={id} value={id}>
-                {n}
+                {tt(`fonts.${id}`)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="text size (7 to 13 pt)">
+        <Field label={tt("textSize7To")}>
           <Input
             type="number"
             min={7}
@@ -120,19 +117,19 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
             onChange={(e) => set({ font: { ...t.font, size: num(e.target.value) } })}
           />
         </Field>
-        <Field label="page size">
+        <Field label={tt("pageSize")}>
           <Select
             value={t.page.size}
             onChange={(e) =>
               set({ page: { ...t.page, size: e.target.value as Template["page"]["size"] } })
             }
           >
-            <option value="auto">by region</option>
-            <option value="LETTER">Letter</option>
+            <option value="auto">{tt("options.byRegion")}</option>
+            <option value="LETTER">{tt("options.letter")}</option>
             <option value="A4">A4</option>
           </Select>
         </Field>
-        <Field label="side margin (12 to 72 pt)">
+        <Field label={tt("sideMargin12To")}>
           <Input
             type="number"
             min={12}
@@ -142,7 +139,7 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
             onChange={(e) => set({ page: { ...t.page, x: num(e.target.value) } })}
           />
         </Field>
-        <Field label="top margin (12 to 72 pt)">
+        <Field label={tt("topMargin12To")}>
           <Input
             type="number"
             min={12}
@@ -152,19 +149,19 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
             onChange={(e) => set({ page: { ...t.page, y: num(e.target.value) } })}
           />
         </Field>
-        <Field label="accent colour">
+        <Field label={tt("accentColour")}>
           <Input type="color" value={t.accent} onChange={(e) => set({ accent: e.target.value })} />
         </Field>
-        <Field label="spacing">
+        <Field label={tt("spacing")}>
           <Select
             value={t.density}
             onChange={(e) => set({ density: e.target.value as Template["density"] })}
           >
-            <option value="normal">normal</option>
-            <option value="compact">compact</option>
+            <option value="normal">{tt("options.normal")}</option>
+            <option value="compact">{tt("options.compact")}</option>
           </Select>
         </Field>
-        <Field label="headings">
+        <Field label={tt("headings")}>
           <Select
             value={t.headings.style}
             onChange={(e) =>
@@ -173,12 +170,12 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
               })
             }
           >
-            <option value="rule">bold with a line</option>
-            <option value="caps">capitals</option>
-            <option value="plain">bold</option>
+            <option value="rule">{tt("options.boldWithALine")}</option>
+            <option value="caps">{tt("options.capitals")}</option>
+            <option value="plain">{tt("options.bold")}</option>
           </Select>
         </Field>
-        <Field label="heading colour">
+        <Field label={tt("headingColour")}>
           <Select
             value={t.headings.color}
             onChange={(e) =>
@@ -187,54 +184,54 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
               })
             }
           >
-            <option value="text">text colour</option>
-            <option value="accent">accent</option>
+            <option value="text">{tt("options.textColour")}</option>
+            <option value="accent">{tt("options.accent")}</option>
           </Select>
         </Field>
-        <Field label="name and contact">
+        <Field label={tt("nameAndContact")}>
           <Select
             value={t.header}
             onChange={(e) => set({ header: e.target.value as Template["header"] })}
           >
-            <option value="center">centred</option>
-            <option value="left">left</option>
+            <option value="center">{tt("options.centred")}</option>
+            <option value="left">{tt("options.left")}</option>
           </Select>
         </Field>
-        <Field label="name size">
+        <Field label={tt("nameSize")}>
           <Select
             value={t.nameSize ?? "normal"}
             onChange={(e) => set({ nameSize: e.target.value as NonNullable<Template["nameSize"]> })}
           >
-            <option value="normal">normal</option>
-            <option value="large">large</option>
+            <option value="normal">{tt("options.normal")}</option>
+            <option value="large">{tt("options.large")}</option>
           </Select>
         </Field>
-        <Field label="dates">
+        <Field label={tt("dates")}>
           <Select
             value={t.dates ?? "right"}
             onChange={(e) => set({ dates: e.target.value as NonNullable<Template["dates"]> })}
           >
-            <option value="right">right of the title</option>
-            <option value="below">below the title</option>
+            <option value="right">{tt("options.rightOfTheTitle")}</option>
+            <option value="below">{tt("options.belowTheTitle")}</option>
           </Select>
         </Field>
-        <Field label="bullets">
+        <Field label={tt("bullets")}>
           <Select
             value={t.bullet ?? "dot"}
             onChange={(e) => set({ bullet: e.target.value as NonNullable<Template["bullet"]> })}
           >
-            <option value="dot">• dot</option>
-            <option value="dash">– dash</option>
-            <option value="arrow">› arrow</option>
+            <option value="dot">{tt("options.dot")}</option>
+            <option value="dash">{tt("options.dash")}</option>
+            <option value="arrow">{tt("options.arrow")}</option>
           </Select>
         </Field>
-        <Field label="skills">
+        <Field label={tt("skills")}>
           <Select
             value={t.skills ?? "lines"}
             onChange={(e) => set({ skills: e.target.value as NonNullable<Template["skills"]> })}
           >
-            <option value="lines">one group per line</option>
-            <option value="inline">one paragraph</option>
+            <option value="lines">{tt("options.oneGroupPerLine")}</option>
+            <option value="inline">{tt("options.oneParagraph")}</option>
           </Select>
         </Field>
       </div>

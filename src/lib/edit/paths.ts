@@ -7,7 +7,8 @@
  * @modified Sun Dec 6, 2026
  */
 
-const SECTION: Record<string, string> = {
+/** English names; pages pass translated ones from "paths" in editor.json. */
+export const SECTION: Record<string, string> = {
   basics: "contact",
   work: "experience",
   projects: "project",
@@ -24,7 +25,7 @@ const SECTION: Record<string, string> = {
   highlights: "bullet",
   keywords: "item",
 };
-const FIELD: Record<string, string> = {
+export const FIELD: Record<string, string> = {
   startDate: "start",
   endDate: "end",
   releaseDate: "date",
@@ -40,15 +41,19 @@ const FIELD: Record<string, string> = {
  * @param path - field path in the resume
  * @returns the readable label
  */
-export const describePath = (path: string): string => {
+export const describePath = (
+  path: string,
+  name: (key: string) => string = (key) => SECTION[key] ?? FIELD[key] ?? key,
+  item: (name: string, n: number) => string = (name, n) => `${name} ${n}`,
+  sep = ", ",
+): string => {
   const parts: string[] = [];
   for (const m of path.matchAll(/([A-Za-z]+)(?:\[(\d+)\])?/g)) {
     const [, key, index] = m;
     if (key === "meta" || key === "dokimasia") continue;
-    const name = SECTION[key] ?? FIELD[key] ?? key;
-    parts.push(index === undefined ? name : `${name} ${Number(index) + 1}`);
+    parts.push(index === undefined ? name(key) : item(name(key), Number(index) + 1));
   }
-  return parts.join(", ");
+  return parts.join(sep);
 };
 
 /**

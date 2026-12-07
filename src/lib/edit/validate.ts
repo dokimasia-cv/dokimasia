@@ -7,49 +7,50 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { EMAIL_OK, URL_OK } from "../grade/rules/contact";
 import { readDate } from "./dates";
 
 /**
  * Check an email address.
  * @param v - the field value
- * @returns the problem, or undefined when valid or empty
+ * @returns the problem (a key under "checks" in editor.json), or undefined when valid or empty
  */
-export const checkEmail = (v: string): string | undefined => {
-  return !v.trim() || EMAIL_OK.test(v.trim()) ? undefined : "not a valid email address";
+export const checkEmail = (v: string): Msg | undefined => {
+  return !v.trim() || EMAIL_OK.test(v.trim()) ? undefined : msg("checks.email");
 };
 
 /**
  * Check a web address, and flag plain http.
  * @param v - the field value
- * @returns the problem, or undefined when valid or empty
+ * @returns the problem (a key under "checks" in editor.json), or undefined when valid or empty
  */
-export const checkUrl = (v: string): string | undefined => {
+export const checkUrl = (v: string): Msg | undefined => {
   const t = v.trim();
   if (!t) return undefined;
-  if (!URL_OK.test(t)) return "not a valid web address";
-  return /^http:\/\//i.test(t) ? "uses http, switch to https" : undefined;
+  if (!URL_OK.test(t)) return msg("checks.url");
+  return /^http:\/\//i.test(t) ? msg("checks.http") : undefined;
 };
 
 /**
  * Check a phone number for letters (an extension is allowed) and a plausible digit count.
  * @param v - the field value
- * @returns the problem, or undefined when valid or empty
+ * @returns the problem (a key under "checks" in editor.json), or undefined when valid or empty
  */
-export const checkPhone = (v: string): string | undefined => {
+export const checkPhone = (v: string): Msg | undefined => {
   const t = v.trim();
   if (!t) return undefined;
   const digits = t.replace(/\D/g, "").length;
-  if (/[a-z]/i.test(t.replace(/\b(?:ext|x)\.?\s*\d+$/i, ""))) return "letters in a phone number";
-  return digits < 7 ? "too few digits" : digits > 15 ? "too many digits" : undefined;
+  if (/[a-z]/i.test(t.replace(/\b(?:ext|x)\.?\s*\d+$/i, ""))) return msg("checks.phoneLetters");
+  return digits < 7 ? msg("checks.fewDigits") : digits > 15 ? msg("checks.manyDigits") : undefined;
 };
 
 /**
  * Check that a typed date can be read.
  * @param v - the field value
- * @returns the problem, or undefined when it reads fine
+ * @returns the problem (a key under "checks" in editor.json), or undefined when it reads fine
  */
-export const checkDate = (v: string): string | undefined => {
+export const checkDate = (v: string): Msg | undefined => {
   const read = readDate(v);
   return read.ok ? undefined : read.error;
 };

@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { fillerIn, isGerundOpener } from "../grade/rules/bullets";
 import {
   ACTION_VERBS,
@@ -30,7 +31,8 @@ export type BulletHints = {
   strong: boolean;
   /** The weak opener found at the start, if any. */
   weak?: string;
-  problems: string[];
+  /** Keys under "hints" in editor.json, with values. */
+  problems: Msg[];
 };
 
 export const WORDS_MIN = 6;
@@ -49,15 +51,15 @@ export const bulletHints = (text: string, opts: { current?: boolean } = {}): Bul
   const words = wordCount(t);
   const weak = t.match(WEAK_OPENER)?.[0];
   const verb = leadVerb(t);
-  const problems: string[] = [];
-  if (words > 0 && words < WORDS_MIN) problems.push(`short: under ${WORDS_MIN} words`);
-  if (words > WORDS_MAX) problems.push(`long: over ${WORDS_MAX} words`);
-  if (weak) problems.push(`weak opener "${weak.toLowerCase()}"`);
-  else if (!opts.current && isGerundOpener(t)) problems.push("opens with an -ing form");
-  if (isPassive(t)) problems.push("passive voice");
-  if (t.match(FIRST_PERSON)) problems.push("first person");
+  const problems: Msg[] = [];
+  if (words > 0 && words < WORDS_MIN) problems.push(msg("hints.short", { n: WORDS_MIN }));
+  if (words > WORDS_MAX) problems.push(msg("hints.long", { n: WORDS_MAX }));
+  if (weak) problems.push(msg("hints.weak", { word: weak.toLowerCase() }));
+  else if (!opts.current && isGerundOpener(t)) problems.push(msg("hints.gerund"));
+  if (isPassive(t)) problems.push(msg("hints.passive"));
+  if (t.match(FIRST_PERSON)) problems.push(msg("hints.firstPerson"));
   const filler = fillerIn(t);
-  if (filler.length) problems.push(`filler: ${filler.join(", ")}`);
+  if (filler.length) problems.push(msg("hints.filler", { words: filler.join(", ") }));
   return {
     words,
     chars: t.length,

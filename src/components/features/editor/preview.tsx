@@ -12,6 +12,7 @@ import { pdf } from "@react-pdf/renderer";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Loading, Panel, Skeleton, Spinner } from "@/components/ui";
 import { BASE_PATH } from "@/const/site";
+import { useT } from "@/i18n/client";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
@@ -79,25 +80,25 @@ export const Preview = ({
     };
   }, [resume, onPages]);
 
+  const t = useT("editor", "preview");
+  const te = useT("editor");
   return (
     <Panel
-      title="preview"
+      title={t("title")}
       className={className}
       aside={
         done &&
         (busy ? (
-          <Spinner label="updating" />
+          <Spinner label={t("updating")} />
         ) : (
-          <span className="tabular-nums">
-            {done.pages} {done.pages === 1 ? "page" : "pages"}
-          </span>
+          <span className="tabular-nums">{te("editor.pages", { n: done.pages })}</span>
         ))
       }
     >
-      <Alert className="mb-g3">{error && `Could not draw the preview: ${error}`}</Alert>
+      <Alert className="mb-g3">{error && t("error", { error })}</Alert>
       {!done && !error && (
         <div>
-          <Loading className="mb-g3">rendering preview</Loading>
+          <Loading className="mb-g3">{t("rendering")}</Loading>
           <Skeleton className="aspect-[8.5/11] h-auto w-full" />
         </div>
       )}

@@ -8,6 +8,9 @@
 "use client";
 
 import { useCallback } from "react";
+import type { Translator } from "@/i18n/client";
+import { useT } from "@/i18n/client";
+import type { Messages } from "@/i18n/types";
 import { checkUrl } from "@/lib/edit/validate";
 import type {
   Award,
@@ -17,46 +20,41 @@ import type {
   Language,
   Project,
   Publication,
-  SectionKey,
   Skill,
   Volunteer,
   Work,
 } from "@/lib/resume/types";
-import { plural } from "@/lib/utils/text";
 import { Bullets } from "./bullets";
 import { Entries } from "./entries";
 import { Area, type BodyProps, bind, DateField, List, type SetList, Text } from "./fields";
 
-export const LABELS: Record<SectionKey, string> = {
-  work: "experience",
-  projects: "projects",
-  skills: "skills",
-  education: "education",
-  volunteer: "volunteering",
-  awards: "awards",
-  certificates: "certifications",
-  publications: "publications",
-  languages: "languages",
-  interests: "interests",
-};
+/** The editor's translator, which the sub-line helpers below format with. */
+type T = Translator<Messages["editor"]>;
+
 /**
  * Format a date range for an entry's sub line.
+ * @param t - the editor translator
  * @param start - start date
  * @param end - end date
  * @param open - whether a missing end means present
  * @returns "start to end", or an empty string when both are missing
  */
-const span = (start?: string, end?: string, open = false) =>
-  start || end ? `${start ?? "?"} to ${end ?? (open ? "present" : "?")}` : "";
+const span = (t: T, start?: string, end?: string, open = false) =>
+  start || end
+    ? t("entry.span", {
+        start: start ?? t("entry.unknown"),
+        end: end ?? (open ? t("entry.present") : t("entry.unknown")),
+      })
+    : "";
 /**
  * Format a count with its noun, or nothing when the count is zero.
+ * @param t - the editor translator
+ * @param key - the plural message
  * @param n - the count
- * @param one - singular noun
- * @param many - plural noun
  * @returns text such as "3 bullets", or an empty string
  */
-const count = (n: number | undefined, one: string, many = `${one}s`) =>
-  n ? plural(n, one, many) : "";
+const count = (t: T, key: "entry.bullets" | "entry.clients", n: number | undefined) =>
+  n ? t(key, { n }) : "";
 /**
  * Join the parts that are present with a middle dot.
  * @param parts - pieces of text, some possibly missing
@@ -73,13 +71,14 @@ const roleLabel = (w: Work) => [w.position, w.name].filter(Boolean).join(" @ ");
 /**
  * Summarise a work entry as its dates, bullet count and client count.
  * @param w - the work entry
+ * @param t - the editor translator
  * @returns the sub line
  */
-const roleSub = (w: Work) =>
+const roleSub = (w: Work, t: T) =>
   join(
-    span(w.startDate, w.endDate, true),
-    count(w.highlights?.length, "bullet"),
-    count(w.engagements?.length, "client"),
+    span(t, w.startDate, w.endDate, true),
+    count(t, "entry.bullets", w.highlights?.length),
+    count(t, "entry.clients", w.engagements?.length),
   );
 
 /**
@@ -93,17 +92,18 @@ const WorkFields = ({
   what,
   client,
 }: BodyProps<Work> & { client?: boolean }) => {
+  const tf = useT("editor", "fields");
   const f = bind(w, path, put);
   return (
     <>
-      <Text {...f("position")} label={client ? "role (optional)" : "position"} />
-      <Text {...f("name")} label={client ? "client" : "company"} />
-      <DateField {...f("startDate")} label="start" />
-      <DateField {...f("endDate")} label="end (blank if current)" open />
-      {!client && <Text {...f("location")} label="location" />}
-      <Text {...f("url")} label="link" type="url" check={checkUrl} wide={client} />
-      <Area {...f("summary")} label="summary (optional)" rows={2} />
-      <Bullets {...f("highlights")} label="bullets" what={what} current={!w.endDate} />
+      <Text {...f("position")} label={client ? tf("roleOptional") : tf("position")} />
+      <Text {...f("name")} label={client ? tf("client") : tf("company")} />
+      <DateField {...f("startDate")} label={tf("start")} />
+      <DateField {...f("endDate")} label={tf("endBlankIfCurrent")} open />
+      {!client && <Text {...f("location")} label={tf("location")} />}
+      <Text {...f("url")} label={tf("link")} type="url" check={checkUrl} wide={client} />
+      <Area {...f("summary")} label={tf("summaryOptional")} rows={2} />
+      <Bullets {...f("highlights")} label={tf("bullets")} what={what} current={!w.endDate} />
     </>
   );
 };
@@ -128,11 +128,12 @@ const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
       }, step),
     [put],
   );
+  const t = useT("editor");
   return (
     <>
       <WorkFields item={w} path={path} put={put} what={what} />
       <Entries<Work>
-        title="client engagements, for agency or contract work"
+        title={t("entry.engagements")}
         noun="client"
         nested
         path={`${path}.engagements`}
@@ -143,7 +144,7 @@ const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
         Body={EngagementBody}
       />
       {!!w.engagements?.length && (
-        <Text {...f("engagementsTitle")} wide label="heading above the clients (optional)" />
+        <Text {...f("engagementsTitle")} wide label={t("entry.engagementsTitle")} />
       )}
     </>
   );
@@ -154,16 +155,17 @@ const WorkBody = ({ item: w, path, put, what }: BodyProps<Work>) => {
  * @param props - the entry, path, updater and accessible name
  */
 const ProjectBody = ({ item: p, path, put, what }: BodyProps<Project>) => {
+  const tf = useT("editor", "fields");
   const f = bind(p, path, put);
   return (
     <>
-      <Text {...f("name")} label="name" />
-      <Text {...f("url")} label="link" type="url" check={checkUrl} />
-      <DateField {...f("startDate")} label="start (optional)" />
-      <DateField {...f("endDate")} label="end (optional)" />
-      <List {...f("keywords")} label="tech" />
-      <Area {...f("description")} label="description" rows={2} />
-      <Bullets {...f("highlights")} label="bullets" what={what} current />
+      <Text {...f("name")} label={tf("name")} />
+      <Text {...f("url")} label={tf("link")} type="url" check={checkUrl} />
+      <DateField {...f("startDate")} label={tf("startOptional")} />
+      <DateField {...f("endDate")} label={tf("endOptional")} />
+      <List {...f("keywords")} label={tf("tech")} />
+      <Area {...f("description")} label={tf("description")} rows={2} />
+      <Bullets {...f("highlights")} label={tf("bullets")} what={what} current />
     </>
   );
 };
@@ -173,11 +175,12 @@ const ProjectBody = ({ item: p, path, put, what }: BodyProps<Project>) => {
  * @param props - the entry, path and updater
  */
 const SkillBody = ({ item: s, path, put }: BodyProps<Skill>) => {
+  const tf = useT("editor", "fields");
   const f = bind(s, path, put);
   return (
     <>
-      <Text {...f("name")} label="group" placeholder="Languages" wide />
-      <List {...f("keywords")} label="skills" />
+      <Text {...f("name")} label={tf("group")} placeholder={tf("languages")} wide />
+      <List {...f("keywords")} label={tf("skills")} />
     </>
   );
 };
@@ -187,15 +190,16 @@ const SkillBody = ({ item: s, path, put }: BodyProps<Skill>) => {
  * @param props - the entry, path and updater
  */
 const EducationBody = ({ item: e, path, put }: BodyProps<Education>) => {
+  const tf = useT("editor", "fields");
   const f = bind(e, path, put);
   return (
     <>
-      <Text {...f("institution")} label="institution" wide />
-      <Text {...f("studyType")} label="degree" placeholder="BS" />
-      <Text {...f("area")} label="area" />
-      <DateField {...f("startDate")} label="start" />
-      <DateField {...f("endDate")} label="end" />
-      <Text {...f("score")} label="gpa or grade (optional)" />
+      <Text {...f("institution")} label={tf("institution")} wide />
+      <Text {...f("studyType")} label={tf("degree")} placeholder={tf("bs")} />
+      <Text {...f("area")} label={tf("area")} />
+      <DateField {...f("startDate")} label={tf("start")} />
+      <DateField {...f("endDate")} label={tf("end")} />
+      <Text {...f("score")} label={tf("gpaOrGradeOptional")} />
     </>
   );
 };
@@ -205,16 +209,17 @@ const EducationBody = ({ item: e, path, put }: BodyProps<Education>) => {
  * @param props - the entry, path, updater and accessible name
  */
 const VolunteerBody = ({ item: v, path, put, what }: BodyProps<Volunteer>) => {
+  const tf = useT("editor", "fields");
   const f = bind(v, path, put);
   return (
     <>
-      <Text {...f("position")} label="role" />
-      <Text {...f("organization")} label="organisation" />
-      <DateField {...f("startDate")} label="start" />
-      <DateField {...f("endDate")} label="end (blank if current)" open />
-      <Text {...f("url")} label="link" type="url" check={checkUrl} wide />
-      <Area {...f("summary")} label="summary (optional)" rows={2} />
-      <Bullets {...f("highlights")} label="bullets" what={what} current={!v.endDate} />
+      <Text {...f("position")} label={tf("role")} />
+      <Text {...f("organization")} label={tf("organisation")} />
+      <DateField {...f("startDate")} label={tf("start")} />
+      <DateField {...f("endDate")} label={tf("endBlankIfCurrent")} open />
+      <Text {...f("url")} label={tf("link")} type="url" check={checkUrl} wide />
+      <Area {...f("summary")} label={tf("summaryOptional")} rows={2} />
+      <Bullets {...f("highlights")} label={tf("bullets")} what={what} current={!v.endDate} />
     </>
   );
 };
@@ -224,13 +229,14 @@ const VolunteerBody = ({ item: v, path, put, what }: BodyProps<Volunteer>) => {
  * @param props - the entry, path and updater
  */
 const AwardBody = ({ item: a, path, put }: BodyProps<Award>) => {
+  const tf = useT("editor", "fields");
   const f = bind(a, path, put);
   return (
     <>
-      <Text {...f("title")} label="title" />
-      <Text {...f("awarder")} label="awarded by" />
-      <DateField {...f("date")} label="date" />
-      <Area {...f("summary")} label="summary (optional)" rows={2} />
+      <Text {...f("title")} label={tf("title")} />
+      <Text {...f("awarder")} label={tf("awardedBy")} />
+      <DateField {...f("date")} label={tf("date")} />
+      <Area {...f("summary")} label={tf("summaryOptional")} rows={2} />
     </>
   );
 };
@@ -240,13 +246,14 @@ const AwardBody = ({ item: a, path, put }: BodyProps<Award>) => {
  * @param props - the entry, path and updater
  */
 const CertificateBody = ({ item: c, path, put }: BodyProps<Certificate>) => {
+  const tf = useT("editor", "fields");
   const f = bind(c, path, put);
   return (
     <>
-      <Text {...f("name")} label="name" />
-      <Text {...f("issuer")} label="issuer" />
-      <DateField {...f("date")} label="date" />
-      <Text {...f("url")} label="link" type="url" check={checkUrl} />
+      <Text {...f("name")} label={tf("name")} />
+      <Text {...f("issuer")} label={tf("issuer")} />
+      <DateField {...f("date")} label={tf("date")} />
+      <Text {...f("url")} label={tf("link")} type="url" check={checkUrl} />
     </>
   );
 };
@@ -256,14 +263,15 @@ const CertificateBody = ({ item: c, path, put }: BodyProps<Certificate>) => {
  * @param props - the entry, path and updater
  */
 const PublicationBody = ({ item: p, path, put }: BodyProps<Publication>) => {
+  const tf = useT("editor", "fields");
   const f = bind(p, path, put);
   return (
     <>
-      <Text {...f("name")} label="title" wide />
-      <Text {...f("publisher")} label="publisher or venue" />
-      <DateField {...f("releaseDate")} label="date" />
-      <Text {...f("url")} label="link" type="url" check={checkUrl} wide />
-      <Area {...f("summary")} label="summary (optional)" rows={2} />
+      <Text {...f("name")} label={tf("title")} wide />
+      <Text {...f("publisher")} label={tf("publisherOrVenue")} />
+      <DateField {...f("releaseDate")} label={tf("date")} />
+      <Text {...f("url")} label={tf("link")} type="url" check={checkUrl} wide />
+      <Area {...f("summary")} label={tf("summaryOptional")} rows={2} />
     </>
   );
 };
@@ -273,11 +281,12 @@ const PublicationBody = ({ item: p, path, put }: BodyProps<Publication>) => {
  * @param props - the entry, path and updater
  */
 const LanguageBody = ({ item: l, path, put }: BodyProps<Language>) => {
+  const tf = useT("editor", "fields");
   const f = bind(l, path, put);
   return (
     <>
-      <Text {...f("language")} label="language" />
-      <Text {...f("fluency")} label="fluency" placeholder="Native, fluent, B2" />
+      <Text {...f("language")} label={tf("language")} />
+      <Text {...f("fluency")} label={tf("fluency")} placeholder={tf("nativeFluentB2")} />
     </>
   );
 };
@@ -287,11 +296,12 @@ const LanguageBody = ({ item: l, path, put }: BodyProps<Language>) => {
  * @param props - the entry, path and updater
  */
 const InterestBody = ({ item: n, path, put }: BodyProps<Interest>) => {
+  const tf = useT("editor", "fields");
   const f = bind(n, path, put);
   return (
     <>
-      <Text {...f("name")} label="interest" wide />
-      <List {...f("keywords")} label="details" />
+      <Text {...f("name")} label={tf("interest")} wide />
+      <List {...f("keywords")} label={tf("details")} />
     </>
   );
 };
@@ -301,28 +311,28 @@ export const SECTION_PROPS = {
   projects: {
     noun: "project",
     label: (p: Project) => p.name ?? "",
-    sub: (p: Project) =>
-      join(p.keywords?.slice(0, 4).join(", "), count(p.highlights?.length, "bullet")),
+    sub: (p: Project, t: T) =>
+      join(p.keywords?.slice(0, 4).join(", "), count(t, "entry.bullets", p.highlights?.length)),
     Body: ProjectBody,
   },
   skills: {
-    noun: "skill group",
+    noun: "skillGroup",
     label: (s: Skill) => s.name ?? s.keywords?.slice(0, 3).join(", ") ?? "",
     sub: (s: Skill) => (s.name ? (s.keywords?.join(", ") ?? "") : ""),
     Body: SkillBody,
   },
   education: {
-    noun: "education entry",
+    noun: "education",
     label: (e: Education) => e.institution ?? "",
-    sub: (e: Education) =>
-      join([e.studyType, e.area].filter(Boolean).join(" "), span(e.startDate, e.endDate)),
+    sub: (e: Education, t: T) =>
+      join([e.studyType, e.area].filter(Boolean).join(" "), span(t, e.startDate, e.endDate)),
     Body: EducationBody,
   },
   volunteer: {
-    noun: "volunteer role",
+    noun: "volunteer",
     label: (v: Volunteer) => [v.position, v.organization].filter(Boolean).join(" @ "),
-    sub: (v: Volunteer) =>
-      join(span(v.startDate, v.endDate, true), count(v.highlights?.length, "bullet")),
+    sub: (v: Volunteer, t: T) =>
+      join(span(t, v.startDate, v.endDate, true), count(t, "entry.bullets", v.highlights?.length)),
     Body: VolunteerBody,
   },
   awards: {
