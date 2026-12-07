@@ -34,6 +34,7 @@ import { tidy } from "@/lib/edit/tidy";
 import { type GradeResult, grade } from "@/lib/grade";
 import { isRegion, maxPages, REGIONS } from "@/lib/grade/region";
 import { wordCount } from "@/lib/grade/text";
+import { dateWordsFor, resumeLanguage } from "@/lib/lang";
 import { download, slug } from "@/lib/render/download";
 import { toMarkdown, toPlainText } from "@/lib/render/markdown";
 import type { DocType, Region, Resume } from "@/lib/resume/types";
@@ -250,7 +251,13 @@ const Editor = ({
     setExporting(true);
     setError("");
     try {
-      save(await pdf(<ResumePdf resume={out()} />).toBlob(), "pdf");
+      {
+        const r = out();
+        save(
+          await pdf(<ResumePdf resume={r} dates={dateWordsFor(resumeLanguage(r))} />).toBlob(),
+          "pdf",
+        );
+      }
     } catch (e) {
       setError(t("pdfError", { error: e instanceof Error ? e.message : String(e) }));
     } finally {

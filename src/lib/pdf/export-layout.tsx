@@ -11,6 +11,7 @@ import { ResumePdf } from "@dokimasia/render";
 import { pdf } from "@react-pdf/renderer";
 import { layoutFacts } from "@/lib/grade/layout";
 import type { LayoutFacts } from "@/lib/grade/types";
+import { dateWordsFor, resumeLanguage } from "@/lib/lang";
 import type { Resume } from "@/lib/resume/types";
 import { extractPdf } from "./extract";
 
@@ -20,6 +21,8 @@ import { extractPdf } from "./extract";
  * @returns layout facts of the rendered PDF
  */
 export const exportLayout = async (resume: Resume): Promise<LayoutFacts> => {
-  const blob = await pdf(<ResumePdf resume={resume} />).toBlob();
+  const blob = await pdf(
+    <ResumePdf resume={resume} dates={dateWordsFor(resumeLanguage(resume))} />,
+  ).toBlob();
   return layoutFacts(await extractPdf(await blob.arrayBuffer()));
 };

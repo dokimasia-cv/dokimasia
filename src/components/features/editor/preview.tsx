@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Loading, Panel, Skeleton, Spinner } from "@/components/ui";
 import { BASE_PATH } from "@/const/site";
 import { useT } from "@/i18n/client";
+import { dateWordsFor, resumeLanguage } from "@/lib/lang";
 import type { Resume } from "@/lib/resume/types";
 import { cx } from "@/lib/utils/cx";
 
@@ -46,7 +47,9 @@ export const Preview = ({
     let live = true;
     const timer = setTimeout(async () => {
       try {
-        const blob = await pdf(<ResumePdf resume={resume} />).toBlob();
+        const blob = await pdf(
+          <ResumePdf resume={resume} dates={dateWordsFor(resumeLanguage(resume))} />,
+        ).toBlob();
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdf.worker.min.mjs`;
         const doc = await pdfjs.getDocument({
