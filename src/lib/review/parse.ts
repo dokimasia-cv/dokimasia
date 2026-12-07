@@ -106,10 +106,13 @@ export const findingsForReview = (
   return SCORES.flatMap((score) =>
     (result[score]?.findings ?? [])
       .filter((f) => f.delta !== 0 && !leaks(english(f.message)))
-      .map((f) => ({
-        score,
-        message: english(f.message),
-        evidence: leaks(f.evidence) ? undefined : f.evidence,
-      })),
+      .map((f) => {
+        const evidence = f.evidence && english(f.evidence);
+        return {
+          score,
+          message: english(f.message),
+          evidence: leaks(evidence) ? undefined : evidence,
+        };
+      }),
   );
 };

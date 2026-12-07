@@ -28,11 +28,12 @@ import {
   Textarea,
   useToast,
 } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/navigation";
 import { newAttempt, STAGES, type Stage, touch } from "@/lib/oa/attempt";
 import { buildCustomBrief, CUSTOM_ID, detectMinutes, detectTopics } from "@/lib/oa/custom";
-import { TOPIC_LABEL } from "@/lib/oa/pools";
 import { MIN_JUSTIFICATION } from "@/lib/oa/score";
+import type { PoolText } from "@/lib/oa/text";
 import type { Attempt, Brief } from "@/lib/oa/types";
 import { STORAGE_ERROR, useAttempts } from "@/lib/oa/use-attempts";
 import { cx } from "@/lib/utils/cx";
@@ -53,17 +54,6 @@ const VIEW: Record<Stage, (p: StageProps) => React.ReactNode> = {
   build: BuildStage,
   review: ReviewStage,
   explain: ExplainStage,
-};
-const INTRO: Record<Stage, string> = {
-  brief: "Read it twice. The next step asks what it leaves open.",
-  clarify: "Write down what the brief does not say before you see our list.",
-  scope: "Decide what gets built in the time you have, and what you will say about the rest.",
-  decisions: `Pick an option and justify it in at least ${MIN_JUSTIFICATION} characters. Then the trade-offs of every option appear. Write it the way you would say it to a reviewer.`,
-  build:
-    "Now build it yourself, in your own editor. This page does not write code. Start the timer, keep this checklist open, and come back when you are ready to review.",
-  review: "Tick what your submission really does. The score moves as you tick.",
-  explain:
-    "Most take-homes end with a call where you explain your code. Answer about the code you actually wrote, out loud first if you can, then in writing.",
 };
 const UNITS = { minutes: 1, hours: 60, days: 1440 } as const;
 type Unit = keyof typeof UNITS;
@@ -94,7 +84,15 @@ const stageDone = (s: Stage, brief: Brief, a: Attempt): boolean => {
  * listing the topics found in it.
  * @param props - the start handler
  */
-const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"]>) => void }) => {
+const PasteForm = ({
+  onStart,
+  topicNames,
+}: {
+  onStart: (custom: NonNullable<Attempt["custom"]>) => void;
+  topicNames: Record<string, string>;
+}) => {
+  const tx = useT("oa", "session");
+  const to = useT("oa");
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [amount, setAmount] = useState<string | null>(null);
@@ -117,32 +115,32 @@ const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
 
   return (
     <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <Panel title="paste your brief">
+      <Panel title={tx("pasteYourBrief")}>
         <form
           className="space-y-g4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (ok) onStart({ title: title.trim() || "Your brief", text: text.trim(), minutes });
+            if (ok) onStart({ title: title.trim() || tx("yourBrief"), text: text.trim(), minutes });
           }}
         >
-          <Field label="title">
+          <Field label={tx("title")}>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. inventory dashboard take-home"
+              placeholder={tx("eGInventoryDashboard")}
             />
           </Field>
-          <Field label="assignment text">
+          <Field label={tx("assignmentText")}>
             <Textarea
               rows={14}
               value={text}
               aria-describedby="oa-paste-count"
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste the full assignment here."
+              placeholder={tx("pasteTheFullAssignment")}
             />
           </Field>
           <div className="flex flex-wrap items-end gap-g2">
-            <Field label="time limit" className="w-24">
+            <Field label={tx("timeLimit")} className="w-24">
               <Input
                 type="number"
                 inputMode="decimal"
@@ -153,63 +151,55 @@ const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
                 onChange={(e) => setAmount(e.target.value)}
               />
             </Field>
-            <Field label="unit">
+            <Field label={tx("unit")}>
               <Select value={u} onChange={(e) => setUnit(e.target.value as Unit)}>
                 {(Object.keys(UNITS) as Unit[]).map((k) => (
                   <option key={k} value={k}>
-                    {k}
+                    {to(`units.${k}`)}
                   </option>
                 ))}
               </Select>
             </Field>
             {found && amount === null && unit === null && (
               <p className="flex min-h-10 items-center text-muted text-xs sm:min-h-8">
-                read from the text: check it
+                {tx("readFromTheText")}
               </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-x-g4 gap-y-g2">
             <Button type="submit" variant="primary" disabled={!ok}>
-              start practice
+              {tx("startPractice")}
             </Button>
             <p id="oa-paste-count" className="text-muted text-xs tabular-nums">
               {chars < MIN_PASTE
-                ? `${chars}/${MIN_PASTE} characters · paste at least a few sentences`
+                ? tx("count", { chars, min: MIN_PASTE })
                 : minutes > 0
-                  ? `${chars} characters · ready`
-                  : "set a time limit above zero"}
+                  ? tx("ready", { chars })
+                  : tx("setATimeLimit")}
             </p>
           </div>
         </form>
       </Panel>
       <div className="space-y-g5">
-        <Panel title="topics found">
+        <Panel title={tx("topicsFound")}>
           <div aria-live="polite">
             {topics.length ? (
               <ul className="flex flex-wrap gap-g2">
                 {topics.map((t) => (
                   <li key={t}>
-                    <Badge>{TOPIC_LABEL[t]}</Badge>
+                    <Badge>{topicNames[t]}</Badge>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-muted">None yet.</p>
+              <p className="text-muted">{tx("noneYet")}</p>
             )}
           </div>
-          <p className={cx(HINT, "mt-g3")}>
-            Every pasted brief gets the general decisions. Each topic found adds one more. Detection
-            is by keyword, so it can miss or over-match.
-          </p>
+          <p className={cx(HINT, "mt-g3")}>{tx("everyPastedBriefGets")}</p>
         </Panel>
-        <Panel title="what you get">
-          <p className="text-muted">
-            The same seven steps as a listed brief. There is no reference scope for a pasted brief:
-            you list the features and the check is your own time budget.
-          </p>
-          <p className={cx(HINT, "mt-g3")}>
-            The text is stored in this browser only. Nothing is uploaded.
-          </p>
+        <Panel title={tx("whatYouGet")}>
+          <p className="text-muted">{tx("theSameSevenSteps")}</p>
+          <p className={cx(HINT, "mt-g3")}>{tx("theTextIsStored")}</p>
         </Panel>
       </div>
     </div>
@@ -220,7 +210,19 @@ const PasteForm = ({ onStart }: { onStart: (custom: NonNullable<Attempt["custom"
  * Renders a brief's session: step tabs, the active step, the timer and the attempts for this brief.
  * @param props - the brief id and, for a built-in brief, the brief itself (looked up on the server so the page ships only this one)
  */
-export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Brief }) => {
+export const Session = ({
+  briefId,
+  brief: base,
+  pool,
+}: {
+  briefId: string;
+  brief?: Brief;
+  /** The shared pool's text, for building a pasted brief. */
+  pool?: PoolText;
+}) => {
+  const tx = useT("oa", "session");
+  const to = useT("oa");
+  const tl = useT("oa", "log");
   const lib = useAttempts(briefId);
   const toast = useToast();
   const isCustom = briefId === CUSTOM_ID;
@@ -231,8 +233,8 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
   const custom = attempt?.custom;
   const customScope = attempt?.customScope;
   const brief = useMemo(
-    () => (custom ? buildCustomBrief(custom, customScope) : base),
-    [custom, customScope, base],
+    () => (custom && pool ? buildCustomBrief(custom, customScope ?? [], pool) : base),
+    [custom, customScope, base, pool],
   );
 
   const stage = Math.min(attempt?.stage ?? 0, STAGES.length - 1);
@@ -250,12 +252,13 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
     if (how === "focus") panel.focus({ preventScroll: true });
   }, [key, attemptId]);
 
-  const title = brief?.title ?? (isCustom ? "Your own brief" : "Unknown brief");
+  const title = brief?.title ?? (isCustom ? tx("yourOwn") : tx("unknown"));
   const header = (
     <div>
       <p className="text-xs">
         <Link className={LINK} href="/oa/">
-          <span aria-hidden="true">← </span>all briefs
+          <span aria-hidden="true">← </span>
+          {tx("allBriefs")}
         </Link>
       </p>
       <h1 className="mt-g3 max-w-[40ch] font-semibold text-lg tracking-tight sm:text-xl">
@@ -264,20 +267,18 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
       {brief && (
         <p className="mt-g2 flex flex-wrap gap-g2">
           {isCustom ? (
-            <Badge>pasted brief</Badge>
+            <Badge>{tx("pastedBrief")}</Badge>
           ) : (
             <>
-              <Badge>{brief.track}</Badge>
-              <Badge>{brief.level === "any" ? "any level" : brief.level}</Badge>
+              <Badge>{to(`tracks.${brief.track}`)}</Badge>
+              <Badge>{to(`levels.${brief.level}`)}</Badge>
             </>
           )}
           <Badge>{brief.timeLabel}</Badge>
         </p>
       )}
       {isCustom && !brief && (
-        <p className="mt-g2 max-w-prose text-muted">
-          Run the same seven steps on an assignment you paste.
-        </p>
+        <p className="mt-g2 max-w-prose text-muted">{tx("runTheSameSeven")}</p>
       )}
     </div>
   );
@@ -287,9 +288,9 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
       <>
         {header}
         <p className="mt-g5 text-muted">
-          This brief does not exist.{" "}
+          {tx("thisBriefDoesNot")}{" "}
           <Link className={LINK} href="/oa/">
-            See all briefs
+            {tx("seeAllBriefs")}
           </Link>
           .
         </p>
@@ -300,16 +301,16 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
     return (
       <div aria-busy="true">
         {header}
-        <Loading className="mt-g5">loading saved attempts</Loading>
+        <Loading className="mt-g5">{tx("loadingSavedAttempts")}</Loading>
         <Skeleton className="mt-g4 h-10" />
         <Skeleton className="mt-g4 h-40" />
       </div>
     );
   }
 
-  const storage = <Alert className="mt-g4">{lib.error && STORAGE_ERROR[lib.error]}</Alert>;
+  const storage = <Alert className="mt-g4">{lib.error && to.msg(STORAGE_ERROR[lib.error])}</Alert>;
   const begin = (c?: Attempt["custom"]) => {
-    lib.create(newAttempt(briefId, c?.minutes ?? base?.timeLimit ?? 180, c));
+    lib.create(newAttempt(briefId, c?.minutes ?? base?.timeLimit ?? 180, to.msg, c));
     setPasting(false);
     setShowAttempts(false);
     moved.current = "focus";
@@ -329,7 +330,7 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
         moved.current = "focus";
       }}
     >
-      open
+      {tx("open")}
     </Button>
   );
 
@@ -340,44 +341,40 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
         {storage}
         <div className="mt-g5 space-y-g5">
           {isCustom ? (
-            <PasteForm onStart={begin} />
+            <PasteForm topicNames={pool?.topics ?? {}} onStart={begin} />
           ) : (
             base && (
-              <Panel title="start" className="max-w-3xl">
+              <Panel title={tx("start")} className="max-w-3xl">
                 <p className="max-w-prose leading-relaxed">{base.summary}</p>
                 <dl className="mt-g4 grid max-w-prose grid-cols-[minmax(0,14ch)_minmax(0,1fr)] gap-x-g4 gap-y-g1 border-line border-y py-g3">
-                  <dt className="text-muted">time limit</dt>
+                  <dt className="text-muted">{tx("timeLimit")}</dt>
                   <dd>{base.timeLabel}</dd>
-                  <dt className="text-muted">open questions</dt>
+                  <dt className="text-muted">{tx("openQuestions")}</dt>
                   <dd className="tabular-nums">{base.ambiguities.length}</dd>
-                  <dt className="text-muted">scope items</dt>
+                  <dt className="text-muted">{tx("scopeItems")}</dt>
                   <dd className="tabular-nums">{base.scope.length}</dd>
-                  <dt className="text-muted">decisions</dt>
+                  <dt className="text-muted">{tx("decisions")}</dt>
                   <dd className="tabular-nums">{base.decisions.length}</dd>
                 </dl>
-                <p className="mt-g4 max-w-prose text-muted">
-                  Seven steps: read the brief, list what it leaves open, sort the scope, commit to
-                  decisions, build on your own, review, explain. The app never writes the solution.
-                  Everything you write is saved in this browser.
-                </p>
+                <p className="mt-g4 max-w-prose text-muted">{tx("sevenStepsReadThe")}</p>
                 <Button variant="primary" className="mt-g4" onClick={() => begin()}>
-                  start {lib.items.length ? "a new" : "an"} attempt
+                  {tx("startNew", { again: lib.items.length ? "yes" : "no" })}
                 </Button>
               </Panel>
             )
           )}
           {pasting && attempt && (
-            <Button onClick={() => setPasting(false)}>back to the open attempt</Button>
+            <Button onClick={() => setPasting(false)}>{tx("backToTheOpen")}</Button>
           )}
           {lib.items.length > 0 && (
             <Panel
-              title="past attempts"
+              title={tx("pastAttempts")}
               aside={<span className="tabular-nums">{lib.items.length}</span>}
               className="max-w-3xl"
             >
               <AttemptList
                 items={lib.items}
-                title={isCustom ? (a) => a.custom?.title ?? "Your brief" : undefined}
+                title={isCustom ? (a) => a.custom?.title ?? tx("yourBrief") : undefined}
                 open={openButton}
                 onDelete={remove}
               />
@@ -406,8 +403,8 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
             {done ? "✓" : i + 1}
           </span>
           {done && <span className="sr-only">{i + 1}</span>}
-          <span className={cx(s !== key && "sr-only lg:not-sr-only")}>{s}</span>
-          {done && <span className="sr-only">(done)</span>}
+          <span className={cx(s !== key && "sr-only lg:not-sr-only")}>{to(`stageNames.${s}`)}</span>
+          {done && <span className="sr-only">{tx("done")}</span>}
         </span>
       ),
     };
@@ -420,7 +417,7 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
       <div className="sticky top-0 z-10 -mx-g4 mt-g4 border-line border-b bg-bg px-g4 md:mx-0 md:flex md:items-center md:justify-between md:gap-g4 md:px-0">
         <Tabs
           idBase="oa"
-          label="Steps"
+          label={tx("steps")}
           tabs={tabs}
           value={key}
           onChange={(s) => go(STAGES.indexOf(s), "scroll")}
@@ -441,45 +438,50 @@ export const Session = ({ briefId, brief: base }: { briefId: string; brief?: Bri
         className="scroll-mt-28 pt-g5 outline-none md:scroll-mt-g7"
       >
         <StepHead n={stage + 1} total={STAGES.length} title={key}>
-          {INTRO[key]}
+          {tx(`intro.${key}`, { min: MIN_JUSTIFICATION })}
         </StepHead>
         <View brief={brief} attempt={attempt} update={update} />
       </TabPanel>
 
       <div className="mt-g6 flex flex-wrap items-center gap-g2 border-line border-t pt-g4">
         <Button disabled={stage === 0} onClick={() => go(stage - 1, "focus")}>
-          <span aria-hidden="true">←</span> back
+          <span aria-hidden="true">←</span> {tx("back")}
         </Button>
         {stage < STAGES.length - 1 ? (
           <Button variant="primary" onClick={() => go(stage + 1, "focus")}>
-            next: {STAGES[stage + 1]} <span aria-hidden="true">→</span>
+            {tx("next", { stage: to(`stageNames.${STAGES[stage + 1]}`) })}{" "}
+            <span aria-hidden="true">→</span>
           </Button>
         ) : (
-          <Button variant="primary" onClick={() => toast(`saved ${exportLog({ brief, attempt })}`)}>
-            export decision log (.md)
+          <Button
+            variant="primary"
+            onClick={() => toast(to("saved", { file: exportLog({ brief, attempt }, tl.dynamic) }))}
+          >
+            {tx("exportDecisionLogMd")}
           </Button>
         )}
         <span className="ml-auto flex flex-wrap gap-g2">
           <Button aria-expanded={showAttempts} onClick={() => setShowAttempts((v) => !v)}>
-            attempts ({lib.items.length})
+            {tx("attemptsItems", { items: lib.items.length })}
           </Button>
-          <Button onClick={() => (isCustom ? setPasting(true) : begin())}>new attempt</Button>
+          <Button onClick={() => (isCustom ? setPasting(true) : begin())}>
+            {tx("newAttempt")}
+          </Button>
         </span>
       </div>
       {showAttempts && (
-        <Panel title="attempts" className="mt-g5 max-w-3xl animate-enter">
+        <Panel title={tx("attempts")} className="mt-g5 max-w-3xl animate-enter">
           <AttemptList
             items={lib.items}
             currentId={attempt.id}
-            title={isCustom ? (a) => a.custom?.title ?? "Your brief" : undefined}
+            title={isCustom ? (a) => a.custom?.title ?? tx("yourBrief") : undefined}
             open={openButton}
             onDelete={remove}
           />
         </Panel>
       )}
       <p className={cx(LABEL, "mt-g5 max-w-prose")}>
-        {lib.error ? "Not saved: see the message at the top." : "Saved in this browser only."}{" "}
-        Practice tool: do not use it for help during a real assessment.
+        {lib.error ? tx("notSavedSeeThe") : tx("savedInThisBrowser")} {tx("practiceToolDoNot")}
       </p>
     </>
   );

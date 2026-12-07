@@ -16,7 +16,7 @@ export type Finding = {
   /** What the finding says, as a message reference. Plain strings are left from producers that
    *  are not translated yet. */
   message: Msg | string;
-  evidence?: string;
+  evidence?: Msg | string;
   /** The most this finding could have earned, for findings that are a share of a total (job match parts). */
   max?: number;
   /** Where in the resume it applies, e.g. "work[1].highlights[2]". First of `paths`. */

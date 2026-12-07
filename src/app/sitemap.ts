@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 import type { MetadataRoute } from "next";
-import { BRIEFS } from "@/lib/oa/briefs";
+import { BRIEF_IDS } from "@/lib/oa/briefs";
 import { lastModified } from "@/lib/seo/lastmod";
 import { ROUTES, url } from "@/lib/seo/meta";
 
@@ -23,8 +23,8 @@ const sitemap = (): MetadataRoute.Sitemap => {
       url: url(r.path),
       lastModified: lastModified(r.source),
     })),
-    ...BRIEFS.map((b) => ({
-      url: url(`oa/${b.id}/`),
+    ...BRIEF_IDS.map((id) => ({
+      url: url(`oa/${id}/`),
       lastModified: lastModified(`src/lib/oa/briefs/`),
     })),
   ];

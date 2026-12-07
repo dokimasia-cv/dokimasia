@@ -2,7 +2,8 @@
  * @file scripts/i18n.ts
  * @desc Checks the message files and the code that uses them. Errors: an English message that
  *       does not parse; a translation that does not parse, has a key English lacks, or uses
- *       different arguments, tags or select cases than English. Warnings: a key a translation
+ *       different arguments, tags or select cases than English; a brief text file with a key
+ *       English lacks. Warnings: a key a translation
  *       lacks (English shows instead), an English key no code seems to use, and visible text in
  *       JSX that does not come from a message. `--strict` turns the JSX text warnings into
  *       errors. Mark a deliberate literal with an `i18n-ignore` comment on its line or the line
@@ -106,6 +107,39 @@ for (const locale of readdirSync(MESSAGES).filter((d) => d !== "en")) {
   if (missing.length) warnings.push(`${locale}: ${missing.length} keys untranslated`);
 }
 
+// 1b. Brief text (plain text, not ICU): a translation may only use keys English has.
+const BRIEFS = (locale: string) => join(MESSAGES, locale, "briefs");
+const flatAny = (t: unknown, p = ""): string[] =>
+  typeof t === "string"
+    ? [p]
+    : Object.entries(t as Record<string, unknown>).flatMap(([k, v]) =>
+        flatAny(v, p ? `${p}.${k}` : k),
+      );
+for (const locale of readdirSync(MESSAGES).filter((d) => d !== "en")) {
+  const dir = BRIEFS(locale);
+  if (!statSync(join(MESSAGES, locale)).isDirectory()) continue;
+  let files: string[] = [];
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  } catch {
+    continue;
+  }
+  for (const f of files) {
+    let base: Set<string>;
+    try {
+      base = new Set(flatAny(JSON.parse(readFileSync(join(BRIEFS("en"), f), "utf8"))));
+    } catch {
+      errors.push(`${locale} briefs/${f}: no English file`);
+      continue;
+    }
+    const keys = flatAny(JSON.parse(readFileSync(join(dir, f), "utf8")));
+    for (const k of keys)
+      if (!base.has(k)) errors.push(`${locale} briefs/${f} ${k}: not in English`);
+    if (keys.length < base.size)
+      warnings.push(`${locale} briefs/${f}: ${base.size - keys.length} texts untranslated`);
+  }
+}
+
 // 2. Unused English keys. A key counts as used when a string literal in src names it, or a
 //    template literal builds keys under one of its parents (`rules.${id}.title`).
 const files = walk(SRC, /\.(ts|tsx)$/);
@@ -115,8 +149,8 @@ for (const f of files) {
   const text = readFileSync(f, "utf8");
   for (const m of text.matchAll(/["'`]([\w-]+(?:\.[\w-]+)*)["'`]/g)) literals.add(m[1]);
   for (const m of text.matchAll(/`([\w-]+(?:\.[\w-]+)*)\.\$\{/g)) prefixes.add(m[1]);
-  for (const m of text.matchAll(/(?:useT|getTranslations|Messages)\(\s*"([\w-]+)"/g))
-    prefixes.add(m[1]);
+  for (const m of text.matchAll(/`([\w-]+(?:\.[\w-]+)*)\.\$\{[^}]+\}\.([\w-]+)`/g))
+    prefixes.add(`${m[1]}.*.${m[2]}`);
 }
 /**
  * Whether code appears to use a key.
@@ -125,14 +159,19 @@ for (const f of files) {
  */
 const used = (key: string): boolean => {
   const parts = key.split(".");
-  for (let i = 1; i < parts.length; i++) {
+  for (let i = 0; i < parts.length; i++) {
     const tail = parts.slice(i).join(".");
     if (literals.has(tail) && (tail.includes(".") || i === parts.length - 1)) return true;
   }
-  for (let i = 1; i < parts.length - 1; i++) {
-    const head = parts.slice(1, i + 1).join(".");
-    if (prefixes.has(head) || prefixes.has(parts.slice(0, i + 1).join("."))) return true;
-  }
+  // A template prefix anywhere before the last segment, as in `groups.${g}` or `rules.${id}.why`.
+  for (let j = 0; j < parts.length - 1; j++)
+    for (let i = j; i < parts.length - 1; i++) {
+      const run = parts.slice(j, i + 1).join(".");
+      if (prefixes.has(run)) return true;
+    }
+  for (let j = 0; j < parts.length - 2; j++)
+    if (prefixes.has(`${parts.slice(j, parts.length - 2).join(".")}.*.${parts[parts.length - 1]}`))
+      return true;
   return false;
 };
 const unused = [...en.keys()].filter((k) => !used(k));

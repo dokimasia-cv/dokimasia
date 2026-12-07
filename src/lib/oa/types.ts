@@ -6,6 +6,7 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+import type { Msg } from "@/i18n/msg";
 
 export type Track = "frontend" | "backend" | "fullstack" | "data" | "mobile" | "devops" | "algo";
 export type Level = "intern" | "junior" | "mid" | "senior" | "any";
@@ -117,13 +118,24 @@ export type Brief = {
 };
 
 /** What a brief file writes. Pools are merged in by `define`. */
-export type BriefSource = Omit<Brief, "traps" | "rubric" | "explain"> & {
-  traps: Trap[];
+/**
+ * A brief without its text: ids, numbers and order. The text lives in
+ * `messages/<locale>/briefs/<id>.json`, keyed the same way, and `fillBrief` joins the two.
+ */
+export type BriefShape = Pick<Brief, "id" | "track" | "level" | "timeLimit"> & {
+  ambiguities: { id: string }[];
+  scope: Pick<ScopeItem, "id" | "hours" | "tier">[];
+  decisions: DecisionShape[];
+  traps: { id: string }[];
   /** Ids from the generic trap pool that apply. */
   poolTraps?: string[];
-  rubric?: RubricItem[];
-  explain?: ExplainQuestion[];
+  rubric?: Pick<RubricItem, "id" | "group" | "weight">[];
+  explain?: { id: string }[];
+  links?: { href: string }[];
 };
+
+/** A decision without its text. */
+export type DecisionShape = { id: string; options: { id: string }[] };
 
 /** What the brief list shows of a brief, so the list page does not ship every brief in full. */
 export type BriefCard = Pick<
@@ -138,7 +150,7 @@ export type ScopeChoice = { tier?: Tier; why: string };
 export type DecisionAnswer = { pick?: string; why: string; revealed: boolean; followUp: string };
 export type ExplainAnswer = { answer: string; revealed: boolean };
 export type CustomFeature = { id: string; feature: string; hours: number };
-export type Finding = { id: string; delta: number; message: string; evidence?: string };
+export type Finding = { id: string; delta: number; message: Msg | string; evidence?: Msg | string };
 
 export type Attempt = {
   id: string;

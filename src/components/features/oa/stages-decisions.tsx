@@ -11,6 +11,7 @@
 import type { ReactNode } from "react";
 import { Badge, Button, Field, LABEL, Meter, Panel, RadioRow, Textarea } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { useT } from "@/i18n/client";
 import { canReveal, MIN_JUSTIFICATION } from "@/lib/oa/score";
 import type { Decision, DecisionAnswer } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
@@ -33,13 +34,14 @@ const DecisionCard = ({
   answer: DecisionAnswer;
   onChange: (a: DecisionAnswer) => void;
 }) => {
+  const t = useT("oa", "decisions");
   const chars = answer.why.trim().length;
   const countId = `why-${d.id}-count`;
   const region = useRevealFocus<HTMLDivElement>(answer.revealed);
   return (
     <Panel
-      title={`decision ${index + 1} of ${total}`}
-      aside={answer.revealed ? "committed" : undefined}
+      title={t("title", { n: index + 1, total })}
+      aside={answer.revealed ? t("committed") : undefined}
     >
       <fieldset>
         <legend className="max-w-prose font-semibold">{d.question}</legend>
@@ -58,7 +60,7 @@ const DecisionCard = ({
         </div>
       </fieldset>
 
-      <Field label="why this one, for this brief and this time limit?" className="mt-g4">
+      <Field label={t("whyThisOneFor")} className="mt-g4">
         <Textarea
           rows={4}
           value={answer.why}
@@ -73,19 +75,19 @@ const DecisionCard = ({
             disabled={!canReveal(answer.pick, answer.why)}
             onClick={() => onChange({ ...answer, revealed: true })}
           >
-            commit and reveal trade-offs
+            {t("commitAndRevealTrade")}
           </Button>
         )}
         <p id={countId} className="text-muted text-xs tabular-nums">
           {answer.revealed ? (
-            "Your pick is locked. You can still edit the reasoning."
+            t("yourPickIsLocked")
           ) : (
             <>
-              {chars}/{MIN_JUSTIFICATION} characters
+              {t("count", { chars, min: MIN_JUSTIFICATION })}
               {chars < MIN_JUSTIFICATION
-                ? ` · ${MIN_JUSTIFICATION - chars} to go`
-                : " · long enough"}
-              {!answer.pick && " · pick an option"}
+                ? t("toGo", { n: MIN_JUSTIFICATION - chars })
+                : t("longEnough")}
+              {!answer.pick && t("pickAnOption")}
             </>
           )}
         </p>
@@ -93,9 +95,7 @@ const DecisionCard = ({
 
       {answer.revealed ? (
         <div ref={region} tabIndex={-1} className={cx(REGION, "mt-g4 border-line border-t pt-g4")}>
-          <RevealedMark>
-            No option is simply correct. Each fits some constraints and costs something.
-          </RevealedMark>
+          <RevealedMark>{t("noOptionIsSimply")}</RevealedMark>
           <div className="mt-g4 space-y-g4">
             {d.options.map((o) => {
               const mine = answer.pick === o.id;
@@ -106,13 +106,13 @@ const DecisionCard = ({
                 >
                   <h3 className="flex flex-wrap items-center gap-x-g2 gap-y-g1">
                     <span className={cx("min-w-0", mine && "font-semibold")}>{o.label}</span>
-                    {mine && <Badge>your pick</Badge>}
+                    {mine && <Badge>{t("yourPick")}</Badge>}
                   </h3>
                   <dl className="mt-g2 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[10ch_minmax(0,1fr)]">
                     {(["when", "cost", "signals", "edge"] as const).map((k) => (
                       <div key={k} className="contents">
                         <dt className={cx(LABEL, "mt-g1 sm:mt-0")}>
-                          {k === "when" ? "fits when" : k === "edge" ? "edge case" : k}
+                          {k === "when" ? t("fitsWhen") : k === "edge" ? t("edgeCase") : k}
                         </dt>
                         <dd>{o[k]}</dd>
                       </div>
@@ -122,10 +122,7 @@ const DecisionCard = ({
               );
             })}
           </div>
-          <Field
-            label="follow-up an interviewer would ask"
-            className="mt-g4 border-line border-t pt-g4"
-          >
+          <Field label={t("followUpAnInterviewer")} className="mt-g4 border-line border-t pt-g4">
             <span className="max-w-prose">{d.followUp}</span>
             <Textarea
               rows={4}
@@ -135,9 +132,7 @@ const DecisionCard = ({
           </Field>
         </div>
       ) : (
-        <Locked className="mt-g4">
-          Trade-offs for all {d.options.length} options, and the follow-up an interviewer would ask.
-        </Locked>
+        <Locked className="mt-g4">{t("tradeOffsForAll", { options: d.options.length })}</Locked>
       )}
     </Panel>
   );
@@ -160,17 +155,18 @@ export const Tally = ({
   word: string;
   className?: string;
 }) => {
+  const t = useT("oa", "decisions");
   return (
     <div className={cx("flex items-center gap-g3", className)}>
       <p className="shrink-0 text-muted tabular-nums" aria-live="polite">
-        {done} of {total} {word}
+        {t("doneOfTotalWord", { done: done, total: total, word: word })}
       </p>
       <Meter
         className="max-w-40"
         value={done}
         max={total || 1}
         tone={done === total ? "good" : "muted"}
-        label={`${word} so far`}
+        label={t("soFar", { word })}
       />
     </div>
   );
@@ -232,10 +228,11 @@ export const Cards = ({
  * @param props - the brief, the attempt and the update function
  */
 export const DecisionsStage = ({ brief, attempt, update }: StageProps) => {
+  const t = useT("oa", "decisions");
   return (
     <Cards
-      title="decisions"
-      word="committed"
+      title={t("decisions")}
+      word={t("committed")}
       items={brief.decisions.map((d) => ({
         id: `decision-${d.id}`,
         text: d.question,

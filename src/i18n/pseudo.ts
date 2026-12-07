@@ -67,3 +67,17 @@ export const pseudoTree = <T>(tree: T): T =>
     : Object.fromEntries(
         Object.entries(tree as Record<string, unknown>).map(([k, v]) => [k, pseudoTree(v)]),
       )) as T;
+
+/**
+ * Turn a tree of plain text (not ICU messages, such as brief text) into pseudo text.
+ * @param tree - nested text
+ * @returns the same shape, every string stretched and bracketed
+ */
+export const pseudoText = <T>(tree: T): T =>
+  (typeof tree === "string"
+    ? `[${stretch(tree)}]`
+    : Array.isArray(tree)
+      ? tree.map(pseudoText)
+      : tree && typeof tree === "object"
+        ? Object.fromEntries(Object.entries(tree).map(([k, v]) => [k, pseudoText(v)]))
+        : tree) as T;

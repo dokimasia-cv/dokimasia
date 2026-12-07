@@ -7,8 +7,9 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { BASE_DECISIONS, define, TOPIC_DECISIONS, TOPIC_LABEL, type Topic, TRAPS } from "./pools";
-import type { Brief, CustomFeature, ScopeItem } from "./types";
+import { BASE_DECISIONS, TOPIC_DECISIONS, type Topic, TRAPS } from "./pools";
+import { fillBrief, type PoolText, type TextTree } from "./text";
+import type { Brief, CustomFeature } from "./types";
 
 export const CUSTOM_ID = "custom";
 
@@ -60,95 +61,68 @@ export const detectMinutes = (text: string): number | undefined => {
 /**
  * Format a limit in minutes as a short label in minutes, hours or days.
  * @param minutes - the limit in minutes
+ * @param units - the pool's unit labels, each with an {n}
  * @returns a label such as 90 min, 3 h or 2 days
  */
-export const timeLabel = (minutes: number): string => {
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes < 1440) return `${+(minutes / 60).toFixed(1)} h`;
-  return `${+(minutes / 1440).toFixed(1)} days`;
+export const timeLabel = (
+  minutes: number,
+  units: { min: string; h: string; days: string },
+): string => {
+  if (minutes < 60) return units.min.replace("{n}", String(minutes));
+  if (minutes < 1440) return units.h.replace("{n}", String(+(minutes / 60).toFixed(1)));
+  return units.days.replace("{n}", String(+(minutes / 1440).toFixed(1)));
 };
+
+/** The fixed questions every pasted brief gets. */
+const AMBIGUITIES = ["x-audience", "x-judged", "x-data", "x-limit", "x-stack", "x-ai"];
 
 /**
  * Build a brief around pasted text. The user supplies the scope table, and the shared decision pools fill in the rest.
  * @param custom - the pasted title, text and time limit in minutes
  * @param features - the user's feature estimates, used as the scope
+ * @param pool - the shared pool's text in the page's language
  * @returns a complete Brief
  */
 export const buildCustomBrief = (
   custom: { title: string; text: string; minutes: number },
-  features: CustomFeature[] = [],
+  features: CustomFeature[],
+  pool: PoolText,
 ): Brief => {
   const topics = detectTopics(custom.text);
-  const scope: ScopeItem[] = features.map((f) => ({
-    id: f.id,
-    feature: f.feature,
-    hours: f.hours,
-    tier: "should",
-    why: "",
-  }));
-  return define({
-    id: CUSTOM_ID,
-    title: custom.title || "Your brief",
-    track: "fullstack",
-    level: "any",
-    timeLimit: custom.minutes,
-    timeLabel: timeLabel(custom.minutes),
+  const c = pool.custom;
+  const brief = fillBrief(
+    {
+      id: CUSTOM_ID,
+      track: "fullstack",
+      level: "any",
+      timeLimit: custom.minutes,
+      ambiguities: AMBIGUITIES.map((id) => ({ id })),
+      scope: features.map((f) => ({ id: f.id, hours: f.hours, tier: "should" })),
+      decisions: [...BASE_DECISIONS, ...topics.map((t) => TOPIC_DECISIONS[t])],
+      traps: [],
+      poolTraps: Object.keys(TRAPS),
+    },
+    { ambiguities: c.ambiguities as TextTree },
+    pool,
+  );
+  return {
+    ...brief,
+    title: custom.title || c.title,
+    timeLabel: timeLabel(custom.minutes, c.time as { min: string; h: string; days: string }),
     summary: topics.length
-      ? `Detected topics: ${topics.map((t) => TOPIC_LABEL[t]).join(", ")}.`
-      : "No specific topics detected. You get the general decisions.",
+      ? c.summary.replace("{topics}", topics.map((t) => pool.topics[t]).join(", "))
+      : c.noTopics,
     stack: [],
-    sections: [{ heading: "Brief", body: custom.text }],
+    sections: [{ heading: c.section as string, body: custom.text }],
     deliverables: [],
     criteria: [],
-    aiPolicy:
-      "Read the brief for its AI policy. If it has none, ask, or state your assumption in the README.",
-    sourcePattern: "Pasted by you. It stays in this browser.",
-    scopeNote:
-      "List every feature the brief asks for, estimate each, and sort them against the time limit. We have no reference answer for a pasted brief, so the comparison is against your own budget.",
-    ambiguities: [
-      {
-        id: "x-audience",
-        question: "Who uses this, and what is the one flow they must complete?",
-        why: "Vague briefs rarely say. The main flow decides what must work and what can be thin.",
-        strong:
-          "Writes the main flow in one sentence at the top of the README and builds that first.",
-      },
-      {
-        id: "x-judged",
-        question: "What is judged, and what is explicitly not?",
-        why: "Time spent on an unjudged area is lost.",
-        strong:
-          "Quotes the criteria, and where there are none, asks. Otherwise assumes correctness, structure, tests and README, in that order.",
-      },
-      {
-        id: "x-data",
-        question: "Where does the data come from, and how much of it is there?",
-        why: "Ten rows and ten thousand rows need different lists, searches and queries.",
-        strong: "States the assumed size and seeds enough data to show the design holds.",
-      },
-      {
-        id: "x-limit",
-        question: "Is the time limit hard or a guide, and when does the clock start?",
-        why: "Overrunning an honour-system limit is visible in commit timestamps.",
-        strong: "Stays inside it, or says exactly how long it took.",
-      },
-      {
-        id: "x-stack",
-        question: "Is the stack fixed, preferred or free?",
-        why: "Picking outside a preferred stack costs points unless you say why.",
-        strong: "Uses the team's stack when able. Otherwise explains the choice in one line.",
-      },
-      {
-        id: "x-ai",
-        question: "Are AI tools allowed, and must their use be disclosed?",
-        why: "Policies range from forbidden to required with logs.",
-        strong:
-          "Follows the stated policy. If silent, discloses use and is ready to explain every line.",
-      },
-    ],
-    scope,
-    decisions: [...BASE_DECISIONS, ...topics.map((t) => TOPIC_DECISIONS[t])],
-    traps: [],
-    poolTraps: Object.keys(TRAPS),
-  });
+    aiPolicy: c.aiPolicy as string,
+    sourcePattern: c.sourcePattern as string,
+    scopeNote: c.scopeNote as string,
+    scope: brief.scope.map((s) => ({
+      ...s,
+      feature: features.find((f) => f.id === s.id)?.feature ?? "",
+      why: "",
+    })),
+  };
 };

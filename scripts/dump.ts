@@ -20,6 +20,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import nspell from "nspell";
+import { english } from "../src/i18n/english";
 import { grade, layoutFacts } from "../src/lib/grade";
 import { pathTo100 } from "../src/lib/grade/path";
 import { isRegion } from "../src/lib/grade/region";
@@ -84,7 +85,7 @@ const KINDS: Record<string, (doc: PdfDoc, opts: Opts) => void> = {
       console.log(`${k}: ${s.score}`);
       for (const f of s.findings)
         console.log(
-          `   ${f.delta > 0 ? "+" : ""}${f.delta} ${f.message} ${f.evidence ? `[${f.evidence.slice(0, 120)}]` : ""}`,
+          `   ${f.delta > 0 ? "+" : ""}${f.delta} ${english(f.message)} ${f.evidence ? `[${english(f.evidence).slice(0, 120)}]` : ""}`,
         );
     }
     console.log("flags:");

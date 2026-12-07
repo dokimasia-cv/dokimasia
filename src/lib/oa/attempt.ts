@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { Msg } from "@/i18n/msg";
 import { readiness } from "./score";
 import { defaultPhases, idleTimer } from "./timer";
 import type { Attempt, Brief } from "./types";
@@ -26,6 +27,7 @@ export type Stage = (typeof STAGES)[number];
  * Create a blank attempt at the first stage with an idle timer and default phases.
  * @param briefId - id of the brief being attempted
  * @param limitMinutes - time limit for the phases
+ * @param name - turns the default phase names into text in the page's language
  * @param custom - the user's own brief, when not a built-in one
  * @param now - timestamp for creation, now by default
  * @returns the new attempt
@@ -33,6 +35,7 @@ export type Stage = (typeof STAGES)[number];
 export const newAttempt = (
   briefId: string,
   limitMinutes: number,
+  name: (m: Msg) => string,
   custom?: Attempt["custom"],
   now = Date.now(),
 ): Attempt => {
@@ -55,7 +58,7 @@ export const newAttempt = (
     rubric: {},
     explain: {},
     timer: idleTimer(),
-    phases: defaultPhases(limitMinutes),
+    phases: defaultPhases(limitMinutes, name),
     readiness: 0,
   };
 };

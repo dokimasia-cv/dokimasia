@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import type { Finding } from "./types";
 
 export type RepoFacts = {
@@ -41,7 +42,18 @@ export const parseRepoUrl = (input: string): { owner: string; repo: string } | n
   return m ? { owner: m[1], repo: m[2] } : null;
 };
 
-export class RepoError extends Error {}
+/** A check that could not run, with a message to show. */
+export class RepoError extends Error {
+  /** What to tell the user. */
+  readonly text: Msg;
+  /**
+   * @param text - the message to show
+   */
+  constructor(text: Msg) {
+    super(text.key);
+    this.text = text;
+  }
+}
 
 /**
  * Call the GitHub REST API and turn network failures and rate limits into readable RepoErrors.
@@ -54,7 +66,7 @@ const gh = async (path: string, accept = "application/vnd.github+json"): Promise
   try {
     res = await fetch(`https://api.github.com${path}`, { headers: { Accept: accept } });
   } catch {
-    throw new RepoError("Could not reach GitHub. Check your connection.");
+    throw new RepoError(msg("oa.repoErrors.network"));
   }
   if (
     res.status === 429 ||
@@ -62,9 +74,7 @@ const gh = async (path: string, accept = "application/vnd.github+json"): Promise
   ) {
     const reset = Number(res.headers.get("x-ratelimit-reset"));
     const mins = reset ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000)) : 0;
-    throw new RepoError(
-      `GitHub rate limit hit (60 requests an hour per IP without sign-in). ${mins ? `Try again in about ${mins} min.` : "Try again later."}`,
-    );
+    throw new RepoError(msg("oa.repoErrors.rateLimit", { mins }));
   }
   return res;
 };
@@ -78,8 +88,8 @@ const gh = async (path: string, accept = "application/vnd.github+json"): Promise
 export const fetchRepo = async (owner: string, repo: string): Promise<RepoFacts> => {
   const base = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const meta = await gh(base);
-  if (meta.status === 404) throw new RepoError("Repository not found. It must be public.");
-  if (!meta.ok) throw new RepoError(`GitHub returned ${meta.status}.`);
+  if (meta.status === 404) throw new RepoError(msg("oa.repoErrors.notFound"));
+  if (!meta.ok) throw new RepoError(msg("oa.repoErrors.status", { status: meta.status }));
   const info = (await meta.json()) as RepoFacts["repo"];
   const [readmeRes, treeRes, commitsRes] = await Promise.all([
     gh(`${base}/readme`, "application/vnd.github.raw+json"),
@@ -112,10 +122,10 @@ export const fetchRepo = async (owner: string, repo: string): Promise<RepoFacts>
  * @param evidence - optional detail shown under the message
  * @returns the finding
  */
-const f = (id: string, delta: number, message: string, evidence?: string): Finding => ({
+const f = (id: string, delta: number, evidence?: Msg | string): Finding => ({
   id,
   delta,
-  message,
+  message: msg(`oa.repoCheck.${id}.message`),
   evidence,
 });
 /**
@@ -125,7 +135,7 @@ const f = (id: string, delta: number, message: string, evidence?: string): Findi
  * @returns the shortened list as text
  */
 const list = (items: string[], max = 4) =>
-  items.slice(0, max).join(", ") + (items.length > max ? `, +${items.length - max} more` : "");
+  items.slice(0, max).join(", ") + (items.length > max ? `, +${items.length - max}` : "");
 
 const RUN_HEADING =
   /^#{1,4}\s.*\b(install\w*|set ?up|getting started|quick ?start|run(ning)?|usage|development|how to (run|start|use)|build(ing)?)\b/im;
@@ -242,158 +252,91 @@ export const checkRepo = (facts: RepoFacts): { score: number; findings: Finding[
   const { paths, commits, repo } = facts;
   const rm = readmeFacts(facts.readme);
 
-  if (!rm.exists)
-    out.push(f("no-readme", -15, "No README. The reviewer has nothing to start from."));
+  if (!rm.exists) out.push(f("no-readme", -15));
   else {
-    out.push(f("readme", 5, "README exists.", `${rm.length} characters`));
-    if (rm.length < 300) out.push(f("readme-thin", -4, "README is very short."));
+    out.push(f("readme", 5, msg("oa.repoCheck.readme.evidence", { n: rm.length })));
+    if (rm.length < 300) out.push(f("readme-thin", -4));
     out.push(
       rm.runSteps
-        ? f("run-steps", 8, "README has setup or run steps.")
-        : f(
-            "no-run-steps",
-            -10,
-            "No setup or run steps found in the README.",
-            "Looked for a setup, install, run or usage heading, or a run command.",
-          ),
+        ? f("run-steps", 8)
+        : f("no-run-steps", -10, msg("oa.repoCheck.no-run-steps.evidence")),
     );
     out.push(
       rm.decisions
-        ? f("decisions", 8, "README has a decisions, trade-offs or assumptions section.")
-        : f(
-            "no-decisions",
-            -6,
-            "No decisions or trade-offs section in the README.",
-            "The decision log export from this page is a starting point.",
-          ),
+        ? f("decisions", 8)
+        : f("no-decisions", -6, msg("oa.repoCheck.no-decisions.evidence")),
     );
   }
 
   const n = commits.length;
   const span = n > 1 ? Date.parse(commits[0].date) - Date.parse(commits[n - 1].date) : 0;
   const count = n >= 100 ? "100+" : String(n);
-  if (n === 0) out.push(f("no-commits", -15, "No commits on the default branch."));
-  else if (n === 1)
-    out.push(
-      f(
-        "one-commit",
-        -10,
-        "The whole history is one commit. Reviewers cannot see how the work progressed.",
-        commits[0].message.split("\n")[0],
-      ),
-    );
-  else if (n <= 3) out.push(f("few-commits", -4, "Very few commits.", `${count} commits`));
+  if (n === 0) out.push(f("no-commits", -15));
+  else if (n === 1) out.push(f("one-commit", -10, commits[0].message.split("\n")[0]));
+  else if (n <= 3)
+    out.push(f("few-commits", -4, msg("oa.repoCheck.few-commits.evidence", { n: count })));
   else
     out.push(
       f(
         "commits",
         n >= 8 ? 8 : 5,
-        "History shows the work in steps.",
-        `${count} commits over ${span >= 86_400_000 ? `${Math.round(span / 86_400_000)} days` : `${Math.max(1, Math.round(span / 3_600_000))} hours`}`,
+        span >= 86_400_000
+          ? msg("oa.repoCheck.commits.days", { n: count, days: Math.round(span / 86_400_000) })
+          : msg("oa.repoCheck.commits.hours", {
+              n: count,
+              hours: Math.max(1, Math.round(span / 3_600_000)),
+            }),
       ),
     );
   const vague = commits
     .map((c) => c.message.split("\n")[0].trim())
     .filter((m) => VAGUE_MESSAGE.test(m));
-  if (n > 3 && vague.length / n > 0.4)
-    out.push(
-      f(
-        "vague-commits",
-        -3,
-        "Many commit messages say nothing about the change.",
-        list([...new Set(vague)]),
-      ),
-    );
+  if (n > 3 && vague.length / n > 0.4) out.push(f("vague-commits", -3, list([...new Set(vague)])));
 
   const tests = testFiles(paths);
   out.push(
     tests.length
-      ? f("tests", 8, "Test files found.", list(tests, 3))
+      ? f("tests", 8, list(tests, 3))
       : f(
           "no-tests",
           -8,
-          "No test files found.",
           facts.truncated
-            ? "The file list was cut short by GitHub, so this may be wrong."
-            : "Looked for test or spec folders and file names.",
+            ? msg("oa.repoCheck.no-tests.truncated")
+            : msg("oa.repoCheck.no-tests.evidence"),
         ),
   );
 
   const secrets = secretFiles(paths);
-  if (secrets.length)
-    out.push(
-      f(
-        "secrets",
-        -15,
-        "Env or key files are committed. Check them for secrets and rotate anything real.",
-        list(secrets),
-      ),
-    );
-  else
-    out.push(
-      f(
-        "no-secrets",
-        3,
-        "No env or key files in the tree.",
-        "File names only. This does not scan file contents or history.",
-      ),
-    );
+  if (secrets.length) out.push(f("secrets", -15, list(secrets)));
+  else out.push(f("no-secrets", 3, msg("oa.repoCheck.no-secrets.evidence")));
   if (paths.some((p) => /(^|\/)\.env\.(example|sample|template|dist)$/i.test(p)))
-    out.push(f("env-example", 3, "An example env file documents the configuration."));
+    out.push(f("env-example", 3));
 
   const noLock = missingLocks(paths);
-  if (noLock.length)
-    out.push(
-      f(
-        "no-lockfile",
-        -4,
-        "A dependency manifest has no lockfile, so installs are not repeatable.",
-        list(noLock),
-      ),
-    );
-  else if (hasManifest(paths)) out.push(f("lockfile", 3, "Lockfile committed."));
+  if (noLock.length) out.push(f("no-lockfile", -4, list(noLock)));
+  else if (hasManifest(paths)) out.push(f("lockfile", 3));
 
   const ci = paths.filter((p) => CI_PATH.test(p));
-  out.push(
-    ci.length
-      ? f("ci", 4, "CI workflow present.", list(ci, 2))
-      : f(
-          "no-ci",
-          0,
-          "No CI workflow. Optional, but a passing check is cheap proof that tests run.",
-        ),
-  );
+  out.push(ci.length ? f("ci", 4, list(ci, 2)) : f("no-ci", 0));
 
   const live = repo.homepage?.trim() || rm.deployUrl;
-  out.push(
-    live
-      ? f("deployed", 5, "A deployed URL is linked.", live)
-      : f(
-          "no-deploy",
-          0,
-          "No deployed URL in the repo homepage or README. Needed if the brief asks for one.",
-        ),
-  );
+  out.push(live ? f("deployed", 5, live) : f("no-deploy", 0));
 
   const licenceFile = paths.find((p) => /^(LICEN[CS]E|COPYING)(\.\w+)?$/i.test(p));
-  if (repo.license || licenceFile)
-    out.push(f("licence", 1, "Licence present.", repo.license?.spdx_id ?? licenceFile));
-  else out.push(f("no-licence", 0, "No licence file. Rarely required for a take-home."));
+  if (repo.license || licenceFile) out.push(f("licence", 1, repo.license?.spdx_id ?? licenceFile));
+  else out.push(f("no-licence", 0));
 
-  if (!repo.description?.trim())
-    out.push(f("no-description", -1, "Repository has no description."));
+  if (!repo.description?.trim()) out.push(f("no-description", -1));
   const junk = paths.filter((p) => JUNK_PATH.test(p));
   if (junk.length)
     out.push(
       f(
         "junk",
         -5,
-        "Files that should be ignored are committed.",
         list([...new Set(junk.map((p) => (p.match(JUNK_PATH)?.[2] ?? p).replace(/\/$/, "")))]),
       ),
     );
-  if (paths.length && !paths.includes(".gitignore"))
-    out.push(f("no-gitignore", -2, "No .gitignore at the repo root."));
+  if (paths.length && !paths.includes(".gitignore")) out.push(f("no-gitignore", -2));
 
   const score = Math.max(0, Math.min(100, 50 + out.reduce((s, x) => s + x.delta, 0)));
   return { score, findings: out };

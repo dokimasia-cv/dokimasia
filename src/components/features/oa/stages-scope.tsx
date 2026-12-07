@@ -10,12 +10,13 @@
 
 import { Badge, Button, HINT, Input, Meter, Panel, Segmented } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { useT } from "@/i18n/client";
 import { CUSTOM_ID } from "@/lib/oa/custom";
 import { scopeDiff, scopeTotals } from "@/lib/oa/score";
 import { type Attempt, type Brief, type ScopeChoice, TIERS } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
 import { plural } from "@/lib/utils/text";
-import { hours, Locked, REGION, RevealedMark, type StageProps } from "./parts";
+import { Locked, REGION, RevealedMark, type StageProps, useHours } from "./parts";
 
 type Totals = ReturnType<typeof scopeTotals>;
 type Feature = Brief["scope"][number];
@@ -25,31 +26,38 @@ type FeaturePatch = { feature?: string; hours?: number };
  * Renders the must hours against the budget, with a badge for whether they fit.
  * @param props.totals - the scope totals
  */
-const BudgetLine = ({ totals }: { totals: Totals }) => (
-  <>
-    <span className="text-sm">
-      must {+totals.must.toFixed(2)} of {hours(totals.budget)}
-    </span>
-    <Badge tone={totals.over ? "bad" : "good"}>
-      {totals.over ? `over by ${hours(totals.over)}` : "fits"}
-    </Badge>
-  </>
-);
+const BudgetLine = ({ totals }: { totals: Totals }) => {
+  const t = useT("oa", "scope");
+  const hours = useHours();
+  return (
+    <>
+      <span className="text-sm">
+        {t("mustOf", { must: +totals.must.toFixed(2), budget: hours(totals.budget) })}
+      </span>
+      <Badge tone={totals.over ? "bad" : "good"}>
+        {totals.over ? t("overBy", { hours: hours(totals.over) }) : t("fits")}
+      </Badge>
+    </>
+  );
+};
 
 /**
  * Renders a meter of the must hours filling the budget.
  * @param props.totals - the scope totals
  * @param props.className - classes for placement
  */
-const BudgetMeter = ({ totals, className }: { totals: Totals; className: string }) => (
-  <Meter
-    className={className}
-    value={Math.min(totals.must, totals.budget)}
-    max={totals.budget || 1}
-    tone={totals.over ? "bad" : "good"}
-    label="Must hours against the budget"
-  />
-);
+const BudgetMeter = ({ totals, className }: { totals: Totals; className: string }) => {
+  const t = useT("oa", "scope");
+  return (
+    <Meter
+      className={className}
+      value={Math.min(totals.must, totals.budget)}
+      max={totals.budget || 1}
+      tone={totals.over ? "bad" : "good"}
+      label={t("mustHoursAgainstThe")}
+    />
+  );
+};
 
 /**
  * Renders one feature row: its name and estimate (editable on a pasted brief), the tier picker,
@@ -75,8 +83,10 @@ const ScopeRow = ({
   onFeature: (patch: FeaturePatch) => void;
   onRemove: () => void;
 }) => {
+  const t = useT("oa", "scope");
+  const hours = useHours();
   const same = choice?.tier === s.tier;
-  const name = s.feature || `feature ${index + 1}`;
+  const name = s.feature || t("feature", { n: index + 1 });
   const needsWhy = choice?.tier === "cut" && !choice.why.trim();
   return (
     <li className="space-y-g2 py-g4">
@@ -84,14 +94,14 @@ const ScopeRow = ({
         {custom ? (
           <div className="flex items-center gap-g2">
             <Input
-              aria-label={`Feature ${index + 1}`}
-              placeholder="feature the brief asks for"
+              aria-label={t("featureLabel", { n: index + 1 })}
+              placeholder={t("featureTheBriefAsks")}
               value={s.feature}
               onChange={(e) => onFeature({ feature: e.target.value })}
             />
             <label className="flex shrink-0 items-center gap-g1">
               <Input
-                aria-label={`Hours for ${name}`}
+                aria-label={t("hoursFor", { name })}
                 type="number"
                 inputMode="decimal"
                 min={0}
@@ -111,7 +121,7 @@ const ScopeRow = ({
         )}
         <Segmented
           name={`tier-${s.id}`}
-          legend={`Tier for ${name}`}
+          legend={t("tierFor", { name })}
           options={TIERS}
           value={choice?.tier}
           onChange={(tier) => onChoice({ tier })}
@@ -119,11 +129,11 @@ const ScopeRow = ({
       </div>
       <div className="flex gap-g2">
         <Input
-          aria-label={`Why, for ${name}`}
+          aria-label={t("whyFor", { name })}
           aria-required={choice?.tier === "cut"}
           aria-invalid={needsWhy || undefined}
           className={cx(needsWhy && "border-warn!")}
-          placeholder={choice?.tier === "cut" ? "why cut it (required)" : "one line: why"}
+          placeholder={choice?.tier === "cut" ? t("whyCutItRequired") : t("oneLineWhy")}
           value={choice?.why ?? ""}
           onChange={(e) => onChoice({ why: e.target.value })}
         />
@@ -131,7 +141,7 @@ const ScopeRow = ({
           <Button
             variant="ghost"
             className="shrink-0"
-            aria-label={`Remove ${name}`}
+            aria-label={t("remove", { name })}
             onClick={onRemove}
           >
             <span aria-hidden="true">✕</span>
@@ -141,10 +151,10 @@ const ScopeRow = ({
       {revealed && (
         <p className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-g3 pt-g1">
           <span>
-            <Badge tone={same ? "good" : "warn"}>{same ? "same" : "differs"}</Badge>
+            <Badge tone={same ? "good" : "warn"}>{same ? t("same") : t("differs")}</Badge>
           </span>
           <span className="max-w-prose">
-            our take: <span className="font-semibold">{s.tier}</span>
+            {t("ourTake")} <span className="font-semibold">{s.tier}</span>
             <span className="mt-0.5 block border-edge border-l pl-g2 text-muted text-xs">
               {s.why}
             </span>
@@ -176,46 +186,44 @@ const ScopeTake = ({
   cutsNoWhy: number;
   onReveal: () => void;
 }) => {
+  const t = useT("oa", "scope");
+  const hours = useHours();
   const revealed = attempt.scopeRevealed;
   const region = useRevealFocus<HTMLDivElement>(revealed);
   const ready = brief.scope.length > 0 && unsorted === 0 && cutsNoWhy === 0;
   if (!revealed)
     return (
-      <Panel title="our take">
-        <Locked>
-          Our tier and reason for each of the {brief.scope.length} features, and where your split
-          differs. Sort every feature and give each cut a reason first.
-        </Locked>
+      <Panel title={t("ourTake2")}>
+        <Locked>{t("ourTierAndReason", { scope: brief.scope.length })}</Locked>
         <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
           <Button variant="primary" disabled={!ready} onClick={onReveal}>
-            reveal our take
+            {t("revealOurTake")}
           </Button>
           <p className="text-muted text-xs" aria-live="polite">
             {ready
-              ? "ready to reveal"
+              ? t("readyToReveal")
               : unsorted
-                ? `${unsorted} left to sort`
-                : `${cutsNoWhy} ${cutsNoWhy === 1 ? "cut needs" : "cuts need"} a reason`}
+                ? t("leftToSort", { n: unsorted })
+                : t("needWhy", { n: cutsNoWhy })}
           </p>
         </div>
       </Panel>
     );
   const diff = scopeDiff(brief.scope, attempt.scope);
   return (
-    <Panel title="our take">
+    <Panel title={t("ourTake2")}>
       <div ref={region} tabIndex={-1} className={REGION}>
-        <RevealedMark>Each row now shows our tier and the reason.</RevealedMark>
+        <RevealedMark>{t("eachRowNowShows")}</RevealedMark>
         {diff.length ? (
           <>
             <p className="mt-g3 max-w-prose">
-              {diff.length} of {brief.scope.length} differ, largest effort first. A difference is
-              not a mistake if your reason holds up. Could you defend each one to a reviewer?
+              {t("diffOfScopeDiffer", { diff: diff.length, scope: brief.scope.length })}
             </p>
             <ul className="mt-g4 space-y-g3 border-line border-t pt-g3 text-xs">
               {diff.map((d) => (
                 <li key={d.item.id}>
                   <span className="text-muted">
-                    you <span className="font-semibold text-fg">{d.yours}</span> · ours{" "}
+                    {t("you")} <span className="font-semibold text-fg">{d.yours}</span> {t("ours")}{" "}
                     <span className="font-semibold text-fg">{d.ours}</span>
                   </span>
                   <span className="block max-w-prose break-words">
@@ -226,7 +234,7 @@ const ScopeTake = ({
                   </span>
                   {attempt.scope[d.item.id]?.why.trim() && (
                     <span className="mt-0.5 block break-words border-edge border-l pl-g2 text-muted">
-                      you: {attempt.scope[d.item.id].why}
+                      {t("youWhy", { why: attempt.scope[d.item.id].why })}
                     </span>
                   )}
                 </li>
@@ -234,12 +242,11 @@ const ScopeTake = ({
             </ul>
           </>
         ) : (
-          <p className="mt-g3">Your split matches ours on every item.</p>
+          <p className="mt-g3">{t("yourSplitMatchesOurs")}</p>
         )}
         {totals.over > 0 && (
           <p className="mt-g4 max-w-prose text-bad">
-            Your musts are {hours(totals.over)} over the budget. Something has to move to should or
-            cut before you start.
+            {t("yourMustsAreHours", { hours: hours(totals.over) })}
           </p>
         )}
       </div>
@@ -252,6 +259,8 @@ const ScopeTake = ({
  * @param props - the brief, the attempt and the update function
  */
 export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
+  const t = useT("oa", "scope");
+  const hours = useHours();
   const isCustom = brief.id === CUSTOM_ID;
   const totals = scopeTotals(brief.scope, attempt.scope, brief.timeLimit);
   const setChoice = (id: string, patch: Partial<ScopeChoice>) =>
@@ -275,13 +284,12 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0 lg:pt-g3">
-        <Panel title="scope against the clock" className="pb-0! sm:pb-0!">
+        <Panel title={t("scopeAgainstTheClock")} className="pb-0! sm:pb-0!">
           <div className="max-w-prose space-y-g2">
             {brief.scopeNote && <p>{brief.scopeNote}</p>}
             <p className="text-muted">
-              Sort every feature into must, should or cut, with one line on why. Every cut needs a
-              reason: that line goes in your README.
-              {brief.timeLimit > 720 && " The budget assumes about 6 focused hours a day."}
+              {t("sortEveryFeatureInto")}
+              {brief.timeLimit > 720 && t("theBudgetAssumesAbout")}
             </p>
           </div>
 
@@ -302,14 +310,12 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
               ))}
             </ul>
           ) : (
-            <p className="mt-g4 border-line border-t py-g4 text-muted">
-              No features yet. Add the first one the brief asks for.
-            </p>
+            <p className="mt-g4 border-line border-t py-g4 text-muted">{t("noFeaturesYetAdd")}</p>
           )}
 
           {isCustom && (
             <div className="border-line border-t py-g4">
-              <Button onClick={addFeature}>add feature</Button>
+              <Button onClick={addFeature}>{t("addFeature")}</Button>
             </div>
           )}
 
@@ -317,44 +323,46 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
           <div
             className="sticky bottom-0 z-[5] -mx-g4 flex flex-wrap items-center gap-x-g4 gap-y-g1 border-edge border-t bg-bg px-g4 py-g2 text-xs tabular-nums sm:-mx-g4 sm:px-g4 lg:hidden"
             role="status"
-            aria-label="Scope totals"
+            aria-label={t("scopeTotals")}
           >
             <BudgetLine totals={totals} />
             <BudgetMeter totals={totals} className="hidden w-28! sm:block" />
             <span className="hidden text-muted min-[420px]:inline">
-              should {hours(totals.should)}
+              {t("shouldHours", { hours: hours(totals.should) })}
             </span>
-            <span className="hidden text-muted min-[480px]:inline">cut {hours(totals.cut)}</span>
-            {unsorted > 0 && <span className="ml-auto text-muted">{unsorted} to sort</span>}
+            <span className="hidden text-muted min-[480px]:inline">
+              {t("cutHours", { hours: hours(totals.cut) })}
+            </span>
+            {unsorted > 0 && (
+              <span className="ml-auto text-muted">
+                {t("unsortedToSort", { unsorted: unsorted })}
+              </span>
+            )}
           </div>
           <div className="hidden h-1 lg:block" />
         </Panel>
       </div>
 
       <div className="min-w-0 space-y-g5 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
-        <Panel title="budget" className="hidden lg:block">
+        <Panel title={t("budget")} className="hidden lg:block">
           <div aria-live="polite">
             <p className="flex flex-wrap items-center justify-between gap-g2 tabular-nums">
               <BudgetLine totals={totals} />
             </p>
             <BudgetMeter totals={totals} className="mt-g2" />
             <dl className="mt-g4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-g4 gap-y-g1 border-line border-t pt-g3 tabular-nums">
-              <dt className="text-muted">should</dt>
+              <dt className="text-muted">{t("should")}</dt>
               <dd className="text-right">{hours(totals.should)}</dd>
-              <dt className="text-muted">cut</dt>
+              <dt className="text-muted">{t("cut")}</dt>
               <dd className="text-right">{hours(totals.cut)}</dd>
-              <dt className="text-muted">not sorted yet</dt>
+              <dt className="text-muted">{t("notSortedYet")}</dt>
               <dd className="text-right">{plural(unsorted, "feature")}</dd>
             </dl>
           </div>
         </Panel>
 
         {isCustom ? (
-          <p className={HINT}>
-            List every feature the brief asks for, one per row, with your estimate. There is no
-            reference answer for a pasted brief: the check is whether your musts fit the budget and
-            every cut has a reason.
-          </p>
+          <p className={HINT}>{t("listEveryFeatureThe")}</p>
         ) : (
           <ScopeTake
             brief={brief}

@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { Button, HINT, Input, LABEL } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import {
   coarseLabel,
   currentPhase,
@@ -56,6 +57,7 @@ export const Timer = ({
   onChange: (t: TimerState) => void;
   className?: string;
 }) => {
+  const t = useT("oa", "timer");
   const ticking = useNow(timer.running);
   const [confirmReset, setConfirmReset] = useState(false);
   // While paused the clock does not depend on the current time.
@@ -64,18 +66,12 @@ export const Timer = ({
   const fresh = !timer.running && timer.elapsed === 0;
   const over = left < 0;
   const low = !over && left < limit * 60_000 * 0.15;
-  const state = over
-    ? "over by"
-    : timer.running
-      ? low
-        ? "low"
-        : "left"
-      : fresh
-        ? "limit"
-        : "paused";
+  const state = t(
+    `states.${over ? "over" : timer.running ? (low ? "low" : "left") : fresh ? "limit" : "paused"}`,
+  );
 
   return (
-    <fieldset aria-label="Timer" className={cx("flex min-w-0 items-center gap-g2", className)}>
+    <fieldset aria-label={t("timer")} className={cx("flex min-w-0 items-center gap-g2", className)}>
       <span className={cx(LABEL, "mr-auto md:mr-0", over ? "text-bad!" : low && "text-warn!")}>
         {state}
       </span>
@@ -92,13 +88,13 @@ export const Timer = ({
       </span>
       {/* The clock ticks every second, so screen readers get this coarse line instead. */}
       <span className="sr-only" aria-live="polite">
-        {fresh ? "" : coarseLabel(left)}
+        {fresh ? "" : t.msg(coarseLabel(left))}
       </span>
       {timer.running ? (
-        <Button onClick={() => onChange(pause(timer, Date.now()))}>pause</Button>
+        <Button onClick={() => onChange(pause(timer, Date.now()))}>{t("pause")}</Button>
       ) : (
         <Button onClick={() => onChange(start(timer, Date.now()))}>
-          {fresh ? "start" : "resume"}
+          {fresh ? t("start") : t("resume")}
         </Button>
       )}
       {!fresh &&
@@ -113,11 +109,11 @@ export const Timer = ({
             onBlur={() => setConfirmReset(false)}
             onKeyDown={(e) => e.key === "Escape" && setConfirmReset(false)}
           >
-            reset?
+            {t("reset")}
           </Button>
         ) : (
           <Button variant="ghost" onClick={() => setConfirmReset(true)}>
-            reset
+            {t("reset2")}
           </Button>
         ))}
     </fieldset>
@@ -139,6 +135,8 @@ export const Planner = ({
   limit: number;
   onChange: (p: Phase[]) => void;
 }) => {
+  const t = useT("oa", "timer");
+  const to = useT("oa");
   const ticking = useNow(timer.running);
   const now = timer.running ? Math.max(ticking, timer.startedAt ?? 0) : 0;
   const spans = phaseSpans(phases, limit);
@@ -160,18 +158,18 @@ export const Planner = ({
               {i === active ? "▶" : "·"}
             </span>
             <Input
-              aria-label={`Phase ${i + 1} name`}
+              aria-label={t("phaseName", { n: i + 1 })}
               className="col-span-3 sm:col-span-1"
               value={s.name}
               onChange={(e) => set(s.id, { name: e.target.value })}
             />
             <span className="col-start-2 text-muted text-xs tabular-nums sm:order-last sm:col-start-auto">
-              {formatOffset(s.startMin, limit)} → {formatOffset(s.endMin, limit)}
-              {i === active && <span className="text-accent"> · now</span>}
+              {t.msg(formatOffset(s.startMin, limit))} → {t.msg(formatOffset(s.endMin, limit))}
+              {i === active && <span className="text-accent"> {t("now")}</span>}
             </span>
             <label className="flex items-center gap-g1 sm:col-start-3 sm:row-start-1">
               <Input
-                aria-label={`Phase ${i + 1} share`}
+                aria-label={t("phaseShare", { n: i + 1 })}
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -185,7 +183,7 @@ export const Planner = ({
             <Button
               variant="ghost"
               className="sm:col-start-5 sm:row-start-1"
-              aria-label={`Remove phase ${i + 1}: ${s.name}`}
+              aria-label={t("removePhase", { n: i + 1, name: s.name })}
               disabled={phases.length <= 1}
               onClick={() => onChange(phases.filter((p) => p.id !== s.id))}
             >
@@ -197,16 +195,14 @@ export const Planner = ({
       <Button
         className="mt-g4"
         onClick={() =>
-          onChange([...phases, { id: crypto.randomUUID(), name: "new phase", share: 10 }])
+          onChange([...phases, { id: crypto.randomUUID(), name: to("phases.new"), share: 10 }])
         }
       >
-        add phase
+        {t("addPhase")}
       </Button>
       <p className={cx(HINT, "mt-g3")}>
-        Shares are relative: they are scaled to fill the limit.{" "}
-        {isMultiDay(limit)
-          ? "Offsets count from the moment you start the timer, in calendar time."
-          : "Offsets are hours:minutes from the start."}
+        {t("sharesAreRelativeThey")}{" "}
+        {isMultiDay(limit) ? t("offsetsCountFromThe") : t("offsetsAreHoursMinutes")}
       </p>
     </div>
   );

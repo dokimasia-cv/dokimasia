@@ -19,13 +19,15 @@ type Tree = { [k: string]: string | Tree };
 const DIR = join(import.meta.dirname, "../../../messages/en");
 
 /** Every English message as [namespace.key, text]. */
-const all: [string, string][] = readdirSync(DIR).flatMap((f) => {
-  const walk = (t: Tree, p: string): [string, string][] =>
-    Object.entries(t).flatMap(([k, v]) =>
-      typeof v === "string" ? [[`${p}.${k}`, v] as [string, string]] : walk(v, `${p}.${k}`),
-    );
-  return walk(JSON.parse(readFileSync(join(DIR, f), "utf8")), f.replace(/\.json$/, ""));
-});
+const all: [string, string][] = readdirSync(DIR)
+  .filter((f) => f.endsWith(".json"))
+  .flatMap((f) => {
+    const walk = (t: Tree, p: string): [string, string][] =>
+      Object.entries(t).flatMap(([k, v]) =>
+        typeof v === "string" ? [[`${p}.${k}`, v] as [string, string]] : walk(v, `${p}.${k}`),
+      );
+    return walk(JSON.parse(readFileSync(join(DIR, f), "utf8")), f.replace(/\.json$/, ""));
+  });
 
 /**
  * Value sets that reach every branch of a message: each plural count and select case.

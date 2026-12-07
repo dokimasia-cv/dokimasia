@@ -20,6 +20,7 @@ export const NAMESPACES = [
   "rules",
   "articles",
   "sources",
+  "oa",
 ] as const;
 
 /** A namespace name. */

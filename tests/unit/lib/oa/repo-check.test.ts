@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, test } from "vitest";
+import { english } from "@/i18n/english";
 import {
   checkRepo,
   missingLocks,
@@ -196,7 +197,9 @@ describe("checkRepo", () => {
       ]),
     );
     expect(r.findings.every((x) => x.delta >= 0)).toBe(true);
-    expect(r.findings.find((x) => x.id === "commits")?.evidence).toBe("12 commits over 22 hours");
+    expect(english(r.findings.find((x) => x.id === "commits")?.evidence ?? "")).toBe(
+      "12 commits over 22 hours",
+    );
     expect(r.score).toBeGreaterThanOrEqual(90);
   });
   test("committed env file, junk and vague history are called out", () => {
@@ -226,6 +229,6 @@ describe("checkRepo", () => {
   test("a truncated tree softens the no-tests finding", () => {
     expect(
       checkRepo(facts({ truncated: true })).findings.find((x) => x.id === "no-tests")?.evidence,
-    ).toContain("cut short");
+    ).toEqual({ key: "oa.repoCheck.no-tests.truncated" });
   });
 });

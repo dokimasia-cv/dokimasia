@@ -9,9 +9,9 @@
 
 import { Button, Check, DotList, Field, HINT, LABEL, LINK, Panel, Textarea } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { useT } from "@/i18n/client";
 import { CUSTOM_ID } from "@/lib/oa/custom";
 import { cx } from "@/lib/utils/cx";
-import { plural } from "@/lib/utils/text";
 import { Locked, REGION, RevealedMark, type StageProps } from "./parts";
 
 const MIN_LINES = 3;
@@ -27,13 +27,14 @@ const lines = (s: string) => s.split("\n").filter((l) => l.trim().length > 2).le
  * @param props - the stage props
  */
 export const BriefStage = ({ brief }: StageProps) => {
+  const t = useT("oa", "stages");
   const custom = brief.id === CUSTOM_ID;
   return (
     <div className="space-y-g5">
       <div
         className={cx("grid items-start gap-g5", !custom && "lg:grid-cols-[minmax(0,1fr)_21rem]")}
       >
-        <Panel title="the brief">
+        <Panel title={t("theBrief")}>
           <div className="max-w-prose space-y-g5 leading-relaxed">
             {brief.sections.map((s) => (
               <section key={s.heading}>
@@ -47,7 +48,7 @@ export const BriefStage = ({ brief }: StageProps) => {
                 <a className={LINK} href={l.href} target="_blank" rel="noreferrer">
                   {l.label}
                   <span aria-hidden="true"> ↗</span>
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only"> {t("opensInANew")}</span>
                 </a>
               </p>
             ))}
@@ -55,16 +56,16 @@ export const BriefStage = ({ brief }: StageProps) => {
         </Panel>
         {!custom && (
           <div className="space-y-g5">
-            <Panel title="constraints">
-              <DotList items={[`time limit: ${brief.timeLabel}`, ...brief.stack]} />
+            <Panel title={t("constraints")}>
+              <DotList items={[t("timeLimit", { time: brief.timeLabel }), ...brief.stack]} />
             </Panel>
-            <Panel title="deliverables">
+            <Panel title={t("deliverables")}>
               <DotList items={brief.deliverables} />
             </Panel>
-            <Panel title="stated evaluation">
+            <Panel title={t("statedEvaluation")}>
               <DotList items={brief.criteria} />
             </Panel>
-            <Panel title="ai policy">
+            <Panel title={t("aiPolicy")}>
               <p>{brief.aiPolicy}</p>
             </Panel>
           </div>
@@ -80,22 +81,21 @@ export const BriefStage = ({ brief }: StageProps) => {
  * @param props - the brief, the attempt and the update function
  */
 export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
+  const t = useT("oa", "stages");
   const written = lines(attempt.assumptions);
   const open = attempt.assumptionsRevealed;
   const spotted = brief.ambiguities.filter((a) => attempt.spotted[a.id]).length;
   const region = useRevealFocus<HTMLDivElement>(open);
   return (
     <div className="max-w-3xl space-y-g5">
-      <Panel title="your assumptions">
-        <Field label="what the brief leaves open, one gap per line, with what you would assume or ask">
+      <Panel title={t("yourAssumptions")}>
+        <Field label={t("whatTheBriefLeaves")}>
           <Textarea
             rows={10}
             value={attempt.assumptions}
             aria-describedby="oa-assumptions-count"
             onChange={(e) => update({ assumptions: e.target.value })}
-            placeholder={
-              "- the brief does not say whether ...\n  I would assume ... and state it in the README"
-            }
+            placeholder={t("theBriefDoesNot")}
           />
         </Field>
         <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
@@ -105,30 +105,33 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
               disabled={written < MIN_LINES}
               onClick={() => update({ assumptionsRevealed: true })}
             >
-              reveal our list
+              {t("revealOurList")}
             </Button>
           )}
           <p id="oa-assumptions-count" className="text-muted text-xs tabular-nums">
-            {plural(written, "line")} written
+            {t("lines", { n: written })}
             {!open &&
-              ` · ${written < MIN_LINES ? `${MIN_LINES - written} more to unlock` : "ready to reveal"}`}
+              (written < MIN_LINES ? t("toUnlock", { n: MIN_LINES - written }) : t("readyReveal"))}
           </p>
         </div>
       </Panel>
 
       <Panel
-        title="what we see left open"
+        title={t("whatWeSeeLeft")}
         aside={
           open ? (
             <span className="tabular-nums" aria-live="polite">
-              {spotted} of {brief.ambiguities.length} spotted
+              {t("spottedOfAmbiguitiesSpotted", {
+                spotted: spotted,
+                ambiguities: brief.ambiguities.length,
+              })}
             </span>
           ) : undefined
         }
       >
         {open ? (
           <div ref={region} tabIndex={-1} className={REGION}>
-            <RevealedMark>Tick the ones you had listed yourself.</RevealedMark>
+            <RevealedMark>{t("tickTheOnesYou")}</RevealedMark>
             <ul className="mt-g4 divide-y divide-line">
               {brief.ambiguities.map((a) => (
                 <li key={a.id} className="py-g4 first:pt-0 last:pb-0">
@@ -139,25 +142,18 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
                     {a.question}
                   </Check>
                   <dl className="mt-g2 ml-g5 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[16ch_minmax(0,1fr)]">
-                    <dt className={LABEL}>why it matters</dt>
+                    <dt className={LABEL}>{t("whyItMatters")}</dt>
                     <dd>{a.why}</dd>
-                    <dt className={cx(LABEL, "mt-g2 sm:mt-0")}>strong candidate</dt>
+                    <dt className={cx(LABEL, "mt-g2 sm:mt-0")}>{t("strongCandidate")}</dt>
                     <dd>{a.strong}</dd>
                   </dl>
                 </li>
               ))}
             </ul>
-            <p className={cx(HINT, "mt-g4 border-line border-t pt-g4")}>
-              In a real assessment: ask the questions you can, early and in one message. For the
-              rest, write the assumption in the README. An unstated assumption looks like a misread
-              brief.
-            </p>
+            <p className={cx(HINT, "mt-g4 border-line border-t pt-g4")}>{t("inARealAssessment")}</p>
           </div>
         ) : (
-          <Locked>
-            {plural(brief.ambiguities.length, "open question")}, each with why it matters and what a
-            strong candidate does about it. Write at least {MIN_LINES} lines of your own first.
-          </Locked>
+          <Locked>{t("pluralEachWithWhy", { n: brief.ambiguities.length, min: MIN_LINES })}</Locked>
         )}
       </Panel>
     </div>

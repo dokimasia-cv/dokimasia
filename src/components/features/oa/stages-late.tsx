@@ -20,6 +20,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { useT } from "@/i18n/client";
 import { decisionLog } from "@/lib/oa/markdown";
 import { gaps, readiness } from "@/lib/oa/score";
 import { type ExplainAnswer, type ExplainQuestion, RUBRIC_GROUPS } from "@/lib/oa/types";
@@ -34,11 +35,15 @@ import { Planner } from "./timer";
 /**
  * Save the decision log as Markdown and return the file name for the toast.
  * @param props - the brief and the attempt
+ * @param tr - formats the log's headings in the page's language
  * @returns the name of the saved file
  */
-export const exportLog = ({ brief, attempt }: Pick<StageProps, "brief" | "attempt">): string => {
+export const exportLog = (
+  { brief, attempt }: Pick<StageProps, "brief" | "attempt">,
+  tr: Parameters<typeof decisionLog>[2],
+): string => {
   const name = `${slug(brief.title)}_decision_log.md`;
-  download(new Blob([decisionLog(brief, attempt)], { type: "text/markdown" }), name);
+  download(new Blob([decisionLog(brief, attempt, tr)], { type: "text/markdown" }), name);
   return name;
 };
 
@@ -51,10 +56,16 @@ const ExportButton = ({
   attempt,
   className,
 }: Pick<StageProps, "brief" | "attempt"> & { className?: string }) => {
+  const tx = useT("oa", "late");
+  const to = useT("oa");
+  const tl = useT("oa", "log");
   const toast = useToast();
   return (
-    <Button className={className} onClick={() => toast(`saved ${exportLog({ brief, attempt })}`)}>
-      export decision log (.md)
+    <Button
+      className={className}
+      onClick={() => toast(to("saved", { file: exportLog({ brief, attempt }, tl.dynamic) }))}
+    >
+      {tx("exportDecisionLogMd")}
     </Button>
   );
 };
@@ -64,6 +75,8 @@ const ExportButton = ({
  * @param props - the brief, the attempt and the update function
  */
 export const BuildStage = ({ brief, attempt, update }: StageProps) => {
+  const tx = useT("oa", "late");
+  const to = useT("oa");
   const musts = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "must");
   const shoulds = brief.scope.filter((s) => attempt.scope[s.id]?.tier === "should");
   const tick = (key: string, v: boolean) => update({ built: { ...attempt.built, [key]: v } });
@@ -76,7 +89,7 @@ export const BuildStage = ({ brief, attempt, update }: StageProps) => {
   );
   return (
     <div className="space-y-g5">
-      <Panel title="plan">
+      <Panel title={tx("plan")}>
         <Planner
           phases={attempt.phases}
           timer={attempt.timer}
@@ -85,45 +98,54 @@ export const BuildStage = ({ brief, attempt, update }: StageProps) => {
         />
       </Panel>
       <div className="grid gap-g5 md:grid-cols-2">
-        <Panel title="your musts">
+        <Panel title={tx("yourMusts")}>
           {musts.length ? (
             <ul className="space-y-g2">
               {musts.map((s) =>
-                row(`s:${s.id}`, `${s.feature || "unnamed feature"} (~${s.hours} h)`),
+                row(
+                  `s:${s.id}`,
+                  tx("row", {
+                    feature: s.feature || tx("unnamed"),
+                    hours: to("h", { n: s.hours }),
+                  }),
+                ),
               )}
             </ul>
           ) : (
-            <p className="text-muted">Nothing marked must yet. Sort the scope in step 3 first.</p>
+            <p className="text-muted">{tx("nothingMarkedMustYet")}</p>
           )}
           {shoulds.length > 0 && (
             <>
               <h3 className={cx(LABEL, "mt-g4 border-line border-t pt-g4")}>
-                shoulds, only after every must
+                {tx("shouldsOnlyAfterEvery")}
               </h3>
               <ul className="mt-g2 space-y-g2">
                 {shoulds.map((s) =>
-                  row(`s:${s.id}`, `${s.feature || "unnamed feature"} (~${s.hours} h)`),
+                  row(
+                    `s:${s.id}`,
+                    tx("row", {
+                      feature: s.feature || tx("unnamed"),
+                      hours: to("h", { n: s.hours }),
+                    }),
+                  ),
                 )}
               </ul>
             </>
           )}
         </Panel>
-        <Panel title="before you send">
+        <Panel title={tx("beforeYouSend")}>
           <ul className="space-y-g2">
             {brief.deliverables.map((d, i) => row(`d:${i}`, d))}
-            {row("x:assumptions", "Assumptions and cuts are written in the README.")}
-            {row("x:fresh", "Fresh clone, README steps only: it runs.")}
-            {row("x:secrets", "No secrets in the repo or its history.")}
+            {row("x:assumptions", tx("x.assumptions"))}
+            {row("x:fresh", tx("x.fresh"))}
+            {row("x:secrets", tx("x.secrets"))}
           </ul>
           <ExportButton brief={brief} attempt={attempt} className="mt-g4" />
-          <p className={cx(HINT, "mt-g2")}>
-            Your assumptions, scope reasons and decisions as Markdown. Edit it into the README, in
-            your own words.
-          </p>
+          <p className={cx(HINT, "mt-g2")}>{tx("yourAssumptionsScopeReasons")}</p>
         </Panel>
       </div>
       {brief.criteria.length > 0 && (
-        <Panel title="what they said they judge">
+        <Panel title={tx("whatTheySaidThey")}>
           <DotList items={brief.criteria} className="max-w-prose" />
         </Panel>
       )}
@@ -137,6 +159,8 @@ export const BuildStage = ({ brief, attempt, update }: StageProps) => {
  * @param props - the brief, the attempt and the update function
  */
 export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
+  const tx = useT("oa", "late");
+  const to = useT("oa");
   const score = readiness(brief.rubric, attempt.rubric);
   const open = gaps(brief.rubric, attempt.rubric);
   const total = brief.rubric.reduce((s, r) => s + r.weight, 0);
@@ -144,16 +168,14 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
   return (
     <div className="grid gap-g5 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <div className="lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
-        <Panel title="readiness">
+        <Panel title={tx("readiness")}>
           <div aria-live="polite">
-            <ScoreLine label="readiness" score={score} hint="share of weight ticked" />
+            <ScoreLine label={tx("readiness")} score={score} hint={tx("shareOfWeightTicked")} />
           </div>
-          <p className={cx(HINT, "mt-g3")}>
-            A self-review: the score is only as honest as the ticks.
-          </p>
+          <p className={cx(HINT, "mt-g3")}>{tx("aSelfReviewThe")}</p>
           {open.length > 0 ? (
             <div className="mt-g4 border-line border-t pt-g4 text-xs">
-              <h3 className="text-muted">biggest gaps</h3>
+              <h3 className="text-muted">{tx("biggestGaps")}</h3>
               <ul className="mt-g2 space-y-g2">
                 {open.slice(0, 5).map((r) => (
                   <li key={r.id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
@@ -165,12 +187,12 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                 ))}
               </ul>
               {open.length > 5 && (
-                <p className="mt-g2 text-muted">and {open.length - 5} more unticked.</p>
+                <p className="mt-g2 text-muted">{tx("more", { n: open.length - 5 })}</p>
               )}
             </div>
           ) : (
             <p className="mt-g4 border-line border-t pt-g4 text-muted text-xs">
-              Every item is ticked.
+              {tx("everyItemIsTicked")}
             </p>
           )}
           <ExportButton brief={brief} attempt={attempt} className="mt-g4" />
@@ -178,7 +200,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
       </div>
 
       <div className="min-w-0 space-y-g5 lg:pt-g3">
-        <Panel title="self-review checklist">
+        <Panel title={tx("selfReviewChecklist")}>
           <div className="space-y-g4">
             {RUBRIC_GROUPS.map((g) => {
               const items = brief.rubric.filter((r) => r.group === g);
@@ -192,7 +214,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                 >
                   <div className="mb-g2 flex items-baseline justify-between gap-g3">
                     <h3 id={`rubric-${slug(g)}`} className="font-semibold">
-                      {g}
+                      {to(`rubricGroups.${g}`)}
                     </h3>
                     <span className="text-muted text-xs tabular-nums">
                       {ticked}/{items.length}
@@ -208,7 +230,9 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                           {r.text}{" "}
                           <span className="whitespace-nowrap text-muted text-xs tabular-nums">
                             <span aria-hidden="true">×{r.weight}</span>
-                            <span className="sr-only">weight {r.weight}</span>
+                            <span className="sr-only">
+                              {tx("weightWeight", { weight: r.weight })}
+                            </span>
                           </span>
                         </Check>
                       </li>
@@ -221,16 +245,14 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
         </Panel>
 
         <Panel
-          title="traps on this brief"
+          title={tx("trapsOnThisBrief")}
           aside={
             <span className="tabular-nums" aria-live="polite">
-              {handled} of {brief.traps.length} handled
+              {tx("handledOfTrapsHandled", { handled: handled, traps: brief.traps.length })}
             </span>
           }
         >
-          <p className="max-w-prose text-muted">
-            Common ways candidates lose points here. Tick each one you handled.
-          </p>
+          <p className="max-w-prose text-muted">{tx("commonWaysCandidatesLose")}</p>
           <ul className="mt-g3 space-y-g3">
             {brief.traps.map((t) => (
               <li key={t.id}>
@@ -274,12 +296,16 @@ const ExplainCard = ({
   a: ExplainAnswer;
   set: (patch: Partial<ExplainAnswer>) => void;
 }) => {
+  const tx = useT("oa", "late");
   const chars = a.answer.trim().length;
   const countId = `explain-${q.id}-count`;
   const region = useRevealFocus<HTMLDivElement>(a.revealed);
   return (
-    <Panel title={`question ${index + 1} of ${total}`} aside={a.revealed ? "answered" : undefined}>
-      <Field label="your answer, about the code you actually wrote">
+    <Panel
+      title={tx("question", { n: index + 1, total })}
+      aside={a.revealed ? tx("answered") : undefined}
+    >
+      <Field label={tx("yourAnswerAboutThe")}>
         <span className="max-w-prose font-semibold">{q.question}</span>
         <Textarea
           rows={5}
@@ -290,7 +316,7 @@ const ExplainCard = ({
       </Field>
       {a.revealed ? (
         <div ref={region} tabIndex={-1} className="mt-g4 animate-enter border-line border-t pt-g4">
-          <RevealedMark>a good answer covers</RevealedMark>
+          <RevealedMark>{tx("aGoodAnswerCovers")}</RevealedMark>
           <p className="mt-g2 max-w-prose">{q.covers}</p>
         </div>
       ) : (
@@ -301,14 +327,14 @@ const ExplainCard = ({
               disabled={chars < MIN_ANSWER}
               onClick={() => set({ revealed: true })}
             >
-              show what a good answer covers
+              {tx("showWhatAGood")}
             </Button>
             <p id={countId} className="text-muted text-xs tabular-nums">
-              {chars}/{MIN_ANSWER} characters
-              {chars < MIN_ANSWER ? ` · ${MIN_ANSWER - chars} to go` : " · long enough"}
+              {tx("count", { chars, min: MIN_ANSWER })}
+              {chars < MIN_ANSWER ? tx("toGo", { n: MIN_ANSWER - chars }) : tx("longEnough")}
             </p>
           </div>
-          <Locked className="mt-g4">What a good answer covers. Write yours first.</Locked>
+          <Locked className="mt-g4">{tx("whatAGoodAnswer")}</Locked>
         </>
       )}
     </Panel>
@@ -320,10 +346,11 @@ const ExplainCard = ({
  * @param props - the brief, the attempt and the update function
  */
 export const ExplainStage = ({ brief, attempt, update }: StageProps) => {
+  const tx = useT("oa", "late");
   return (
     <Cards
-      title="questions"
-      word="answered"
+      title={tx("questions")}
+      word={tx("answered")}
       items={brief.explain.map((q) => ({
         id: `explain-${q.id}`,
         text: q.question,

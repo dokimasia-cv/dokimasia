@@ -100,7 +100,7 @@ export const FindingList = ({
             </span>
             <span className={BODY}>
               {t.msg(f.message)}
-              {f.evidence && <span className={EVIDENCE}>{f.evidence}</span>}
+              {f.evidence && <span className={EVIDENCE}>{t.msg(f.evidence)}</span>}
               <Buttons f={f} onFix={onFix} onJump={onJump} />
             </span>
           </li>
@@ -169,7 +169,7 @@ export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "o
           </span>
           <span className={BODY}>
             {t.msg(f.message)}
-            {f.evidence && <span className={EVIDENCE}>{f.evidence}</span>}
+            {f.evidence && <span className={EVIDENCE}>{t.msg(f.evidence)}</span>}
             <Buttons f={f} onJump={onJump} />
           </span>
         </li>

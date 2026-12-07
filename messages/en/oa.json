@@ -1,0 +1,527 @@
+{
+  "timer": {
+    "timer": "Timer",
+    "pause": "pause",
+    "start": "start",
+    "resume": "resume",
+    "reset": "reset?",
+    "reset2": "reset",
+    "now": "· now",
+    "addPhase": "add phase",
+    "sharesAreRelativeThey": "Shares are relative: they are scaled to fill the limit.",
+    "offsetsCountFromThe": "Offsets count from the moment you start the timer, in calendar time.",
+    "offsetsAreHoursMinutes": "Offsets are hours:minutes from the start.",
+    "states": {
+      "over": "over by",
+      "low": "low",
+      "left": "left",
+      "limit": "limit",
+      "paused": "paused"
+    },
+    "phaseName": "Phase {n} name",
+    "phaseShare": "Phase {n} share",
+    "removePhase": "Remove phase {n}: {name}"
+  },
+  "list": {
+    "briefs": "briefs",
+    "shownOfBriefs": "{shown} of {briefs}",
+    "track": "track",
+    "allTracks": "all tracks",
+    "level": "level",
+    "allLevels": "all levels",
+    "timeLimit": "time limit",
+    "clearFilters": "clear filters",
+    "decisionsDecisionsAmbiguitiesOpen": "{decisions} decisions · {ambiguities} open questions",
+    "noBriefMatchesThese": "No brief matches these filters.",
+    "yourOwnBrief": "your own brief",
+    "gotATakeHome": "Got a take-home that is not listed? Paste the assignment text and run the same steps on it: your assumptions, a scope table you fill in, and decisions picked from the topics the text mentions.",
+    "pasteABrief": "paste a brief",
+    "pastedTextAndEverything": "Pasted text and everything you write stay in this browser.",
+    "pastAttempts": "past attempts",
+    "loadingSavedAttempts": "loading saved attempts",
+    "open": "open",
+    "count": "{n, plural, one {# attempt} other {# attempts}}",
+    "best": "best {best} · {word}",
+    "progress": "in progress · step {step} of {total}",
+    "removed": "Removed brief",
+    "nothing": "Nothing to show.",
+    "none": "No attempts yet. Pick a brief above, or paste your own, and your attempts are listed here.",
+    "deleted": "attempt deleted",
+    "times": {
+      "any": "any length",
+      "short": "up to 2 h",
+      "day": "2 h to 1 day",
+      "multi": "multi-day"
+    }
+  },
+  "attempts": {
+    "readiness": "readiness",
+    "notReviewedYet": "not reviewed yet",
+    "openNow": "open now",
+    "delete": "delete",
+    "deleteTheAttemptFrom": "Delete the attempt from {date}? Everything written in it is removed from this browser. This cannot be undone.",
+    "stage": "step {step} of {total}: {name}",
+    "none": "No attempts yet.",
+    "openLabel": "Open attempt: {name}",
+    "deleteLabel": "Delete attempt: {name}",
+    "confirm": "Confirm delete"
+  },
+  "repo": {
+    "submissionCheck": "submission check",
+    "publicGithubRepository": "public github repository",
+    "githubComYouYour": "github.com/you/your-take-home",
+    "checking": "checking",
+    "checkAgain": "check again",
+    "checkRepo": "check repo",
+    "publicReposOnlyYour": "Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an hour per IP). It reads the README, file names and commit list. It does not read your code or scan file contents for secrets.",
+    "readingTheRepository": "reading the repository",
+    "repo": "repo",
+    "tally": "{issues, plural, one {# issue} other {# issues}} · {wins, plural, one {# win} other {# wins}}",
+    "checked": "{url} · checked {date}"
+  },
+  "session": {
+    "pasteYourBrief": "paste your brief",
+    "title": "title",
+    "eGInventoryDashboard": "e.g. inventory dashboard take-home",
+    "assignmentText": "assignment text",
+    "pasteTheFullAssignment": "Paste the full assignment here.",
+    "timeLimit": "time limit",
+    "unit": "unit",
+    "readFromTheText": "read from the text: check it",
+    "startPractice": "start practice",
+    "setATimeLimit": "set a time limit above zero",
+    "topicsFound": "topics found",
+    "noneYet": "None yet.",
+    "everyPastedBriefGets": "Every pasted brief gets the general decisions. Each topic found adds one more. Detection is by keyword, so it can miss or over-match.",
+    "whatYouGet": "what you get",
+    "theSameSevenSteps": "The same seven steps as a listed brief. There is no reference scope for a pasted brief: you list the features and the check is your own time budget.",
+    "theTextIsStored": "The text is stored in this browser only. Nothing is uploaded.",
+    "allBriefs": "all briefs",
+    "pastedBrief": "pasted brief",
+    "runTheSameSeven": "Run the same seven steps on an assignment you paste.",
+    "thisBriefDoesNot": "This brief does not exist.",
+    "seeAllBriefs": "See all briefs",
+    "loadingSavedAttempts": "loading saved attempts",
+    "open": "open",
+    "openQuestions": "open questions",
+    "scopeItems": "scope items",
+    "decisions": "decisions",
+    "sevenStepsReadThe": "Seven steps: read the brief, list what it leaves open, sort the scope, commit to decisions, build on your own, review, explain. The app never writes the solution. Everything you write is saved in this browser.",
+    "backToTheOpen": "back to the open attempt",
+    "pastAttempts": "past attempts",
+    "done": "(done)",
+    "steps": "Steps",
+    "back": "back",
+    "exportDecisionLogMd": "export decision log (.md)",
+    "attemptsItems": "attempts ({items})",
+    "newAttempt": "new attempt",
+    "attempts": "attempts",
+    "notSavedSeeThe": "Not saved: see the message at the top.",
+    "savedInThisBrowser": "Saved in this browser only.",
+    "practiceToolDoNot": "Practice tool: do not use it for help during a real assessment.",
+    "startNew": "{again, select, yes {start a new attempt} other {start an attempt}}",
+    "next": "next: {stage}",
+    "yourBrief": "Your brief",
+    "yourOwn": "Your own brief",
+    "unknown": "Unknown brief",
+    "count": "{chars}/{min} characters · paste at least a few sentences",
+    "ready": "{chars} characters · ready",
+    "intro": {
+      "brief": "Read it twice. The next step asks what it leaves open.",
+      "clarify": "Write down what the brief does not say before you see our list.",
+      "scope": "Decide what gets built in the time you have, and what you will say about the rest.",
+      "decisions": "Pick an option and justify it in at least {min} characters. Then the trade-offs of every option appear. Write it the way you would say it to a reviewer.",
+      "build": "Now build it yourself, in your own editor. This page does not write code. Start the timer, keep this checklist open, and come back when you are ready to review.",
+      "review": "Tick what your submission really does. The score moves as you tick.",
+      "explain": "Most take-homes end with a call where you explain your code. Answer about the code you actually wrote, out loud first if you can, then in writing."
+    },
+    "start": "start"
+  },
+  "decisions": {
+    "whyThisOneFor": "why this one, for this brief and this time limit?",
+    "commitAndRevealTrade": "commit and reveal trade-offs",
+    "yourPickIsLocked": "Your pick is locked. You can still edit the reasoning.",
+    "longEnough": " · long enough",
+    "pickAnOption": " · pick an option",
+    "noOptionIsSimply": "No option is simply correct. Each fits some constraints and costs something.",
+    "yourPick": "your pick",
+    "fitsWhen": "fits when",
+    "edgeCase": "edge case",
+    "followUpAnInterviewer": "follow-up an interviewer would ask",
+    "tradeOffsForAll": "Trade-offs for all {options} options, and the follow-up an interviewer would ask.",
+    "doneOfTotalWord": "{done} of {total} {word}",
+    "decisions": "decisions",
+    "count": "{chars}/{min} characters",
+    "toGo": " · {n} to go",
+    "title": "decision {n} of {total}",
+    "committed": "committed",
+    "soFar": "{word} so far"
+  },
+  "late": {
+    "exportDecisionLogMd": "export decision log (.md)",
+    "plan": "plan",
+    "yourMusts": "your musts",
+    "nothingMarkedMustYet": "Nothing marked must yet. Sort the scope in step 3 first.",
+    "shouldsOnlyAfterEvery": "shoulds, only after every must",
+    "beforeYouSend": "before you send",
+    "yourAssumptionsScopeReasons": "Your assumptions, scope reasons and decisions as Markdown. Edit it into the README, in your own words.",
+    "whatTheySaidThey": "what they said they judge",
+    "readiness": "readiness",
+    "shareOfWeightTicked": "share of weight ticked",
+    "aSelfReviewThe": "A self-review: the score is only as honest as the ticks.",
+    "biggestGaps": "biggest gaps",
+    "everyItemIsTicked": "Every item is ticked.",
+    "selfReviewChecklist": "self-review checklist",
+    "weightWeight": "weight {weight}",
+    "trapsOnThisBrief": "traps on this brief",
+    "handledOfTrapsHandled": "{handled} of {traps} handled",
+    "commonWaysCandidatesLose": "Common ways candidates lose points here. Tick each one you handled.",
+    "yourAnswerAboutThe": "your answer, about the code you actually wrote",
+    "aGoodAnswerCovers": "a good answer covers",
+    "showWhatAGood": "show what a good answer covers",
+    "longEnough": " · long enough",
+    "whatAGoodAnswer": "What a good answer covers. Write yours first.",
+    "questions": "questions",
+    "more": "and {n} more unticked.",
+    "row": "{feature} (~{hours})",
+    "unnamed": "unnamed feature",
+    "x": {
+      "assumptions": "Assumptions and cuts are written in the README.",
+      "fresh": "Fresh clone, README steps only: it runs.",
+      "secrets": "No secrets in the repo or its history."
+    },
+    "question": "question {n} of {total}",
+    "answered": "answered",
+    "count": "{chars}/{min} characters",
+    "toGo": " · {n} to go"
+  },
+  "scope": {
+    "fits": "fits",
+    "mustHoursAgainstThe": "Must hours against the budget",
+    "featureTheBriefAsks": "feature the brief asks for",
+    "whyCutItRequired": "why cut it (required)",
+    "oneLineWhy": "one line: why",
+    "same": "same",
+    "differs": "differs",
+    "ourTake": "our take:",
+    "ourTake2": "our take",
+    "ourTierAndReason": "Our tier and reason for each of the {scope} features, and where your split differs. Sort every feature and give each cut a reason first.",
+    "revealOurTake": "reveal our take",
+    "readyToReveal": "ready to reveal",
+    "eachRowNowShows": "Each row now shows our tier and the reason.",
+    "diffOfScopeDiffer": "{diff} of {scope} differ, largest effort first. A difference is not a mistake if your reason holds up. Could you defend each one to a reviewer?",
+    "you": "you",
+    "ours": "· ours",
+    "youWhy": "you: {why}",
+    "yourSplitMatchesOurs": "Your split matches ours on every item.",
+    "yourMustsAreHours": "Your musts are {hours} over the budget. Something has to move to should or cut before you start.",
+    "scopeAgainstTheClock": "scope against the clock",
+    "sortEveryFeatureInto": "Sort every feature into must, should or cut, with one line on why. Every cut needs a reason: that line goes in your README.",
+    "theBudgetAssumesAbout": " The budget assumes about 6 focused hours a day.",
+    "noFeaturesYetAdd": "No features yet. Add the first one the brief asks for.",
+    "addFeature": "add feature",
+    "scopeTotals": "Scope totals",
+    "shouldHours": "should {hours}",
+    "cutHours": "cut {hours}",
+    "unsortedToSort": "{unsorted} to sort",
+    "budget": "budget",
+    "should": "should",
+    "cut": "cut",
+    "notSortedYet": "not sorted yet",
+    "listEveryFeatureThe": "List every feature the brief asks for, one per row, with your estimate. There is no reference answer for a pasted brief: the check is whether your musts fit the budget and every cut has a reason.",
+    "mustOf": "must {must} of {budget}",
+    "overBy": "over by {hours}",
+    "feature": "feature {n}",
+    "featureLabel": "Feature {n}",
+    "hoursFor": "Hours for {name}",
+    "tierFor": "Tier for {name}",
+    "whyFor": "Why, for {name}",
+    "remove": "Remove {name}",
+    "leftToSort": "{n} left to sort",
+    "needWhy": "{n, plural, one {# cut needs a reason} other {# cuts need a reason}}"
+  },
+  "page": {
+    "practiceForTakeHome": "Practice for take-home assessments.",
+    "pickABriefOr": "Pick a brief, or paste your own. You commit to your decisions in writing and justify them. Then the app shows the trade-offs and the questions an interviewer would ask next."
+  },
+  "parts": {
+    "locked": "locked",
+    "revealed": "revealed",
+    "step": "step {n} of {total} ·"
+  },
+  "log": {
+    "title": "# Decision log: {title}",
+    "meta": "{time} · {date} · practice attempt",
+    "notWritten": "_not written_",
+    "assumptions": "## Assumptions",
+    "missed": "### Open questions I had not listed",
+    "scope": "## Scope",
+    "budget": "Budget {budget} h. Must {must} h, should {should} h, cut {cut} h.",
+    "tiers": {
+      "must": "### Must",
+      "should": "### Should",
+      "cut": "### Cut"
+    },
+    "feature": "- {feature} ({hours} h)",
+    "decisions": "## Decisions",
+    "chosen": "**Chosen:** {pick}",
+    "notDecided": "_not decided_",
+    "considered": "Considered: {list}.",
+    "review": "## Self-review",
+    "readiness": "Readiness {n}/100.",
+    "gaps": "### Gaps, biggest first",
+    "gap": "- [ ] {text} ({group}, weight {weight})",
+    "traps": "### Traps not yet handled",
+    "explain": "## Explain your code",
+    "groups": {
+      "correctness": "correctness",
+      "code quality": "code quality",
+      "error and loading states": "error and loading states",
+      "tests": "tests",
+      "readme and setup": "readme and setup",
+      "security": "security",
+      "accessibility": "accessibility",
+      "deliverables": "deliverables"
+    }
+  },
+  "clock": {
+    "up": "time is up",
+    "days": "{n, plural, one {# day left} other {# days left}}",
+    "hours": "{n, plural, one {# hour left} other {# hours left}}",
+    "minutes": "{n, plural, one {# minute left} other {# minutes left}}",
+    "day": "day {day} +{h}h"
+  },
+  "phases": {
+    "multi": {
+      "0": "read, clarify, scope, deploy an empty app",
+      "1": "data model and main flow, thin",
+      "2": "depth on the chosen features",
+      "3": "tests, states, edge cases",
+      "4": "readme, deliverables, fresh-clone check"
+    },
+    "short": {
+      "0": "read and plan",
+      "1": "core requirement working",
+      "2": "states, edge cases, cleanup",
+      "3": "tests",
+      "4": "readme and submit"
+    },
+    "new": "new phase"
+  },
+  "storage": {
+    "load": "Could not open this browser's storage (IndexedDB), so saved attempts are not available. The steps still work, but nothing is kept once this tab closes.",
+    "save": "Could not save to this browser's storage. Your latest changes are only in this tab: export the decision log before you close it."
+  },
+  "rubricGroups": {
+    "correctness": "correctness",
+    "code quality": "code quality",
+    "error and loading states": "error and loading states",
+    "tests": "tests",
+    "readme and setup": "readme and setup",
+    "security": "security",
+    "accessibility": "accessibility",
+    "deliverables": "deliverables"
+  },
+  "tracks": {
+    "frontend": "frontend",
+    "backend": "backend",
+    "fullstack": "fullstack",
+    "data": "data",
+    "mobile": "mobile",
+    "devops": "devops",
+    "algo": "algo"
+  },
+  "levels": {
+    "intern": "intern",
+    "junior": "junior",
+    "mid": "mid",
+    "senior": "senior",
+    "any": "any level"
+  },
+  "tiers": {
+    "must": "must",
+    "should": "should",
+    "cut": "cut"
+  },
+  "saved": "saved {file}",
+  "units": {
+    "minutes": "minutes",
+    "hours": "hours",
+    "days": "days"
+  },
+  "stageNames": {
+    "brief": "brief",
+    "clarify": "clarify",
+    "scope": "scope",
+    "decisions": "decisions",
+    "build": "build",
+    "review": "review",
+    "explain": "explain"
+  },
+  "stages": {
+    "theBrief": "the brief",
+    "opensInANew": "(opens in a new tab)",
+    "constraints": "constraints",
+    "deliverables": "deliverables",
+    "statedEvaluation": "stated evaluation",
+    "aiPolicy": "ai policy",
+    "yourAssumptions": "your assumptions",
+    "whatTheBriefLeaves": "what the brief leaves open, one gap per line, with what you would assume or ask",
+    "theBriefDoesNot": "- the brief does not say whether ...\n  I would assume ... and state it in the README",
+    "revealOurList": "reveal our list",
+    "whatWeSeeLeft": "what we see left open",
+    "spottedOfAmbiguitiesSpotted": "{spotted} of {ambiguities} spotted",
+    "tickTheOnesYou": "Tick the ones you had listed yourself.",
+    "whyItMatters": "why it matters",
+    "strongCandidate": "strong candidate",
+    "inARealAssessment": "In a real assessment: ask the questions you can, early and in one message. For the rest, write the assumption in the README. An unstated assumption looks like a misread brief.",
+    "pluralEachWithWhy": "{n, plural, one {# open question} other {# open questions}}, each with why it matters and what a strong candidate does about it. Write at least {min} lines of your own first.",
+    "lines": "{n, plural, one {# line written} other {# lines written}}",
+    "toUnlock": " · {n} more to unlock",
+    "readyReveal": " · ready to reveal",
+    "timeLimit": "time limit: {time}"
+  },
+  "repoCheck": {
+    "no-readme": {
+      "message": "No README. The reviewer has nothing to start from."
+    },
+    "readme": {
+      "message": "README exists.",
+      "evidence": "{n, plural, one {# character} other {# characters}}"
+    },
+    "readme-thin": {
+      "message": "README is very short."
+    },
+    "run-steps": {
+      "message": "README has setup or run steps."
+    },
+    "no-run-steps": {
+      "message": "No setup or run steps found in the README.",
+      "evidence": "Looked for a setup, install, run or usage heading, or a run command."
+    },
+    "decisions": {
+      "message": "README has a decisions, trade-offs or assumptions section."
+    },
+    "no-decisions": {
+      "message": "No decisions or trade-offs section in the README.",
+      "evidence": "The decision log export from this page is a starting point."
+    },
+    "no-commits": {
+      "message": "No commits on the default branch."
+    },
+    "one-commit": {
+      "message": "The whole history is one commit. Reviewers cannot see how the work progressed."
+    },
+    "few-commits": {
+      "message": "Very few commits.",
+      "evidence": "{n} commits"
+    },
+    "commits": {
+      "message": "History shows the work in steps.",
+      "days": "{n} commits over {days, plural, one {# day} other {# days}}",
+      "hours": "{n} commits over {hours, plural, one {# hour} other {# hours}}"
+    },
+    "vague-commits": {
+      "message": "Many commit messages say nothing about the change."
+    },
+    "tests": {
+      "message": "Test files found."
+    },
+    "no-tests": {
+      "message": "No test files found.",
+      "truncated": "The file list was cut short by GitHub, so this may be wrong.",
+      "evidence": "Looked for test or spec folders and file names."
+    },
+    "secrets": {
+      "message": "Env or key files are committed. Check them for secrets and rotate anything real."
+    },
+    "no-secrets": {
+      "message": "No env or key files in the tree.",
+      "evidence": "File names only. This does not scan file contents or history."
+    },
+    "env-example": {
+      "message": "An example env file documents the configuration."
+    },
+    "no-lockfile": {
+      "message": "A dependency manifest has no lockfile, so installs are not repeatable."
+    },
+    "lockfile": {
+      "message": "Lockfile committed."
+    },
+    "ci": {
+      "message": "CI workflow present."
+    },
+    "no-ci": {
+      "message": "No CI workflow. Optional, but a passing check is cheap proof that tests run."
+    },
+    "deployed": {
+      "message": "A deployed URL is linked."
+    },
+    "no-deploy": {
+      "message": "No deployed URL in the repo homepage or README. Needed if the brief asks for one."
+    },
+    "licence": {
+      "message": "Licence present."
+    },
+    "no-licence": {
+      "message": "No licence file. Rarely required for a take-home."
+    },
+    "no-description": {
+      "message": "Repository has no description."
+    },
+    "no-gitignore": {
+      "message": "No .gitignore at the repo root."
+    },
+    "junk": {
+      "message": "Files that should be ignored are committed."
+    }
+  },
+  "repoErrors": {
+    "network": "Could not reach GitHub. Check your connection.",
+    "rateLimit": "GitHub rate limit hit (60 requests an hour per IP without sign-in). {mins, plural, =0 {Try again later.} other {Try again in about # min.}}",
+    "notFound": "Repository not found. It must be public.",
+    "status": "GitHub returned {status}.",
+    "badUrl": "That does not look like a GitHub repository URL. Use github.com/owner/repo.",
+    "failed": "Check failed: {error}",
+    "checked": "checked {repo}"
+  },
+  "h": "{n} h",
+  "rules": {
+    "decide": {
+      "name": "you decide",
+      "text": "Every step asks for your answer first. Nothing is revealed until you have written one."
+    },
+    "reveals": {
+      "name": "it reveals",
+      "text": "What the brief leaves open, a scope to compare with yours, and the trade-offs of every option."
+    },
+    "noSolutions": {
+      "name": "no solutions",
+      "text": "It never writes the code or picks the answer. No option is marked correct."
+    },
+    "practice": {
+      "name": "practice only",
+      "text": "Do not use it for help during a real assessment."
+    },
+    "private": {
+      "name": "private",
+      "text": "Everything you write stays in this browser."
+    }
+  },
+  "steps": {
+    "title": "a session, step by step",
+    "items": {
+      "brief": "Read it twice.",
+      "clarify": "List what it leaves open, then compare with our list.",
+      "scope": "Sort every feature into must, should or cut against the clock.",
+      "decisions": "Pick an option, justify it, then see what each one costs.",
+      "build": "On your own, in your editor, with a timer and a plan.",
+      "review": "A weighted checklist, the common traps, a repo check.",
+      "explain": "The questions you get when asked to walk through your code."
+    }
+  },
+  "meta": {
+    "custom": "Your own brief · take-home practice",
+    "brief": "{title} · take-home practice"
+  }
+}

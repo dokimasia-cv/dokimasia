@@ -27,81 +27,86 @@ const quote = (s: string) =>
  * @param fallback - text to use when the answer is blank
  * @returns the trimmed answer or the fallback
  */
-const or = (s: string, fallback = "_not written_") => s.trim() || fallback;
+const or = (s: string, fallback: string) => s.trim() || fallback;
 
 /**
  * Render the attempt as a decision log covering assumptions, scope, decisions, self-review gaps and explanations.
  * @param brief - the brief the attempt belongs to
  * @param a - the attempt to write up
+ * @param tr - formats a message under "oa.log" in the page's language
  * @returns the Markdown document
  */
-export const decisionLog = (brief: Brief, a: Attempt): string => {
+export const decisionLog = (
+  brief: Brief,
+  a: Attempt,
+  tr: (key: string, values?: Record<string, string | number>) => string,
+): string => {
   const out: string[] = [
-    `# Decision log: ${brief.title}`,
+    tr("title", { title: brief.title }),
     "",
-    `${brief.timeLabel} · ${new Date(a.createdAt).toISOString().slice(0, 10)} · practice attempt`,
+    tr("meta", { time: brief.timeLabel, date: new Date(a.createdAt).toISOString().slice(0, 10) }),
     "",
   ];
 
-  out.push("## Assumptions", "", or(a.assumptions), "");
+  out.push(tr("assumptions"), "", or(a.assumptions, tr("notWritten")), "");
   const missed = brief.ambiguities.filter((x) => a.assumptionsRevealed && !a.spotted[x.id]);
-  if (missed.length)
-    out.push(
-      "### Open questions I had not listed",
-      "",
-      ...missed.map((x) => `- ${x.question}`),
-      "",
-    );
+  if (missed.length) out.push(tr("missed"), "", ...missed.map((x) => `- ${x.question}`), "");
 
   const totals = scopeTotals(brief.scope, a.scope, brief.timeLimit);
   out.push(
-    "## Scope",
+    tr("scope"),
     "",
-    `Budget ${totals.budget} h. Must ${totals.must} h, should ${totals.should} h, cut ${totals.cut} h.`,
+    tr("budget", {
+      budget: totals.budget,
+      must: totals.must,
+      should: totals.should,
+      cut: totals.cut,
+    }),
     "",
   );
   for (const tier of TIERS) {
     const items = brief.scope.filter((s) => a.scope[s.id]?.tier === tier);
     if (!items.length) continue;
     out.push(
-      `### ${tier[0].toUpperCase()}${tier.slice(1)}`,
+      tr(`tiers.${tier}`),
       "",
       ...items.map(
         (s) =>
-          `- ${s.feature} (${s.hours} h)${a.scope[s.id].why.trim() ? `: ${a.scope[s.id].why.trim()}` : ""}`,
+          `${tr("feature", { feature: s.feature, hours: s.hours })}${a.scope[s.id].why.trim() ? `: ${a.scope[s.id].why.trim()}` : ""}`,
       ),
       "",
     );
   }
 
-  out.push("## Decisions", "");
+  out.push(tr("decisions"), "");
   for (const d of brief.decisions) {
     const ans = a.decisions[d.id];
     const pick = d.options.find((o) => o.id === ans?.pick);
-    out.push(`### ${d.question}`, "", `**Chosen:** ${pick?.label ?? "_not decided_"}`, "");
+    out.push(`### ${d.question}`, "", tr("chosen", { pick: pick?.label ?? tr("notDecided") }), "");
     if (ans?.why.trim()) out.push(ans.why.trim(), "");
     const others = d.options.filter((o) => o.id !== pick?.id);
     if (pick && others.length)
-      out.push(`Considered: ${others.map((o) => o.label).join("; ")}.`, "");
+      out.push(tr("considered", { list: others.map((o) => o.label).join("; ") }), "");
     if (ans?.followUp.trim()) out.push(`**${d.followUp}**`, "", quote(ans.followUp), "");
   }
 
   const open = gaps(brief.rubric, a.rubric);
-  out.push("## Self-review", "", `Readiness ${readiness(brief.rubric, a.rubric)}/100.`, "");
+  out.push(tr("review"), "", tr("readiness", { n: readiness(brief.rubric, a.rubric) }), "");
   if (open.length)
     out.push(
-      "### Gaps, biggest first",
+      tr("gaps"),
       "",
-      ...open.map((r) => `- [ ] ${r.text} (${r.group}, weight ${r.weight})`),
+      ...open.map((r) =>
+        tr("gap", { text: r.text, group: tr(`groups.${r.group}`), weight: r.weight }),
+      ),
       "",
     );
   const traps = brief.traps.filter((t) => !a.traps[t.id]);
-  if (traps.length)
-    out.push("### Traps not yet handled", "", ...traps.map((t) => `- [ ] ${t.text}`), "");
+  if (traps.length) out.push(tr("traps"), "", ...traps.map((t) => `- [ ] ${t.text}`), "");
 
   const answered = brief.explain.filter((q) => a.explain[q.id]?.answer.trim());
   if (answered.length) {
-    out.push("## Explain your code", "");
+    out.push(tr("explain"), "");
     for (const q of answered) out.push(`**${q.question}**`, "", quote(a.explain[q.id].answer), "");
   }
   return `${out

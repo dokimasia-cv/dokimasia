@@ -12,6 +12,8 @@ import { useState } from "react";
 import { FindingList } from "@/components/features/grade/findings";
 import { ScoreLine } from "@/components/features/grade/score-line";
 import { Alert, Button, Field, HINT, Input, Loading, Panel, useToast } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { usePageLocale } from "@/i18n/navigation";
 import { checkRepo, fetchRepo, parseRepoUrl, RepoError } from "@/lib/oa/repo-check";
 import type { Attempt } from "@/lib/oa/types";
 import { cx } from "@/lib/utils/cx";
@@ -24,6 +26,9 @@ type Saved = NonNullable<Attempt["repo"]>;
  * @param props - the saved check and the save handler
  */
 export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved) => void }) => {
+  const t = useT("oa", "repo");
+  const to = useT("oa");
+  const locale = usePageLocale();
   const toast = useToast();
   const [url, setUrl] = useState(saved?.url ?? "");
   const [busy, setBusy] = useState(false);
@@ -32,7 +37,7 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
   const run = async () => {
     const target = parseRepoUrl(url);
     if (!target) {
-      setError("That does not look like a GitHub repository URL. Use github.com/owner/repo.");
+      setError(to("repoErrors.badUrl"));
       return;
     }
     setBusy(true);
@@ -40,12 +45,12 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
     try {
       const { findings } = checkRepo(await fetchRepo(target.owner, target.repo));
       onSave({ url: url.trim(), checkedAt: Date.now(), findings });
-      toast(`checked ${target.owner}/${target.repo}`);
+      toast(to("repoErrors.checked", { repo: `${target.owner}/${target.repo}` }));
     } catch (e) {
       setError(
         e instanceof RepoError
-          ? e.message
-          : `Check failed: ${e instanceof Error ? e.message : String(e)}`,
+          ? to.msg(e.text)
+          : to("repoErrors.failed", { error: e instanceof Error ? e.message : String(e) }),
       );
     } finally {
       setBusy(false);
@@ -59,7 +64,7 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
   const wins = saved?.findings.filter((f) => f.delta > 0).length ?? 0;
 
   return (
-    <Panel title="submission check">
+    <Panel title={t("submissionCheck")}>
       <form
         className="flex flex-wrap items-end gap-g2"
         onSubmit={(e) => {
@@ -67,9 +72,9 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
           run();
         }}
       >
-        <Field label="public github repository" className="flex-1 basis-64">
+        <Field label={t("publicGithubRepository")} className="flex-1 basis-64">
           <Input
-            placeholder="github.com/you/your-take-home"
+            placeholder={t("githubComYouYour")}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -78,27 +83,27 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
           />
         </Field>
         <Button type="submit" disabled={!url.trim()} busy={busy}>
-          {busy ? "checking" : saved ? "check again" : "check repo"}
+          {busy ? t("checking") : saved ? t("checkAgain") : t("checkRepo")}
         </Button>
       </form>
-      <p className={cx(HINT, "mt-g2")}>
-        Public repos only. Your browser asks the GitHub API directly (4 requests per check, 60 an
-        hour per IP). It reads the README, file names and commit list. It does not read your code or
-        scan file contents for secrets.
-      </p>
+      <p className={cx(HINT, "mt-g2")}>{t("publicReposOnlyYour")}</p>
       <Alert className="mt-g3">{error}</Alert>
-      {busy && <Loading className="mt-g3">reading the repository</Loading>}
+      {busy && <Loading className="mt-g3">{t("readingTheRepository")}</Loading>}
       {saved && !busy && (
         <div className="mt-g4 border-line border-t pt-g4">
           <div className="max-w-sm">
             <ScoreLine
               label="repo"
+              name={t("repo")}
               score={score}
-              hint={`${issues} ${issues === 1 ? "issue" : "issues"} · ${wins} ${wins === 1 ? "win" : "wins"}`}
+              hint={t("tally", { issues, wins })}
             />
           </div>
           <p className="mt-g3 break-words text-muted text-xs">
-            {saved.url} · checked {new Date(saved.checkedAt).toLocaleString()}
+            {t("checked", {
+              url: saved.url,
+              date: new Date(saved.checkedAt).toLocaleString(locale),
+            })}
           </p>
           <div className="mt-g3">
             <FindingList findings={saved.findings} />

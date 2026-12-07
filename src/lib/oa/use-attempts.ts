@@ -10,6 +10,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { msg } from "@/i18n/msg";
 import { readLocal, writeLocal } from "@/lib/utils/storage";
 import { deleteAttempt, listAttempts, putAttempt } from "./store";
 import type { Attempt } from "./types";
@@ -34,8 +35,8 @@ export const setCurrentAttempt = (briefId: string, id: string | null) => {
 };
 
 export const STORAGE_ERROR = {
-  load: "Could not open this browser's storage (IndexedDB), so saved attempts are not available. The steps still work, but nothing is kept once this tab closes.",
-  save: "Could not save to this browser's storage. Your latest changes are only in this tab: export the decision log before you close it.",
+  load: msg("oa.storage.load"),
+  save: msg("oa.storage.save"),
 } as const;
 
 /**

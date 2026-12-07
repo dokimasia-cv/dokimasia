@@ -7,9 +7,12 @@
  */
 
 import { describe, expect, test } from "vitest";
+import { english } from "@/i18n/english";
+import { msg } from "@/i18n/msg";
 import { newAttempt } from "@/lib/oa/attempt";
-import { BRIEFS } from "@/lib/oa/briefs";
+import { loadBriefs } from "@/lib/oa/briefs";
 import { buildCustomBrief, detectMinutes, detectTopics } from "@/lib/oa/custom";
+import { poolText } from "@/lib/oa/load";
 import { decisionLog } from "@/lib/oa/markdown";
 import { budgetHours, canReveal, gaps, readiness, scopeDiff, scopeTotals } from "@/lib/oa/score";
 import {
@@ -25,6 +28,9 @@ import {
   start,
 } from "@/lib/oa/timer";
 import type { RubricItem, ScopeItem } from "@/lib/oa/types";
+
+const BRIEFS = await loadBriefs("en");
+const POOL = await poolText("en");
 
 describe("detectTopics", () => {
   test("picks topics from keywords", () => {
@@ -47,12 +53,20 @@ describe("detectTopics", () => {
     expect(detectTopics("Print the shortest path between two nodes.")).toEqual([]);
   });
   test("custom brief gets base decisions plus one per topic", () => {
-    const plain = buildCustomBrief({ title: "", text: "Reverse a linked structure.", minutes: 60 });
-    const rich = buildCustomBrief({
-      title: "",
-      text: "Users sign in and search products.",
-      minutes: 60,
-    });
+    const plain = buildCustomBrief(
+      { title: "", text: "Reverse a linked structure.", minutes: 60 },
+      [],
+      POOL,
+    );
+    const rich = buildCustomBrief(
+      {
+        title: "",
+        text: "Users sign in and search products.",
+        minutes: 60,
+      },
+      [],
+      POOL,
+    );
     expect(rich.decisions.length).toBe(plain.decisions.length + 2);
     expect(rich.decisions.map((d) => d.id)).toContain("t-auth");
   });
@@ -138,11 +152,11 @@ describe("timer", () => {
     expect(formatClock(3 * 86_400_000 + 4 * 3_600_000)).toBe("3d 04h");
   });
   test("live label only changes at coarse steps", () => {
-    expect(coarseLabel(44 * 60_000)).toBe(coarseLabel(31 * 60_000));
-    expect(coarseLabel(44 * 60_000)).toBe("45 minutes left");
-    expect(coarseLabel(4 * 60_000)).toBe("5 minutes left");
-    expect(coarseLabel(0)).toBe("time is up");
-    expect(coarseLabel(5 * 86_400_000 + 1)).toBe("6 days left");
+    expect(coarseLabel(44 * 60_000)).toEqual(coarseLabel(31 * 60_000));
+    expect(english(coarseLabel(44 * 60_000))).toBe("45 minutes left");
+    expect(english(coarseLabel(4 * 60_000))).toBe("5 minutes left");
+    expect(english(coarseLabel(0))).toBe("time is up");
+    expect(english(coarseLabel(5 * 86_400_000 + 1))).toBe("6 days left");
   });
   test("phases fill the limit by share", () => {
     const spans = phaseSpans(
@@ -159,7 +173,7 @@ describe("timer", () => {
     expect(currentPhase(spans, 29)).toBe(0);
     expect(currentPhase(spans, 30)).toBe(1);
     expect(currentPhase(spans, 500)).toBe(1);
-    expect(phaseSpans(defaultPhases(120), 120).at(-1)!.endMin).toBeCloseTo(120);
+    expect(phaseSpans(defaultPhases(120, english), 120).at(-1)!.endMin).toBeCloseTo(120);
   });
 });
 
@@ -198,11 +212,15 @@ describe("briefs", () => {
     for (const b of BRIEFS) expect(strings(b).filter((s) => /[—–]/.test(s))).toEqual([]);
     expect(
       strings(
-        buildCustomBrief({
-          title: "",
-          text: "auth pay search api form list database deploy",
-          minutes: 60,
-        }),
+        buildCustomBrief(
+          {
+            title: "",
+            text: "auth pay search api form list database deploy",
+            minutes: 60,
+          },
+          [],
+          POOL,
+        ),
       ).filter((s) => /[—–]/.test(s)),
     ).toEqual([]);
   });
@@ -212,7 +230,7 @@ describe("decisionLog", () => {
   test("carries assumptions, scope reasons, decisions and gaps", () => {
     const brief = BRIEFS[0];
     const d = brief.decisions[0];
-    const a = newAttempt(brief.id, brief.timeLimit, undefined, Date.UTC(2026, 0, 2));
+    const a = newAttempt(brief.id, brief.timeLimit, english, undefined, Date.UTC(2026, 0, 2));
     a.assumptions = "- sellers are seeded";
     a.assumptionsRevealed = true;
     a.scope[brief.scope[0].id] = { tier: "cut", why: "no time for it" };
@@ -223,7 +241,7 @@ describe("decisionLog", () => {
       followUp: "the others still render",
     };
     a.rubric[brief.rubric[0].id] = true;
-    const md = decisionLog(brief, a);
+    const md = decisionLog(brief, a, (k, v) => english(msg(`oa.log.${k}`, v)));
     expect(md).toContain("2026-01-02");
     expect(md).toContain("- sellers are seeded");
     expect(md).toContain(`- ${brief.scope[0].feature} (${brief.scope[0].hours} h): no time for it`);

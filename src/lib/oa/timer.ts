@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import type { Phase, TimerState } from "./types";
 
 /** Minutes; above this the timer is a day planner. */
@@ -87,37 +88,29 @@ export const formatClock = (ms: number): string => {
  * @param ms - time remaining
  * @returns the spoken label
  */
-export const coarseLabel = (ms: number): string => {
-  if (ms <= 0) return "time is up";
+export const coarseLabel = (ms: number): Msg => {
+  if (ms <= 0) return msg("oa.clock.up");
   const min = ms / 60_000;
-  if (min > 1440) return `${Math.ceil(min / 1440)} days left`;
-  if (min > 120) return `${Math.ceil(min / 60)} hours left`;
+  if (min > 1440) return msg("oa.clock.days", { n: Math.ceil(min / 1440) });
+  if (min > 120) return msg("oa.clock.hours", { n: Math.ceil(min / 60) });
   const step = min <= 15 ? 5 : 15;
-  return `${Math.ceil(min / step) * step} minutes left`;
+  return msg("oa.clock.minutes", { n: Math.ceil(min / step) * step });
 };
 
 /**
  * Give a starting phase plan, one for short tests and another for multi-day ones.
  * @param limitMinutes - the limit in minutes
+ * @param name - turns a phase name message into text in the page's language
  * @returns phases with relative shares
  */
-export const defaultPhases = (limitMinutes: number): Phase[] => {
-  const rows: [string, number][] = isMultiDay(limitMinutes)
-    ? [
-        ["read, clarify, scope, deploy an empty app", 15],
-        ["data model and main flow, thin", 30],
-        ["depth on the chosen features", 30],
-        ["tests, states, edge cases", 10],
-        ["readme, deliverables, fresh-clone check", 15],
-      ]
-    : [
-        ["read and plan", 10],
-        ["core requirement working", 45],
-        ["states, edge cases, cleanup", 25],
-        ["tests", 10],
-        ["readme and submit", 10],
-      ];
-  return rows.map(([name, share], i) => ({ id: `p${i}`, name, share }));
+export const defaultPhases = (limitMinutes: number, name: (m: Msg) => string): Phase[] => {
+  const multi = isMultiDay(limitMinutes);
+  const shares = multi ? [15, 30, 30, 10, 15] : [10, 45, 25, 10, 10];
+  return shares.map((share, i) => ({
+    id: `p${i}`,
+    name: name(msg(`oa.phases.${multi ? "multi" : "short"}.${i}`)),
+    share,
+  }));
 };
 
 export type PhaseSpan = Phase & { startMin: number; endMin: number };
@@ -156,8 +149,8 @@ export const currentPhase = (spans: PhaseSpan[], elapsedMin: number): number => 
  * @param limitMinutes - the limit in minutes
  * @returns the offset text
  */
-export const formatOffset = (min: number, limitMinutes: number): string => {
+export const formatOffset = (min: number, limitMinutes: number): Msg | string => {
   if (!isMultiDay(limitMinutes))
     return `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, "0")}`;
-  return `day ${Math.floor(min / 1440) + 1} +${Math.round((min % 1440) / 60)}h`;
+  return msg("oa.clock.day", { day: Math.floor(min / 1440) + 1, h: Math.round((min % 1440) / 60) });
 };
