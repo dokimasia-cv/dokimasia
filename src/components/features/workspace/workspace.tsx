@@ -253,7 +253,6 @@ export const Workspace = () => {
           onChange={setTab}
           className="-mb-px"
         />
-        <p className="hidden shrink-0 text-muted text-xs md:block">{t("savedHere")}</p>
       </div>
 
       <div className="pt-g5">
@@ -345,7 +344,6 @@ export const Workspace = () => {
           </TabPanel>
         )}
       </div>
-      <p className="mt-g5 text-muted text-xs md:hidden">{t("savedHereLine")}</p>
     </div>
   );
 };

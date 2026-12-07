@@ -99,8 +99,6 @@
   "loading": "loading",
   "grading": "grading",
   "readingFile": "reading file",
-  "savedHere": "saved in this browser only",
-  "savedHereLine": "Saved in this browser only.",
   "toast": {
     "read": "read {file}",
     "sample": "sample resume loaded",
