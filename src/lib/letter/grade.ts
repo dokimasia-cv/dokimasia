@@ -17,6 +17,7 @@ import { BUZZWORDS, QUANTIFIED, wordCount } from "../grade/text";
 import type { Finding, Score, SpellCheck } from "../grade/types";
 import { skillCredit } from "../jobs/match";
 import type { JobTarget } from "../jobs/types";
+import { detectLanguage } from "../lang";
 import type { Resume } from "../resume/types";
 import { BLANK } from "./draft";
 
@@ -89,6 +90,15 @@ export const gradeLetter = (
   if (!n) return { score: 0, findings: [], start: 50 };
   const ctx = buildContext(resume, { region: "us", docType: "resume" });
   const all = sentences(text);
+  // Openers, buzzwords, "I" starts, the closing ask and spelling read English words.
+  const lang = detectLanguage(text);
+  const english = lang === "en";
+  if (!english)
+    add(
+      "language",
+      0,
+      msg("letter.check.language", { language: msg(`rules.language.names.${lang}`) }),
+    );
 
   const blanks = text.match(BLANK) ?? [];
   if (blanks.length) add("blank", -10, msg("letter.check.blank"), blanks.join("  "));
@@ -157,11 +167,11 @@ export const gradeLetter = (
       msg("letter.check.lengthOkEvidence", { n: n }),
     );
 
-  for (const re of OPENERS) {
+  for (const re of english ? OPENERS : []) {
     const hit = all.find((s) => re.test(s));
     if (hit) add("generic", -4, msg("letter.check.generic"), hit);
   }
-  const buzz = BUZZWORDS.filter((b) =>
+  const buzz = (english ? BUZZWORDS : []).filter((b) =>
     new RegExp(`\\b${b.replace(/[-\s]/g, "[-\\s]?")}\\b`, "i").test(text),
   );
   if (buzz.length)
@@ -177,7 +187,7 @@ export const gradeLetter = (
     );
 
   const iStarts = all.filter((s) => /^I\b/.test(s));
-  if (all.length >= 5 && iStarts.length / all.length > 0.4)
+  if (english && all.length >= 5 && iStarts.length / all.length > 0.4)
     add(
       "i-starts",
       -3,
@@ -189,10 +199,12 @@ export const gradeLetter = (
     .split(/\n\s*\n/)
     .slice(-2)
     .join(" ");
-  if (ASK.test(tail)) add("ask", 3, msg("letter.check.ask"));
-  else add("no-ask", -2, msg("letter.check.noAsk"));
+  if (english) {
+    if (ASK.test(tail)) add("ask", 3, msg("letter.check.ask"));
+    else add("no-ask", -2, msg("letter.check.noAsk"));
+  }
 
-  if (spell) {
+  if (spell && english) {
     const wrong = typos(text.replace(BLANK, " "), spell);
     if (wrong.length)
       add(

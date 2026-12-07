@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { FOREIGN_HEADINGS, fold } from "./lexicon";
+import { FOREIGN_HEADINGS, fold } from "../lang";
 import type { Line } from "./lines";
 
 export type SectionName =
@@ -350,3 +350,10 @@ const part = (line: Line, cells: Line["cells"]): Line => {
 export const isKnownHeading = (text: string): boolean => {
   return lookup(text) !== undefined;
 };
+
+/**
+ * Name the section a heading opens, in any language the parser reads.
+ * @param text - heading text
+ * @returns the section name, or undefined
+ */
+export const sectionOf = (text: string): SectionName | undefined => lookup(text);

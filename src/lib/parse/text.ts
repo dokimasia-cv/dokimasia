@@ -7,9 +7,10 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { foldSame } from "../lang";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Resume } from "../resume/types";
-import { foldSame, OPEN, POINT, SEP } from "./dates";
+import { OPEN, POINT, SEP } from "./dates";
 import { toLines } from "./lines";
 import { isKnownHeading } from "./sections";
 import { linesToResume } from "./to-resume";

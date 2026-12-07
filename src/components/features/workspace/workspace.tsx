@@ -16,6 +16,7 @@ import { useGrade } from "@/hooks/use-grade";
 import { useT } from "@/i18n/client";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { isStage } from "@/lib/grade/stage";
+import { isLanguage } from "@/lib/lang";
 import { letterKey } from "@/lib/letter/key";
 import { parseIssues } from "@/lib/parse/issues";
 import { readResumeFile } from "@/lib/resume/read-file";
@@ -95,6 +96,7 @@ export const Workspace = () => {
   const region = isRegion(meta.region) ? meta.region : "us";
   const docType: DocType = meta.docType === "cv" ? "cv" : "resume";
   const stage = isStage(meta.stage) ? meta.stage : undefined;
+  const language = isLanguage(meta.language) ? meta.language : undefined;
   const { spell, failed: spellFailed } = useSpell(REGIONS[region].spelling, Boolean(resume));
 
   // An upload with its PDF kept grades as that PDF until the content is edited; after that, as the export.
@@ -115,7 +117,7 @@ export const Workspace = () => {
   );
 
   const job = meta.job;
-  const result = useGrade(resume, { region, docType, stage, layout, spell, job });
+  const result = useGrade(resume, { region, docType, stage, language, layout, spell, job });
 
   // The server-rendered intro in page.tsx collapses to its heading while a resume is open.
   useDocumentFlag("data-has-resume", Boolean(resume));
@@ -272,6 +274,8 @@ export const Workspace = () => {
                   docType={docType}
                   stage={stage}
                   detected={result.stage}
+                  language={language}
+                  detectedLanguage={result.language}
                   spell={spell ? "ready" : spellFailed ? "failed" : "loading"}
                   onChange={setMeta}
                 />
@@ -300,7 +304,7 @@ export const Workspace = () => {
                 value={job}
                 onChange={(next) => setMeta({ job: next })}
                 resume={resume}
-                opts={{ region, docType, stage, layout, spell }}
+                opts={{ region, docType, stage, language, layout, spell }}
               />
             </Panel>
           </TabPanel>
@@ -336,7 +340,7 @@ export const Workspace = () => {
               current={record}
               items={lib.items}
               result={result}
-              opts={{ region, docType, stage, spell, job }}
+              opts={{ region, docType, stage, language, spell, job }}
             />
           </TabPanel>
         )}

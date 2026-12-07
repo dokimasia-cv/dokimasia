@@ -38,12 +38,12 @@ export const useGrade = (
       live = false;
     };
   }, [grader]);
-  const { region, docType, stage, layout, spell, job } = opts;
+  const { region, docType, stage, language, layout, spell, job } = opts;
   return useMemo(
     () =>
       resume && grader
-        ? grader.grade(resume, { region, docType, stage, layout, spell, job })
+        ? grader.grade(resume, { region, docType, stage, language, layout, spell, job })
         : null,
-    [grader, resume, region, docType, stage, layout, spell, job],
+    [grader, resume, region, docType, stage, language, layout, spell, job],
   );
 };

@@ -220,3 +220,53 @@ test("sidebar and main column on one baseline stay apart", () => {
   expect(r.languages).toEqual([{ language: "English", fluency: "Native or Bilingual" }]);
   expect(r.basics.summary).toBe("CS & Math");
 });
+
+test("a LinkedIn export in Spanish reads the same way", () => {
+  const doc: PdfDoc = {
+    pages: 1,
+    pageWidth: 612,
+    pageHeight: 792,
+    images: [],
+    items: [
+      S(54, 13, "Contactar"),
+      S(74, 10.5, "ana@example.com"),
+      S(92, 10.5, "+34 600 000 000 (Móvil)"),
+      S(110, 11, "www.linkedin.com/in/ana-ejemplo (LinkedIn)"),
+      S(186, 13, "Aptitudes principales"),
+      S(206, 10.5, "TypeScript"),
+      S(240, 13, "Idiomas"),
+      S(260, 10.5, "Inglés (Full Professional)"),
+      M(66, 26, "Ana Ejemplo"),
+      M(87, 12, "Ingeniera backend"),
+      M(102, 12, "Madrid, España"),
+      M(155, 15.75, "Extracto"),
+      M(175, 10.5, "Construyo sistemas de pago."),
+      M(215, 15.75, "Experiencia"),
+      M(235, 12, "Acme"),
+      M(252, 11.5, "Ingeniera backend"),
+      M(268, 10.5, "marzo de 2021 - actualidad (3 años 9 meses)"),
+      M(284, 10.5, "Madrid"),
+      M(320, 15.75, "Educación"),
+      M(340, 12, "Universidad Complutense de Madrid"),
+      M(356, 10.5, "Grado, Informática · (2014 - 2018)"),
+      ...["Página", "1", "de", "1"].map((s, i) => at(1, 384 + i * 12, 778, 9, s)),
+    ],
+  };
+  expect(isLinkedIn(doc)).toBe(true);
+  const r = readLinkedIn(doc);
+  expect(r.basics).toMatchObject({
+    name: "Ana Ejemplo",
+    email: "ana@example.com",
+    phone: "+34 600 000 000",
+  });
+  expect(r.basics.summary).toBe("Construyo sistemas de pago.");
+  expect(r.work?.[0]).toMatchObject({
+    name: "Acme",
+    position: "Ingeniera backend",
+    startDate: "2021-03",
+    location: "Madrid",
+  });
+  expect(r.education?.[0]).toMatchObject({ startDate: "2014", endDate: "2018" });
+  expect(r.skills?.[0]?.name).toBe("TypeScript");
+  expect(r.languages?.[0]?.language).toBe("Inglés");
+});

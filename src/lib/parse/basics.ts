@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { CONTACT_LABELS, CV_TITLES, fold, foldSame } from "../lang";
 import type { Resume } from "../resume/types";
 import { clean, EMAIL, joinWrapped, ROLE, urlOf } from "./entries";
 import type { Line } from "./lines";
@@ -22,6 +23,16 @@ const NETWORKS: Record<string, string> = {
   twitter: "Twitter",
 };
 
+// "Teléfono: ...", "E-Mail: ...": a contact label in any language, dropped before the value.
+const LABEL = new RegExp(`^(?:${CONTACT_LABELS.join("|")})\\s*:\\s*`, "i");
+
+/**
+ * Drop a leading contact label, matched without accents.
+ * @param p - one header part
+ * @returns the part without its label
+ */
+const unlabel = (p: string): string => p.slice(foldSame(p).match(LABEL)?.[0].length ?? 0);
+
 /**
  * Fill the resume's basics from the header lines: name, email, phone, website, profiles, location, headline and summary.
  * @param header - lines before the first section heading
@@ -31,7 +42,17 @@ const NETWORKS: Record<string, string> = {
 export const basicsFrom = (header: Line[], resume: Resume, size: number) => {
   const basics = resume.basics;
   if (!header.length) return;
-  const nameLine = header.reduce((a, b) => (b.size > a.size ? b : a));
+  // A European CV can put "Curriculum Vitae" or "Lebenslauf" above the name, in the biggest type.
+  const named = header.filter(
+    (l) =>
+      !CV_TITLES.includes(
+        fold(l.text)
+          .replace(/[^a-z ]/g, "")
+          .trim(),
+      ),
+  );
+  if (!named.length) return;
+  const nameLine = named.reduce((a, b) => (b.size > a.size ? b : a));
   // The name is the largest cell on that line: it can sit right of a contact cell ("Telephone: ... | Name").
   const nameIndex = nameLine.cells.reduce(
     (best, c, i) => (c.size > nameLine.cells[best].size ? i : best),
@@ -40,19 +61,14 @@ export const basicsFrom = (header: Line[], resume: Resume, size: number) => {
   basics.name = clean(nameLine.cells[nameIndex].text);
 
   const summary: string[] = [];
-  for (const full of header) {
+  for (const full of named) {
     // The name line can carry contact cells too (sb2nov: "Name | Email: ...").
     const line =
       full === nameLine ? { ...full, cells: full.cells.filter((_, i) => i !== nameIndex) } : full;
     if (!line.cells.length) continue;
     const parts = line.cells
       .flatMap((c) => c.text.split(/\s+[|•·]\s+|\s{2,}/))
-      .map((p) =>
-        clean(p).replace(
-          /^(?:e-?mail|mobile|phone|tel(?:ephone)?|cell|web(?:site)?|portfolio)\s*:\s*/i,
-          "",
-        ),
-      )
+      .map((p) => unlabel(clean(p)))
       .filter(Boolean);
     const contact = parts.some((p) => EMAIL.test(p) || urlOf(p) || PHONE.test(p));
     if (contact) {

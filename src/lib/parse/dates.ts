@@ -1,13 +1,13 @@
 /**
  * @file src/lib/parse/dates.ts
  * @desc Finds and normalises date ranges in resume lines, such as Mar 2020 - Present or
- *       06/2022, in English and the languages in lexicon.ts.
+ *       06/2022, in English and the languages in lib/lang.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
 
-import { fold, MONTH_WORDS, OPEN_WORDS } from "./lexicon";
+import { foldSame, MONTH_WORDS, OPEN_WORDS } from "../lang";
 
 export type DateRange = { start?: string; end?: string; current: boolean };
 
@@ -31,18 +31,6 @@ const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, 
 // "since 2021", "seit 03.2021", "desde 2020": an open range with only a start.
 const SINCE = new RegExp(`\\b(?:since|seit|ab|desde|depuis|dal|sinds)\\s+(${POINT})`, "i");
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
-
-/**
- * Lowercase text and strip accents one character at a time, so match positions still line up
- * with the original text.
- * @param s - the text
- * @returns folded text of the same length
- */
-export const foldSame = (s: string): string =>
-  s.replace(/[^\p{ASCII}]/gu, (c) => {
-    const f = fold(c);
-    return f.length === 1 ? f : c;
-  });
 
 /**
  * Convert one date in a supported format to YYYY-MM, or to just the year when no month is known.

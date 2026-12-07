@@ -7,6 +7,8 @@
  * @modified Sun Dec 6, 2026
  */
 
+import type { ResumeLanguage } from "../lang";
+
 export type DocType = "resume" | "cv";
 export type Region =
   | "us"
@@ -131,6 +133,8 @@ export type Resume = {
       docType?: DocType;
       region?: Region;
       stage?: Stage;
+      /** The language to grade as. Guessed from the text when unset. */
+      language?: ResumeLanguage;
       hasPhoto?: boolean;
       /** Where the resume came from, when that changes how it is read ("linkedin": a LinkedIn profile export). */
       source?: "linkedin";

@@ -52,6 +52,7 @@
     "spelling": "Possible typos.",
     "capped": "Capped at {cap}: the points above add up to {sum}.",
     "skills": "Names skills the post asks for that your resume shows.",
-    "noSkills": "Names none of the skills the post asks for, though your resume shows some."
+    "noSkills": "Names none of the skills the post asks for, though your resume shows some.",
+    "language": "Read as {language}, so the checks for stock openers, buzzwords, the closing ask and spelling were skipped."
   }
 }

@@ -8,8 +8,8 @@
  */
 
 import type { Msg } from "@/i18n/msg";
+import type { ResumeLanguage } from "../lang";
 import type { DocType, Region, Stage } from "../resume/types";
-import type { ResumeLanguage } from "./language";
 
 export type Finding = {
   id: string;

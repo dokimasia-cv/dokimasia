@@ -1,14 +1,15 @@
 /**
- * @file src/lib/parse/lexicon.ts
+ * @file src/lib/lang/words.ts
  * @desc Section headings, month names and "present" words in the languages the parser reads
  *       besides English: Spanish, French, German, Portuguese, Italian and Dutch. Words are written
- *       without accents; the parser strips accents before it looks them up.
+ *       without accents; readers fold text with fold() before they look words up. LinkedIn's
+ *       own labels and the words a European CV puts in its header are here too.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
 
-import type { SectionName } from "./sections";
+import type { SectionName } from "../parse/sections";
 
 /** Headings in other languages, by the section they open. */
 export const FOREIGN_HEADINGS: [SectionName, string[]][] = [
@@ -16,6 +17,7 @@ export const FOREIGN_HEADINGS: [SectionName, string[]][] = [
     "summary",
     [
       // es
+      "extracto",
       "perfil",
       "perfil profesional",
       "resumen",
@@ -139,6 +141,14 @@ export const FOREIGN_HEADINGS: [SectionName, string[]][] = [
   [
     "skills",
     [
+      // LinkedIn sidebar "Top Skills" in each language
+      "top skills",
+      "aptitudes principales",
+      "principales competences",
+      "top kenntnisse",
+      "principais competencias",
+      "competenze principali",
+      "belangrijkste vaardigheden",
       // es
       "habilidades",
       "competencias",
@@ -207,6 +217,9 @@ export const FOREIGN_HEADINGS: [SectionName, string[]][] = [
       "auszeichnungen",
       "premios e reconhecimentos",
       "premi",
+      "honors awards",
+      "reconocimientos y premios",
+      "riconoscimenti e premi",
       "riconoscimenti",
       "prijzen",
     ],
@@ -243,6 +256,26 @@ export const FOREIGN_HEADINGS: [SectionName, string[]][] = [
   [
     "publications",
     ["publicaciones", "publikationen", "publicacoes", "pubblicazioni", "publicaties"],
+  ],
+  [
+    "other",
+    [
+      // A European CV's personal details block: birth date, nationality. Kept out of the section above.
+      "datos personales",
+      "informations personnelles",
+      "etat civil",
+      "personliche daten",
+      "persoenliche daten",
+      "angaben zur person",
+      "dados pessoais",
+      "informazioni personali",
+      "dati personali",
+      "persoonlijke gegevens",
+      "personalia",
+      "personal details",
+      "personal information",
+      "personal data",
+    ],
   ],
   ["other", ["referencias", "references", "referenzen", "referencias", "referenze", "referenties"]],
 ];
@@ -303,10 +336,60 @@ export const OPEN_WORDS = [
   "huidig",
 ];
 
-/**
- * Lowercase text and strip accents, so "Formación" matches "formacion".
- * @param s - the text
- * @returns the folded text
- */
-export const fold = (s: string): string =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss").toLowerCase();
+/** Titles a CV puts above the name. They are never the person's name. */
+export const CV_TITLES = [
+  "curriculum vitae",
+  "curriculum",
+  "cv",
+  "resume",
+  "lebenslauf",
+  "hoja de vida",
+  "curriculo",
+  "levensloop",
+];
+
+/** Labels before a contact value ("Teléfono: ..."), folded. */
+export const CONTACT_LABELS = [
+  "e-?mail",
+  "mail",
+  "mobile",
+  "phone",
+  "tel(?:ephone)?",
+  "cell",
+  "web(?:site)?",
+  "portfolio",
+  "correo(?: electronico)?",
+  "telefono",
+  "movil",
+  "celular",
+  "courriel",
+  "portable",
+  "telephone",
+  "telefon",
+  "handy",
+  "telemovel",
+  "cellulare",
+  "telefoon",
+  "mobiel",
+  "sitio web",
+  "site web",
+  "webseite",
+  "sito web",
+];
+
+/** LinkedIn export: the sidebar Contact box heading in each language, folded. */
+export const LINKEDIN_CONTACT = [
+  "contact",
+  "contactar",
+  "coordonnees",
+  "kontakt",
+  "contato",
+  "contatti",
+];
+
+/** LinkedIn export: the page footer, "Page 1 of 2", in each language, folded. */
+export const LINKEDIN_FOOTER = /^(?:page|pagina|seite) \d+ (?:of|de|sur|von|di|van) \d+$/;
+
+/** LinkedIn export: how long a role lasted, "(2 years 3 months)", in each language, folded. */
+export const LINKEDIN_DURATION =
+  /^\(?\s*(?:\d+\s+\p{L}+(?:\s+\d+\s+\p{L}+)?|less than a year|menos de un ano|moins d'un an|weniger als ein jahr|menos de um ano|meno di un anno|minder dan een jaar)\s*\)?$/u;

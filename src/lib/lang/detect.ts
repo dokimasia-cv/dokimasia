@@ -1,5 +1,5 @@
 /**
- * @file src/lib/grade/language.ts
+ * @file src/lib/lang/detect.ts
  * @desc Guesses which language a resume is written in from its common short words. Checks
  *       that read English wording (spelling, verbs, first person, passive voice) only run on
  *       English resumes.
@@ -8,10 +8,21 @@
  * @modified Sun Dec 6, 2026
  */
 
-import { fold } from "../parse/lexicon";
+import { fold } from "./fold";
 
-/** Languages the guess can return. */
-export type ResumeLanguage = "en" | "es" | "fr" | "de" | "pt" | "it" | "nl";
+/** Languages the readers and graders know, English first. */
+export const LANGUAGES = ["en", "es", "fr", "de", "pt", "it", "nl"] as const;
+
+/** One of LANGUAGES. */
+export type ResumeLanguage = (typeof LANGUAGES)[number];
+
+/**
+ * Say whether a value names a known language, for options read from storage.
+ * @param v - the value
+ * @returns true for a known language code
+ */
+export const isLanguage = (v: unknown): v is ResumeLanguage =>
+  typeof v === "string" && (LANGUAGES as readonly string[]).includes(v);
 
 // Short function words that are common in each language and rare in the others.
 const WORDS: Record<ResumeLanguage, string[]> = {

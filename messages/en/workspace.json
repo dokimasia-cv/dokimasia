@@ -62,7 +62,9 @@
     "stage": "career stage",
     "auto": "auto ({stage})",
     "spellFailed": "Spell check didn't load, so spelling isn't graded.",
-    "spellLoading": "loading spell check"
+    "spellLoading": "loading spell check",
+    "language": "resume language",
+    "languageNote": "Checks that read English wording, such as spelling and action verbs, are skipped for this language."
   },
   "share": {
     "label": "Share a link",

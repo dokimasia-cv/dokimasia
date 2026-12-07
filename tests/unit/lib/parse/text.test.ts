@@ -113,3 +113,18 @@ TU München, Informatik  10.2014 – 09.2018
   expect(r.work?.[0]?.endDate).toBeUndefined();
   expect(r.education?.[0]).toMatchObject({ startDate: "2014-10", endDate: "2018-09" });
 });
+
+test("a CV title above the name and foreign contact labels are skipped", () => {
+  const r = textToResume(`Lebenslauf
+Max Muster
+Telefon: +49 30 1234567 | E-Mail: max@example.de
+
+Berufserfahrung
+Entwickler, Beispiel GmbH    03.2019 – heute
+`);
+  expect(r.basics).toMatchObject({
+    name: "Max Muster",
+    phone: "+49 30 1234567",
+    email: "max@example.de",
+  });
+});

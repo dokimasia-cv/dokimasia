@@ -8,8 +8,8 @@
  */
 
 import type { Region } from "@/lib/resume/types";
+import { detectLanguage, type ResumeLanguage } from "../lang";
 import type { Resume, Stage } from "../resume/types";
-import { detectLanguage, type ResumeLanguage } from "./language";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";

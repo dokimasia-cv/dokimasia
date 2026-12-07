@@ -1,16 +1,19 @@
 /**
  * @file src/lib/parse/linkedin.ts
  * @desc Reader for LinkedIn's Save to PDF export. It has one fixed layout with a sidebar
- *       and a main column, which the general parser would mix together.
+ *       and a main column, which the general parser would mix together. Labels are matched in
+ *       every language in lib/lang, since LinkedIn exports in the member's interface language.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
 
+import { fold, LINKEDIN_CONTACT, LINKEDIN_DURATION, LINKEDIN_FOOTER } from "../lang";
 import type { PdfDoc, PdfItem } from "../pdf/types";
 import type { Education, Resume, Work } from "../resume/types";
 import { decodeEntities } from "../utils/html";
 import { parseDateRange } from "./dates";
+import { type SectionName, sectionOf } from "./sections";
 
 // LinkedIn's "Save to PDF" export has one fixed layout: a sidebar (contact, top skills,
 // languages, certifications, honors) left of a main column (name, headline, location,
@@ -20,19 +23,21 @@ import { parseDateRange } from "./dates";
 type Row = { text: string; size: number; x: number; y: number; page: number };
 
 const SIDEBAR_MAX_X = 200;
-const FOOTER = /^Page \d+ of \d+$/;
-const DURATION = /^\(?\s*(?:less than a year|\d+ years?(?: \d+ months?)?|\d+ months?)\s*\)?$/i;
-const CONTACT_LABEL =
-  /\((LinkedIn|Personal|Company|Portfolio|Blog|RSS Feed|Other|Mobile|Home|Work)\)$/;
+// "(LinkedIn)", "(Mobile)", "(Móvil)": LinkedIn's label after each contact value.
+const CONTACT_LABEL = /\(([^()]{2,24})\)$/;
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
+const PHONE = /^[+\d\s().-]{7,}$/;
 const BULLET = /^\s*[•●▪◦‣∙*–-]\s+/;
-const MAIN_HEADINGS = [
-  "Summary",
-  "Experience",
-  "Education",
-  "Volunteer Experience",
-  "Licenses & Certifications",
-];
+const MAIN: SectionName[] = ["summary", "work", "education", "volunteer", "certificates"];
+
+/**
+ * Name a sidebar box or main heading, in any language.
+ * @param text - the heading row's text
+ * @returns "contact", a section name, or undefined
+ */
+const boxName = (text: string): SectionName | "contact" | undefined =>
+  LINKEDIN_CONTACT.includes(fold(text)) ? "contact" : sectionOf(text);
+
 /**
  * Compare two font sizes with a small tolerance. Company names (12pt) and role titles (11.5pt) differ by half a point.
  * @param a - first size
@@ -69,7 +74,7 @@ const rowsOf = (items: PdfItem[]): Row[] => {
     } else if (i.str.trim())
       out.push({ text: decodeEntities(i.str.trim()), size: i.size, x: i.x, y: i.y, page: i.page });
   }
-  return out.filter((r) => !FOOTER.test(r.text));
+  return out.filter((r) => !LINKEDIN_FOOTER.test(fold(r.text)));
 };
 
 /**
@@ -86,9 +91,9 @@ export const isLinkedIn = (doc: PdfDoc): boolean => {
     .map((i) => i.str)
     .join(" ");
   return (
-    /Page 1 of \d+/.test(footer) &&
-    (side.includes("Contact") || side.includes("Top Skills")) &&
-    main.some((t) => t === "Experience" || t === "Summary" || t === "Education")
+    /\b(?:page|pagina|seite) 1 (?:of|de|sur|von|di|van) \d+/.test(fold(footer)) &&
+    side.some((t) => boxName(t) === "contact" || boxName(t) === "skills") &&
+    main.some((t) => ["summary", "work", "education"].includes(sectionOf(t) ?? ""))
   );
 };
 
@@ -100,9 +105,9 @@ export const isLinkedIn = (doc: PdfDoc): boolean => {
  */
 const sectionsOf = (list: Row[], isHeading: (r: Row) => boolean) => {
   const head: Row[] = [];
-  const sections: { name: string; rows: Row[] }[] = [];
+  const sections: { name: string | undefined; rows: Row[] }[] = [];
   for (const r of list) {
-    if (isHeading(r)) sections.push({ name: r.text, rows: [] });
+    if (isHeading(r)) sections.push({ name: boxName(r.text), rows: [] });
     else (sections.at(-1)?.rows ?? head).push(r);
   }
   return { head, sections };
@@ -163,7 +168,7 @@ const readExperience = (list: Row[]): Work[] => {
         if (range.start) role.work.startDate = range.start;
         if (range.end) role.work.endDate = range.end;
         role.last = r;
-      } else if (!DURATION.test(r.text)) role.body.push(r);
+      } else if (!LINKEDIN_DURATION.test(fold(r.text))) role.body.push(r);
     } else if (
       role.last &&
       !role.body.length &&
@@ -230,9 +235,9 @@ const readContact = (list: Row[], resume: Resume) => {
     pending = "";
     const value = text.replace(CONTACT_LABEL, "").replace(/\s+/g, "").trim();
     const kind = label[1];
-    if (["Mobile", "Home", "Work"].includes(kind))
-      basics.phone = text.replace(CONTACT_LABEL, "").trim();
-    else if (kind === "LinkedIn") {
+    const bare = text.replace(CONTACT_LABEL, "").trim();
+    if (PHONE.test(bare)) basics.phone = bare;
+    else if (/linkedin\.com\//i.test(value)) {
       const url = `https://${value.replace(/^https?:\/\//, "")}`;
       const username = url.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1];
       (basics.profiles ??= []).push({
@@ -259,14 +264,9 @@ export const readLinkedIn = (doc: PdfDoc): Resume => {
   const main = all.filter((r) => r.x >= SIDEBAR_MAX_X);
   const resume: Resume = { basics: {} };
 
-  const headingSize = Math.max(
-    ...main.filter((r) => MAIN_HEADINGS.includes(r.text)).map((r) => r.size),
-    0,
-  );
-  const { head, sections } = sectionsOf(
-    main,
-    (r) => MAIN_HEADINGS.includes(r.text) && near(r.size, headingSize),
-  );
+  const isMain = (r: Row) => MAIN.includes(sectionOf(r.text) as SectionName);
+  const headingSize = Math.max(...main.filter(isMain).map((r) => r.size), 0);
+  const { head, sections } = sectionsOf(main, (r) => isMain(r) && near(r.size, headingSize));
   const nameRow = head.reduce<Row | undefined>(
     (a, b) => (!a || b.size > a.size ? b : a),
     undefined,
@@ -282,25 +282,25 @@ export const readLinkedIn = (doc: PdfDoc): Resume => {
   }
 
   for (const s of sections) {
-    if (s.name === "Summary") resume.basics.summary = paragraphs(s.rows).join("\n\n");
-    else if (s.name === "Experience") resume.work = readExperience(s.rows);
-    else if (s.name === "Education") resume.education = readEducation(s.rows);
+    if (s.name === "summary") resume.basics.summary = paragraphs(s.rows).join("\n\n");
+    else if (s.name === "work") resume.work = readExperience(s.rows);
+    else if (s.name === "education") resume.education = readEducation(s.rows);
   }
 
   const sideSize = Math.max(...side.map((r) => r.size), 0);
   const { sections: boxes } = sectionsOf(side, (r) => near(r.size, sideSize));
   for (const b of boxes) {
     const lines = b.rows.map((r) => r.text);
-    if (b.name === "Contact") readContact(b.rows, resume);
-    else if (b.name === "Top Skills") resume.skills = lines.map((name) => ({ name }));
-    else if (b.name === "Languages")
+    if (b.name === "contact") readContact(b.rows, resume);
+    else if (b.name === "skills") resume.skills = lines.map((name) => ({ name }));
+    else if (b.name === "languages")
       resume.languages = lines.map((l) => {
         const m = l.match(/^(.*?)\s*\((.*)\)$/);
         return m ? { language: m[1], fluency: m[2] } : { language: l };
       });
-    else if (b.name === "Certifications") resume.certificates = lines.map((name) => ({ name }));
-    else if (b.name === "Honors-Awards") resume.awards = lines.map((title) => ({ title }));
-    else if (b.name === "Publications") resume.publications = lines.map((name) => ({ name }));
+    else if (b.name === "certificates") resume.certificates = lines.map((name) => ({ name }));
+    else if (b.name === "awards") resume.awards = lines.map((title) => ({ title }));
+    else if (b.name === "publications") resume.publications = lines.map((name) => ({ name }));
   }
   resume.meta = { dokimasia: { source: "linkedin" } };
   return resume;
