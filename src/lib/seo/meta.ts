@@ -66,6 +66,13 @@ export const ROUTES = {
       'Practice "tell me about a time" questions from Meta, Amazon, Stripe and others. Build stories from your resume, time your answer, check it. Nothing is uploaded.',
     source: "src/lib/behavioral/questions.ts",
   },
+  api: {
+    path: "api/",
+    title: "Render API · Dokimasia",
+    description:
+      "Turn a JSON Resume into a PDF over HTTP with Dokimasia's templates. Endpoints, limits, keys, errors and what the API keeps (nothing you send).",
+    source: "src/app/[locale]/(articles)/api/page.mdx",
+  },
   privacy: {
     path: "privacy/",
     title: "Privacy · Dokimasia",

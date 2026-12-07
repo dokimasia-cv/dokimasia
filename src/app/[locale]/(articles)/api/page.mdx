@@ -1,0 +1,65 @@
+import { pageMeta, ROUTES } from "@/lib/seo/meta";
+
+export const metadata = pageMeta(ROUTES.api);
+
+# Render API
+
+Send a [JSON Resume](https://jsonresume.org/schema) and get back a PDF in one of Dokimasia's templates. The API lives at `https://api.dokimasia.cc`. It keeps nothing you send.
+
+If you can run JavaScript, [@dokimasia/render](https://github.com/dokimasia-cv/render) renders the same PDFs on your own machine, with no limits and nothing sent anywhere.
+
+## Quick start
+
+```sh
+curl -X POST "https://api.dokimasia.cc/v1/render?template=modern" \
+  -H "content-type: application/json" \
+  --data @resume.json -o resume.pdf
+```
+
+## POST /v1/render
+
+The body is a JSON Resume, up to 256 KB. The answer is `application/pdf`.
+
+The template is picked in this order:
+
+1. `?template=<id>` in the URL.
+2. `meta.dokimasia.template` in the resume: a preset id, or a full template spec.
+3. The default for the resume's `meta.dokimasia.docType`: `classic` for a resume, `cv` for a CV.
+
+Every PDF comes with a `Dokimasia-Template-Hash` header (`sha256:` and 64 hex digits). The same resume and the same hash give the same PDF.
+
+## GET /v1/templates
+
+Lists the presets as JSON: `id`, `name`, `for` (`resume` or `cv`) and `hash`. The list may be cached for an hour.
+
+- Resumes: `classic`, `compact`, `modern`, `serif`, `mono`.
+- CVs: `cv`, `academic`.
+
+## Limits
+
+Without a key, each IP may render 5 PDFs a minute and 50 a day. A key raises this. To ask for one, [open an issue](https://github.com/dokimasia-cv/api/issues).
+
+- Send a key as `Authorization: Bearer dk_...`, from your server only. Never put it in browser code.
+- A wrong or revoked key gets `401`. It does not fall back to the anonymous limit.
+- Every render answer carries `RateLimit-Limit` (per minute) and `RateLimit-Remaining`.
+- Past a limit you get `429` with `Retry-After` in seconds.
+- When the server is full you get `503` with `Retry-After: 5`.
+
+## Errors
+
+Errors are JSON: `{ "error": "<code>" }`.
+
+- `400 invalid_resume`: the body is not JSON, or not a resume object.
+- `400 invalid_template`: an unknown `?template=`, or a template spec in the resume that does not parse.
+- `401 unauthorized`: a key that is malformed, unknown or revoked.
+- `404 not_found` and `405 bad_request`: a wrong path or method.
+- `413 too_large`: a body over 256 KB.
+- `429 rate_limited` and `503 busy`: wait for `Retry-After` and try again.
+
+## Privacy
+
+The API stores a count of requests per key, or per salted hash of your IP. It logs the method, path, status, time and key name, nothing more. Resume text and IP addresses are never logged or stored. Image URLs in a resume are never fetched.
+
+## Run your own
+
+The API is open source: [dokimasia-cv/api](https://github.com/dokimasia-cv/api). It is one Bun process with a SQLite file. The README covers the setup and the key commands.

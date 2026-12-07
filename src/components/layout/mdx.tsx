@@ -37,5 +37,12 @@ export const MDX_COMPONENTS: MDXComponents = {
       <a className={LINK} href={href} target="_blank" rel="noreferrer" {...p} />
     ),
   strong: (p) => <strong className="font-semibold" {...p} />,
+  // Fenced code blocks: the inline code style is undone for the code inside.
+  pre: (p) => (
+    <pre
+      className="mt-g3 overflow-x-auto border border-line bg-surface p-g3 text-xs leading-relaxed [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0"
+      {...p}
+    />
+  ),
   code: (p) => <code className="border border-line bg-surface px-g1 text-xs" {...p} />,
 };

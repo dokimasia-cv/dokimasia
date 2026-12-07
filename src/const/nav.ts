@@ -21,6 +21,7 @@ export const FOOTER_NAV: NavLink[] = [
   { href: "/ats/", key: "ats" },
   { href: "/certs/", key: "certs" },
   { href: "/sources/", key: "sources" },
+  { href: "/api/", key: "api" },
   { href: "/privacy/", key: "privacy" },
   { href: "/terms/", key: "terms" },
 ];
