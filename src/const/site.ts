@@ -21,6 +21,14 @@ export const ORG_URL = "https://github.com/dokimasia-cv";
 /** Source repository. */
 export const REPO = `${ORG_URL}/dokimasia`;
 
+/** Who built the site. The @id is the one dvh.sh gives the same person, so both graphs join. */
+export const AUTHOR = {
+  name: "David Heffler",
+  url: "https://dvh.sh",
+  id: "https://dvh.sh/#person",
+  sameAs: ["https://github.com/dvhsh", "https://linkedin.com/in/dvhsh"],
+} as const;
+
 /** Licence file in the repository. */
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`;
 

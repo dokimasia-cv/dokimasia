@@ -10,7 +10,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
 import { type NavLink, PRIMARY_NAV } from "@/const/nav";
-import { BASE_PATH, NAME, ORG_URL, REPO, SITE } from "@/const/site";
+import { AUTHOR, BASE_PATH, NAME, ORG_URL, REPO, SITE } from "@/const/site";
 import { Messages } from "@/i18n/provider";
 import { routing } from "@/i18n/routing";
 import { ORG_ID, ROUTES, url } from "@/lib/seo/meta";
@@ -34,6 +34,14 @@ const SITE_LD = {
       url: `${SITE}/`,
       logo: `${SITE}/icon.svg`,
       sameAs: [REPO, ORG_URL],
+      founder: { "@id": AUTHOR.id },
+    },
+    {
+      "@type": "Person",
+      "@id": AUTHOR.id,
+      name: AUTHOR.name,
+      url: AUTHOR.url,
+      sameAs: [...AUTHOR.sameAs],
     },
     {
       "@type": "WebSite",
@@ -41,6 +49,7 @@ const SITE_LD = {
       name: NAME,
       url: url(ROUTES.home.path),
       publisher: { "@id": ORG_ID },
+      creator: { "@id": AUTHOR.id },
       inLanguage: routing.defaultLocale,
     },
   ],
