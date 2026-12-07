@@ -39,7 +39,7 @@ export const Footer = async ({ locale }: { locale: string }) => {
           </a>
           .
         </p>
-        <nav aria-label={t("layout.footerLabel")} className="-mx-g2 flex items-center">
+        <nav aria-label={t("layout.footerLabel")} className="-mx-g2 flex flex-wrap items-center">
           {FOOTER_NAV.map((n) => (
             <Link key={n.href} className={LINK} href={n.href}>
               {t(`nav.${n.key}`)}
