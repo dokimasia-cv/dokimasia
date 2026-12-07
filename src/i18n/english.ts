@@ -13,6 +13,7 @@ import behavioral_ from "../../messages/en/behavioral.json";
 import certs_ from "../../messages/en/certs.json";
 import common_ from "../../messages/en/common.json";
 import compare_ from "../../messages/en/compare.json";
+import contributors_ from "../../messages/en/contributors.json";
 import editor_ from "../../messages/en/editor.json";
 import grade_ from "../../messages/en/grade.json";
 import home_ from "../../messages/en/home.json";
@@ -42,6 +43,7 @@ const EN: Tree = {
   rules: rules_,
   articles: articles_,
   sources: sources_,
+  contributors: contributors_,
   oa: oa_,
   behavioral: behavioral_,
   letter: letter_,

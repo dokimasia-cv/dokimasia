@@ -13,6 +13,7 @@ import type behavioral from "../../messages/en/behavioral.json";
 import type certs from "../../messages/en/certs.json";
 import type common from "../../messages/en/common.json";
 import type compare from "../../messages/en/compare.json";
+import type contributors from "../../messages/en/contributors.json";
 import type editor from "../../messages/en/editor.json";
 import type grade from "../../messages/en/grade.json";
 import type home from "../../messages/en/home.json";
@@ -41,6 +42,7 @@ export type Messages = {
   behavioral: typeof behavioral;
   oa: typeof oa;
   sources: typeof sources;
+  contributors: typeof contributors;
   articles: typeof articles;
   rules: typeof rules;
   editor: typeof editor;

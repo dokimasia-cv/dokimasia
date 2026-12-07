@@ -20,6 +20,7 @@ export const NAMESPACES = [
   "rules",
   "articles",
   "sources",
+  "contributors",
   "oa",
   "behavioral",
   "letter",

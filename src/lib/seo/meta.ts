@@ -31,6 +31,10 @@ export const ROUTES = {
     path: "certs/",
     source: "src/lib/certs/data.json",
   },
+  contributors: {
+    path: "contributors/",
+    source: "src/lib/contributors.ts",
+  },
   sources: {
     path: "sources/",
     source: "src/data/studies.json",
