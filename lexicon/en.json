@@ -348,6 +348,34 @@
       "please accept this application",
       "please accept my application"
     ],
-    "askWords": ["interview", "talk", "chat", "call", "conversation", "speak", "discuss", "meet"]
+    "askWords": ["interview", "talk", "chat", "call", "conversation", "speak", "discuss", "meet"],
+    "swapVerbs": {
+      "built": [
+        "Built",
+        "Designed",
+        "Developed",
+        "Implemented",
+        "Shipped",
+        "Launched",
+        "Created",
+        "Engineered",
+        "Prototyped"
+      ],
+      "improved": [
+        "Improved",
+        "Reduced",
+        "Cut",
+        "Increased",
+        "Optimized",
+        "Streamlined",
+        "Refactored",
+        "Automated",
+        "Scaled"
+      ],
+      "led": ["Led", "Managed", "Owned", "Drove", "Coordinated", "Mentored", "Hired", "Trained"],
+      "fixed": ["Fixed", "Resolved", "Debugged", "Migrated", "Replaced", "Rewrote", "Hardened"],
+      "analysed": ["Analyzed", "Researched", "Measured", "Tested", "Evaluated", "Audited"],
+      "communicated": ["Wrote", "Documented", "Presented", "Negotiated", "Published", "Taught"]
+    }
   }
 }

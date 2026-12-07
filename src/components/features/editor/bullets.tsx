@@ -11,7 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button, LABEL, Textarea } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { bulletHints, WORDS_GOOD, WORDS_MAX, WORDS_MIN } from "@/lib/edit/hints";
-import { swapOpener, VERB_GROUPS } from "@/lib/edit/verbs";
+import { swapOpener } from "@/lib/edit/verbs";
+import { wordsFor } from "@/lib/lang";
 import { cx } from "@/lib/utils/cx";
 import { useHelp } from "./context";
 import { IconButton, Notes } from "./fields";
@@ -50,6 +51,7 @@ type Props = {
 export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
   const t = useT("editor", "bullets");
   const { language } = useHelp();
+  const groups = wordsFor(language).swapVerbs;
   const te = useT("editor");
   const list = value ?? [];
   const root = useRef<HTMLFieldSetElement>(null);
@@ -250,17 +252,17 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                       <div className="mt-g1 space-y-g1 border-edge border-l pl-g2 text-muted text-xs">
                         {!h.metric && h.words >= WORDS_MIN && <p>{t("tryShape")}</p>}
                         {h.metric && !h.method && <p>{t("sayHow")}</p>}
-                        {/* The suggested verbs are English, so other languages get the note without them. */}
-                        {h.weak && language !== "en" && (
+                        {/* A language with no swap verbs in its lexicon gets the note without them. */}
+                        {h.weak && !groups.length && (
                           <p>{t("swapOther", { weak: h.weak.trim().toLowerCase() })}</p>
                         )}
-                        {h.weak && language === "en" && (
+                        {h.weak && groups.length > 0 && (
                           <details>
                             <summary className="disclosure flex min-h-10 items-center sm:min-h-6">
                               {t("swap", { weak: h.weak.trim().toLowerCase() })}
                             </summary>
                             <div className="mt-g1 space-y-g1">
-                              {VERB_GROUPS.map((g) => (
+                              {groups.map((g) => (
                                 <div key={g.intent} className="flex flex-wrap items-center gap-g1">
                                   <span className="w-[13ch] shrink-0">
                                     {t.dynamic(`intents.${g.intent}`)}
@@ -271,7 +273,9 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                                       variant="small"
                                       onClick={() =>
                                         commit(
-                                          list.map((x, j) => (j === i ? swapOpener(x, v) : x)),
+                                          list.map((x, j) =>
+                                            j === i ? swapOpener(x, v, language) : x,
+                                          ),
                                           { index: i, caret: v.length },
                                         )
                                       }

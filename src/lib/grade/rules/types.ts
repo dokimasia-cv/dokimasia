@@ -8,7 +8,7 @@
  */
 
 import type { Msg } from "@/i18n/msg";
-import type { GradeWords } from "../../lang";
+import type { WordList } from "../../lang";
 import type { GradeContext } from "../context";
 import type { Finding, ScoreKey } from "../types";
 
@@ -34,7 +34,7 @@ export type RuleMeta = {
   /** Reads English grammar, so it only runs on English resumes. Set by the registry. */
   english?: boolean;
   /** Word lists it matches; it is skipped when the resume's language lacks one. Set by the registry. */
-  words?: (keyof GradeWords)[];
+  words?: WordList[];
 };
 
 export type Rule = { meta: RuleMeta; run: (ctx: GradeContext) => Finding[] };

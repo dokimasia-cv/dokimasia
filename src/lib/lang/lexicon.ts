@@ -30,7 +30,12 @@ export type GradeWords = {
   firstPerson: string[];
   letterOpeners: string[];
   askWords: string[];
+  /** Verbs offered in place of a weak opener, by what the bullet is about, written as shown. */
+  swapVerbs: Record<string, string[]>;
 };
+
+/** A grading list a check can need: every list except the swap verbs. */
+export type WordList = Exclude<keyof GradeWords, "swapVerbs">;
 
 /** One lexicon file. Every list may be empty. */
 export type Lexicon = {

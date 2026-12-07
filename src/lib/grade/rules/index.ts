@@ -6,7 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { GradeWords } from "../../lang";
+import type { WordList } from "../../lang";
 import { atsRules } from "./ats";
 import { bulletRules } from "./bullets";
 import { certRules } from "./certs";
@@ -37,7 +37,7 @@ const GRAMMAR = new Set([
 ]);
 // Checks that match a word list from lexicon/<language>.json. They run in any language whose
 // file fills the lists, and are skipped where a list is empty.
-const NEEDS: Record<string, (keyof GradeWords)[]> = {
+const NEEDS: Record<string, WordList[]> = {
   filler: ["filler"],
   verbs: ["actionVerbs", "weakOpeners"],
   "first-person": ["firstPerson"],

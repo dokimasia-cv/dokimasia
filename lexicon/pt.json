@@ -54,6 +54,14 @@
     "aiTells": [],
     "firstPerson": [],
     "letterOpeners": [],
-    "askWords": []
+    "askWords": [],
+    "swapVerbs": {
+      "built": [],
+      "improved": [],
+      "led": [],
+      "fixed": [],
+      "analysed": [],
+      "communicated": []
+    }
   }
 }

@@ -58,6 +58,7 @@ Write words in lowercase. Accents are optional: the site strips them from both s
   - `firstPerson`: first-person pronouns that a resume normally leaves out ("i", "my").
   - `letterOpeners`: stock cover-letter openings ("to whom it may concern").
   - `askWords`: words that ask for a next step at the end of a letter ("interview", "call").
+  - `swapVerbs`: verbs the editor offers in place of a weak opener, grouped by what the bullet is about (`built`, `improved`, `led`, `fixed`, `analysed`, `communicated`). Write them as they should appear, capitalised and in the tense your language uses for resume bullets. Keep the group names; their labels are in `editor.json` under `bullets.intents`.
 
 Grammar checks (passive voice, tense, -ing openers, reading level, title case and spelling) work only in English. A lexicon cannot turn them on.
 

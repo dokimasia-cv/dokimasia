@@ -1,7 +1,7 @@
 /**
  * @file src/lib/edit/verbs.ts
- * @desc Action verbs offered as replacements for weak bullet openers, and the swap
- *       itself.
+ * @desc Swaps a weak bullet opener for a chosen verb. The verbs offered come from the
+ *       `swapVerbs` lists in lexicon/<language>.json.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
@@ -9,62 +9,15 @@
 
 import { wordsFor } from "../lang";
 
-// Action verbs by what the bullet is about. Offered as choices; nothing is rewritten for the user.
-export const VERB_GROUPS: { intent: string; verbs: string[] }[] = [
-  {
-    intent: "built",
-    verbs: [
-      "Built",
-      "Designed",
-      "Developed",
-      "Implemented",
-      "Shipped",
-      "Launched",
-      "Created",
-      "Engineered",
-      "Prototyped",
-    ],
-  },
-  {
-    intent: "improved",
-    verbs: [
-      "Improved",
-      "Reduced",
-      "Cut",
-      "Increased",
-      "Optimized",
-      "Streamlined",
-      "Refactored",
-      "Automated",
-      "Scaled",
-    ],
-  },
-  {
-    intent: "led",
-    verbs: ["Led", "Managed", "Owned", "Drove", "Coordinated", "Mentored", "Hired", "Trained"],
-  },
-  {
-    intent: "fixed",
-    verbs: ["Fixed", "Resolved", "Debugged", "Migrated", "Replaced", "Rewrote", "Hardened"],
-  },
-  {
-    intent: "analysed",
-    verbs: ["Analyzed", "Researched", "Measured", "Tested", "Evaluated", "Audited"],
-  },
-  {
-    intent: "communicated",
-    verbs: ["Wrote", "Documented", "Presented", "Negotiated", "Published", "Taught"],
-  },
-];
-
 /**
  * Swap a weak opener ("Responsible for") for the verb the user picked. The rest of the line is left as written.
  * @param text - the bullet
  * @param verb - the verb to open with
+ * @param lang - the resume's language, whose weak openers are recognised
  * @returns the bullet with the new opener, or unchanged when it has no weak opener
  */
-export const swapOpener = (text: string, verb: string): string => {
-  const m = wordsFor("en").weakOpener(text);
+export const swapOpener = (text: string, verb: string, lang = "en"): string => {
+  const m = wordsFor(lang).weakOpener(text);
   if (!m) return text;
   return `${verb} ${text.slice(m.length).trimStart()}`;
 };

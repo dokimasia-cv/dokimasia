@@ -8,12 +8,12 @@
  */
 
 import { fold } from "./fold";
-import { alternation, type GradeWords, LEXICONS } from "./lexicon";
+import { alternation, LEXICONS, type WordList } from "./lexicon";
 
 /** A language's grading words, ready to match. */
 export type Words = {
   /** Which lists the language has, so a check can skip when its list is empty. */
-  has: (key: keyof GradeWords) => boolean;
+  has: (key: WordList) => boolean;
   actionVerbs: Set<string>;
   /** A weak opener at the start of a bullet, or the text it matched. */
   weakOpener: (text: string) => string | undefined;
@@ -31,6 +31,8 @@ export type Words = {
   letterOpener: (text: string) => string | undefined;
   /** Whether the text asks for a next step (interview, call). */
   asks: (text: string) => boolean;
+  /** Verbs to offer in place of a weak opener, by intent; groups with no verbs are left out. */
+  swapVerbs: { intent: string; verbs: string[] }[];
 };
 
 // Word edges for folded text: hyphens and apostrophes count as part of a word.
@@ -81,6 +83,9 @@ export const wordsFor = (lang: string): Words => {
   const ask = finder(g.askWords);
   const w: Words = {
     has: (k) => g[k].length > 0,
+    swapVerbs: Object.entries(g.swapVerbs)
+      .filter(([, verbs]) => verbs.length)
+      .map(([intent, verbs]) => ({ intent, verbs })),
     actionVerbs: new Set(g.actionVerbs.map(fold)),
     weakOpener: (text) => {
       const m = opener && fold(text).match(opener);
