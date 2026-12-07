@@ -9,7 +9,8 @@
     "sources": "sources",
     "api": "api",
     "privacy": "privacy",
-    "terms": "terms"
+    "terms": "terms",
+    "contributors": "contributors"
   },
   "layout": {
     "skip": "skip to content",

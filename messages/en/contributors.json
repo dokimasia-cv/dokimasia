@@ -1,0 +1,11 @@
+{
+  "title": "Contributors",
+  "intro": "Dokimasia is open source. These are the people who built it and translated it, read from GitHub each time the site is built. Bots are left out.",
+  "lead": "Lead developer",
+  "leadRole": "Created Dokimasia and maintains the grader, the editor and the render API.",
+  "translators": "Translators",
+  "noTranslators": "No translations yet. TRANSLATING.md in the repository explains how to add one.",
+  "code": "Code",
+  "commits": "{n, plural, one {# commit} other {# commits}}",
+  "footer": "Want to help? Start with the <link>repository on GitHub</link>."
+}

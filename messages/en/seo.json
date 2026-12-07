@@ -39,6 +39,10 @@
     "terms": {
       "title": "Terms · Dokimasia",
       "description": "The terms for using Dokimasia: free, open source under the MIT licence, no account, and no warranty on any grade it gives."
+    },
+    "contributors": {
+      "title": "Contributors · Dokimasia",
+      "description": "The people who build and translate Dokimasia, the open-source resume checker: the lead developer, translators by language and code contributors."
     }
   },
   "imageAlt": "Dokimasia: grade, fix and export your resume in your browser",
