@@ -1,8 +1,10 @@
 # Privacy
 
-Last updated: December 5, 2026
+Last updated: December 6, 2026
 
-Dokimasia runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages. The portfolio site check and the AI review need a small Cloudflare Worker. A copy of the site built without one, as the public copy is, has both switched off and sends nothing to a Worker; the sections below describe a copy that has one.
+Dokimasia runs in your browser. Your resume is read, graded, edited and exported on your own device. It is never sent to us. The site is static files on GitHub Pages.
+
+Two features, the portfolio site check and the AI review, need a small Cloudflare Worker. The public copy is built without one, so both are off and nothing goes to a Worker. The sections on them below describe a copy that has one.
 
 ## What stays on your device
 
@@ -11,7 +13,7 @@ Dokimasia runs in your browser. Your resume is read, graded, edited and exported
 - **Which resume you had open and your theme choice.** Two `localStorage` entries, `dokimasia:current` and `dokimasia:theme`.
 - **OA practice attempts.** What you write in a practice session, your timer and your checklist. Saved in IndexedDB like resumes; delete an attempt from the practice page.
 - **Behavioral practice.** Your stories and the answers you check. Saved in IndexedDB; delete them on the behavioral page.
-- **Settings** like region, document type, career stage and target job. Stored inside each saved resume.
+- **Settings** like region, document type, career stage, resume language and target job. Stored inside each saved resume.
 - **A copy of the site's own files.** A service worker keeps the app code and dictionaries in your browser's cache so the page loads fast and works offline. It holds nothing about you and never stores replies from GitHub or a Worker.
 
 ## What the site downloads

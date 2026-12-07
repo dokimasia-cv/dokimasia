@@ -27,7 +27,10 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 
 | Path | What's there |
 |---|---|
-| `src/app/` | Pages, under `[locale]/` (next-intl, static: every page calls `setRequestLocale`; text in `messages/en/<namespace>.json`, never inline: server code uses `getTranslations({ locale, namespace })`, client components `useT` from `@/i18n/client`, library code returns `msg()` references; long pages are `content/<locale>/*.mdx`; see TRANSLATING.md; link with `Link` from `@/i18n/navigation`, not `next/link`). The root page redirects to `/en/`. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/`, `terms/` and `api/` render `content/<locale>/*.mdx`; `sources/` lists studies. |
+| `src/app/` | Pages, under `[locale]/`. The root page redirects to `/en/`. `app.tsx` is the main grader UI, `oa/` is assessment practice, `sources/` lists studies, and `privacy/`, `terms/` and `api/` render `content/<locale>/*.mdx`. |
+| `messages/en/` | Every piece of UI text, one JSON file per namespace. See "Text" below and TRANSLATING.md. |
+| `lexicon/` | Per-language word lists the parser and grader read (headings, months, verbs). Loaded by `src/lib/lang/`. |
+| `src/lib/lang/` | Language detection, accent folding (`fold`, `foldSame`) and `wordsFor(lang)`. Use these instead of writing word lists in code. |
 | `src/lib/parse/` | PDF and text to JSON Resume, including layout facts (columns, header text, images). |
 | `src/lib/grade/` | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms. |
 | `src/lib/edit/`, `render/` | Automatic fixes, and export to Markdown and PDF. |
@@ -45,6 +48,12 @@ A rule is `rule(meta, run)` in `src/lib/grade/rules/`. `meta` has an `id`, the s
 To change a weight, add or update the study in `src/data/studies.json` (DOI required, `rules` lists the ids it backs) and say in the PR which population it studied. Most hiring research covers entry-level clerical and sales jobs, not software roles, so note that when it applies. `tests/unit/data/studies.test.ts` checks every study has a DOI and names real rules.
 
 When grading output changes, run the samples in `fixtures/private/samples` (if you have them) with `bun scripts/dump.ts -t summary <pdf>...` before and after, and report the difference.
+
+## Text
+
+Pages are static: every page calls `setRequestLocale`. Text comes from `messages/en/<namespace>.json`, never inline. Server code uses `getTranslations({ locale, namespace })`, client components use `useT` from `@/i18n/client`, and library code returns `msg()` references. Link with `Link` from `@/i18n/navigation`, not `next/link`. `bun run i18n -- --strict` fails on inline text.
+
+Grammar rules (passive, tense, spelling and the rest) are English-only and marked `english` in the rule registry. A rule that reads word lists names them in `words`, and the grader skips it when the resume's language has none.
 
 ## Style
 
