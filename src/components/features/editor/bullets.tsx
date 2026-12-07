@@ -13,6 +13,7 @@ import { useT } from "@/i18n/client";
 import { bulletHints, WORDS_GOOD, WORDS_MAX, WORDS_MIN } from "@/lib/edit/hints";
 import { swapOpener, VERB_GROUPS } from "@/lib/edit/verbs";
 import { cx } from "@/lib/utils/cx";
+import { useHelp } from "./context";
 import { IconButton, Notes } from "./fields";
 
 // Shown from the live hints below each row, so the grader's copy of the same finding is not repeated.
@@ -48,6 +49,7 @@ type Props = {
  */
 export const Bullets = ({ label, what, path, value, current, onChange }: Props) => {
   const t = useT("editor", "bullets");
+  const { language } = useHelp();
   const te = useT("editor");
   const list = value ?? [];
   const root = useRef<HTMLFieldSetElement>(null);
@@ -157,7 +159,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
       {list.length > 0 && (
         <ol className="space-y-g3">
           {list.map((text, i) => {
-            const h = bulletHints(text, { current });
+            const h = bulletHints(text, { current, language });
             const n = i + 1;
             const name = t("name", { n, total: list.length, what });
             const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
@@ -248,7 +250,11 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                       <div className="mt-g1 space-y-g1 border-edge border-l pl-g2 text-muted text-xs">
                         {!h.metric && h.words >= WORDS_MIN && <p>{t("tryShape")}</p>}
                         {h.metric && !h.method && <p>{t("sayHow")}</p>}
-                        {h.weak && (
+                        {/* The suggested verbs are English, so other languages get the note without them. */}
+                        {h.weak && language !== "en" && (
+                          <p>{t("swapOther", { weak: h.weak.trim().toLowerCase() })}</p>
+                        )}
+                        {h.weak && language === "en" && (
                           <details>
                             <summary className="disclosure flex min-h-10 items-center sm:min-h-6">
                               {t("swap", { weak: h.weak.trim().toLowerCase() })}

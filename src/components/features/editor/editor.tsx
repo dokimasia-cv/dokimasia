@@ -147,7 +147,12 @@ const Editor = ({
   );
   const help = useMemo<EditorHelp>(() => {
     const map = indexFindings(graded);
-    return { at: (path) => map.get(path) ?? [], under: (path) => countUnder(map, path), fix };
+    return {
+      at: (path) => map.get(path) ?? [],
+      under: (path) => countUnder(map, path),
+      fix,
+      language: graded?.language ?? "en",
+    };
   }, [graded, fix]);
 
   // "edit" on a finding: entries on the way open themselves first, then the field takes focus.

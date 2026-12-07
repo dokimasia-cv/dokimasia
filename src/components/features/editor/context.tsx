@@ -12,6 +12,7 @@ import { createContext, useContext } from "react";
 import { type Msg, msg } from "@/i18n/msg";
 import { isUnder } from "@/lib/edit/paths";
 import type { Finding, GradeResult } from "@/lib/grade";
+import type { ResumeLanguage } from "@/lib/lang";
 
 /** A finding with how it reads beside a field: "−6" in the bad colour, "[!]" for a flag. */
 export type Note = {
@@ -29,9 +30,11 @@ export type EditorHelp = {
   under: (path: string) => number;
   /** Runs a mechanical fix, on the given paths only when passed. */
   fix: (id: string, paths?: string[]) => void;
+  /** The language the resume is graded as, for the typing hints. */
+  language: ResumeLanguage;
 };
 
-const NONE: EditorHelp = { at: () => [], under: () => 0, fix: () => {} };
+const NONE: EditorHelp = { at: () => [], under: () => 0, fix: () => {}, language: "en" };
 
 export const HelpContext = createContext<EditorHelp>(NONE);
 /**

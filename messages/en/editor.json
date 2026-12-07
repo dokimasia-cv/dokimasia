@@ -287,7 +287,8 @@
       "fixed": "fixed",
       "analysed": "analysed",
       "communicated": "communicated"
-    }
+    },
+    "swapOther": "\"{weak}\" is a weak opener: start with a strong verb instead."
   },
   "hints": {
     "short": "short: under {n} words",

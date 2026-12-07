@@ -8,7 +8,6 @@
  */
 
 import { msg } from "@/i18n/msg";
-import { wordsFor } from "../../lang";
 import { monthIndex, wordCount } from "../text";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
@@ -38,14 +37,6 @@ const NOT_GERUND = new Set([
   "nothing",
   "everything",
 ]);
-
-/**
- * Find filler phrases in a bullet.
- * @param text - bullet text
- * @param lang - the language whose filler list to use
- * @returns the distinct filler phrases found, folded
- */
-export const fillerIn = (text: string, lang = "en"): string[] => wordsFor(lang).filler(text);
 
 /**
  * Tell whether a bullet opens with an -ing word used as a verb. Words like "engineering" and

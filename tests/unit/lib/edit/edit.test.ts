@@ -340,3 +340,10 @@ describe("echoOf", () => {
     expect(echoOf([], a)).toBe(-1);
   });
 });
+
+test("bullet hints in another language skip the English grammar and word hints", () => {
+  const en = bulletHints("Was being managed by the team using the tool");
+  const es = bulletHints("Was being managed by the team using the tool", { language: "es" });
+  expect(en.problems.length).toBeGreaterThan(0);
+  expect(es.problems).toEqual([]);
+});
