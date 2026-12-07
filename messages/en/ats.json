@@ -1,0 +1,74 @@
+{
+  "title": "What an applicant tracking system does with your resume",
+  "updated": "Last updated <time>{date}</time>",
+  "intro": "An applicant tracking system (ATS) is the database a company keeps applications in. It reads your file into fields (name, email, each job's title, company and dates), stores the text so recruiters can search it, and moves you through stages. A person decides who gets a call.",
+  "rejectHeading": "Does an ATS reject resumes on its own?",
+  "reject": "Mostly no. The \"75% of resumes are rejected by ATS\" figure traces back to an unsourced 2012 sales pitch. In a 2025 interview study of 25 US recruiters, 23 said their system never rejects a resume by itself; two used strict match thresholds. The study was run by a resume-builder company and is small, so read it as a sign, not a census.",
+  "filtersLead": "What does filter people out automatically:",
+  "filters": {
+    "knockout": "<b>Knockout questions.</b> \"Are you authorized to work in the US?\", \"Do you have a bachelor's degree?\" A wrong answer can end the application.",
+    "volume": "<b>Volume.</b> An entry-level posting can get hundreds of applications in days. Recruiters read the first ones and the ones a search turns up. Applying early matters.",
+    "search": "<b>Search.</b> Recruiters search the stored text for skills and titles. A skill spelled differently, or text the parser dropped, never matches."
+  },
+  "parsingHeading": "Where parsing goes wrong",
+  "parsing": "Most systems hand your file to a parser, often a licensed one such as Textkernel (which bought Sovren), Daxtra, RChilli or HireAbility. Which employer uses which parser is rarely public. The failures are the same everywhere:",
+  "failures": {
+    "columns": "Two columns read straight across, so lines from each side mix.",
+    "header": "Contact details in a header, footer or text box get skipped.",
+    "images": "Text inside images, icons for email and phone, and skill bars carry no words.",
+    "sections": "Unusual section names (\"Where I've been\") are not recognized as Experience.",
+    "dates": "Dates in odd formats leave job dates blank."
+  },
+  "panel": "The <link>grader</link>'s \"what an ats sees\" panel shows the form filled from your file and, for a PDF, the text in the order it is read, with dropped lines struck through.",
+  "systemsHeading": "The systems you will meet",
+  "systems": "Jobscan checked Fortune 500 career pages in 2025: about 98% use an ATS, Workday at roughly 39% and SuccessFactors at 13%. Across 13,000 companies of all sizes, Greenhouse led at 19%, then Workday 17.5%, Lever 15.6% and iCIMS 14.4%.",
+  "applying": "Applying: {text}",
+  "system": {
+    "workday": {
+      "who": "Part of Workday's HR suite. The most common system at Fortune 500 companies.",
+      "apply": "An account per employer, then a multi-page form. \"Autofill with resume\" fills the form from your file, and you fix what it got wrong."
+    },
+    "successfactors": {
+      "who": "SAP's HR suite. Second at Fortune 500 companies, common in Europe and manufacturing.",
+      "apply": "An account, then a form that can be filled from your resume."
+    },
+    "taleo": {
+      "who": "Oracle's systems. Taleo is older and its share is falling.",
+      "apply": "Long forms, often filled by hand. Expect to retype your work history."
+    },
+    "icims": {
+      "who": "Large and mid-size employers, retail, healthcare.",
+      "apply": "Upload a resume, which fills a profile form you check."
+    },
+    "greenhouse": {
+      "who": "Tech companies, from startups to Airbnb and Stripe. The most common system across all companies in Jobscan's sample.",
+      "apply": "One page: name, email, resume upload, a few questions. No account."
+    },
+    "lever": {
+      "who": "Tech and mid-size companies. Owned by Employ, with Jobvite and JazzHR.",
+      "apply": "One page with a resume upload that fills name, email and links."
+    },
+    "ashby": {
+      "who": "Newer, popular with startups and AI companies.",
+      "apply": "One page with a resume upload, often with autofill."
+    }
+  },
+  "snapshotHeading": "In Dokimasia's job snapshot",
+  "snapshot": "The listings on the job tab come from public job-board APIs{dated, select, yes {, fetched {date}} other {}}. These tech companies post through:",
+  "snapshotNote": "A small, hand-picked list of tech employers, so it says nothing about market share.",
+  "doHeading": "What to do",
+  "do": {
+    "column": "One column, real text, standard section names, contact details in the body.",
+    "words": "Use the job's own words for skills you have, spelled the way it spells them.",
+    "read": "After uploading to a Workday-style form, read every field it filled.",
+    "knockout": "Answer knockout questions truthfully; they are the filter that is automatic.",
+    "early": "Apply in the first few days a posting is up."
+  },
+  "sourcesHeading": "Sources",
+  "sources": {
+    "jobscan": "Jobscan, Fortune 500 ATS usage report",
+    "enhancv": "Enhancv, interviews with 25 US recruiters on ATS rejection",
+    "textkernel": "Textkernel on Sovren",
+    "wikipedia": "Wikipedia, résumé parsing"
+  }
+}

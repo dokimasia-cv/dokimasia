@@ -36,7 +36,7 @@ const Page = async ({ params }: PageProps<"/[locale]/view">) => {
   return (
     <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
       <h1 className="text-lg">{t("title")}</h1>
-      <Messages ns={["grade", "rules", "workspace", "editor", "view", "jobs", "compare"]}>
+      <Messages ns={["grade", "rules", "workspace", "editor", "view", "jobs", "compare", "certs"]}>
         <SharedView />
       </Messages>
     </main>

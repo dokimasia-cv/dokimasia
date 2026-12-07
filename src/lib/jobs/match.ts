@@ -298,7 +298,8 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
   // A missing required cert can rule an application out (a licence, DoD 8140), so it leads.
   const gaps = certReq.filter((id) => certCredit(id) === 0);
   if (gaps.length) {
-    const law = gaps.map((id) => CERT.get(id)?.required?.by).filter(Boolean);
+    // One law is named; the rest are counted, since a message cannot join a list of messages.
+    const law = gaps.filter((id) => CERT.get(id)?.required);
     findings.unshift(
       f(
         "cert-required",
@@ -307,7 +308,8 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
           certs: gaps.map(certName).join(", "),
           n: gaps.length,
           byLaw: law.length ? "yes" : "no",
-          law: [...new Set(law)].join("; "),
+          law: law.length ? msg(`certs.required.${law[0]}.by`) : "",
+          more: Math.max(0, law.length - 1),
         }),
       ),
     );

@@ -8,7 +8,9 @@
  */
 
 import type articles from "../../messages/en/articles.json";
+import type ats from "../../messages/en/ats.json";
 import type behavioral from "../../messages/en/behavioral.json";
+import type certs from "../../messages/en/certs.json";
 import type common from "../../messages/en/common.json";
 import type compare from "../../messages/en/compare.json";
 import type editor from "../../messages/en/editor.json";
@@ -26,6 +28,8 @@ import type workspace from "../../messages/en/workspace.json";
 
 /** Every namespace's English messages. */
 export type Messages = {
+  ats: typeof ats;
+  certs: typeof certs;
   view: typeof view;
   review: typeof review;
   compare: typeof compare;

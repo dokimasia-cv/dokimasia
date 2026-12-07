@@ -1,0 +1,108 @@
+{
+  "title": "Certifications",
+  "ldName": "Certifications: cost, renewal and where they are required",
+  "intro": "Most certs barely move hiring. They matter in three cases: a law or contract requires one, the posting names one, or you are early in your career with little else to show. In a trial with 6,891 job seekers, certificates employers could check raised employment from 31% to 36%. The average IT cert pay premium fell to 6.8% of base in 2025, its lowest in seven years.",
+  "uses": "Dokimasia uses this list two ways. In job match, a cert the listing requires and your resume lacks is flagged first, and a cert the listing doesn't name adds nothing. In grading, a cert never earns points: the <link>cert rules</link> only check that each one is current, dated and easy to find.",
+  "note": "{n} certs, {required} of them required by a law or contract for some jobs. Cost is the exam fee in US dollars from the issuer''s page, checked <time>{date}</time>. Prices change often; follow the link before you pay.",
+  "listingsNote": " \"Listings\" is the share of the {n} tech job listings in our snapshot that name the cert, not a market figure.",
+  "fieldsLabel": "Fields",
+  "fields": {
+    "security": "security",
+    "cloud": "cloud",
+    "networking": "networking",
+    "it-support": "IT support",
+    "it-service-management": "IT service management",
+    "software": "software",
+    "data": "data",
+    "project-management": "project management",
+    "finance": "finance",
+    "healthcare": "healthcare",
+    "trades": "trades and transport",
+    "hr": "HR"
+  },
+  "levels": {
+    "entry": "entry",
+    "associate": "associate",
+    "professional": "professional",
+    "expert": "expert"
+  },
+  "requiredBadge": "required for some jobs",
+  "costVaries": "cost varies",
+  "renew": "{years, plural, =0 {never expires} one {renew yearly} other {renew every # years}}",
+  "share": " · in {pct}% of listings",
+  "unverified": " · price not confirmed on the issuer''s page",
+  "requiredBy": "Required by {by}.",
+  "source": "source",
+  "required": {
+    "comptia-a-plus": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "comptia-network-plus": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "comptia-security-plus": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "comptia-cysa-plus": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "comptia-securityx": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "comptia-cloud-plus": {
+      "by": "DoD 8140 (some cyber roles)",
+      "note": "Each role also accepts DoD training or a degree. Contractor ads still cite 8570 (DFARS 252.239-7001)."
+    },
+    "nclex-rn": {
+      "by": "State nursing licence",
+      "note": "Nurse Licensure Compact: 43 jurisdictions."
+    },
+    "nclex-pn": {
+      "by": "State nursing licence",
+      "note": "Nurse Licensure Compact: 43 jurisdictions."
+    },
+    "cpa": {
+      "by": "State CPA licence for audit sign-off",
+      "note": "Tax and advisory work don't need it."
+    },
+    "finra-sie": {
+      "by": "FINRA Rule 1210",
+      "note": "Corequisite for Series 7."
+    },
+    "finra-series-7": {
+      "by": "FINRA Rule 1220"
+    },
+    "finra-series-63": {
+      "by": "State securities rules (NASAA)"
+    },
+    "finra-series-65": {
+      "by": "State securities rules (NASAA)",
+      "note": "Waived for CFP, ChFC, CFA, PFS and CIMA holders."
+    },
+    "finra-series-66": {
+      "by": "State securities rules (NASAA)"
+    },
+    "nremt-emt": {
+      "by": "State EMS licence",
+      "note": "48 states base licensure on NREMT."
+    },
+    "ptcb-cpht": {
+      "by": "Many state pharmacy boards",
+      "note": "Rules differ by state."
+    },
+    "cdl-class-a": {
+      "by": "FMCSA 49 CFR 383"
+    },
+    "cdl-class-b": {
+      "by": "FMCSA 49 CFR 383"
+    },
+    "journeyman-electrician": {
+      "by": "State electrician certification (e.g. CA Labor Code 108)"
+    }
+  }
+}

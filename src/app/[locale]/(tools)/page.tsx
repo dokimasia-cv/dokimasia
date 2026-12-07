@@ -33,6 +33,7 @@ const WORKSPACE_NS = [
   "jobs",
   "compare",
   "review",
+  "certs",
 ] as const satisfies Namespace[];
 
 /** Scores explained under "How it grades"; match needs a job, so it is left out. */

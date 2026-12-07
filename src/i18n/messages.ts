@@ -28,6 +28,8 @@ export const NAMESPACES = [
   "compare",
   "review",
   "view",
+  "certs",
+  "ats",
 ] as const;
 
 /** A namespace name. */

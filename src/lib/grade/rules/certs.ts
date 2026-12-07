@@ -156,7 +156,7 @@ export const certRules = [
               W["cert-buried"],
               msg("rules.cert-buried.message", {
                 name: CERT.get(held[0].id)?.name ?? "",
-                by: CERT.get(held[0].id)?.required?.by ?? "",
+                by: msg(`certs.required.${held[0].id}.by`),
               }),
               undefined,
               { paths: ["certificates"] },
