@@ -16,7 +16,8 @@
     "privacyLine": "Your resume stays in this browser. Open source,",
     "github": "Source on GitHub",
     "githubNewTab": "Source on GitHub (opens in a new tab)",
-    "footerLabel": "Footer"
+    "footerLabel": "Footer",
+    "language": "Language"
   },
   "error": {
     "title": "Something broke on this page.",

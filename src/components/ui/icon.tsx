@@ -10,7 +10,7 @@ import { BASE_PATH } from "@/const/site";
 import { cx } from "@/lib/utils/cx";
 
 /** Icons in public/icons. Add a file there before adding its name here. */
-export type IconName = "github";
+export type IconName = "github" | "language";
 
 /** Props of Icon. */
 type IconProps = { name: IconName; className?: string };

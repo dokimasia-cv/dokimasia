@@ -1,6 +1,7 @@
 /**
  * @file src/components/layout/footer.tsx
- * @desc Site footer: privacy line, licence, reference pages and the GitHub link.
+ * @desc Site footer: privacy line, licence, reference pages, the GitHub link and the language
+ *       menu.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
@@ -10,6 +11,7 @@ import { Icon } from "@/components/ui";
 import { FOOTER_NAV } from "@/const/nav";
 import { LICENSE_URL, REPO } from "@/const/site";
 import { Link } from "@/i18n/navigation";
+import { LanguageMenu } from "./language-menu";
 
 /** Footer link look; 40px tall on touch screens. */
 const LINK =
@@ -53,6 +55,7 @@ export const Footer = async ({ locale }: { locale: string }) => {
           >
             <Icon name="github" />
           </a>
+          <LanguageMenu label={t("layout.language")} />
         </nav>
       </div>
     </footer>
