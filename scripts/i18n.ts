@@ -199,6 +199,10 @@ for (const f of files.filter((f) => f.endsWith(".tsx"))) {
     } else if (
       ts.isJsxAttribute(node) &&
       TEXT_PROPS.has(node.name.getText(src)) &&
+      // A ScoreLine label is the rate() key; its shown name comes from `name`.
+      !(
+        node.name.getText(src) === "label" && /^<ScoreLine\b/.test(node.parent.parent.getText(src))
+      ) &&
       node.initializer &&
       ts.isStringLiteral(node.initializer) &&
       /[A-Za-z]{2,}/.test(node.initializer.text)

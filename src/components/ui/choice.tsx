@@ -67,6 +67,8 @@ type SegmentedProps<T extends string> = {
   /** Group name read by screen readers. */
   legend: string;
   options: readonly T[];
+  /** Text for an option, when it differs from its value. */
+  label?: (o: T) => ReactNode;
   value?: T;
   onChange: (v: T) => void;
   className?: string;
@@ -79,6 +81,7 @@ export const Segmented = <T extends string>({
   name,
   legend,
   options,
+  label = (o) => o,
   value,
   onChange,
   className,
@@ -102,7 +105,7 @@ export const Segmented = <T extends string>({
           checked={value === o}
           onChange={() => onChange(o)}
         />
-        {o}
+        {label(o)}
       </label>
     ))}
   </fieldset>

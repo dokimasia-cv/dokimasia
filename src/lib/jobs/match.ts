@@ -8,6 +8,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { CERT, resumeCerts, satisfies } from "../certs";
 import type { GradeContext } from "../grade/context";
 import { mentions, RELATED } from "../grade/skills";
@@ -49,7 +50,7 @@ const has = (hay: string[], needle: string[]) =>
  * @param evidence - supporting detail
  * @returns the finding
  */
-const f = (id: string, delta: number, message: string, evidence?: string): Finding => {
+const f = (id: string, delta: number, message: Msg | string, evidence?: Msg | string): Finding => {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
 };
 
@@ -157,8 +158,14 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
         f(
           "required-skills",
           pts,
-          `${scored.length - missing.length} of ${scored.length} required ${certReq.length ? "skills and certs" : "skills"}.${listOnly.length ? ` Partly shown: ${note(listOnly)}.` : ""}`,
-          missing.length ? `missing: ${missing.join(", ")}` : undefined,
+          msg("jobs.match.requiredSkills", {
+            n: scored.length - missing.length,
+            total: scored.length,
+            certs: certReq.length ? "yes" : "no",
+            partly: listOnly.length ? "yes" : "no",
+            list: note(listOnly),
+          }),
+          missing.length ? msg("jobs.match.missing", { list: missing.join(", ") }) : undefined,
         ),
     });
   }
@@ -175,7 +182,11 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
         f(
           "preferred-skills",
           pts,
-          `${found.length} of ${wanted.length} nice-to-have ${certPref.length ? "skills and certs" : "skills"}.`,
+          msg("jobs.match.preferredSkills", {
+            n: found.length,
+            total: wanted.length,
+            certs: certPref.length ? "yes" : "no",
+          }),
           wanted.filter((s) => !found.includes(s)).join(", ") || undefined,
         ),
     });
@@ -197,7 +208,12 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
         f(
           "company-stack",
           pts,
-          `${shown.length} of ${stack.length} other tools ${job.company ?? "the company"} names most in its job posts.`,
+          msg("jobs.match.companyStack", {
+            n: shown.length,
+            total: stack.length,
+            named: job.company ? "yes" : "no",
+            company: job.company ?? "",
+          }),
           shown.length ? note(shown) : undefined,
         ),
     });
@@ -208,8 +224,7 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
     parts.push({
       weight: WEIGHTS.years,
       ratio: Math.min(1, years / req.years),
-      finding: (pts) =>
-        f("years", pts, `About ${years} years of experience vs ${req.years}+ asked.`),
+      finding: (pts) => f("years", pts, msg("jobs.match.years", { years, asked: req.years ?? 0 })),
     });
   }
   if (req.seniority) {
@@ -224,8 +239,11 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
           "level",
           pts,
           gap === 0
-            ? `Level fits a ${req.seniority} role.`
-            : `This is a ${req.seniority} role; your experience reads as ${candidateLevel(ctx, years)}.`,
+            ? msg("jobs.match.levelFits", { level: msg(`jobs.seniority.${req.seniority}`) })
+            : msg("jobs.match.levelGap", {
+                level: msg(`jobs.seniority.${req.seniority}`),
+                mine: msg(`jobs.seniority.${candidateLevel(ctx, years)}`),
+              }),
         ),
     });
   }
@@ -233,13 +251,7 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
   if (!parts.length) {
     return {
       score: 50,
-      findings: [
-        f(
-          "no-requirements",
-          0,
-          "This listing names no tools, years or level we can check. Read it yourself.",
-        ),
-      ],
+      findings: [f("no-requirements", 0, msg("jobs.match.noRequirements"))],
     };
   }
   const total = parts.reduce((n, p) => n + p.weight, 0);
@@ -253,13 +265,7 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
       /bachelor|bs|b\.s|bsc|ba|master|ms|msc|phd/i.test(`${e.studyType ?? ""}`),
     )
   ) {
-    findings.push(
-      f(
-        "degree",
-        0,
-        "Listing asks for a degree; none found. Apply anyway if you have equivalent experience.",
-      ),
-    );
+    findings.push(f("degree", 0, msg("jobs.match.degree")));
   }
   // Whole words only, so "CA" is not found inside "Chicago" and "San Francisco" is not "San Diego".
   const city = words(ctx.resume.basics.location?.city);
@@ -274,19 +280,19 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
     !job.remote &&
     !(where.length && job.location.split(/[,;/]| or /i).some(local))
   )
-    findings.push(
-      f(
-        "location",
-        0,
-        `The listing is based in ${job.location} and not marked remote. Say in your application if you will relocate.`,
-      ),
-    );
+    findings.push(f("location", 0, msg("jobs.match.location", { location: job.location })));
   if (job.employees && job.employees < SMALL)
     findings.push(
       f(
         "company-size",
         0,
-        `${job.company ?? "This company"} has about ${job.employees} people${job.employeesAsOf ? ` (${job.employeesAsOf})` : ""}. Small teams tend to want people who cover several areas; show the range of what you have done.`,
+        msg("jobs.match.companySize", {
+          named: job.company ? "yes" : "no",
+          company: job.company ?? "",
+          employees: job.employees,
+          dated: job.employeesAsOf ? "yes" : "no",
+          asOf: job.employeesAsOf ?? "",
+        }),
       ),
     );
   // A missing required cert can rule an application out (a licence, DoD 8140), so it leads.
@@ -297,7 +303,12 @@ export const matchScore = (ctx: GradeContext, job: JobTarget): Score => {
       f(
         "cert-required",
         0,
-        `The listing requires ${gaps.map(certName).join(", ")}, and your resume doesn't show ${gaps.length > 1 ? "them" : "it"}.${law.length ? ` Required by ${[...new Set(law)].join("; ")}.` : ""} If you hold ${gaps.length > 1 ? "them" : "it"}, list ${gaps.length > 1 ? "them" : "it"} under certifications with the date.`,
+        msg("jobs.match.certRequired", {
+          certs: gaps.map(certName).join(", "),
+          n: gaps.length,
+          byLaw: law.length ? "yes" : "no",
+          law: [...new Set(law)].join("; "),
+        }),
       ),
     );
   }

@@ -8,6 +8,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
@@ -64,94 +65,57 @@ export const checkAnswer = (text: string, opts: { theme: ThemeId; level: Level }
   const n = all.length;
   const minutes = n / WPM;
   const out: Finding[] = [];
-  const add = (id: string, delta: number, msg: string, ev?: string) =>
-    out.push(finding(id, delta, msg, ev));
+  const add = (id: string, delta: number, text: Msg, ev?: Msg | string) =>
+    out.push(finding(id, delta, text, ev));
   if (n < 20)
     return {
       score: 0,
-      findings: [finding("empty", 0, "Write the answer as you would say it, then check it.")],
+      findings: [finding("empty", 0, msg("behavioral.check.empty"))],
       words: n,
       minutes,
     };
 
-  const spoken = `${n} words, about ${minutes < 1 ? "under a minute" : `${Math.round(minutes * 2) / 2} min`} spoken`;
-  if (n < 200)
-    add(
-      "short",
-      -8,
-      "Short for a story: there is little room for what you did and how it ended.",
-      spoken,
-    );
-  else if (n > 450)
-    add(
-      "long",
-      -6,
-      "Long. Past about three minutes the interviewer cannot dig in, and most of the round is follow-ups.",
-      spoken,
-    );
-  else
-    add(
-      "length",
-      n >= 250 && n <= 400 ? 5 : 2,
-      "A length you can say in two to three minutes.",
-      spoken,
-    );
+  const spoken = msg("behavioral.check.spoken", {
+    n,
+    min: minutes < 1 ? 0 : Math.round(minutes * 2) / 2,
+  });
+  if (n < 200) add("short", -8, msg("behavioral.check.short"), spoken);
+  else if (n > 450) add("long", -6, msg("behavioral.check.long"), spoken);
+  else add("length", n >= 250 && n <= 400 ? 5 : 2, msg("behavioral.check.length"), spoken);
 
   const self = count(text, SELF);
   const team = count(text, TEAM);
   if (self + team >= 4 && self / (self + team) < 0.5)
-    add(
-      "we",
-      -8,
-      'Mostly "we". The interviewer is hiring you, so say what you did yourself. Use "we" for the team\'s result.',
-      `I ${self} times, we ${team} times`,
-    );
-  else if (self) add("self", 4, "Says what you did yourself.", `I ${self} times, we ${team} times`);
+    add("we", -8, msg("behavioral.check.we"), msg("behavioral.check.counts", { self, team }));
+  else if (self)
+    add("self", 4, msg("behavioral.check.self"), msg("behavioral.check.counts", { self, team }));
 
   const tail = all.slice(Math.floor(n * (2 / 3))).join(" ");
-  if (NUMBER.test(tail)) add("result", 8, "Ends on a result with a number in it.");
-  else
-    add(
-      "no-result",
-      -10,
-      "No number near the end. Say how it turned out: time saved, errors cut, users, money, a date you hit.",
-    );
+  if (NUMBER.test(tail)) add("result", 8, msg("behavioral.check.result"));
+  else add("no-result", -10, msg("behavioral.check.noResult"));
 
   const hypo = text.match(HYPOTHETICAL) ?? [];
   if (hypo.length >= 2)
     add(
       "hypothetical",
       -10,
-      "Sounds like what you would do, not what you did. Behavioral questions ask about one real time.",
+      msg("behavioral.check.hypothetical"),
       [...new Set(hypo.map((h) => h.toLowerCase()))].join(", "),
     );
 
   const learned = LEARNING.test(tail);
   const needsLearning = opts.theme === "failure" || opts.theme === "feedback";
   if (needsLearning) {
-    if (learned) add("learning", 6, "Says what you do differently since.");
-    else
-      add(
-        "no-learning",
-        -8,
-        "This question asks what you learned. End with what you do differently now, with an example.",
-      );
-  } else if (learned) add("learning", 2, "Ends with what you took from it.");
+    if (learned) add("learning", 6, msg("behavioral.check.learning"));
+    else add("no-learning", -8, msg("behavioral.check.noLearning"));
+  } else if (learned) add("learning", 2, msg("behavioral.check.tookFrom"));
 
   if (opts.level === "staff" && !ORG_SCOPE.test(text))
-    add(
-      "scope",
-      -6,
-      "Staff answers reach past one team. Nothing here mentions other teams or the org.",
-    );
+    add("scope", -6, msg("behavioral.check.scopeStaff"));
   else if (opts.level === "senior" && !TEAM_SCOPE.test(text))
-    add(
-      "scope",
-      -6,
-      "Senior answers reach the whole team. Nothing here says how many people it touched.",
-    );
+    add("scope", -6, msg("behavioral.check.scopeSenior"));
   else if (opts.level === "senior" || opts.level === "staff")
-    add("scope", 4, `The scope fits a ${opts.level} answer.`);
+    add("scope", 4, msg("behavioral.check.scopeFits", { level: opts.level }));
 
   // Judgment calls with no study behind the cut-off: shown, not scored.
   const hedges = text.match(HEDGE) ?? [];
@@ -159,7 +123,7 @@ export const checkAnswer = (text: string, opts: { theme: ThemeId; level: Level }
     add(
       "hedging",
       0,
-      "A lot of hedging. Said aloud, it sounds unsure of your own story.",
+      msg("behavioral.check.hedging"),
       [...new Set(hedges.map((h) => h.toLowerCase()))].join(", "),
     );
   const blame = text.match(BLAME) ?? [];
@@ -167,7 +131,7 @@ export const checkAnswer = (text: string, opts: { theme: ThemeId; level: Level }
     add(
       "blame",
       0,
-      "Watch the blame. Describe what the other person wanted, then what you did.",
+      msg("behavioral.check.blame"),
       [...new Set(blame.map((h) => h.toLowerCase()))].join(", "),
     );
 

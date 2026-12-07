@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { MsgError, msg } from "@/i18n/msg";
 import { num, obj, str, strs } from "@/lib/utils/coerce";
 import { type GithubFacts, type GithubUser, OG_KEYS, type Repo, type SiteFacts } from "./types";
 import { safeHref } from "./url";
@@ -114,8 +115,12 @@ export const fetchSite = async (url: string): Promise<SiteFacts> => {
     { ...BARE, signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
   const body = obj(await res.json().catch(() => null));
-  if (!res.ok || body.error)
-    throw new Error(str(body.error, 300) || `proxy returned ${res.status}`);
+  if (!res.ok || body.error) {
+    const said = str(body.error, 300);
+    throw said
+      ? new Error(said)
+      : new MsgError(msg("portfolio.errors.proxy", { status: res.status }));
+  }
   return siteFacts(body);
 };
 
@@ -130,10 +135,10 @@ const gh = async (path: string): Promise<unknown> => {
     headers: { Accept: "application/vnd.github+json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (res.status === 404) throw new Error("GitHub user not found");
+  if (res.status === 404) throw new MsgError(msg("portfolio.errors.noUser"));
   if (res.status === 403 || res.status === 429)
-    throw new Error("GitHub rate limit hit (60 requests an hour per IP). Try again later.");
-  if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+    throw new MsgError(msg("portfolio.errors.rateLimit"));
+  if (!res.ok) throw new MsgError(msg("portfolio.errors.status", { status: res.status }));
   return res.json();
 };
 

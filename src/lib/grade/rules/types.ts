@@ -58,7 +58,7 @@ export const finding = (
   id: string,
   delta: number,
   message: Msg | string,
-  evidence?: string,
+  evidence?: Msg | string,
   at?: { paths?: string[]; fix?: string },
 ): Finding => {
   const f: Finding = { id, delta: Math.round(delta * 10) / 10, message, evidence };

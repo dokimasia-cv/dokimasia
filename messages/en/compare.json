@@ -1,0 +1,17 @@
+{
+  "ui": {
+    "saveASecondResume": "Save a second resume to compare. &quot;duplicate&quot; makes a copy to change and compare against.",
+    "scores": "scores",
+    "bothGradedWithThis": "Both graded with this resume&apos;s region, type, stage and target job. ATS is left out: it depends on each PDF&apos;s layout.",
+    "to": "to",
+    "new": "new:",
+    "goneMsg": "gone: {msg}",
+    "text": "text",
+    "line": "line",
+    "lines": "lines",
+    "changed": "changed",
+    "changedLinesOnly": "changed lines only",
+    "added": "added: ",
+    "removed": "removed: "
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "ui": {
+    "aiReview": "ai review",
+    "aiReviewIsNot": "AI review is not set up on this copy of Dokimasia. It needs your own Cloudflare Worker: see worker/README.md in the repo.",
+    "onePassByAn": "One pass by an AI model over your resume: rewrites for weak bullets, questions that would let you add numbers, things to cut, and a headline.",
+    "thisIsTheOne": "This is the one feature where resume text leaves your browser.",
+    "sentToOurCloudflare": "Sent to our Cloudflare Worker and Cloudflare Workers AI: your headline, work and projects (including their links), schools and degrees, skills, awards, and this page&apos;s grading findings.",
+    "notSent": "Not sent:",
+    "yourNameEmailPhone": "your name, email, phone, location, website or profiles. We do not store it. Limit: 5 reviews a day.",
+    "reviewingUpToA": "reviewing (up to a minute)",
+    "sendForReview": "send for review",
+    "waitingForTheVerification": "Waiting for the verification check above.",
+    "headline": "headline",
+    "applied": "applied ✓",
+    "useThisHeadline": "use this headline",
+    "bulletRewrites": "bullet rewrites",
+    "before": "Before:",
+    "after": "After:",
+    "apply": "apply",
+    "noRewritesSurvivedOur": "No rewrites survived our checks (we drop any that add numbers you did not write).",
+    "questionsToAnswer": "questions to answer",
+    "considerCutting": "consider cutting",
+    "modelModelAiSuggestions": "Model: {model}. AI suggestions can be wrong; check every change before you send your resume anywhere.",
+    "failed": "review failed ({status})",
+    "gone": "Could not find that text any more. It may have been edited.",
+    "noWidget": "Could not load the verification widget"
+  }
+}

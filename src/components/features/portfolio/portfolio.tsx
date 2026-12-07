@@ -12,6 +12,8 @@ import { useState } from "react";
 import { FindingList } from "@/components/features/grade/findings";
 import { ScoreLine } from "@/components/features/grade/score-line";
 import { Alert, Button, Empty, Field, FileButton, HINT, Input, LINK, Panel } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { errorText } from "@/i18n/msg";
 import { fetchGithub, fetchSite, githubLogin, PROXY } from "@/lib/portfolio/fetch";
 import { gradeGithub, label, ownRepos } from "@/lib/portfolio/grade-github";
 import { gradeLinkedIn } from "@/lib/portfolio/grade-linkedin";
@@ -38,6 +40,7 @@ export const Portfolio = ({
   resume: Resume;
   onChange: (r: Resume) => void;
 }) => {
+  const t = useT("portfolio", "ui");
   const defaultGh = githubLogin(
     resume.basics.profiles?.find((p) => /github/i.test(p.network ?? p.url ?? ""))?.url ??
       resume.basics.profiles?.find((p) => /github/i.test(p.network ?? ""))?.username,
@@ -60,15 +63,12 @@ export const Portfolio = ({
         import("@/lib/parse/linkedin"),
       ]);
       if (file.size > MAX_PDF_BYTES)
-        throw new Error(`That PDF is over ${MAX_PDF_BYTES / 1_000_000} MB.`);
+        throw new Error(t("pdfTooLarge", { mb: MAX_PDF_BYTES / 1_000_000 }));
       const doc = await extractPdf(await file.arrayBuffer());
-      if (!isLinkedIn(doc))
-        throw new Error(
-          "That doesn't look like a LinkedIn profile export. Use Save to PDF on your profile.",
-        );
+      if (!isLinkedIn(doc)) throw new Error(t("notLinkedIn"));
       setLi({ status: "done", facts: readLinkedIn(doc) });
     } catch (e) {
-      setLi({ status: "error", error: e instanceof Error ? e.message : String(e) });
+      setLi({ status: "error", error: t.msg(errorText(e)) });
     }
   };
 
@@ -77,7 +77,7 @@ export const Portfolio = ({
     try {
       setSite({ status: "done", facts: await fetchSite(siteUrl) });
     } catch (e) {
-      setSite({ status: "error", error: e instanceof Error ? e.message : String(e) });
+      setSite({ status: "error", error: t.msg(errorText(e)) });
     }
   };
 
@@ -95,18 +95,15 @@ export const Portfolio = ({
         });
       setGh({ status: "done", facts: await fetchGithub(githubLogin(login), list) });
     } catch (e) {
-      setGh({ status: "error", error: e instanceof Error ? e.message : String(e) });
+      setGh({ status: "error", error: t.msg(errorText(e)) });
     }
   };
 
   return (
     <div className="space-y-g5">
-      <Panel title="portfolio site">
+      <Panel title={t("portfolioSite")}>
         {!PROXY ? (
-          <Empty className="max-w-prose">
-            The site check is not set up on this copy of Dokimasia. It needs your own Cloudflare
-            Worker: see worker/README.md in the repo.
-          </Empty>
+          <Empty className="max-w-prose">{t("theSiteCheckIs")}</Empty>
         ) : (
           <>
             <form
@@ -116,9 +113,9 @@ export const Portfolio = ({
                 checkSite();
               }}
             >
-              <Field label="portfolio url" className="flex-1 basis-56">
+              <Field label={t("portfolioUrl")} className="flex-1 basis-56">
                 <Input
-                  placeholder="yoursite.com"
+                  placeholder={t("yoursiteCom")}
                   inputMode="url"
                   autoCapitalize="none"
                   value={siteUrl}
@@ -131,24 +128,22 @@ export const Portfolio = ({
                 disabled={!siteUrl.trim()}
                 busy={site.status === "busy"}
               >
-                {site.status === "busy" ? "checking" : "check site"}
+                {site.status === "busy" ? t("checking") : t("checkSite")}
               </Button>
             </form>
-            <p className={`${HINT} mt-g2`}>
-              The site address goes to our Cloudflare Worker, which loads the page and returns facts
-              about it. Your resume stays in the browser.
-            </p>
+            <p className={`${HINT} mt-g2`}>{t("theSiteAddressGoes")}</p>
             {site.status === "error" && <Alert className="mt-g3">{site.error}</Alert>}
             {site.status === "done" && (
               <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
                 <ScoreLine
                   label="site"
+                  name={t("site")}
                   score={gradeSite(site.facts, resume).score}
                   className="max-w-sm"
                 />
                 <p className="break-words text-muted text-xs">
-                  {site.facts.url} · {site.facts.status} · {site.facts.ms} ms ·{" "}
-                  {Math.round(site.facts.bytes / 1000)} KB HTML
+                  {site.facts.url} · {site.facts.status} · {site.facts.ms} {t("ms")}{" "}
+                  {Math.round(site.facts.bytes / 1000)} {t("kbHtml")}
                 </p>
                 <FindingList findings={gradeSite(site.facts, resume).findings} />
               </div>
@@ -157,7 +152,7 @@ export const Portfolio = ({
         )}
       </Panel>
 
-      <Panel title="github">
+      <Panel title={t("github")}>
         <form
           className="flex flex-wrap items-end gap-g2"
           onSubmit={(e) => {
@@ -165,9 +160,9 @@ export const Portfolio = ({
             checkGithub();
           }}
         >
-          <Field label="github username" className="flex-1 basis-56">
+          <Field label={t("githubUsername")} className="flex-1 basis-56">
             <Input
-              placeholder="username or github.com/username"
+              placeholder={t("usernameOrGithubCom")}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -175,9 +170,9 @@ export const Portfolio = ({
               onChange={(e) => setLogin(e.target.value)}
             />
           </Field>
-          <Field label="orgs to include (optional)" className="flex-1 basis-56">
+          <Field label={t("orgsToIncludeOptional")} className="flex-1 basis-56">
             <Input
-              placeholder="comma separated"
+              placeholder={t("commaSeparated")}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -191,29 +186,27 @@ export const Portfolio = ({
             disabled={!login.trim()}
             busy={gh.status === "busy"}
           >
-            {gh.status === "busy" ? "checking" : "check github"}
+            {gh.status === "busy" ? t("checking") : t("checkGithub")}
           </Button>
         </form>
-        <p className={`${HINT} mt-g2`}>
-          Calls the public GitHub API straight from your browser, about 9 requests plus one per org.
-          GitHub allows 60 an hour without a token. Public org memberships are added on their own;
-          list private ones yourself.
-        </p>
+        <p className={`${HINT} mt-g2`}>{t("callsThePublicGithub")}</p>
         {gh.status === "error" && <Alert className="mt-g3">{gh.error}</Alert>}
         {gh.status === "done" && (
           <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
             <ScoreLine
               label="github"
+              name={t("github")}
               score={gradeGithub(gh.facts, resume).score}
               className="max-w-sm"
             />
             <p className="text-muted text-xs">
-              {gh.facts.user.public_repos} public repos · {ownRepos(gh.facts).length} yours or your
-              orgs&apos;{gh.facts.orgs.length ? ` (${gh.facts.orgs.join(", ")})` : ""} ·{" "}
-              {gh.facts.user.followers} followers
+              {gh.facts.user.public_repos} {t("publicRepos")} {ownRepos(gh.facts).length}{" "}
+              {t("yoursOrYourOrgs")}
+              {gh.facts.orgs.length ? ` (${gh.facts.orgs.join(", ")})` : ""} ·{" "}
+              {gh.facts.user.followers} {t("followers")}
             </p>
             <FindingList findings={gradeGithub(gh.facts, resume).findings} />
-            <h3 className="pt-g2 text-muted text-xs">top repos</h3>
+            <h3 className="pt-g2 text-muted text-xs">{t("topRepos")}</h3>
             <ul className="space-y-g2 text-xs">
               {ownRepos(gh.facts)
                 .slice(0, 6)
@@ -225,7 +218,7 @@ export const Portfolio = ({
                     <span className="text-muted">
                       {" "}
                       · {r.language ?? "?"} · ★{r.stargazers_count}
-                      {r.readme === false ? " · no README" : ""}
+                      {r.readme === false ? t("noReadme") : ""}
                       {r.description ? ` · ${r.description}` : ""}
                     </span>
                   </li>
@@ -235,7 +228,7 @@ export const Portfolio = ({
         )}
       </Panel>
 
-      <Panel title="linkedin">
+      <Panel title={t("linkedin")}>
         <div className="flex flex-wrap items-center gap-g2">
           <FileButton
             accept=".pdf,application/pdf"
@@ -243,19 +236,16 @@ export const Portfolio = ({
             busy={li.status === "busy"}
             variant="primary"
           >
-            {li.status === "busy" ? "reading" : "check linkedin pdf"}
+            {li.status === "busy" ? t("reading") : t("checkLinkedinPdf")}
           </FileButton>
         </div>
-        <p className={`${HINT} mt-g2 max-w-prose`}>
-          LinkedIn has no public API for this, so use its own export: on a computer, open your
-          profile, click Resources (or More), then Save to PDF. The file is read in this browser and
-          not kept. It is checked on its own and against this resume, since recruiters open both.
-        </p>
+        <p className={`${HINT} mt-g2 max-w-prose`}>{t("linkedinHasNoPublic")}</p>
         {li.status === "error" && <Alert className="mt-g3">{li.error}</Alert>}
         {li.status === "done" && (
           <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
             <ScoreLine
               label="linkedin"
+              name={t("linkedin")}
               score={gradeLinkedIn(li.facts, resume).score}
               className="max-w-sm"
             />

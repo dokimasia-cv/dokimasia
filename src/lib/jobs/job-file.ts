@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { MsgError, msg } from "@/i18n/msg";
 import { CERT } from "../certs";
 import { findSkill } from "../grade/skills";
 import { safeHref } from "../portfolio/url";
@@ -37,19 +38,17 @@ const LEVEL: [RegExp, Seniority][] = [
 
 /** Parses the text of a job file. Throws a message fit to show when it is not one. */
 export const parseJobFile = (text: string): JobTarget => {
-  if (text.length > MAX_JOB_BYTES)
-    throw new Error("That file is too large to be a job description.");
+  if (text.length > MAX_JOB_BYTES) throw new MsgError(msg("jobs.file.tooLarge"));
   let d: unknown;
   try {
     d = JSON.parse(text);
   } catch {
-    throw new Error("That file is not valid JSON.");
+    throw new MsgError(msg("jobs.file.notJson"));
   }
-  if (!d || typeof d !== "object" || Array.isArray(d))
-    throw new Error("That file is not a JSON Resume job.");
+  if (!d || typeof d !== "object" || Array.isArray(d)) throw new MsgError(msg("jobs.file.notJob"));
   const j = d as Record<string, unknown>;
   const title = str(j.title);
-  if (!title) throw new Error("That job file has no title.");
+  if (!title) throw new MsgError(msg("jobs.file.noTitle"));
 
   const skills = Array.isArray(j.skills) ? j.skills : [];
   const named = skills.flatMap((s) =>

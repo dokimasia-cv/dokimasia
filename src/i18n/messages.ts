@@ -21,6 +21,13 @@ export const NAMESPACES = [
   "articles",
   "sources",
   "oa",
+  "behavioral",
+  "letter",
+  "portfolio",
+  "jobs",
+  "compare",
+  "review",
+  "view",
 ] as const;
 
 /** A namespace name. */

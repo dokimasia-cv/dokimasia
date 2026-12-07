@@ -8,17 +8,31 @@
  */
 
 import type articles from "../../messages/en/articles.json";
+import type behavioral from "../../messages/en/behavioral.json";
 import type common from "../../messages/en/common.json";
+import type compare from "../../messages/en/compare.json";
 import type editor from "../../messages/en/editor.json";
 import type grade from "../../messages/en/grade.json";
 import type home from "../../messages/en/home.json";
+import type jobs from "../../messages/en/jobs.json";
+import type letter from "../../messages/en/letter.json";
 import type oa from "../../messages/en/oa.json";
+import type portfolio from "../../messages/en/portfolio.json";
+import type review from "../../messages/en/review.json";
 import type rules from "../../messages/en/rules.json";
 import type sources from "../../messages/en/sources.json";
+import type view from "../../messages/en/view.json";
 import type workspace from "../../messages/en/workspace.json";
 
 /** Every namespace's English messages. */
 export type Messages = {
+  view: typeof view;
+  review: typeof review;
+  compare: typeof compare;
+  jobs: typeof jobs;
+  portfolio: typeof portfolio;
+  letter: typeof letter;
+  behavioral: typeof behavioral;
   oa: typeof oa;
   sources: typeof sources;
   articles: typeof articles;

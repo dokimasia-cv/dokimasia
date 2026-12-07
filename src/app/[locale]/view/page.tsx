@@ -7,17 +7,22 @@
  * @modified Sun Dec 6, 2026
  */
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SharedView } from "@/components/features/share/shared-view";
 import { NAME } from "@/const/site";
 import { Messages } from "@/i18n/provider";
 
 // Each link carries someone's resume, so none of them belongs in a search index.
-export const metadata: Metadata = {
-  title: `Shared resume · ${NAME}`,
-  description: "A resume someone shared with you, graded in your browser.",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/view">): Promise<Metadata> => {
+  const t = await getTranslations({ locale: (await params).locale, namespace: "view.page" });
+  return {
+    title: `${t("metaTitle")} · ${NAME}`,
+    description: t("description"),
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
 };
 
 /**
@@ -25,11 +30,13 @@ export const metadata: Metadata = {
  * @param props - <PageProps> for /[locale]/view, read for the locale
  */
 const Page = async ({ params }: PageProps<"/[locale]/view">) => {
-  setRequestLocale((await params).locale);
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "view.page" });
   return (
     <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
-      <h1 className="text-lg">shared resume</h1>
-      <Messages ns={["grade", "rules", "workspace", "editor"]}>
+      <h1 className="text-lg">{t("title")}</h1>
+      <Messages ns={["grade", "rules", "workspace", "editor", "view", "jobs", "compare"]}>
         <SharedView />
       </Messages>
     </main>

@@ -84,6 +84,7 @@ const ScopeRow = ({
   onRemove: () => void;
 }) => {
   const t = useT("oa", "scope");
+  const to = useT("oa");
   const hours = useHours();
   const same = choice?.tier === s.tier;
   const name = s.feature || t("feature", { n: index + 1 });
@@ -123,6 +124,7 @@ const ScopeRow = ({
           name={`tier-${s.id}`}
           legend={t("tierFor", { name })}
           options={TIERS}
+          label={(o) => to(`tiers.${o}`)}
           value={choice?.tier}
           onChange={(tier) => onChoice({ tier })}
         />

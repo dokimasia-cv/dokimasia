@@ -28,6 +28,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useRevealFocus } from "@/hooks/use-reveal-focus";
+import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/navigation";
 import { type AnswerCheck, answerWords, checkAnswer, WPM } from "@/lib/behavioral/check";
 import {
@@ -63,24 +64,21 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * Renders the behavioral tab with a switch between practice, past answers and the story library.
  */
 export const Behavioral = () => {
+  const tx = useT("behavioral", "practice");
   const data = useBehavioral();
   const [view, setView] = useState<View>("practice");
   return (
     <div>
       <Segmented
         name="view"
-        legend="View"
+        legend={tx("viewLegend")}
         options={VIEWS}
+        label={(o) => tx(`views.${o}`)}
         value={view}
         onChange={setView}
         className="max-w-sm"
       />
-      {data.error && (
-        <Alert className="mt-g4">
-          Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is
-          kept once this tab closes.
-        </Alert>
-      )}
+      {data.error && <Alert className="mt-g4">{tx("couldNotUseThis")}</Alert>}
       <div className="mt-g5">
         {view === "practice" ? <Practice data={data} /> : <Stories data={data} />}
       </div>
@@ -96,6 +94,8 @@ type Data = ReturnType<typeof useBehavioral>;
  * @param props - the saved behavioral data
  */
 const Practice = ({ data }: { data: Data }) => {
+  const tx = useT("behavioral", "practice");
+  const tb = useT("behavioral");
   const [level, setLevel] = useState<Level>("mid");
   const [theme, setTheme] = useState<ThemeId | "any">("any");
   const pool = useMemo(
@@ -149,6 +149,7 @@ const Practice = ({ data }: { data: Data }) => {
   const matching = data.stories.filter((s) => question && s.themes.includes(question.theme));
   const past = data.answers.filter((a) => a.questionId === question?.id);
   const t = question ? themeOf(question.theme) : null;
+  const th = (key: string) => tb.dynamic(`themes.${key}`);
   const src = question ? sourceOf(question.source) : null;
 
   return (
@@ -157,8 +158,9 @@ const Practice = ({ data }: { data: Data }) => {
         <div className="flex flex-wrap items-end gap-g3">
           <Segmented
             name="level"
-            legend="Level you are interviewing for"
+            legend={tx("levelLegend")}
             options={LEVELS}
+            label={(o) => tb(`levels.${o}`)}
             value={level}
             onChange={(l) => {
               setLevel(l);
@@ -166,7 +168,7 @@ const Practice = ({ data }: { data: Data }) => {
             }}
             className="min-w-0 basis-full sm:basis-auto"
           />
-          <Field label="theme" className="w-44">
+          <Field label={tx("theme")} className="w-44">
             <Select
               value={theme}
               onChange={(e) => {
@@ -174,27 +176,29 @@ const Practice = ({ data }: { data: Data }) => {
                 reset();
               }}
             >
-              <option value="any">any</option>
+              <option value="any">{tx("any")}</option>
               {THEMES.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name}
+                  {th(`${x.id}.name`)}
                 </option>
               ))}
             </Select>
           </Field>
           <Button onClick={another} disabled={pool.length < 2}>
-            another question
+            {tx("anotherQuestion")}
           </Button>
         </div>
 
         {question && t && (
           <>
             <p className="mt-g5 text-lg leading-snug sm:text-xl" aria-live="polite">
-              {question.text}
+              {tb.dynamic(`questions.${question.id}`)}
             </p>
             <p className="mt-g2 text-muted text-xs">
-              {t.name}
-              {question.askedBy.length > 0 && <> · reported at {question.askedBy.join(", ")}</>}
+              {th(`${t.id}.name`)}
+              {question.askedBy.length > 0 && (
+                <> {tx("reportedAtJoin", { join: question.askedBy.join(", ") })}</>
+              )}
               {src && (
                 <>
                   {" "}
@@ -208,7 +212,7 @@ const Practice = ({ data }: { data: Data }) => {
 
             {matching.length > 0 && !text && (
               <div className="mt-g4 flex flex-wrap items-center gap-g2 text-sm">
-                <span className="text-muted">start from a story:</span>
+                <span className="text-muted">{tx("startFromAStory")}</span>
                 {matching.map((s) => (
                   <Button key={s.id} variant="ghost" onClick={() => setText(draftFrom(s))}>
                     {s.title}
@@ -219,7 +223,7 @@ const Practice = ({ data }: { data: Data }) => {
 
             <div className="mt-g4 flex flex-wrap items-center gap-g3">
               <Button onClick={() => setRunning((r) => !r)}>
-                {running ? "pause" : seconds ? "resume" : "start timer"}
+                {running ? tx("pause") : seconds ? tx("resume") : tx("startTimer")}
               </Button>
               <span
                 className={cx(
@@ -227,19 +231,21 @@ const Practice = ({ data }: { data: Data }) => {
                   seconds > 180 ? "text-bad" : seconds >= 120 ? "text-good" : "text-muted",
                 )}
                 role="timer"
-                aria-label="time talking"
+                aria-label={tx("timeTalking")}
               >
                 {clock(seconds)}
               </span>
-              <span className={HINT}>
-                Say it out loud first, then type what you said. Aim for two to three minutes.
-              </span>
+              <span className={HINT}>{tx("sayItOutLoud")}</span>
             </div>
 
             <Field
-              label="your answer"
+              label={tx("yourAnswer")}
               className="mt-g4"
-              hint={`${words} words · about ${clock(Math.round((words / WPM) * 60))} spoken at ${WPM} words a minute`}
+              hint={tx("wordsHint", {
+                words,
+                time: clock(Math.round((words / WPM) * 60)),
+                wpm: WPM,
+              })}
             >
               <Textarea
                 rows={12}
@@ -248,16 +254,16 @@ const Practice = ({ data }: { data: Data }) => {
                   setText(e.target.value);
                   setResult(null);
                 }}
-                placeholder="What happened, what you were on the hook for, what you did, how it ended, what you do differently now."
+                placeholder={tx("whatHappenedWhatYou")}
               />
             </Field>
             <div className="mt-g3 flex gap-g2">
               <Button variant="primary" onClick={check} disabled={words < 20}>
-                check answer
+                {tx("checkAnswer")}
               </Button>
               {text && (
                 <Button variant="ghost" onClick={reset}>
-                  clear
+                  {tx("clear")}
                 </Button>
               )}
             </div>
@@ -266,21 +272,20 @@ const Practice = ({ data }: { data: Data }) => {
               <div ref={resultRef} tabIndex={-1} className="mt-g5 space-y-g5 outline-none">
                 <ScoreLine
                   label="answer"
+                  name={tx("answer")}
                   score={result.score}
-                  hint="from the checks below; the interviewer's follow-ups matter more"
+                  hint={tx("fromTheChecksBelow")}
                 />
                 <FindingList findings={result.findings} />
-                <Panel title="what they listen for">
-                  <p className="max-w-prose">{t.listensFor}</p>
+                <Panel title={tx("whatTheyListenFor")}>
+                  <p className="max-w-prose">{th(`${t.id}.listensFor`)}</p>
                 </Panel>
-                <Panel title="now answer these out loud">
-                  <p className={HINT}>
-                    Most of a behavioral round is follow-ups. Meta spends 35 minutes on 5 or 6
-                    questions.
-                  </p>
+                <Panel title={tx("nowAnswerTheseOut")}>
+                  <p className={HINT}>{tx("mostOfABehavioral")}</p>
                   <ol className="mt-g3 list-decimal space-y-g2 pl-g4">
-                    {t.followUps.map((f) => (
-                      <li key={f}>{f}</li>
+                    {Array.from({ length: t.followUps }, (_, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: follow-ups are a fixed, ordered list
+                      <li key={i}>{th(`${t.id}.followUps.${i}`)}</li>
                     ))}
                   </ol>
                 </Panel>
@@ -288,15 +293,11 @@ const Practice = ({ data }: { data: Data }) => {
             )}
           </>
         )}
-        {!question && (
-          <Empty className="mt-g5">
-            No question fits that level and theme. Pick another theme.
-          </Empty>
-        )}
+        {!question && <Empty className="mt-g5">{tx("noQuestionFitsThat")}</Empty>}
       </div>
 
       <aside className="min-w-0 space-y-g5 self-start">
-        <Panel title="past answers" aside={past.length || undefined}>
+        <Panel title={tx("pastAnswers")} aside={past.length || undefined}>
           {past.length ? (
             <ul className="space-y-g2">
               {past.map((a) => (
@@ -313,11 +314,11 @@ const Practice = ({ data }: { data: Data }) => {
                       setResult(null);
                     }}
                   >
-                    load
+                    {tx("load")}
                   </Button>
                   <Button
                     variant="ghost"
-                    aria-label="Delete this answer"
+                    aria-label={tx("deleteThisAnswer")}
                     onClick={() => data.removeAnswer(a.id)}
                   >
                     <span aria-hidden="true">✕</span>
@@ -326,7 +327,7 @@ const Practice = ({ data }: { data: Data }) => {
               ))}
             </ul>
           ) : (
-            <p className={HINT}>Checked answers to this question are kept here, in this browser.</p>
+            <p className={HINT}>{tx("checkedAnswersToThis")}</p>
           )}
         </Panel>
         <Coverage stories={data.stories} />
@@ -340,23 +341,22 @@ const Practice = ({ data }: { data: Data }) => {
  * @param props - the saved stories
  */
 const Coverage = ({ stories }: { stories: Story[] }) => {
+  const tx = useT("behavioral", "practice");
+  const tb = useT("behavioral");
   return (
-    <Panel title="story coverage" aside={stories.length || undefined}>
+    <Panel title={tx("storyCoverage")} aside={stories.length || undefined}>
       <ul className="grid grid-cols-2 gap-x-g4 gap-y-g1">
         {THEMES.map((t) => {
           const n = stories.filter((s) => s.themes.includes(t.id)).length;
           return (
             <li key={t.id} className="flex justify-between gap-g2">
-              <span className={n ? "" : "text-muted"}>{t.name}</span>
-              <Badge tone={n ? "good" : "warn"}>{n || "none"}</Badge>
+              <span className={n ? "" : "text-muted"}>{tb.dynamic(`themes.${t.id}.name`)}</span>
+              <Badge tone={n ? "good" : "warn"}>{n || tx("none")}</Badge>
             </li>
           );
         })}
       </ul>
-      <p className={cx(HINT, "mt-g3")}>
-        A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets
-        the number.
-      </p>
+      <p className={cx(HINT, "mt-g3")}>{tx("aCommonRuleOf")}</p>
     </Panel>
   );
 };
@@ -367,6 +367,8 @@ const Coverage = ({ stories }: { stories: Story[] }) => {
  * @param props - the saved behavioral data
  */
 const Stories = ({ data }: { data: Data }) => {
+  const tx = useT("behavioral", "practice");
+  const tb = useT("behavioral");
   const lib = useLibrary();
   const resume = lib.current?.resume;
   const ideas = useMemo(() => (resume ? storyIdeas(resume) : []), [resume]);
@@ -384,15 +386,11 @@ const Stories = ({ data }: { data: Data }) => {
       <div className="min-w-0 space-y-g4">
         <div className="flex flex-wrap items-center gap-g3">
           <Button variant="primary" onClick={() => add(newStory())}>
-            new story
+            {tx("newStory")}
           </Button>
-          <span className={HINT}>
-            Write each story once in parts. Practice pulls them in as a starting draft.
-          </span>
+          <span className={HINT}>{tx("writeEachStoryOnce")}</span>
         </div>
-        {data.ready && !data.stories.length && (
-          <Empty>No stories yet. Start from a resume bullet on the right, or a blank one.</Empty>
-        )}
+        {data.ready && !data.stories.length && <Empty>{tx("noStoriesYetStart")}</Empty>}
         {data.stories.map((s) => (
           <details
             key={s.id}
@@ -401,13 +399,13 @@ const Stories = ({ data }: { data: Data }) => {
             className="border border-line"
           >
             <summary className="flex cursor-pointer flex-wrap items-center gap-g2 px-g3 py-g2">
-              <span className="min-w-0 flex-1 font-medium">{s.title || "untitled"}</span>
+              <span className="min-w-0 flex-1 font-medium">{s.title || tx("untitled")}</span>
               {s.themes.map((t) => (
-                <Badge key={t}>{themeOf(t).name}</Badge>
+                <Badge key={t}>{tb.dynamic(`themes.${themeOf(t).id}.name`)}</Badge>
               ))}
             </summary>
             <div className="space-y-g4 border-line border-t px-g3 py-g4">
-              <Field label="title">
+              <Field label={tx("title")}>
                 <Input
                   value={s.title}
                   onChange={(e) =>
@@ -416,18 +414,18 @@ const Stories = ({ data }: { data: Data }) => {
                 />
               </Field>
               {STAR.map((f) => (
-                <Field key={f.key} label={f.label} hint={f.hint}>
+                <Field key={f} label={tb(`star.${f}.label`)} hint={tb(`star.${f}.hint`)}>
                   <Textarea
-                    rows={f.key === "action" ? 5 : 2}
-                    value={s[f.key]}
+                    rows={f === "action" ? 5 : 2}
+                    value={s[f]}
                     onChange={(e) =>
-                      data.saveStory({ ...s, [f.key]: e.target.value, updatedAt: Date.now() })
+                      data.saveStory({ ...s, [f]: e.target.value, updatedAt: Date.now() })
                     }
                   />
                 </Field>
               ))}
               <fieldset>
-                <legend className="text-muted text-xs">questions it answers</legend>
+                <legend className="text-muted text-xs">{tx("questionsItAnswers")}</legend>
                 <div className="mt-g1 grid grid-cols-2 sm:grid-cols-3">
                   {THEMES.map((t) => (
                     <Check
@@ -441,14 +439,14 @@ const Stories = ({ data }: { data: Data }) => {
                         })
                       }
                     >
-                      {t.name}
+                      {tb.dynamic(`themes.${t.id}.name`)}
                     </Check>
                   ))}
                 </div>
               </fieldset>
               {deleting === s.id ? (
                 <Confirm
-                  label="Delete story"
+                  label={tx("deleteStory")}
                   action="delete"
                   onConfirm={() => {
                     data.removeStory(s.id);
@@ -456,11 +454,11 @@ const Stories = ({ data }: { data: Data }) => {
                   }}
                   onCancel={() => setDeleting(null)}
                 >
-                  Delete &ldquo;{s.title}&rdquo;? This cannot be undone.
+                  {tx("deleteLdquoTitleRdquo", { title: s.title })}
                 </Confirm>
               ) : (
                 <Button variant="ghost" onClick={() => setDeleting(s.id)}>
-                  delete story
+                  {tx("deleteStory")}
                 </Button>
               )}
             </div>
@@ -469,13 +467,13 @@ const Stories = ({ data }: { data: Data }) => {
       </div>
       <aside className="min-w-0 space-y-g5 self-start">
         <Coverage stories={data.stories} />
-        <Panel title="ideas from your resume">
+        <Panel title={tx("ideasFromYourResume")}>
           {!lib.ready ? null : !resume ? (
             <p className={HINT}>
               <Link className={LINK} href="/">
-                Open a resume
+                {tx("openAResume")}
               </Link>{" "}
-              and its strongest bullets show up here as story starters.
+              {tx("andItsStrongestBullets")}
             </p>
           ) : ideas.length ? (
             <ul className="space-y-g3">
@@ -485,7 +483,7 @@ const Stories = ({ data }: { data: Data }) => {
                   <p className="break-words">{i.bullet}</p>
                   <div className="mt-g1 flex flex-wrap items-center gap-g1">
                     {i.themes.slice(0, 3).map((t) => (
-                      <Badge key={t}>{themeOf(t).name}</Badge>
+                      <Badge key={t}>{tb.dynamic(`themes.${themeOf(t).id}.name`)}</Badge>
                     ))}
                     <Button
                       variant="ghost"
@@ -493,17 +491,14 @@ const Stories = ({ data }: { data: Data }) => {
                       disabled={used.has(i.bullet)}
                       onClick={() => add(newStory(i))}
                     >
-                      {used.has(i.bullet) ? "added" : "add"}
+                      {used.has(i.bullet) ? tx("added") : tx("add")}
                     </Button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={HINT}>
-              No bullet in &ldquo;{lib.current?.name}&rdquo; reads like a story yet. Bullets with an
-              action and a number make the best ones.
-            </p>
+            <p className={HINT}>{tx("noBulletInLdquo", { name: lib.current?.name })}</p>
           )}
         </Panel>
       </aside>

@@ -1,0 +1,278 @@
+{
+  "about": {
+    "whatTheCheckLooks": "what the check looks at",
+    "hedgingAndBlameAre": "Hedging and blame are flagged without points: no study sets a cut-off. The check reads words, not meaning, so a good score is a floor, not a pass.",
+    "sources": "sources"
+  },
+  "practice": {
+    "couldNotUseThis": "Could not use this browser&apos;s storage (IndexedDB). Everything works, but nothing is kept once this tab closes.",
+    "theme": "theme",
+    "any": "any",
+    "anotherQuestion": "another question",
+    "reportedAtJoin": "· reported at {join}",
+    "startFromAStory": "start from a story:",
+    "pause": "pause",
+    "resume": "resume",
+    "startTimer": "start timer",
+    "timeTalking": "time talking",
+    "sayItOutLoud": "Say it out loud first, then type what you said. Aim for two to three minutes.",
+    "yourAnswer": "your answer",
+    "whatHappenedWhatYou": "What happened, what you were on the hook for, what you did, how it ended, what you do differently now.",
+    "checkAnswer": "check answer",
+    "clear": "clear",
+    "answer": "answer",
+    "fromTheChecksBelow": "from the checks below; the interviewer''s follow-ups matter more",
+    "whatTheyListenFor": "what they listen for",
+    "nowAnswerTheseOut": "now answer these out loud",
+    "mostOfABehavioral": "Most of a behavioral round is follow-ups. Meta spends 35 minutes on 5 or 6 questions.",
+    "noQuestionFitsThat": "No question fits that level and theme. Pick another theme.",
+    "pastAnswers": "past answers",
+    "load": "load",
+    "deleteThisAnswer": "Delete this answer",
+    "checkedAnswersToThis": "Checked answers to this question are kept here, in this browser.",
+    "storyCoverage": "story coverage",
+    "none": "none",
+    "aCommonRuleOf": "A common rule of thumb is 6 to 8 stories that each cover two or three themes. No study sets the number.",
+    "newStory": "new story",
+    "writeEachStoryOnce": "Write each story once in parts. Practice pulls them in as a starting draft.",
+    "noStoriesYetStart": "No stories yet. Start from a resume bullet on the right, or a blank one.",
+    "untitled": "untitled",
+    "title": "title",
+    "questionsItAnswers": "questions it answers",
+    "deleteLdquoTitleRdquo": "Delete &ldquo;{title}&rdquo;? This cannot be undone.",
+    "deleteStory": "Delete story",
+    "ideasFromYourResume": "ideas from your resume",
+    "openAResume": "Open a resume",
+    "andItsStrongestBullets": "and its strongest bullets show up here as story starters.",
+    "added": "added",
+    "add": "add",
+    "noBulletInLdquo": "No bullet in &ldquo;{name}&rdquo; reads like a story yet. Bullets with an action and a number make the best ones.",
+    "levelLegend": "Level you are interviewing for",
+    "viewLegend": "View",
+    "views": {
+      "practice": "practice",
+      "stories": "stories"
+    },
+    "wordsHint": "{words} words · about {time} spoken at {wpm} words a minute"
+  },
+  "page": {
+    "practiceForBehavioralInterviews": "Practice for behavioral interviews.",
+    "ldquoTellMeAbout": "&ldquo;Tell me about a time&hellip;&rdquo; questions as software companies ask them. Build a few stories from your resume once, answer out loud against a timer, then type it and check it. After the check you get the follow-ups an interviewer would ask. Practice with feedback raises scores in structured interviews. Nothing leaves your browser."
+  },
+  "themes": {
+    "conflict": {
+      "name": "conflict",
+      "listensFor": "You disagree on the merits, listen, and land somewhere both sides can work with. Nobody is the villain.",
+      "followUps": {
+        "0": "What was their reasoning, in their words?",
+        "1": "What did you say first, exactly?",
+        "2": "If it happened again tomorrow, what would you change?",
+        "3": "How is your working relationship with them now?"
+      }
+    },
+    "failure": {
+      "name": "failure",
+      "listensFor": "A real mistake that was yours, what you did once you noticed, and what you do differently since.",
+      "followUps": {
+        "0": "When did you first notice, and how?",
+        "1": "Who did you tell, and when?",
+        "2": "What have you done differently since?",
+        "3": "What did it cost: time, users, money?"
+      }
+    },
+    "deadline": {
+      "name": "deadline",
+      "listensFor": "How you cut scope or traded off under pressure, and how early you raised the risk.",
+      "followUps": {
+        "0": "What did you cut, and who agreed to it?",
+        "1": "When did you know it would slip, and who did you tell?",
+        "2": "What would you have needed to make the original date?"
+      }
+    },
+    "ambiguity": {
+      "name": "ambiguity",
+      "listensFor": "You made progress without a clear spec: what you asked, what you assumed, and how you checked.",
+      "followUps": {
+        "0": "What did you decide on your own, and what did you ask about?",
+        "1": "Which assumption turned out wrong?",
+        "2": "How did you know you were done?"
+      }
+    },
+    "ownership": {
+      "name": "ownership",
+      "listensFor": "You took on something no one assigned you, or dug past the obvious cause, and saw it through.",
+      "followUps": {
+        "0": "Why you, and not someone else?",
+        "1": "What did you have to learn to do it?",
+        "2": "How did you find the root cause?",
+        "3": "Is it still working today?"
+      }
+    },
+    "impact": {
+      "name": "impact",
+      "listensFor": "A project where your own decisions mattered, with a result you can measure.",
+      "followUps": {
+        "0": "What part was yours alone?",
+        "1": "How did you measure it?",
+        "2": "What was the hardest technical decision?",
+        "3": "What would you build differently now?"
+      }
+    },
+    "influence": {
+      "name": "influence",
+      "listensFor": "You changed what others did without authority over them: data, a prototype, a write-up, patience.",
+      "followUps": {
+        "0": "Who was hardest to convince, and what changed their mind?",
+        "1": "What did you give up to get agreement?",
+        "2": "How many people or teams did it affect?"
+      }
+    },
+    "feedback": {
+      "name": "feedback",
+      "listensFor": "Specific feedback you got, that it stung or surprised you, and a change someone else could see.",
+      "followUps": {
+        "0": "What was the feedback, word for word?",
+        "1": "What did you change, and who noticed?",
+        "2": "What feedback have you given someone else?"
+      }
+    },
+    "motivation": {
+      "name": "motivation",
+      "listensFor": "A reason that is about this team''s work and your own direction, not the perks.",
+      "followUps": {
+        "0": "What do you want to be doing in two years?",
+        "1": "What would make you leave this job?",
+        "2": "What did you look at to decide?"
+      }
+    }
+  },
+  "questions": {
+    "conflict-tell-me-about-a-time-you-disagreed-with-": "Tell me about a time you disagreed with a coworker.",
+    "conflict-tell-me-about-a-conflict-with-a-teammate": "Tell me about a conflict with a teammate.",
+    "conflict-how-did-you-handle-a-teammate-who-prefer": "How did you handle a teammate who preferred a different approach?",
+    "conflict-how-do-you-handle-difficult-coworkers-an": "How do you handle difficult coworkers and win them over?",
+    "conflict-tell-me-about-a-time-you-strongly-disagr": "Tell me about a time you strongly disagreed with your manager or team, and committed anyway.",
+    "failure-describe-a-situation-when-you-made-a-mis": "Describe a situation when you made a mistake, and what you learned from it.",
+    "failure-what-was-your-worst-misstep": "What was your worst misstep?",
+    "failure-tell-me-about-a-recent-failure-and-what-": "Tell me about a recent failure and what you learned.",
+    "failure-tell-me-about-a-time-you-would-have-done": "Tell me about a time you would have done something differently.",
+    "deadline-how-did-you-handle-a-missed-deadline": "How did you handle a missed deadline?",
+    "deadline-tell-me-about-a-time-a-project-took-long": "Tell me about a time a project took longer than expected.",
+    "deadline-how-did-you-handle-an-overwhelming-workl": "How did you handle an overwhelming workload?",
+    "deadline-tell-me-about-a-time-you-made-a-decision": "Tell me about a time you made a decision quickly with incomplete data.",
+    "ambiguity-tell-me-about-a-time-you-worked-with-unc": "Tell me about a time you worked with unclear requirements.",
+    "ambiguity-what-s-broken-around-you": "What''s broken around you?",
+    "ambiguity-walk-me-through-a-product-you-launched-s": "Walk me through a product you launched, start to finish.",
+    "ownership-tell-me-about-a-time-you-acted-without-y": "Tell me about a time you acted without your manager''s approval.",
+    "ownership-tell-me-about-a-time-you-changed-somethi": "Tell me about a time you changed something beyond your assigned work.",
+    "ownership-tell-me-about-a-time-you-took-on-somethi": "Tell me about a time you took on something outside your area because no one else would.",
+    "ownership-tell-me-about-a-technical-problem-you-so": "Tell me about a technical problem you solved: how you diagnosed it and your process.",
+    "ownership-tell-me-about-a-time-you-dug-deep-to-fin": "Tell me about a time you dug deep to find a root cause.",
+    "impact-what-project-are-you-most-proud-of-and-w": "What project are you most proud of, and why?",
+    "impact-what-is-your-biggest-achievement": "What is your biggest achievement?",
+    "impact-tell-me-about-a-difficult-recent-project": "Tell me about a difficult recent project.",
+    "impact-tell-me-about-your-most-challenging-proj": "Tell me about your most challenging project.",
+    "impact-tell-me-about-your-internship-and-what-y": "Tell me about your internship and what you learned beyond technical skills.",
+    "influence-how-have-you-worked-with-senior-manageme": "How have you worked with senior management and multiple teams?",
+    "influence-tell-me-about-a-time-you-had-to-deliver-": "Tell me about a time you had to deliver terrible news.",
+    "influence-tell-me-about-a-time-you-resolved-a-disa": "Tell me about a time you resolved a disagreement across two or more teams.",
+    "influence-tell-me-about-a-time-you-helped-a-teamma": "Tell me about a time you helped a teammate grow.",
+    "feedback-how-do-you-handle-criticism": "How do you handle criticism?",
+    "feedback-what-would-your-manager-say-about-you": "What would your manager say about you?",
+    "feedback-what-would-your-previous-boss-say-is-you": "What would your previous boss say is your biggest strength?",
+    "feedback-what-is-your-biggest-strength-and-your-a": "What is your biggest strength, and your area of growth?",
+    "feedback-tell-me-about-a-time-you-grew-from-feedb": "Tell me about a time you grew from feedback.",
+    "motivation-why-do-you-want-to-work-here": "Why do you want to work here?",
+    "motivation-what-do-you-want-in-your-next-role": "What do you want in your next role?",
+    "motivation-why-are-you-leaving-your-current-job": "Why are you leaving your current job?",
+    "motivation-tell-me-something-most-people-disagree-w": "Tell me something most people disagree with you on."
+  },
+  "sources": {
+    "iio-meta": "The eight areas Meta scores, level judged by scope (yourself, a team, several teams), 5-6 questions in 35 minutes with deep follow-ups, and the questions marked Meta.",
+    "tih-questions": "Company question lists gathered from Glassdoor reports: Amazon, Airbnb, Stripe, Palantir, Slack, Lyft, Dropbox, ByteDance and others.",
+    "tih-senior": "Senior candidates are judged on scope, autonomy and impact.",
+    "pragmatic-amazon": "Interviewers probe for what you did yourself and for data. The \"we\" and missing-result checks.",
+    "amazon-lp": "The principles the questions marked Amazon test, and the STAR answer format Amazon names.",
+    "levashina2014": "Past-behavior questions are a distinct format from hypothetical ones. The \"I would\" check.",
+    "maurer-solamon2006": "Coached preparation raised scores in structured interviews.",
+    "tross-maurer2008": "Coaching with practice raised scores in experience-based (behavioral) interviews.",
+    "klehe2008": "Candidates who knew what was being assessed scored higher.",
+    "yuan2006": "Casual phone conversation averages about 196 words a minute, so a prepared answer is timed slower.",
+    "ncvs-150": "About 150 words a minute for deliberate speech. The length check uses 140. A secondhand figure."
+  },
+  "levels": {
+    "new grad": "new grad",
+    "mid": "mid",
+    "senior": "senior",
+    "staff": "staff"
+  },
+  "check": {
+    "empty": "Write the answer as you would say it, then check it.",
+    "short": "Short for a story: there is little room for what you did and how it ended.",
+    "long": "Long. Past about three minutes the interviewer cannot dig in, and most of the round is follow-ups.",
+    "length": "A length you can say in two to three minutes.",
+    "we": "Mostly \"we\". The interviewer is hiring you, so say what you did yourself. Use \"we\" for the team's result.",
+    "self": "Says what you did yourself.",
+    "result": "Ends on a result with a number in it.",
+    "noResult": "No number near the end. Say how it turned out: time saved, errors cut, users, money, a date you hit.",
+    "hypothetical": "Sounds like what you would do, not what you did. Behavioral questions ask about one real time.",
+    "learning": "Says what you do differently since.",
+    "noLearning": "This question asks what you learned. End with what you do differently now, with an example.",
+    "tookFrom": "Ends with what you took from it.",
+    "scopeStaff": "Staff answers reach past one team. Nothing here mentions other teams or the org.",
+    "scopeSenior": "Senior answers reach the whole team. Nothing here says how many people it touched.",
+    "hedging": "A lot of hedging. Said aloud, it sounds unsure of your own story.",
+    "blame": "Watch the blame. Describe what the other person wanted, then what you did.",
+    "scopeFits": "The scope fits a {level} answer.",
+    "spoken": "{n} words, about {min, plural, =0 {under a minute} other {# min}} spoken",
+    "counts": "I {self} times, we {team} times"
+  },
+  "star": {
+    "situation": {
+      "label": "situation",
+      "hint": "Where, when, what was at stake. Two sentences."
+    },
+    "task": {
+      "label": "task",
+      "hint": "What you were responsible for."
+    },
+    "action": {
+      "label": "action",
+      "hint": "What you did, in order. Most of the answer. Say \"I\"."
+    },
+    "result": {
+      "label": "result",
+      "hint": "How it turned out, with a number."
+    },
+    "learning": {
+      "label": "learning",
+      "hint": "What you do differently since."
+    }
+  },
+  "checks": {
+    "length": {
+      "name": "length",
+      "text": "Two to three minutes spoken, at 140 words a minute. Past that the interviewer can't dig in."
+    },
+    "self": {
+      "name": "I, not we",
+      "text": "Interviewers probe for what you did yourself. Mostly \"we\" hides it."
+    },
+    "result": {
+      "name": "a result",
+      "text": "A number near the end: time, errors, users, money, a date you hit."
+    },
+    "real": {
+      "name": "a real time",
+      "text": "\"I would usually\" answers a different question. They want one thing that happened."
+    },
+    "learning": {
+      "name": "learning",
+      "text": "Failure and feedback questions ask what you do differently now."
+    },
+    "scope": {
+      "name": "scope",
+      "text": "Meta judges level by reach: yourself, a whole team, or several teams."
+    }
+  }
+}

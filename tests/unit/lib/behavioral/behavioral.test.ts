@@ -116,7 +116,7 @@ describe("questions and story ideas", () => {
       "Cut deploy time by 60% by automating the release",
       "Fixed a bug in the login page",
     ]);
-    expect(ideas[0].title).toBe("Engineer at Example Pay");
+    expect(ideas[0].title).toBe("Engineer, Example Pay");
   });
 });
 

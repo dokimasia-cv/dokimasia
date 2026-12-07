@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
@@ -108,47 +109,27 @@ const match = (role: Work, profile: Work[]): Work | undefined => {
  */
 export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date()): Score => {
   const out: Finding[] = [];
-  const add = (id: string, delta: number, msg: string, ev?: string) =>
-    out.push(finding(id, delta, msg, ev));
+  const add = (id: string, delta: number, text: Msg | string, ev?: Msg | string) =>
+    out.push(finding(id, delta, text, ev));
   const { basics } = profile;
   const work = profile.work ?? [];
 
   const headline = basics.label ?? "";
-  if (!headline)
-    add(
-      "no-headline",
-      -10,
-      "No headline. It is the line recruiters see in search results, under your name.",
-    );
+  if (!headline) add("no-headline", -10, msg("portfolio.linkedin.noHeadline"));
   else if (words(headline) < 4)
-    add(
-      "short-headline",
-      -6,
-      "The headline is too short to say what you do. Name the role and the stack or field.",
-      headline,
-    );
-  else add("headline", 6, "The headline says what you do.", headline);
+    add("short-headline", -6, msg("portfolio.linkedin.shortHeadline"), headline);
+  else add("headline", 6, msg("portfolio.linkedin.headline"), headline);
 
-  if (words(basics.summary) >= 40) add("about", 6, "Has an About section with some substance.");
-  else if (basics.summary)
-    add(
-      "short-about",
-      0,
-      "The About section is short. A few lines on what you build and want next is enough.",
-    );
-  else add("no-about", -6, "No About section. It is where you say what you want next.");
+  if (words(basics.summary) >= 40) add("about", 6, msg("portfolio.linkedin.about"));
+  else if (basics.summary) add("short-about", 0, msg("portfolio.linkedin.shortAbout"));
+  else add("no-about", -6, msg("portfolio.linkedin.noAbout"));
 
   const slug = basics.profiles?.find((p) => /linkedin/i.test(p.network ?? ""))?.username ?? "";
   if (/-[0-9a-f]{6,}$|\d{5,}$/i.test(slug))
-    add(
-      "default-url",
-      -3,
-      "The profile URL still ends in LinkedIn's random suffix. Set a custom one under Edit public profile & URL.",
-      slug,
-    );
-  else if (slug) add("custom-url", 2, "The profile has a custom URL.", slug);
+    add("default-url", -3, msg("portfolio.linkedin.defaultUrl"), slug);
+  else if (slug) add("custom-url", 2, msg("portfolio.linkedin.customUrl"), slug);
 
-  if (!work.length) add("no-experience", -15, "No experience listed.");
+  if (!work.length) add("no-experience", -15, msg("portfolio.linkedin.noExperience"));
   else {
     const current = work.filter((w) => w.startDate && !w.endDate);
     const lastEnd = Math.max(...work.map((w) => months(w.endDate) ?? 0));
@@ -157,30 +138,30 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
       add(
         "current",
         4,
-        "Shows what you are doing now.",
+        msg("portfolio.linkedin.current"),
         current.map((w) => [w.position, w.name].filter(Boolean).join(" at ")).join(", "),
       );
     else if (gap > 12)
-      add(
-        "stale",
-        -10,
-        "The newest role ended over a year ago. The profile looks abandoned, or like you are out of work.",
-        `${Math.floor(gap / 12)}y ${gap % 12}m`,
-      );
+      add("stale", -10, msg("portfolio.linkedin.stale"), `${Math.floor(gap / 12)}y ${gap % 12}m`);
     const bare = work.filter((w) => !w.summary && !w.highlights?.length);
     if (bare.length)
       add(
         "bare-roles",
         -Math.min(bare.length * 3, 9),
-        "Roles with no description. Even one line on what you built helps.",
+        msg("portfolio.linkedin.bareRoles"),
         bare.map((w) => [w.position, w.name].filter(Boolean).join(" at ")).join(", "),
       );
-    else add("described", 4, "Every role has a description.");
+    else add("described", 4, msg("portfolio.linkedin.described"));
   }
 
   if (profile.skills?.length)
-    add("skills", 2, "Lists top skills.", profile.skills.map((s) => s.name).join(", "));
-  else add("no-skills", -3, "No skills listed. Recruiters filter LinkedIn search by skill.");
+    add(
+      "skills",
+      2,
+      msg("portfolio.linkedin.skills"),
+      profile.skills.map((s) => s.name).join(", "),
+    );
+  else add("no-skills", -3, msg("portfolio.linkedin.noSkills"));
 
   // Against the resume.
   const missing: string[] = [];
@@ -213,25 +194,25 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
     add(
       "missing-roles",
       -Math.min(missing.length * 4, 12),
-      "Roles on your resume that aren't on LinkedIn. Recruiters check, and a missing job looks invented.",
+      msg("portfolio.linkedin.missingRoles"),
       missing.join(", "),
     );
   if (dates.length)
     add(
       "date-mismatch",
       -Math.min(dates.length * 4, 12),
-      "Dates differ between your resume and LinkedIn by more than two months.",
+      msg("portfolio.linkedin.dateMismatch"),
       dates.join("; "),
     );
   if (titles.length)
     add(
       "title-mismatch",
       -Math.min(titles.length * 2, 6),
-      "Job titles differ. Small wording changes are fine; a bigger title on the resume is a red flag.",
+      msg("portfolio.linkedin.titleMismatch"),
       titles.join("; "),
     );
   if ((resume.work ?? []).some((w) => w.name) && !missing.length && !dates.length)
-    add("consistent", 6, "Your resume's roles and dates match LinkedIn.");
+    add("consistent", 6, msg("portfolio.linkedin.consistent"));
 
   const city = (resume.basics.location?.city ?? "").toLowerCase();
   const where = (basics.location?.address ?? "").toLowerCase();
@@ -239,16 +220,15 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
     add(
       "location-mismatch",
       -2,
-      "Your resume and LinkedIn give different locations.",
-      `${resume.basics.location?.city} vs ${basics.location?.address}`,
+      msg("portfolio.linkedin.locationMismatch"),
+      msg("portfolio.linkedin.locationMismatchEvidence", {
+        city: resume.basics.location?.city ?? "",
+        address: basics.location?.address ?? "",
+      }),
     );
 
   const sum = 50 + out.reduce((s, x) => s + x.delta, 0);
   if (toScore(sum) !== sum)
-    add(
-      "capped",
-      toScore(sum) - sum,
-      `Capped at ${toScore(sum)}: the points above add up to ${sum}.`,
-    );
+    add("capped", toScore(sum) - sum, msg("portfolio.linkedin.capped", { cap: toScore(sum), sum }));
   return { score: toScore(sum), findings: out };
 };

@@ -34,6 +34,7 @@ export const Compare = ({
   result: GradeResult;
   opts: Omit<GradeOptions, "layout">;
 }) => {
+  const t = useT("compare", "ui");
   const tg = useT("grade");
   const others = items.filter((r) => r.id !== current.id);
   const [otherId, setOtherId] = useState(others[0]?.id ?? "");
@@ -56,13 +57,7 @@ export const Compare = ({
     return { scores: compareGrades(before, result), lines };
   })();
 
-  if (!other || !view)
-    return (
-      <p className="text-muted">
-        Save a second resume to compare. &quot;duplicate&quot; makes a copy to change and compare
-        against.
-      </p>
-    );
+  if (!other || !view) return <p className="text-muted">{t("saveASecondResume")}</p>;
   const changes = view.lines.filter((l) => l.op !== "same").length;
 
   return (
@@ -76,11 +71,8 @@ export const Compare = ({
           ))}
         </Select>
       </Field>
-      <Panel title="scores">
-        <p className={HINT}>
-          Both graded with this resume&apos;s region, type, stage and target job. ATS is left out:
-          it depends on each PDF&apos;s layout.
-        </p>
+      <Panel title={t("scores")}>
+        <p className={HINT}>{t("bothGradedWithThis")}</p>
         <div className="mt-g3 space-y-g3">
           {view.scores.map((s) => {
             const d = s.after - s.before;
@@ -91,7 +83,7 @@ export const Compare = ({
                   <span className="font-semibold">{s.key}</span>
                   <span className="text-muted tabular-nums">
                     {s.before} <span aria-hidden="true">→</span>
-                    <span className="sr-only">to</span> {s.after}
+                    <span className="sr-only">{t("to")}</span> {s.after}
                   </span>
                   {d !== 0 && (
                     <span className={cx("tabular-nums", better ? "text-good" : "text-bad")}>
@@ -104,13 +96,13 @@ export const Compare = ({
                   <ul className="mt-g1 space-y-0.5 text-sm">
                     {keyed(s.gained, (m) => JSON.stringify(m)).map(({ key, item: m }) => (
                       <li key={`g${key}`}>
-                        <span className="text-muted">new: </span>
+                        <span className="text-muted">{t("new")} </span>
                         {tg.msg(m)}
                       </li>
                     ))}
                     {keyed(s.lost, (m) => JSON.stringify(m)).map(({ key, item: m }) => (
                       <li key={`l${key}`} className="text-muted">
-                        gone: {tg.msg(m)}
+                        {t("goneMsg", { msg: tg.msg(m) })}
                       </li>
                     ))}
                   </ul>
@@ -121,10 +113,10 @@ export const Compare = ({
         </div>
       </Panel>
       <Panel
-        title="text"
+        title={t("text")}
         aside={
           <span className="tabular-nums">
-            {changes} {changes === 1 ? "line" : "lines"} changed
+            {changes} {changes === 1 ? t("line") : t("lines")} {t("changed")}
           </span>
         }
       >
@@ -134,7 +126,7 @@ export const Compare = ({
             checked={changedOnly}
             onChange={(e) => setChangedOnly(e.target.checked)}
           />
-          changed lines only
+          {t("changedLinesOnly")}
         </label>
         <pre className="mt-g2 max-h-[32rem] overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
           {keyed(
@@ -151,7 +143,7 @@ export const Compare = ({
             >
               <span aria-hidden="true">{l.op === "add" ? "+ " : l.op === "del" ? "− " : "  "}</span>
               <span className="sr-only">
-                {l.op === "add" ? "added: " : l.op === "del" ? "removed: " : ""}
+                {l.op === "add" ? t("added") : l.op === "del" ? t("removed") : ""}
               </span>
               {l.text}
             </span>

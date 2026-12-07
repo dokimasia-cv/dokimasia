@@ -23,6 +23,8 @@ import {
   Textarea,
 } from "@/components/ui";
 import { BASE_PATH } from "@/const/site";
+import { useT } from "@/i18n/client";
+import { errorText, MsgError, msg } from "@/i18n/msg";
 import { CERT } from "@/lib/certs";
 import { buildContext } from "@/lib/grade/context";
 import type { GradeOptions } from "@/lib/grade/types";
@@ -40,11 +42,8 @@ import { FitBreakdown, SkillChip, type SkillState } from "./job-fit";
 
 type Target = NonNullable<NonNullable<Resume["meta"]>["dokimasia"]>["job"];
 
-const MODES = [
-  { id: "pick", label: "pick a listing" },
-  { id: "paste", label: "paste a description" },
-  { id: "file", label: "open a job file" },
-] as const;
+// Labels are under "picker.modes" in jobs.json.
+const MODES = [{ id: "pick" }, { id: "paste" }, { id: "file" }] as const;
 
 let cached: Promise<JobListing[]> | null = null;
 /**
@@ -99,17 +98,19 @@ const CompanyCard = ({
   company: Company;
   state: (skill: string) => SkillState;
 }) => {
+  const tx = useT("jobs", "picker");
   const facts = [
     company.industry,
     company.employees &&
-      `about ${company.employees.toLocaleString("en-US")} people${company.employeesAsOf ? ` (${company.employeesAsOf})` : ""}`,
-    company.headquarters?.city && `based in ${company.headquarters.city}`,
-    company.founded && `founded ${company.founded}`,
+      tx("people", { n: company.employees }) +
+        (company.employeesAsOf ? tx("asOf", { year: company.employeesAsOf }) : ""),
+    company.headquarters?.city && tx("based", { city: company.headquarters.city }),
+    company.founded && tx("founded", { year: company.founded }),
     company.stage === "public" && "S&P 500",
   ].filter(Boolean);
   return (
     <div className="border-line border-t pt-g4">
-      <p className="text-muted text-xs">company</p>
+      <p className="text-muted text-xs">{tx("company")}</p>
       <p className="mt-g1">
         {safeHref(company.url) ? (
           <a
@@ -128,7 +129,7 @@ const CompanyCard = ({
       {company.technologies.length > 0 ? (
         <>
           <p className="mt-g4 text-muted text-xs">
-            what they build with, from their {company.meta.stackPosts} engineering job posts
+            {tx("whatTheyBuildWith", { stackPosts: company.meta.stackPosts })}
           </p>
           <table className="mt-g2 w-full text-sm">
             <tbody>
@@ -148,7 +149,10 @@ const CompanyCard = ({
                       </span>
                     </td>
                     <td className="whitespace-nowrap py-g1 pr-g3 text-muted text-xs tabular-nums">
-                      in {t.posts} of {company.meta.stackPosts} posts
+                      {tx("inPostsOfStackposts", {
+                        posts: t.posts,
+                        stackPosts: company.meta.stackPosts,
+                      })}
                     </td>
                     <td
                       className={cx(
@@ -157,10 +161,10 @@ const CompanyCard = ({
                       )}
                     >
                       {s === "have"
-                        ? "in your experience"
+                        ? tx("inYourExperience")
                         : s === "partly"
-                          ? "only in skills list"
-                          : "not on your resume"}
+                          ? tx("onlyInSkillsList")
+                          : tx("notOnYourResume")}
                     </td>
                   </tr>
                 );
@@ -169,20 +173,20 @@ const CompanyCard = ({
           </table>
         </>
       ) : (
-        <p className={cx(HINT, "mt-g3")}>No public job board to read a stack from.</p>
+        <p className={cx(HINT, "mt-g3")}>{tx("noPublicJobBoard")}</p>
       )}
       <p className={cx(HINT, "mt-g3")}>
-        From{" "}
+        {tx("from")}{" "}
         <a
           className={LINK}
           href="https://www.wikidata.org"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Wikidata
+          {tx("wikidata")}
         </a>{" "}
-        and the company&apos;s job posts, fetched {company.meta.fetchedAt}. Figures can be out of
-        date.
+        {tx("andTheCompanyApos")} {company.meta.fetchedAt}
+        {tx("figuresCanBeOut")}
       </p>
     </div>
   );
@@ -202,6 +206,7 @@ type Props = {
  * @param props - the chosen job, change handler, the resume and the grading options
  */
 export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
+  const tx = useT("jobs", "picker");
   const [listings, setListings] = useState<JobListing[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [query, setQuery] = useState("");
@@ -228,11 +233,10 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
     if (!file) return;
     setFileError("");
     try {
-      if (file.size > MAX_JOB_BYTES)
-        throw new Error("That file is too large to be a job description.");
+      if (file.size > MAX_JOB_BYTES) throw new MsgError(msg("jobs.file.tooLarge"));
       choose(parseJobFile(await file.text()));
     } catch (e) {
-      setFileError(e instanceof Error ? e.message : "Could not read that file.");
+      setFileError(tx.msg(e instanceof Error ? errorText(e) : msg("jobs.file.unreadable")));
     }
   };
   const company = value ? findCompany(companies, value.company) : undefined;
@@ -272,7 +276,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
         <div>
           <p className="font-semibold text-base">{value.title}</p>
           <p className="text-muted">
-            {value.company ?? "pasted description"}
+            {value.company ?? tx("pastedDescription")}
             {safeHref(value.url) && (
               <>
                 {" · "}
@@ -282,7 +286,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  listing ↗
+                  {tx("listing")}
                 </a>
               </>
             )}
@@ -295,20 +299,20 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
         )}
         <dl className="space-y-g3 border-line border-t pt-g4">
           <div>
-            <dt className="text-muted text-xs">required</dt>
+            <dt className="text-muted text-xs">{tx("required")}</dt>
             <dd className="mt-g2 flex flex-wrap gap-g2">
               {value.req.required.length ? (
                 value.req.required.map((k) => (
                   <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
                 ))
               ) : (
-                <span className="text-muted">none named</span>
+                <span className="text-muted">{tx("noneNamed")}</span>
               )}
             </dd>
           </div>
           {value.req.certs && (
             <div>
-              <dt className="text-muted text-xs">certifications</dt>
+              <dt className="text-muted text-xs">{tx("certifications")}</dt>
               <dd className="mt-g1 flex flex-wrap gap-g2">
                 {value.req.certs.required.map((id) => (
                   <Badge key={id} className="text-fg">
@@ -316,14 +320,16 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
                   </Badge>
                 ))}
                 {value.req.certs.preferred.map((id) => (
-                  <Badge key={id}>{CERT.get(id)?.name ?? id} (nice to have)</Badge>
+                  <Badge key={id}>
+                    {CERT.get(id)?.name ?? id} {tx("niceToHave")}
+                  </Badge>
                 ))}
               </dd>
             </div>
           )}
           {value.req.preferred.length > 0 && (
             <div>
-              <dt className="text-muted text-xs">nice to have</dt>
+              <dt className="text-muted text-xs">{tx("niceToHave2")}</dt>
               <dd className="mt-g2 flex flex-wrap gap-g2">
                 {value.req.preferred.map((k) => (
                   <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
@@ -333,9 +339,9 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
           )}
           {(value.req.years || value.req.seniority) && (
             <div>
-              <dt className="text-muted text-xs">level</dt>
+              <dt className="text-muted text-xs">{tx("level")}</dt>
               <dd className="mt-g1">
-                {[value.req.years && `${value.req.years}+ years asked`, value.req.seniority]
+                {[value.req.years && tx("yearsAsked", { n: value.req.years }), value.req.seniority]
                   .filter(Boolean)
                   .join(" · ")}
                 <span
@@ -344,17 +350,17 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
                     value.req.years && mine < value.req.years ? "text-bad" : "text-muted",
                   )}
                 >
-                  your resume shows about {mine} {mine === 1 ? "year" : "years"}, counted from your
-                  first dated job
+                  {tx("yourResumeShowsAbout")} {mine} {mine === 1 ? tx("year") : tx("years")}
+                  {tx("countedFromYourFirst")}
                 </span>
               </dd>
             </div>
           )}
         </dl>
         {company && <CompanyCard company={company} state={state} />}
-        <p className={HINT}>The match score and its findings are on the grade tab.</p>
+        <p className={HINT}>{tx("theMatchScoreAnd")}</p>
         <div className="flex flex-wrap gap-g2">
-          <Button onClick={() => onChange(undefined)}>clear job</Button>
+          <Button onClick={() => onChange(undefined)}>{tx("clearJob")}</Button>
           <Button
             onClick={() =>
               download(
@@ -363,7 +369,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
               )
             }
           >
-            download job file
+            {tx("downloadJobFile")}
           </Button>
         </div>
       </div>
@@ -372,11 +378,8 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
 
   return (
     <div className="space-y-g4">
-      <p className={HINT}>
-        Pick one of your best fits, or search for a specific job to tailor toward. It adds a match
-        score to the grade tab.
-      </p>
-      <fieldset aria-label="How to choose a job" className="flex min-w-0 flex-wrap gap-g2">
+      <p className={HINT}>{tx("pickOneOfYour")}</p>
+      <fieldset aria-label={tx("howToChooseA")} className="flex min-w-0 flex-wrap gap-g2">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -390,33 +393,31 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
             )}
             onClick={() => setMode(m.id)}
           >
-            {m.label}
+            {tx(`modes.${m.id}`)}
           </button>
         ))}
       </fieldset>
       {mode === "pick" ? (
         <>
           <Field
-            label={status === "ready" ? `search ${listings.length} listings` : "search listings"}
+            label={status === "ready" ? `search ${listings.length} listings` : tx("searchListings")}
           >
             <Input
               type="search"
-              placeholder="or search: company, title or location"
+              placeholder={tx("orSearchCompanyTitle")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </Field>
-          {status === "loading" && <Loading>loading listings</Loading>}
-          {status === "failed" && (
-            <Empty>Could not load the listings. Paste a job description instead.</Empty>
-          )}
+          {status === "loading" && <Loading>{tx("loadingListings")}</Loading>}
+          {status === "failed" && <Empty>{tx("couldNotLoadThe")}</Empty>}
           {status === "ready" && q && shown.length === 0 && (
-            <Empty>No listings match &quot;{query}&quot;. Paste the job description instead.</Empty>
+            <Empty>{tx("noListingsMatchQuot", { query: query })}</Empty>
           )}
           {fits.length > 0 && (
             <div>
               <p className="text-muted text-xs">
-                best fits for this resume, out of {listings.length}
+                {tx("bestFitsForThis", { listings: listings.length })}
               </p>
               <ul className="mt-g2 divide-y divide-line border border-line">
                 {fits.map(({ listing: l, score, gaps }) => (
@@ -432,12 +433,12 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
                         <span className="block text-muted text-xs">
                           {l.company}
                           {l.location ? ` · ${l.location}` : ""}
-                          {l.req.years
-                            ? ` · ${l.req.years}+ years asked, you have about ${mine}`
-                            : ""}
+                          {l.req.years ? tx("yearsMine", { n: l.req.years, mine }) : ""}
                         </span>
                         {gaps.length > 0 && (
-                          <span className="mt-g1 block text-xs">{gaps.join(" · ")}</span>
+                          <span className="mt-g1 block text-xs">
+                            {gaps.map((g) => tx.msg(g)).join(" · ")}
+                          </span>
                         )}
                       </span>
                     </button>
@@ -459,7 +460,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
                     <span className="block text-muted text-xs">
                       {l.company}
                       {l.location ? ` · ${l.location}` : ""}
-                      {l.req.years ? ` · ${l.req.years}+ years asked, you have about ${mine}` : ""}
+                      {l.req.years ? tx("yearsMine", { n: l.req.years, mine }) : ""}
                     </span>
                   </button>
                 </li>
@@ -468,26 +469,26 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
           )}
           {listings[0]?.fetchedAt && (
             <p className={HINT}>
-              Snapshot from public job boards, {listings[0].fetchedAt}. Listings may have closed.
+              {tx("snapshotFromPublicJob", { fetchedAt: listings[0].fetchedAt })}
             </p>
           )}
         </>
       ) : mode === "file" ? (
         <>
           <p className={HINT}>
-            A job in the{" "}
+            {tx("aJobInThe")}{" "}
             <a
               className={LINK}
               href="https://github.com/jsonresume/jsonresume.org/blob/master/packages/schema/job-schema.json"
               target="_blank"
               rel="noopener noreferrer"
             >
-              JSON Resume job schema
+              {tx("jsonResumeJobSchema")}
             </a>
-            . It is read in this browser.
+            {tx("itIsReadIn")}
           </p>
           <FileButton accept=".json,application/json" onFile={onJobFile}>
-            choose a job file
+            {tx("chooseAJobFile")}
           </FileButton>
           {fileError && (
             <p role="alert" className={ERROR}>
@@ -497,16 +498,16 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
         </>
       ) : (
         <>
-          <Field label="company (optional)">
+          <Field label={tx("companyOptional")}>
             <Input value={pasteCompany} onChange={(e) => setPasteCompany(e.target.value)} />
           </Field>
-          <Field label="job title">
+          <Field label={tx("jobTitle")}>
             <Input value={pasteTitle} onChange={(e) => setPasteTitle(e.target.value)} />
           </Field>
-          <Field label="job description">
+          <Field label={tx("jobDescription")}>
             <Textarea
               rows={10}
-              placeholder="paste the full job description"
+              placeholder={tx("pasteTheFullJob")}
               value={pasteText}
               onChange={(e) => setPasteText(e.target.value)}
             />
@@ -516,13 +517,13 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
             disabled={!pasteText.trim()}
             onClick={() =>
               choose({
-                title: pasteTitle || "Pasted job",
+                title: pasteTitle || tx("pasted"),
                 company: pasteCompany.trim() || undefined,
                 req: extractRequirements(pasteTitle, pasteText),
               })
             }
           >
-            use this job
+            {tx("useThisJob")}
           </Button>
         </>
       )}

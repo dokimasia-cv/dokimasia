@@ -170,7 +170,12 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
       <div className="lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
         <Panel title={tx("readiness")}>
           <div aria-live="polite">
-            <ScoreLine label={tx("readiness")} score={score} hint={tx("shareOfWeightTicked")} />
+            <ScoreLine
+              label="readiness"
+              name={tx("readiness")}
+              score={score}
+              hint={tx("shareOfWeightTicked")}
+            />
           </div>
           <p className={cx(HINT, "mt-g3")}>{tx("aSelfReviewThe")}</p>
           {open.length > 0 ? (

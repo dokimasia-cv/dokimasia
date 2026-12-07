@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, test } from "vitest";
+import { english } from "@/i18n/english";
 import { grade } from "@/lib/grade";
 import { extractRequirements, htmlToText } from "@/lib/jobs/extract";
 import type { Resume } from "@/lib/resume/types";
@@ -86,11 +87,11 @@ describe("match score", () => {
     const tool = grade(base(["Built the API on Bun, written with Claude Code"], []), opts).match!
       .score;
     expect(bun.match!.score).toBeLessThan(node);
-    expect(bun.match!.findings[0].message).toContain("Node.js (via Bun)");
+    expect(english(bun.match!.findings[0].message)).toContain("Node.js (via Bun)");
     expect(tool).toBeLessThan(bun.match!.score);
-    expect(grade(base(["Built the API in Spring"], []), opts).match!.findings[0].evidence).toBe(
-      "missing: Node.js, LLMs",
-    );
+    expect(
+      english(grade(base(["Built the API in Spring"], []), opts).match!.findings[0].evidence ?? ""),
+    ).toBe("missing: Node.js, LLMs");
   });
 
   test("company stack adds at most its weight, and no stack changes nothing", () => {
@@ -142,7 +143,7 @@ describe("match score", () => {
       now: 2026,
       job,
     });
-    expect(r.match!.findings.find((x) => x.id === "required-skills")?.evidence).toBe(
+    expect(english(r.match!.findings.find((x) => x.id === "required-skills")?.evidence ?? "")).toBe(
       "missing: TypeScript, PostgreSQL",
     );
   });
@@ -182,10 +183,10 @@ describe("job files", () => {
 
   test("bad job files are refused with a reason", async () => {
     const { parseJobFile, MAX_JOB_BYTES } = await import("@/lib/jobs/job-file");
-    expect(() => parseJobFile("{")).toThrow("not valid JSON");
-    expect(() => parseJobFile("[]")).toThrow("not a JSON Resume job");
-    expect(() => parseJobFile("{}")).toThrow("no title");
-    expect(() => parseJobFile(" ".repeat(MAX_JOB_BYTES + 1))).toThrow("too large");
+    expect(() => parseJobFile("{")).toThrow("jobs.file.notJson");
+    expect(() => parseJobFile("[]")).toThrow("jobs.file.notJob");
+    expect(() => parseJobFile("{}")).toThrow("jobs.file.noTitle");
+    expect(() => parseJobFile(" ".repeat(MAX_JOB_BYTES + 1))).toThrow("jobs.file.tooLarge");
     expect(
       parseJobFile(JSON.stringify({ title: "T", url: "javascript:alert(1)" })).url,
     ).toBeUndefined();
@@ -227,7 +228,7 @@ Nice to have
     const alt = match({ ...base, certificates: [{ name: "CompTIA CySA+", date: "2024-01" }] });
     expect(own.findings.some((f) => f.id === "cert-required")).toBe(false);
     expect(alt.findings.some((f) => f.id === "cert-required")).toBe(false);
-    expect(alt.findings.find((f) => f.id === "required-skills")?.message).toBe(
+    expect(alt.findings.find((f) => f.id === "required-skills")?.message).toEqual(
       own.findings.find((f) => f.id === "required-skills")?.message,
     );
     expect(own.score).toBeGreaterThan(match(base).score);

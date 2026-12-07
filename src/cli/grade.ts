@@ -133,7 +133,7 @@ if (asJson) {
     out.push("", `## ${s}`);
     for (const f of fs)
       out.push(
-        `${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}${f.path ? `  @ ${f.path}` : ""}${f.fix ? `  (fixable: ${f.fix})` : ""}`,
+        `${f.delta > 0 ? "+" : ""}${f.delta}  ${english(f.message)}${f.evidence ? `  [${english(f.evidence)}]` : ""}${f.path ? `  @ ${f.path}` : ""}${f.fix ? `  (fixable: ${f.fix})` : ""}`,
       );
   }
   const tips = SCORES.flatMap((s) => result[s]?.findings ?? []).filter(
@@ -142,12 +142,14 @@ if (asJson) {
   if (tips.length) {
     out.push("", "## tips (no score change)");
     for (const f of tips)
-      out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}  @ ${f.path}`);
+      out.push(
+        `·  ${english(f.message)}${f.evidence ? `  [${english(f.evidence)}]` : ""}  @ ${f.path}`,
+      );
   }
   if (result.flags.length) {
     out.push("", "## flags (no score change)");
     for (const f of result.flags)
-      out.push(`·  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`);
+      out.push(`·  ${english(f.message)}${f.evidence ? `  [${english(f.evidence)}]` : ""}`);
   }
   if (fixTo) out.push("", `## fixed (${fixed.length} changes written to ${fixTo})`, ...fixed);
   console.log(out.join("\n"));

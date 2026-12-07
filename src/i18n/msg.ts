@@ -36,3 +36,25 @@ export const resolve = (
     values[k] = typeof v === "object" ? resolve(v, text) : v;
   return text(m.key, values);
 };
+
+/** An error whose text is a message reference, so the page can show it in its own language. */
+export class MsgError extends Error {
+  /** What to tell the user. */
+  readonly text: Msg;
+  /**
+   * @param text - the message to show
+   */
+  constructor(text: Msg) {
+    super(text.key);
+    this.text = text;
+  }
+}
+
+/**
+ * The text to show for a caught error: its message reference when it has one, otherwise its
+ * plain message.
+ * @param e - what was caught
+ * @returns a message reference or text
+ */
+export const errorText = (e: unknown): Msg | string =>
+  e instanceof MsgError ? e.text : e instanceof Error ? e.message : String(e);

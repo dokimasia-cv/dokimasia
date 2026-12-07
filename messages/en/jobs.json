@@ -1,0 +1,112 @@
+{
+  "fit": {
+    "match": "match",
+    "pointsMsg": "points: {msg}",
+    "viaVia": "via {via}",
+    "labels": {
+      "required-skills": "required skills",
+      "preferred-skills": "nice to have",
+      "years": "years",
+      "level": "level",
+      "company-stack": "their stack"
+    },
+    "said": {
+      "via": "counted through {via}",
+      "have": "on your resume",
+      "partly": "only in your skills list",
+      "missing": "not on your resume"
+    }
+  },
+  "picker": {
+    "company": "company",
+    "whatTheyBuildWith": "what they build with, from their {stackPosts} engineering job posts",
+    "inPostsOfStackposts": "in {posts} of {stackPosts} posts",
+    "inYourExperience": "in your experience",
+    "onlyInSkillsList": "only in skills list",
+    "notOnYourResume": "not on your resume",
+    "noPublicJobBoard": "No public job board to read a stack from.",
+    "from": "From",
+    "wikidata": "Wikidata",
+    "andTheCompanyApos": "and the company&apos;s job posts, fetched",
+    "figuresCanBeOut": ". Figures can be out of date.",
+    "pastedDescription": "pasted description",
+    "listing": "listing ↗",
+    "required": "required",
+    "noneNamed": "none named",
+    "certifications": "certifications",
+    "niceToHave": "(nice to have)",
+    "niceToHave2": "nice to have",
+    "level": "level",
+    "yourResumeShowsAbout": "your resume shows about",
+    "year": "year",
+    "years": "years",
+    "countedFromYourFirst": ", counted from your first dated job",
+    "theMatchScoreAnd": "The match score and its findings are on the grade tab.",
+    "clearJob": "clear job",
+    "downloadJobFile": "download job file",
+    "pickOneOfYour": "Pick one of your best fits, or search for a specific job to tailor toward. It adds a match score to the grade tab.",
+    "howToChooseA": "How to choose a job",
+    "searchListings": "search listings",
+    "orSearchCompanyTitle": "or search: company, title or location",
+    "loadingListings": "loading listings",
+    "couldNotLoadThe": "Could not load the listings. Paste a job description instead.",
+    "noListingsMatchQuot": "No listings match &quot;{query}&quot;. Paste the job description instead.",
+    "bestFitsForThis": "best fits for this resume, out of {listings}",
+    "snapshotFromPublicJob": "Snapshot from public job boards, {fetchedAt}. Listings may have closed.",
+    "aJobInThe": "A job in the",
+    "jsonResumeJobSchema": "JSON Resume job schema",
+    "itIsReadIn": ". It is read in this browser.",
+    "chooseAJobFile": "choose a job file",
+    "companyOptional": "company (optional)",
+    "jobTitle": "job title",
+    "jobDescription": "job description",
+    "pasteTheFullJob": "paste the full job description",
+    "useThisJob": "use this job",
+    "modes": {
+      "pick": "pick a listing",
+      "paste": "paste a description",
+      "file": "open a job file"
+    },
+    "people": "about {n} people",
+    "asOf": " ({year})",
+    "based": "based in {city}",
+    "founded": "founded {year}",
+    "yearsAsked": "{n}+ years asked",
+    "yearsMine": " · {n}+ years asked, you have about {mine}",
+    "pasted": "Pasted job"
+  },
+  "file": {
+    "tooLarge": "That file is too large to be a job description.",
+    "notJson": "That file is not valid JSON.",
+    "notJob": "That file is not a JSON Resume job.",
+    "noTitle": "That job file has no title.",
+    "unreadable": "Could not read that file."
+  },
+  "match": {
+    "requiredSkills": "{n} of {total} required {certs, select, yes {skills and certs} other {skills}}.{partly, select, yes { Partly shown: {list}.} other {}}",
+    "preferredSkills": "{n} of {total} nice-to-have {certs, select, yes {skills and certs} other {skills}}.",
+    "companyStack": "{n} of {total} other tools {named, select, yes {{company}} other {the company}} names most in its job posts.",
+    "years": "About {years} years of experience vs {asked}+ asked.",
+    "noRequirements": "This listing names no tools, years or level we can check. Read it yourself.",
+    "degree": "Listing asks for a degree; none found. Apply anyway if you have equivalent experience.",
+    "location": "The listing is based in {location} and not marked remote. Say in your application if you will relocate.",
+    "companySize": "{named, select, yes {{company}} other {This company}} has about {employees} people{dated, select, yes { ({asOf})} other {}}. Small teams tend to want people who cover several areas; show the range of what you have done.",
+    "certRequired": "The listing requires {certs}, and your resume doesn''t show {n, plural, one {it} other {them}}.{byLaw, select, yes { Required by {law}.} other {}} If you hold {n, plural, one {it} other {them}}, list {n, plural, one {it} other {them}} under certifications with the date.",
+    "missing": "missing: {list}",
+    "levelFits": "Level fits a {level} role.",
+    "levelGap": "This is a {level} role; your experience reads as {mine}."
+  },
+  "seniority": {
+    "intern": "intern",
+    "junior": "junior",
+    "mid": "mid",
+    "senior": "senior",
+    "staff": "staff"
+  },
+  "gaps": {
+    "missing": "missing {list}",
+    "listOnly": "only in your skills list: {list}",
+    "nice": "nice-to-have {list}",
+    "level": "{level} role, you read as {mine}"
+  }
+}

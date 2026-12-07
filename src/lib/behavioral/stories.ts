@@ -23,13 +23,8 @@ export type Story = {
   updatedAt: number;
 };
 
-export const STAR = [
-  { key: "situation", label: "situation", hint: "Where, when, what was at stake. Two sentences." },
-  { key: "task", label: "task", hint: "What you were responsible for." },
-  { key: "action", label: "action", hint: 'What you did, in order. Most of the answer. Say "I".' },
-  { key: "result", label: "result", hint: "How it turned out, with a number." },
-  { key: "learning", label: "learning", hint: "What you do differently since." },
-] as const;
+/** The parts of a STAR story, in order. Labels and hints are under "star" in behavioral.json. */
+export const STAR = ["situation", "task", "action", "result", "learning"] as const;
 
 export type StoryIdea = { title: string; bullet: string; themes: ThemeId[] };
 
@@ -83,8 +78,8 @@ export const storyIdeas = (resume: Resume, max = 8): StoryIdea[] => {
     }
   };
   for (const w of resume.work ?? [])
-    take([w.position, w.name].filter(Boolean).join(" at ") || "work", w.highlights);
-  for (const p of resume.projects ?? []) take(p.name || "project", p.highlights);
+    take([w.position, w.name].filter(Boolean).join(", ") || "-", w.highlights);
+  for (const p of resume.projects ?? []) take(p.name || "-", p.highlights);
   for (const v of resume.volunteer ?? [])
     take([v.position, v.organization].filter(Boolean).join(" at ") || "volunteering", v.highlights);
   return ideas

@@ -7,6 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { type Msg, msg } from "@/i18n/msg";
 import type { Finding } from "@/lib/grade/types";
 import { buildContext } from "../grade/context";
 import { mentions } from "../grade/skills";
@@ -16,7 +17,7 @@ import { matchScore } from "./match";
 import type { JobListing } from "./types";
 
 /** `gaps`: what keeps the score under 100, shortest first: required skills, nice-to-haves, level. */
-export type Fit = { listing: JobListing; score: number; missing: string[]; gaps: string[] };
+export type Fit = { listing: JobListing; score: number; missing: string[]; gaps: Msg[] };
 
 /**
  * Turn match findings into short phrases saying what keeps the score under 100: missing skills, skills shown only in the skills list, nice-to-haves and level.
@@ -24,25 +25,19 @@ export type Fit = { listing: JobListing; score: number; missing: string[]; gaps:
  * @param missing - required skills the resume does not mention
  * @returns the gap phrases, most important first
  */
-const gapsOf = (findings: Finding[], missing: string[]): string[] => {
-  const out: string[] = [];
-  if (missing.length) out.push(`missing ${missing.join(", ")}`);
+const gapsOf = (findings: Finding[], missing: string[]): Msg[] => {
+  const out: Msg[] = [];
+  if (missing.length) out.push(msg("jobs.gaps.missing", { list: missing.join(", ") }));
   // Skills named only in the skills list earn part credit: worth backing with a bullet.
   const partly = findings.find((f) => f.id === "required-skills")?.message;
-  const partlyText =
-    typeof partly === "string" ? partly.match(/Partly shown: (.*)\.$/)?.[1] : undefined;
-  if (partlyText) out.push(`only in your skills list: ${partlyText}`);
+  if (typeof partly === "object" && partly.values?.partly === "yes")
+    out.push(msg("jobs.gaps.listOnly", { list: partly.values.list }));
   const pref = findings.find((f) => f.id === "preferred-skills")?.evidence;
-  if (pref) out.push(`nice-to-have ${pref}`);
+  if (pref) out.push(msg("jobs.gaps.nice", { list: pref }));
   // Years are shown on every row next to the company, so they are not repeated here.
   const level = findings.find((f) => f.id === "level")?.message;
-  if (typeof level === "string" && level.startsWith("This is a"))
-    out.push(
-      level.replace(
-        /^This is a (\w+) role; your experience reads as (\w+)\.$/,
-        "$1 role, you read as $2",
-      ),
-    );
+  if (typeof level === "object" && level.key === "jobs.match.levelGap" && level.values)
+    out.push(msg("jobs.gaps.level", { level: level.values.level, mine: level.values.mine }));
   return out;
 };
 

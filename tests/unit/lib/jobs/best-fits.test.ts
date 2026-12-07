@@ -7,6 +7,7 @@
  */
 
 import { expect, test } from "vitest";
+import { english } from "@/i18n/english";
 import { buildContext } from "@/lib/grade/context";
 import { bestFits } from "@/lib/jobs/best-fits";
 import { skillCredit } from "@/lib/jobs/match";
@@ -69,7 +70,7 @@ test("a high score still says what it lacks", () => {
     req: { required: ["Go", "PostgreSQL"], preferred: ["Kafka"], years: 6 },
   };
   const [fit] = bestFits(resume, { region: "us", docType: "resume", today: "2026-12" }, [l]);
-  expect(fit.gaps).toContain("nice-to-have Kafka");
+  expect(fit.gaps.map(english)).toContain("nice-to-have Kafka");
 });
 
 test("a related skill counts, and says through what", () => {

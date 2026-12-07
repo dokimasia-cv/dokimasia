@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Alert, Button, LINK, Loading, useToast } from "@/components/ui";
 import { useGrade } from "@/hooks/use-grade";
+import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/navigation";
 import type { LayoutFacts, SpellCheck } from "@/lib/grade";
 import { isRegion, REGIONS } from "@/lib/grade/region";
@@ -29,6 +30,7 @@ const GradeView = dynamic(() =>
  * and nothing is saved unless the reader asks for a copy in their own library.
  */
 export const SharedView = () => {
+  const t = useT("view", "ui");
   const lib = useLibrary();
   const toast = useToast();
   const [resume, setResume] = useState<Resume | null>(null);
@@ -103,17 +105,20 @@ export const SharedView = () => {
         <Alert>{error}</Alert>
         <p>
           <Link className={LINK} href="/">
-            grade your own resume
+            {t("gradeYourOwnResume")}
           </Link>
         </p>
       </div>
     );
-  if (!resume || !result) return <Loading className="mt-g5">reading the link</Loading>;
+  if (!resume || !result) return <Loading className="mt-g5">{t("readingTheLink")}</Loading>;
 
   const keep = () => {
-    lib.create(structuredClone(resume), `${resume.basics.name || "shared"} (shared)`);
+    lib.create(
+      structuredClone(resume),
+      t("copyName", { name: resume.basics.name || t("unnamed") }),
+    );
     setSaved(true);
-    toast("saved a copy to this browser");
+    toast(t("saved"));
   };
 
   return (
@@ -122,16 +127,14 @@ export const SharedView = () => {
         role="note"
         className="mt-g4 mb-g5 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-line px-g3 py-g2 text-sm"
       >
-        <p className="min-w-0 flex-1 basis-72 text-muted">
-          This resume came inside the link and was never uploaded. Fixes here change this tab only.
-        </p>
+        <p className="min-w-0 flex-1 basis-72 text-muted">{t("thisResumeCameInside")}</p>
         {saved ? (
           <Link className={LINK} href="/">
-            open my library
+            {t("openMyLibrary")}
           </Link>
         ) : (
           <Button onClick={keep} disabled={!lib.ready}>
-            save a copy to edit it
+            {t("saveACopyTo")}
           </Button>
         )}
       </div>

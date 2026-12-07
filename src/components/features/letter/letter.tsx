@@ -26,6 +26,7 @@ import {
   toneClass,
   useToast,
 } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { buildContext } from "@/lib/grade/context";
 import { covers } from "@/lib/grade/skills";
 import { wordCount } from "@/lib/grade/text";
@@ -44,6 +45,7 @@ export type LetterDraft = { text: string; manager?: string };
  * Format today's date for the letter's heading.
  * @returns the date as text, such as "December 6, 2026"
  */
+// The letter itself is drafted in English, so its date is too.
 const today = () =>
   new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
@@ -68,6 +70,7 @@ export const Letter = ({
   spell?: SpellCheck;
   onPickJob: () => void;
 }) => {
+  const t = useT("letter", "ui");
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,13 +78,10 @@ export const Letter = ({
 
   if (!job)
     return (
-      <Panel title="cover letter" className="max-w-3xl">
-        <p className="max-w-prose">
-          A cover letter is written for one job. Pick the job first, and the draft and the checks
-          will use what it asks for.
-        </p>
+      <Panel title={t("coverLetter")} className="max-w-3xl">
+        <p className="max-w-prose">{t("aCoverLetterIs")}</p>
         <Button className="mt-g4" variant="primary" onClick={onPickJob}>
-          pick a job
+          {t("pickAJob")}
         </Button>
       </Panel>
     );
@@ -118,9 +118,9 @@ export const Letter = ({
         await pdf(<LetterPdf resume={resume} body={text} date={today()} />).toBlob(),
         `${file}.pdf`,
       );
-      toast(`saved ${file}.pdf`);
+      toast(t("saved", { file: `${file}.pdf` }));
     } catch (e) {
-      setError(`Could not make the PDF: ${e instanceof Error ? e.message : String(e)}`);
+      setError(t("pdfFailed", { error: e instanceof Error ? e.message : String(e) }));
     } finally {
       setBusy(false);
     }
@@ -133,49 +133,49 @@ export const Letter = ({
 
   return (
     <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <Panel title="cover letter">
+      <Panel title={t("coverLetter")}>
         <p className="mb-g4 text-muted text-sm">
-          for <span className="text-fg">{job.title}</span>
+          {t("for")} <span className="text-fg">{job.title}</span>
           {job.company && (
             <>
               {" "}
-              at <span className="text-fg">{job.company}</span>
+              {t("at")} <span className="text-fg">{job.company}</span>
             </>
           )}
         </p>
         <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
-          <Field label="hiring manager (optional)" className="flex-1 basis-48">
+          <Field label={t("hiringManagerOptional")} className="flex-1 basis-48">
             <Input
               value={manager}
-              placeholder="Jane Doe"
+              placeholder={t("janeDoe")}
               onChange={(e) => setManager(e.target.value)}
             />
           </Field>
           {text.trim() && !confirm ? (
-            <Button onClick={() => setConfirm(true)}>redraft</Button>
+            <Button onClick={() => setConfirm(true)}>{t("redraft")}</Button>
           ) : !text.trim() ? (
             <Button variant="primary" onClick={draft}>
-              draft from resume
+              {t("draftFromResume")}
             </Button>
           ) : null}
         </div>
         {confirm && (
           <Confirm
-            label="Confirm redraft"
-            action="replace"
+            label={t("confirmRedraft")}
+            action={t("replace")}
             tone="warn"
             onConfirm={draft}
             onCancel={() => setConfirm(false)}
             className="mt-g3"
           >
-            Replace what you wrote with a new draft?
+            {t("replaceWhatYouWrote")}
           </Confirm>
         )}
         <Textarea
-          aria-label="Cover letter"
+          aria-label={t("coverLetter2")}
           className="mt-g4 min-h-[28rem] font-sans leading-relaxed"
           value={text}
-          placeholder="Start from a draft, or write your own. Leave a blank line between paragraphs."
+          placeholder={t("startFromADraft")}
           onChange={(e) => set({ text: e.target.value })}
         />
         <div className="mt-g3 flex flex-wrap items-center gap-g2">
@@ -185,21 +185,20 @@ export const Letter = ({
             disabled={!text.trim()}
             onClick={() => void savePdf()}
           >
-            download pdf
+            {t("downloadPdf")}
           </Button>
           <Button disabled={!text.trim()} onClick={copy}>
-            copy text
+            {t("copyText")}
           </Button>
-          <span className="ml-auto text-muted text-xs tabular-nums">{words} words</span>
+          <span className="ml-auto text-muted text-xs tabular-nums">
+            {t("wordsWords", { words: words })}
+          </span>
         </div>
-        <p className={cx(HINT, "mt-g3")}>
-          The draft only uses what is on your resume. Lines in [brackets] are for you to write.
-          Saved with this resume, in this browser.
-        </p>
+        <p className={cx(HINT, "mt-g3")}>{t("theDraftOnlyUses")}</p>
         <Alert className="mt-g3">{error}</Alert>
       </Panel>
 
-      <Panel title="checks" className="lg:sticky lg:top-g7">
+      <Panel title={t("checks")} className="lg:sticky lg:top-g7">
         {text.trim() ? (
           <p className="flex items-baseline gap-g2">
             <span className={cx("font-semibold text-2xl tabular-nums", toneClass(tone))}>
@@ -208,13 +207,11 @@ export const Letter = ({
             <span className="text-muted text-xs">{word}</span>
           </p>
         ) : (
-          <p className="text-muted">Nothing to check yet.</p>
+          <p className="text-muted">{t("nothingToCheckYet")}</p>
         )}
         {shown.length > 0 && (
           <div className="mt-g4">
-            <p className="text-muted text-xs">
-              skills they ask for that your resume shows: ✓ once the letter names them
-            </p>
+            <p className="text-muted text-xs">{t("skillsTheyAskFor")}</p>
             <div className="mt-g2 flex flex-wrap gap-g1">
               {shown.map((s) => {
                 const c = covers(text, s);

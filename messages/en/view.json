@@ -1,0 +1,17 @@
+{
+  "ui": {
+    "gradeYourOwnResume": "grade your own resume",
+    "readingTheLink": "reading the link",
+    "thisResumeCameInside": "This resume came inside the link and was never uploaded. Fixes here change this tab only.",
+    "openMyLibrary": "open my library",
+    "saveACopyTo": "save a copy to edit it",
+    "copyName": "{name} (shared)",
+    "unnamed": "shared",
+    "saved": "saved a copy to this browser"
+  },
+  "page": {
+    "title": "shared resume",
+    "metaTitle": "Shared resume",
+    "description": "A resume someone shared with you, graded in your browser."
+  }
+}

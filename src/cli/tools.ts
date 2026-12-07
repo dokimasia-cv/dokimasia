@@ -7,7 +7,9 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+
 import { readFileSync } from "node:fs";
+import { english } from "@/i18n/english";
 import { checkAnswer } from "../lib/behavioral/check";
 import { LEVELS, type Level, THEMES, type ThemeId } from "../lib/behavioral/questions";
 import { splitBullet, storyIdeas } from "../lib/behavioral/stories";
@@ -37,7 +39,7 @@ const json = (x: unknown) => console.log(JSON.stringify(x, null, 2));
  * @returns one line of text
  */
 const line = (f: Finding) =>
-  `${f.delta > 0 ? "+" : ""}${f.delta}  ${f.message}${f.evidence ? `  [${f.evidence}]` : ""}`;
+  `${f.delta > 0 ? "+" : ""}${f.delta}  ${english(f.message)}${f.evidence ? `  [${english(f.evidence)}]` : ""}`;
 
 /** A job from a JSON Resume job file, or a pasted description (title and company from flags). */
 export const readJob = (path: string, title?: string, company?: string): JobTarget => {
