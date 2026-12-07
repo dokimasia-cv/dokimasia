@@ -1,7 +1,7 @@
 // Offline cache for a static host. Rules:
 // - HTML and Next's page data: network first, so a new deploy shows up on the
 //   next load and stale HTML can never pin old chunks. Cache is the fallback.
-// - Hashed files under _next/static: cache first, they never change.
+// - Hashed files under _next/static: all precached at install, then cache first; they never change.
 // - Other same-site files (dictionaries, pdf.js worker, listings): cache first
 //   inside this build's cache, so a new build fetches them once again.
 // - Anything cross-origin (GitHub API, a Worker) or not a GET is left alone.
@@ -20,7 +20,13 @@ self.addEventListener("install", (event) => {
     (async () => {
       const urls = SHELL.map((p) => BASE + p);
       await (await caches.open(PAGES)).addAll(urls.filter((u) => !hashed(u)));
-      await (await caches.open(STATIC)).addAll(urls.filter(hashed));
+      // Every hashed file of this build, not only the shell's: a tab opened on this build can
+      // lazy-load a chunk (the editor, pdf.js) after a newer deploy has replaced it on the host.
+      // Files unchanged since the last build keep their hash and are already cached.
+      const cache = await caches.open(STATIC);
+      const all = [...new Set([...urls.filter(hashed), ...ASSETS.map((p) => BASE + p)])];
+      const have = await Promise.all(all.map((u) => cache.match(u)));
+      await cache.addAll(all.filter((_, i) => !have[i]));
     })(),
   );
 });

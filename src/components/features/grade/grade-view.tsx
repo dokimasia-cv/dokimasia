@@ -19,7 +19,7 @@ import { SkimView } from "@/components/features/grade/skim";
 import { Alert, Button, HINT, Panel, Textarea, useToast } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { applyFixes } from "@/lib/edit/fixes";
-import type { Finding, GradeResult } from "@/lib/grade";
+import { type Finding, type GradeResult, RULES } from "@/lib/grade";
 import { download, slug } from "@/lib/render/download";
 import type { DocType, Resume } from "@/lib/resume/types";
 import { parseResumeJson } from "@/lib/resume/validate";
@@ -162,7 +162,7 @@ export const GradeView = ({
           </details>
           <details className="border-line border-b py-g3">
             <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
-              {t("how")}
+              {t("how", { n: RULES.length })}
             </summary>
             <div className="mt-g3">
               <HowWeGrade />
