@@ -97,7 +97,7 @@ const KINDS: Record<string, (doc: PdfDoc, opts: Opts) => void> = {
     for (const p of pathTo100(result, opts.docType)) {
       console.log(`${p.key} ${p.score} -> ${p.target}`);
       for (const s of p.steps)
-        console.log(`  +${s.gain} ${s.text}${s.evidence ? ` [${s.evidence}]` : ""}`);
+        console.log(`  +${s.gain} ${english(s.text)}${s.evidence ? ` [${english(s.evidence).slice(0, 160)}]` : ""}`);
     }
   },
   summary: (doc, opts) => {
