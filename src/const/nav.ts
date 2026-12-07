@@ -18,13 +18,24 @@ export const PRIMARY_NAV: NavLink[] = [
   { href: "/behavioral/", key: "behavioral" },
 ];
 
-/** Reference and legal pages, in the footer. */
-export const FOOTER_NAV: NavLink[] = [
-  { href: "/ats/", key: "ats" },
-  { href: "/certs/", key: "certs" },
-  { href: "/sources/", key: "sources" },
-  { href: "/api/", key: "api" },
-  { href: "/contributors/", key: "contributors" },
-  { href: "/privacy/", key: "privacy" },
-  { href: "/terms/", key: "terms" },
+/** Footer columns. `key` names the heading under "layout.columns" in messages/<locale>/common.json. */
+export const FOOTER_COLUMNS: { key: "tools" | "reference" | "project"; links: NavLink[] }[] = [
+  { key: "tools", links: PRIMARY_NAV },
+  {
+    key: "reference",
+    links: [
+      { href: "/ats/", key: "ats" },
+      { href: "/certs/", key: "certs" },
+      { href: "/sources/", key: "sources" },
+      { href: "/api/", key: "api" },
+    ],
+  },
+  {
+    key: "project",
+    links: [
+      { href: "/contributors/", key: "contributors" },
+      { href: "/privacy/", key: "privacy" },
+      { href: "/terms/", key: "terms" },
+    ],
+  },
 ];

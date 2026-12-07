@@ -14,12 +14,17 @@
   },
   "layout": {
     "skip": "skip to content",
-    "privacyLine": "Your resume stays in this browser. Open source,",
+    "privacyLine": "Your resume stays in this browser. Nothing is uploaded.",
     "github": "Source on GitHub",
     "githubNewTab": "Source on GitHub (opens in a new tab)",
-    "footerLabel": "Footer",
     "language": "Language",
-    "builtBy": "Built by"
+    "builtBy": "Built by",
+    "columns": {
+      "tools": "tools",
+      "reference": "reference",
+      "project": "project"
+    },
+    "openSource": "Open source under the <link>MIT licence</link>."
   },
   "error": {
     "title": "Something broke on this page.",
