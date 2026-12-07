@@ -92,7 +92,7 @@ export const Segmented = <T extends string>({
       <label
         key={o}
         className={cx(
-          "-ml-px flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-g1 whitespace-nowrap border px-g3 transition-colors duration-100 first:ml-0 has-[:focus-visible]:z-[2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent has-[:focus-visible]:outline-offset-2 sm:min-h-8",
+          "-ml-px flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-g1 border px-g2 text-center transition-colors duration-100 first:ml-0 has-[:focus-visible]:z-[2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent has-[:focus-visible]:outline-offset-2 sm:min-h-8 sm:px-g3",
           value === o
             ? "z-[1] border-fg bg-fg text-bg"
             : "border-edge text-muted hover:border-fg hover:text-fg",

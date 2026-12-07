@@ -34,7 +34,7 @@ export const ScoreLine = ({ label, name = label, score, hint, className }: Score
   const r = rate(label, score);
   return (
     <div className={cx(className)}>
-      <div className="flex items-baseline justify-between gap-g3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-g3">
         <p className="min-w-0">
           {name}
           {hint && <span className="block text-muted text-xs">{hint}</span>}

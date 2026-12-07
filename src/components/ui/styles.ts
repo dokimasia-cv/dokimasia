@@ -10,8 +10,8 @@
 const CONTROL = "min-h-10 sm:min-h-8";
 /** Fixed field height, so a select and an input in one row line up in every browser. */
 const FIELD_H = "h-10 sm:h-8";
-/** Layout every button variant shares. */
-const BUTTON_BASE = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 whitespace-nowrap text-sm disabled:cursor-not-allowed disabled:opacity-45`;
+/** Layout every button variant shares. A label too long for the row wraps (longer languages). */
+const BUTTON_BASE = `inline-flex ${CONTROL} cursor-pointer select-none items-center justify-center gap-g2 max-w-full text-center text-sm disabled:cursor-not-allowed disabled:opacity-45`;
 
 /** Default bordered button. */
 export const BUTTON = `${BUTTON_BASE} border border-edge bg-bg px-g3 text-fg transition-colors duration-100 hover:border-fg hover:bg-surface active:bg-line aria-disabled:cursor-not-allowed aria-disabled:opacity-45`;
@@ -23,7 +23,7 @@ export const BUTTON_GHOST = `${BUTTON_BASE} border border-transparent px-g2 text
 export const BUTTON_DANGER = `${BUTTON_BASE} border border-bad bg-bg px-g3 text-bad transition-colors duration-100 hover:bg-bad hover:text-bg`;
 /** Compact button, still 40px on touch screens. */
 export const BUTTON_SMALL =
-  "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-g1 whitespace-nowrap border border-edge bg-bg px-g2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
+  "inline-flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-g1 max-w-full text-center border border-edge bg-bg px-g2 text-xs text-fg transition-colors duration-100 hover:border-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-6 sm:min-w-0";
 /** Text input. 16px text on touch screens stops iOS zooming into focused fields. */
 export const INPUT = `${CONTROL} ${FIELD_H} w-full min-w-0 border border-edge bg-field px-g2 text-base text-fg placeholder:text-muted hover:border-fg sm:text-sm`;
 /** Native select with the custom arrow from globals.css. */

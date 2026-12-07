@@ -47,7 +47,7 @@ export const Badge = ({ tone = "muted", className, children, title }: BadgeProps
   <span
     title={title}
     className={cx(
-      "inline-flex items-center whitespace-nowrap border px-g2 text-xs leading-5",
+      "inline-flex max-w-full items-center border px-g2 text-xs leading-5",
       TONE_TEXT[tone],
       TONE_BORDER[tone],
       className,

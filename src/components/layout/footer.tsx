@@ -15,7 +15,7 @@ import { LanguageMenu } from "./language-menu";
 
 /** Footer link look; 40px tall on touch screens. */
 const LINK =
-  "inline-flex min-h-10 items-center px-g2 underline-offset-4 hover:text-fg hover:underline sm:min-h-8";
+  "inline-flex min-h-10 items-center px-g1 underline-offset-4 hover:text-fg hover:underline sm:min-h-8 sm:px-g2";
 
 /**
  * Bottom of every page.
@@ -39,7 +39,10 @@ export const Footer = async ({ locale }: { locale: string }) => {
           </a>
           .
         </p>
-        <nav aria-label={t("layout.footerLabel")} className="-mx-g2 flex flex-wrap items-center">
+        <nav
+          aria-label={t("layout.footerLabel")}
+          className="-mx-g2 flex flex-wrap items-center sm:justify-end"
+        >
           {FOOTER_NAV.map((n) => (
             <Link key={n.href} className={LINK} href={n.href}>
               {t(`nav.${n.key}`)}

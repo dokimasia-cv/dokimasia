@@ -7,7 +7,7 @@
  */
 import { setRequestLocale } from "next-intl/server";
 import { loadContent } from "@/i18n/content";
-import { ROUTES, routeMeta } from "@/lib/seo/meta";
+import { routeMeta } from "@/lib/seo/meta";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]/privacy">) =>
   routeMeta("privacy", (await params).locale);

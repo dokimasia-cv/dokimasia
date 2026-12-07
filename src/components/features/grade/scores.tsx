@@ -37,7 +37,7 @@ export const Scores = ({
           const r = s ? rate(key, s.score) : null;
           return (
             <div key={key}>
-              <div className="flex items-baseline justify-between gap-g3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-g3">
                 <dt className="min-w-0">
                   {label}
                   <span className="block text-muted text-xs">

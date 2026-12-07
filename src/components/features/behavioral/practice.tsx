@@ -350,7 +350,9 @@ const Coverage = ({ stories }: { stories: Story[] }) => {
           const n = stories.filter((s) => s.themes.includes(t.id)).length;
           return (
             <li key={t.id} className="flex justify-between gap-g2">
-              <span className={n ? "" : "text-muted"}>{tb.dynamic(`themes.${t.id}.name`)}</span>
+              <span className={cx("min-w-0", !n && "text-muted")}>
+                {tb.dynamic(`themes.${t.id}.name`)}
+              </span>
               <Badge tone={n ? "good" : "warn"}>{n || tx("none")}</Badge>
             </li>
           );

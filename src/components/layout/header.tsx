@@ -46,7 +46,7 @@ export const Header = ({ nav }: { nav: Record<string, string> }) => {
         </Link>
         <nav
           aria-label={t("label")}
-          className="order-last -mt-g1 -ml-g2 flex w-full sm:order-none sm:mt-0 sm:ml-0 sm:w-auto"
+          className="order-last -mt-g1 -ml-g2 flex w-full flex-wrap sm:order-none sm:mt-0 sm:ml-0 sm:w-auto"
         >
           {PRIMARY_NAV.map((n) => (
             <Link

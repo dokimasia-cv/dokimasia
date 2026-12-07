@@ -105,6 +105,8 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-variant-ligatures: none;
+  /* A long word (a German compound, a URL) breaks rather than pushing the page sideways. */
+  overflow-wrap: break-word;
 }
 
 ::selection {

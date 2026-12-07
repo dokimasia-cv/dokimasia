@@ -19,15 +19,16 @@ const ACCENT: Record<string, string> = Object.fromEntries(
 );
 
 /**
- * Accent a run of text and pad it by about 35%.
+ * Accent a run of text and pad each word by about 35%.
  * @param s - plain text
  * @returns the pseudo text
  */
-const stretch = (s: string): string => {
-  const accented = [...s].map((c) => ACCENT[c] ?? c).join("");
-  const letters = s.replace(/[^A-Za-z]/g, "").length;
-  return letters ? accented + "~".repeat(Math.ceil(letters * 0.35)) : accented;
-};
+const stretch = (s: string): string =>
+  // Each word grows by its own third, as real translations do, so no one run is unbreakable.
+  s.replace(
+    /[A-Za-z]+/g,
+    (w) => [...w].map((c) => ACCENT[c] ?? c).join("") + "~".repeat(Math.ceil(w.length * 0.35)),
+  );
 
 /**
  * Write parts back to message text with every text run stretched. Quote characters ICU would

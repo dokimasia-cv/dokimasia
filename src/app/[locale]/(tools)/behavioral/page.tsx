@@ -6,13 +6,12 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BehavioralAbout } from "@/components/features/behavioral/about";
 import { Behavioral } from "@/components/features/behavioral/practice";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Messages } from "@/i18n/provider";
-import { ROUTES, routeMeta } from "@/lib/seo/meta";
+import { routeMeta } from "@/lib/seo/meta";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]/behavioral">) =>
   routeMeta("behavioral", (await params).locale);

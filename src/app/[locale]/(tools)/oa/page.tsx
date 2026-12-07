@@ -6,7 +6,6 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BriefList } from "@/components/features/oa/brief-list";
 import { SessionSteps } from "@/components/features/oa/session-steps";
@@ -15,7 +14,7 @@ import { TermList } from "@/components/ui";
 import { OA_RULES } from "@/const/oa";
 import { Messages } from "@/i18n/provider";
 import { cardOf, loadBriefs } from "@/lib/oa/briefs";
-import { ROUTES, routeMeta } from "@/lib/seo/meta";
+import { routeMeta } from "@/lib/seo/meta";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]/oa">) =>
   routeMeta("oa", (await params).locale);
