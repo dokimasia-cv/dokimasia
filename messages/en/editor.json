@@ -350,7 +350,8 @@
     "title": "preview",
     "updating": "updating",
     "error": "Could not draw the preview: {error}",
-    "rendering": "rendering preview"
+    "rendering": "rendering preview",
+    "page": "page {n} of {total}"
   },
   "datePlaceholder": "2024-03",
   "paths": {

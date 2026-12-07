@@ -73,7 +73,8 @@
     "founded": "founded {year}",
     "yearsAsked": "{n}+ years asked",
     "yearsMine": " · {n}+ years asked, you have about {mine}",
-    "pasted": "Pasted job"
+    "pasted": "Pasted job",
+    "searchCount": "search {n} listings"
   },
   "file": {
     "tooLarge": "That file is too large to be a job description.",

@@ -34,6 +34,10 @@ export const Preview = ({
   className?: string;
 }) => {
   const box = useRef<HTMLDivElement>(null);
+  const t = useT("editor", "preview");
+  // Read through a ref so a new translator does not redraw the preview.
+  const label = useRef(t);
+  label.current = t;
   const [done, setDone] = useState<{ resume: Resume; pages: number } | null>(null);
   const [error, setError] = useState("");
   const busy = done?.resume !== resume;
@@ -58,7 +62,7 @@ export const Preview = ({
           canvas.height = viewport.height;
           canvas.className = "block h-auto w-full border border-line bg-white";
           canvas.setAttribute("role", "img");
-          canvas.setAttribute("aria-label", `page ${n} of ${doc.numPages}`);
+          canvas.setAttribute("aria-label", label.current("page", { n, total: doc.numPages }));
           await page.render({ canvas, viewport }).promise;
           pages.push(canvas);
         }
@@ -80,7 +84,6 @@ export const Preview = ({
     };
   }, [resume, onPages]);
 
-  const t = useT("editor", "preview");
   const te = useT("editor");
   return (
     <Panel

@@ -400,7 +400,9 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
       {mode === "pick" ? (
         <>
           <Field
-            label={status === "ready" ? `search ${listings.length} listings` : tx("searchListings")}
+            label={
+              status === "ready" ? tx("searchCount", { n: listings.length }) : tx("searchListings")
+            }
           >
             <Input
               type="search"

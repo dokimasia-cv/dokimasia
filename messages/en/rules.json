@@ -187,7 +187,8 @@
   "links": {
     "title": "Links that work",
     "why": "A recruiter clicks at most once. A broken, duplicated or insecure link wastes that click.",
-    "message": "Projects or work you can click."
+    "message": "Projects or work you can click.",
+    "evidence": "{n, plural, one {# link} other {# links}}"
   },
   "url-malformed": {
     "message": "Link is not a valid web address."
@@ -292,7 +293,8 @@
   "xyz": {
     "title": "Impact bullets (XYZ)",
     "why": "Accomplished X, measured by Y, by doing Z. A number plus how you got it beats a number alone.",
-    "message": "Bullets with numbers."
+    "message": "Bullets with numbers.",
+    "evidence": "{xyz} with a method, {metric} number only, of {total}"
   },
   "no-numbers": {
     "message": "No numbers anywhere. Add users, %, $, time saved."

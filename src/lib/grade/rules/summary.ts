@@ -120,7 +120,14 @@ export const summaryRules = [
         );
       const linked = [...(c.resume.projects ?? []), ...allWork(c.resume)].filter((e) => e.url);
       if (linked.length)
-        out.push(finding("links", W.links, msg("rules.links.message"), `${linked.length} links`));
+        out.push(
+          finding(
+            "links",
+            W.links,
+            msg("rules.links.message"),
+            msg("rules.links.evidence", { n: linked.length }),
+          ),
+        );
       if ((c.resume.interests ?? []).some((i) => i.name))
         out.push(finding("interests", W.interests, msg("rules.interests.message")));
       return out;

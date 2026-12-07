@@ -75,9 +75,9 @@ describe("stage", () => {
 describe("bullets", () => {
   test("number plus method counts as XYZ", () => {
     const r = grade(withWork([job(["Cut API latency 40% by adding Redis caching"])]), US);
-    expect(r.hirability.findings.find((f) => f.id === "xyz")?.evidence).toContain(
-      "1 with a method",
-    );
+    expect(r.hirability.findings.find((f) => f.id === "xyz")?.evidence).toMatchObject({
+      values: { xyz: 1 },
+    });
   });
   test("weak opener flagged, strong opener not", () => {
     expect(

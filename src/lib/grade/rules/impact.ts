@@ -84,7 +84,7 @@ export const impactRules = [
           "xyz",
           pts,
           msg("rules.xyz.message"),
-          `${xyz} with a method, ${metric} number only, of ${c.bullets.length}`,
+          msg("rules.xyz.evidence", { xyz, metric, total: c.bullets.length }),
         ),
       ];
     },
