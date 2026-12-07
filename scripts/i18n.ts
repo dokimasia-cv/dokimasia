@@ -145,12 +145,17 @@ for (const locale of readdirSync(MESSAGES).filter((d) => d !== "en")) {
 const files = walk(SRC, /\.(ts|tsx)$/);
 const literals = new Set<string>();
 const prefixes = new Set<string>();
+const suffixes = new Set<string>();
 for (const f of files) {
   const text = readFileSync(f, "utf8");
   for (const m of text.matchAll(/["'`]([\w-]+(?:\.[\w-]+)*)["'`]/g)) literals.add(m[1]);
   for (const m of text.matchAll(/`([\w-]+(?:\.[\w-]+)*)\.\$\{/g)) prefixes.add(m[1]);
   for (const m of text.matchAll(/`([\w-]+(?:\.[\w-]+)*)\.\$\{[^}]+\}\.([\w-]+)`/g))
     prefixes.add(`${m[1]}.*.${m[2]}`);
+  // `${id}.q`: any key ending in that segment after a dynamic one.
+  for (const m of text.matchAll(/`\$\{[^}]+\}\.([\w-]+)`/g)) suffixes.add(m[1]);
+  // A message file imported as JSON and read by property, as in SEO.og.line1.
+  for (const m of text.matchAll(/\b[A-Z]{2,}\.([a-z][\w]*(?:\.[\w]+)+)/g)) literals.add(m[1]);
 }
 /**
  * Whether code appears to use a key.
@@ -169,6 +174,7 @@ const used = (key: string): boolean => {
       const run = parts.slice(j, i + 1).join(".");
       if (prefixes.has(run)) return true;
     }
+  if (parts.length > 2 && suffixes.has(parts[parts.length - 1])) return true;
   for (let j = 0; j < parts.length - 2; j++)
     if (prefixes.has(`${parts.slice(j, parts.length - 2).join(".")}.*.${parts[parts.length - 1]}`))
       return true;

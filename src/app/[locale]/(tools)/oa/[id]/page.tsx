@@ -43,7 +43,13 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     brief.summary.length > 160
       ? `${brief.summary.slice(0, 157).replace(/\s+\S*$/, "")}...`
       : brief.summary;
-  return pageMeta({ path: `oa/${id}/`, title: t("brief", { title: brief.title }), description });
+  const alt = (await getTranslations({ locale, namespace: "seo" }))("imageAlt");
+  return pageMeta({
+    path: `oa/${id}/`,
+    title: t("brief", { title: brief.title }),
+    description,
+    alt,
+  });
 };
 
 /**

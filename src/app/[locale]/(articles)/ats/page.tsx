@@ -14,9 +14,10 @@ import { JsonLd } from "@/components/layout/json-ld";
 import { Link } from "@/i18n/navigation";
 import type { JobListing } from "@/lib/jobs/types";
 import { lastModified } from "@/lib/seo/lastmod";
-import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
+import { ORG_ID, ROUTES, routeMeta, routeText, url } from "@/lib/seo/meta";
 
-export const metadata = pageMeta(ROUTES.ats);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/ats">) =>
+  routeMeta("ats", (await params).locale);
 
 const UPDATED = lastModified(ROUTES.ats.source);
 const A = "underline underline-offset-2";
@@ -58,14 +59,15 @@ const TODO = ["column", "words", "read", "knockout", "early"] as const;
 
 /**
  * Article JSON-LD for search engines.
+ * @param description - the page description in its language
  * @param headline - the title in the page's language
  * @returns the structured data
  */
-const ld = (headline: string) => ({
+const ld = (description: string, headline: string) => ({
   "@type": "Article",
   headline,
   url: url(ROUTES.ats.path),
-  description: ROUTES.ats.description,
+  description,
   dateModified: UPDATED.toISOString(),
   publisher: { "@id": ORG_ID },
   author: { "@id": ORG_ID },
@@ -78,10 +80,11 @@ const ld = (headline: string) => ({
 const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
   const { locale } = await params;
   setRequestLocale(locale);
+  const { description } = await routeText("ats", locale);
   const t = await getTranslations({ locale, namespace: "ats" });
   return (
     <>
-      <JsonLd data={ld(t("title"))} />
+      <JsonLd data={ld(description, t("title"))} />
       <ArticleTitle>{t("title")}</ArticleTitle>
       <p className="mt-g2 text-muted text-xs">
         {t.rich("updated", {

@@ -109,7 +109,7 @@ const match = (role: Work, profile: Work[]): Work | undefined => {
  */
 export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date()): Score => {
   const out: Finding[] = [];
-  const add = (id: string, delta: number, text: Msg | string, ev?: Msg | string) =>
+  const add = (id: string, delta: number, text: Msg, ev?: Msg | string) =>
     out.push(finding(id, delta, text, ev));
   const { basics } = profile;
   const work = profile.work ?? [];

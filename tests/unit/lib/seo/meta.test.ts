@@ -12,7 +12,11 @@ import { SITE } from "@/const/site";
 import { jsonLd, pageMeta, ROUTES } from "@/lib/seo/meta";
 
 test("every sitemap URL is absolute, ends in a slash, and has a page whose canonical matches", () => {
-  const canonicals = new Set(Object.values(ROUTES).map((r) => pageMeta(r).alternates?.canonical));
+  const canonicals = new Set(
+    Object.values(ROUTES).map(
+      (r) => pageMeta({ path: r.path, title: "", description: "", alt: "" }).alternates?.canonical,
+    ),
+  );
   for (const { url } of sitemap()) {
     expect(url.startsWith(`${SITE}/`)).toBe(true);
     expect(url.endsWith("/")).toBe(true);

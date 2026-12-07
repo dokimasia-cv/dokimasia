@@ -83,7 +83,7 @@ export const gradeLetter = (
   spell?: SpellCheck,
 ): Score => {
   const out: Finding[] = [];
-  const add = (id: string, delta: number, text: Msg | string, ev?: Msg | string) =>
+  const add = (id: string, delta: number, text: Msg, ev?: Msg | string) =>
     out.push(finding(id, delta, text, ev));
   const n = wordCount(text);
   if (!n) return { score: 0, findings: [], start: 50 };
@@ -113,9 +113,7 @@ export const gradeLetter = (
     add(
       "skills",
       pts,
-      named.length
-        ? "Names skills the post asks for that your resume shows."
-        : "Names none of the skills the post asks for, though your resume shows some.",
+      named.length ? msg("letter.check.skills") : msg("letter.check.noSkills"),
       named.length ? named.join(", ") : missing.slice(0, 5).join(", "),
     );
   }

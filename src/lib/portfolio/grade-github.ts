@@ -49,7 +49,7 @@ export const ownRepos = (facts: GithubFacts) => {
  */
 export const gradeGithub = (facts: GithubFacts, resume: Resume, now = Date.now()): Score => {
   const out: Finding[] = [];
-  const add = (id: string, delta: number, text: Msg | string, ev?: Msg | string) =>
+  const add = (id: string, delta: number, text: Msg, ev?: Msg | string) =>
     out.push(finding(id, delta, text, ev));
   const { user } = facts;
   const own = ownRepos(facts);
@@ -58,9 +58,7 @@ export const gradeGithub = (facts: GithubFacts, resume: Resume, now = Date.now()
     add(
       "no-repos",
       -15,
-      facts.repos.length
-        ? "Only forks or archived repos. Nothing public that is yours or your orgs'."
-        : "No public repos.",
+      facts.repos.length ? msg("portfolio.github.onlyForks") : msg("portfolio.github.noRepos"),
     );
     return { score: toScore(40 + out.reduce((s, x) => s + x.delta, 0)), findings: out };
   }

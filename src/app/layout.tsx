@@ -8,11 +8,13 @@
 import type { Metadata, Viewport } from "next";
 import { NAME, SITE } from "@/const/site";
 import { pageMeta, ROUTES } from "@/lib/seo/meta";
+import SEO from "../../messages/en/seo.json";
 import "./globals.css";
 
 // Site-wide defaults only. Each page sets its own title, description, canonical and share text through pageMeta.
 // No canonical here: a child page without its own (a 404, a custom brief) would inherit the home URL.
-const HOME = pageMeta(ROUTES.home);
+// English, as the root pages outside a locale are.
+const HOME = pageMeta({ path: ROUTES.home.path, ...SEO.routes.home, alt: SEO.imageAlt });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: HOME.title,

@@ -27,7 +27,7 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 
 | Path | What's there |
 |---|---|
-| `src/app/` | Pages, under `[locale]/` (next-intl, static: every page calls `setRequestLocale`; UI strings in `messages/en.json`; link with `Link` from `@/i18n/navigation`, not `next/link`). The root page redirects to `/en/`. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/` and `terms/` are MDX; `sources/` lists studies. |
+| `src/app/` | Pages, under `[locale]/` (next-intl, static: every page calls `setRequestLocale`; text in `messages/en/<namespace>.json`, never inline: server code uses `getTranslations({ locale, namespace })`, client components `useT` from `@/i18n/client`, library code returns `msg()` references; long pages are `content/<locale>/*.mdx`; see TRANSLATING.md; link with `Link` from `@/i18n/navigation`, not `next/link`). The root page redirects to `/en/`. `app.tsx` is the main grader UI; `oa/` is assessment practice; `privacy/`, `terms/` and `api/` render `content/<locale>/*.mdx`; `sources/` lists studies. |
 | `src/lib/parse/` | PDF and text to JSON Resume, including layout facts (columns, header text, images). |
 | `src/lib/grade/` | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms. |
 | `src/lib/edit/`, `render/` | Automatic fixes, and export to Markdown and PDF. |

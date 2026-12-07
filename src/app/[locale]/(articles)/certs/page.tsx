@@ -12,10 +12,11 @@ import { JsonLd } from "@/components/layout/json-ld";
 import { LINK_QUIET } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { CERTS, type Cert } from "@/lib/certs";
-import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
+import { ORG_ID, ROUTES, routeMeta, routeText, url } from "@/lib/seo/meta";
 import LISTINGS from "../../../../../public/data/listings.json";
 
-export const metadata = pageMeta(ROUTES.certs);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/certs">) =>
+  routeMeta("certs", (await params).locale);
 
 // Labels are under "fields" in certs.json.
 const FIELDS = [
@@ -63,14 +64,15 @@ const REQUIRED = CERTS.filter((c) => c.signal === "required").length;
 
 /**
  * ItemList JSON-LD for search engines.
+ * @param description - the page description in its language
  * @param name - the list's name in the page's language
  * @returns the structured data
  */
-const ld = (name: string) => ({
+const ld = (description: string, name: string) => ({
   "@type": "ItemList",
   name,
   url: url(ROUTES.certs.path),
-  description: ROUTES.certs.description,
+  description,
   dateModified: OLDEST,
   publisher: { "@id": ORG_ID },
   numberOfItems: CERTS.length,
@@ -94,6 +96,7 @@ const ld = (name: string) => ({
 const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
   const { locale } = await params;
   setRequestLocale(locale);
+  const { description } = await routeText("certs", locale);
   const t = await getTranslations({ locale, namespace: "certs" });
   // Requirement text is keyed by cert id, which the message types cannot list.
   const req = t as unknown as ((key: string) => string) & { has: (key: string) => boolean };
@@ -107,7 +110,7 @@ const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
         }).format(n);
   return (
     <>
-      <JsonLd data={ld(t("ldName"))} />
+      <JsonLd data={ld(description, t("ldName"))} />
       <ArticleTitle>{t("title")}</ArticleTitle>
       <p className="mt-g3 leading-relaxed">{t("intro")}</p>
       <p className="mt-g2 leading-relaxed">

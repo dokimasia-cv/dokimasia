@@ -50,7 +50,7 @@ const has = (hay: string[], needle: string[]) =>
  * @param evidence - supporting detail
  * @returns the finding
  */
-const f = (id: string, delta: number, message: Msg | string, evidence?: Msg | string): Finding => {
+const f = (id: string, delta: number, message: Msg, evidence?: Msg | string): Finding => {
   return { id, delta: Math.round(delta * 10) / 10, message, evidence };
 };
 

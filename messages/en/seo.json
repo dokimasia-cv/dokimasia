@@ -1,0 +1,53 @@
+{
+  "routes": {
+    "home": {
+      "title": "Free resume checker and ATS grader in your browser · Dokimasia",
+      "description": "Grade a PDF or JSON Resume against public rules, fix it, and export it. The weights cite peer-reviewed hiring research. Nothing is uploaded."
+    },
+    "rules": {
+      "title": "Every resume rule and its points · Dokimasia",
+      "description": "The full list of rules Dokimasia grades a resume with: what each checks, why, how many points it is worth, and the studies behind it."
+    },
+    "certs": {
+      "title": "Which certifications matter for a job, with costs · Dokimasia",
+      "description": "170 certifications with exam cost, renewal and where a law or contract requires them, checked against issuer pages. Certs matter when the job asks for them."
+    },
+    "sources": {
+      "title": "Research behind the resume rules · Dokimasia",
+      "description": "The peer-reviewed hiring studies behind Dokimasia's grading weights: what each found, who was studied, and which rules it backs."
+    },
+    "ats": {
+      "title": "What an ATS does with your resume, and which ones employers use · Dokimasia",
+      "description": "How applicant tracking systems like Workday, Greenhouse and Lever read a resume, whether they reject it on their own, and where parsing goes wrong. With sources."
+    },
+    "oa": {
+      "title": "Take-home assessment practice · Dokimasia",
+      "description": "Practice for take-home assessments: commit to decisions, justify them, then see the trade-offs. Nothing leaves your browser."
+    },
+    "behavioral": {
+      "title": "Behavioral interview practice for developers · Dokimasia",
+      "description": "Practice \"tell me about a time\" questions from Meta, Amazon, Stripe and others. Build stories from your resume, time your answer, check it. Nothing is uploaded."
+    },
+    "api": {
+      "title": "Render API · Dokimasia",
+      "description": "Turn a JSON Resume into a PDF over HTTP with Dokimasia's templates. Endpoints, limits, keys, errors and what the API keeps (nothing you send)."
+    },
+    "privacy": {
+      "title": "Privacy · Dokimasia",
+      "description": "What Dokimasia stores, where, and what the optional Worker sees. Your resume stays in your browser and is never uploaded."
+    },
+    "terms": {
+      "title": "Terms · Dokimasia",
+      "description": "The terms for using Dokimasia: free, open source under the MIT licence, no account, and no warranty on any grade it gives."
+    }
+  },
+  "imageAlt": "Dokimasia: grade, fix and export your resume in your browser",
+  "og": {
+    "line1": "Grade, fix and export",
+    "line2": "your resume.",
+    "sub": "In your browser. Your resume is not uploaded.",
+    "foot": "free and open source",
+    "professionalism": "professionalism",
+    "hirability": "hirability"
+  }
+}

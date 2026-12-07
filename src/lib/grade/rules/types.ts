@@ -57,7 +57,7 @@ export const rule = (meta: RuleMeta, run: Rule["run"]): Rule => {
 export const finding = (
   id: string,
   delta: number,
-  message: Msg | string,
+  message: Msg,
   evidence?: Msg | string,
   at?: { paths?: string[]; fix?: string },
 ): Finding => {

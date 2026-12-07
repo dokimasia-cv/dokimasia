@@ -22,12 +22,14 @@ import type oa from "../../messages/en/oa.json";
 import type portfolio from "../../messages/en/portfolio.json";
 import type review from "../../messages/en/review.json";
 import type rules from "../../messages/en/rules.json";
+import type seo from "../../messages/en/seo.json";
 import type sources from "../../messages/en/sources.json";
 import type view from "../../messages/en/view.json";
 import type workspace from "../../messages/en/workspace.json";
 
 /** Every namespace's English messages. */
 export type Messages = {
+  seo: typeof seo;
   ats: typeof ats;
   certs: typeof certs;
   view: typeof view;

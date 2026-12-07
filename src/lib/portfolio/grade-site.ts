@@ -42,7 +42,7 @@ const host = (u?: string) => {
  */
 export const gradeSite = (f: SiteFacts, resume: Resume): Score => {
   const out: Finding[] = [];
-  const add = (id: string, delta: number, text: Msg | string, ev?: Msg | string) =>
+  const add = (id: string, delta: number, text: Msg, ev?: Msg | string) =>
     out.push(finding(id, delta, text, ev));
   const siteHost = host(f.url);
   const links = f.links.map((l) => l.trim());
@@ -51,7 +51,7 @@ export const gradeSite = (f: SiteFacts, resume: Resume): Score => {
   add(
     f.https ? "https" : "no-https",
     f.https ? 5 : -10,
-    f.https ? "Served over HTTPS." : "No HTTPS. Browsers mark the site as not secure.",
+    f.https ? msg("portfolio.site.https") : msg("portfolio.site.noHttps"),
   );
 
   if (!f.title) add("no-title", -10, msg("portfolio.site.noTitle"));

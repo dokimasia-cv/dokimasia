@@ -16,9 +16,10 @@ import { Link } from "@/i18n/navigation";
 import { RULES } from "@/lib/grade";
 import type { RuleGroup } from "@/lib/grade/rules";
 import { lastModified } from "@/lib/seo/lastmod";
-import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
+import { ORG_ID, ROUTES, routeMeta, routeText, url } from "@/lib/seo/meta";
 
-export const metadata = pageMeta(ROUTES.sources);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/sources">) =>
+  routeMeta("sources", (await params).locale);
 
 const groupOf = new Map(RULES.map((r) => [r.meta.id, r.meta.group]));
 
@@ -40,13 +41,14 @@ const UPDATED = lastModified(ROUTES.sources.source);
 
 /**
  * Structured data for the page.
+ * @param description - the page description in its language
  * @param name - the page's name
  */
-const ld = (name: string) => ({
+const ld = (description: string, name: string) => ({
   "@type": "CollectionPage",
   name,
   url: url(ROUTES.sources.path),
-  description: ROUTES.sources.description,
+  description,
   dateModified: UPDATED.toISOString(),
   publisher: { "@id": ORG_ID },
   hasPart: STUDIES.map((s) => ({
@@ -67,6 +69,7 @@ const ld = (name: string) => ({
 const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
   const { locale } = await params;
   setRequestLocale(locale);
+  const { description } = await routeText("sources", locale);
   const [t, ta, tg, trRaw] = await Promise.all([
     getTranslations("sources"),
     getTranslations("articles"),
@@ -78,7 +81,7 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
   const groups = byGroup();
   return (
     <>
-      <JsonLd data={ld(t("ldName"))} />
+      <JsonLd data={ld(description, t("ldName"))} />
       <ArticleTitle>{t("title")}</ArticleTitle>
       <p className="mt-g3 leading-relaxed">
         {t.rich("intro", {

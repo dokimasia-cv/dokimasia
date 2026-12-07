@@ -12,6 +12,7 @@ import { CERTS } from "@/lib/certs";
 import { RULES } from "@/lib/grade";
 import { REGIONS } from "@/lib/grade/region";
 import { ROUTES, url } from "@/lib/seo/meta";
+import SEO from "../../../messages/en/seo.json";
 
 export const dynamic = "force-static";
 
@@ -22,7 +23,7 @@ export const dynamic = "force-static";
 export const GET = () => {
   const text = `# Dokimasia
 
-> ${ROUTES.home.description}
+> ${SEO.routes.home.description}
 
 Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume against ${RULES.length} rules, adjusted for ${Object.keys(REGIONS).length} regions, in five scores: ATS, professionalism, personality, hirability and LARP. It runs in the browser; the resume is not uploaded.
 

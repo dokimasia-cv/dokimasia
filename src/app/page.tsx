@@ -24,6 +24,7 @@ const RootPage = () => (
       <meta name="robots" content="noindex" />
     </head>
     <body>
+      {/* i18n-ignore: the site name */}
       <a href={TARGET}>Dokimasia</a>
     </body>
   </html>

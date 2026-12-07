@@ -19,9 +19,10 @@ import { RULES } from "@/lib/grade";
 import { pointsByRule } from "@/lib/grade/points";
 import { regionalRules } from "@/lib/grade/rules/regional";
 import { lastModified } from "@/lib/seo/lastmod";
-import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
+import { ORG_ID, ROUTES, routeMeta, routeText, url } from "@/lib/seo/meta";
 
-export const metadata = pageMeta(ROUTES.rules);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/rules">) =>
+  routeMeta("rules", (await params).locale);
 
 const POINTS = pointsByRule();
 const REGIONAL = new Set(regionalRules.map((r) => r.meta.id));
@@ -35,14 +36,15 @@ const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`.replace("-", "−"));
 
 /**
  * Structured data for the rule list.
+ * @param description - the page description in its language
  * @param name - the list's name
  * @param tr - rule titles and reasons
  */
-const ld = (name: string, tr: (key: string) => string) => ({
+const ld = (description: string, name: string, tr: (key: string) => string) => ({
   "@type": "ItemList",
   name,
   url: url(ROUTES.rules.path),
-  description: ROUTES.rules.description,
+  description,
   dateModified: UPDATED.toISOString(),
   publisher: { "@id": ORG_ID },
   numberOfItems: RULES.length,
@@ -62,6 +64,7 @@ const ld = (name: string, tr: (key: string) => string) => ({
 const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
   const { locale } = await params;
   setRequestLocale(locale);
+  const { description } = await routeText("rules", locale);
   const [t, ta, tg, trRaw] = await Promise.all([
     getTranslations("articles.rules"),
     getTranslations("articles"),
@@ -71,7 +74,7 @@ const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
   const tr = (key: string) => trRaw(key as never);
   return (
     <Messages ns={["grade"]}>
-      <JsonLd data={ld(t("ldName"), tr)} />
+      <JsonLd data={ld(description, t("ldName"), tr)} />
       <ArticleTitle>{t("title")}</ArticleTitle>
       <p className="mt-g3 leading-relaxed">
         {t.rich("intro", {

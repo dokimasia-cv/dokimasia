@@ -15,7 +15,7 @@ export type Finding = {
   delta: number;
   /** What the finding says, as a message reference. Plain strings are left from producers that
    *  are not translated yet. */
-  message: Msg | string;
+  message: Msg;
   evidence?: Msg | string;
   /** The most this finding could have earned, for findings that are a share of a total (job match parts). */
   max?: number;

@@ -57,7 +57,9 @@
     "heavyEvidence": "{kb} KB",
     "slow": "Took over 2.5 s to respond.",
     "slowEvidence": "{ms} ms",
-    "redirects": "Several redirects before the page loads."
+    "redirects": "Several redirects before the page loads.",
+    "https": "Served over HTTPS.",
+    "noHttps": "No HTTPS. Browsers mark the site as not secure."
   },
   "linkedin": {
     "noHeadline": "No headline. It is the line recruiters see in search results, under your name.",
@@ -100,7 +102,9 @@
     "descriptionsEvidence": "{n} of {total}",
     "homepages": "Repos link to a live demo.",
     "langs": "Languages on your resume show up in your repos.",
-    "noLangs": "None of the languages on your resume appear in your public repos."
+    "noLangs": "None of the languages on your resume appear in your public repos.",
+    "onlyForks": "Only forks or archived repos. Nothing public that is yours or your orgs''.",
+    "noRepos": "No public repos."
   },
   "errors": {
     "proxy": "proxy returned {status}",

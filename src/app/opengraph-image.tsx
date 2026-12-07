@@ -6,11 +6,15 @@
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
  */
+// One share image serves every locale, so its text is the English under "og" in seo.json.
+
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import SEO from "../../messages/en/seo.json";
 
 // Built once at export time. Geist Mono (SIL OFL) is checked in under _og.
+
 export const dynamic = "force-static";
 export const alt = "Dokimasia: grade, fix and export your resume in your browser";
 export const size = { width: 1200, height: 630 };
@@ -83,6 +87,7 @@ const Image = async () => {
         fontFamily: "Geist Mono",
       }}
     >
+      {/* i18n-ignore: the wordmark */}
       <div style={{ display: "flex", fontSize: 28, fontWeight: 600 }}>dokimasia</div>
       <div
         style={{
@@ -94,18 +99,16 @@ const Image = async () => {
           lineHeight: 1.1,
         }}
       >
-        <span>Grade, fix and export</span>
-        <span>your resume.</span>
+        <span>{SEO.og.line1}</span>
+        <span>{SEO.og.line2}</span>
       </div>
-      <div style={{ marginTop: 22, fontSize: 28, color: MUTED }}>
-        In your browser. Your resume is not uploaded.
-      </div>
+      <div style={{ marginTop: 22, fontSize: 28, color: MUTED }}>{SEO.og.sub}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 22, marginTop: 56 }}>
-        <Bar label="professionalism" value={82} color="#4ade80" verdict="good" />
-        <Bar label="hirability" value={58} color="#fbbf24" verdict="ok" />
+        <Bar label={SEO.og.professionalism} value={82} color="#4ade80" verdict="good" />
+        <Bar label={SEO.og.hirability} value={58} color="#fbbf24" verdict="ok" />
       </div>
       <div style={{ display: "flex", marginTop: "auto", fontSize: 22, color: MUTED }}>
-        dokimasia.cc · free and open source
+        {`dokimasia.cc · ${SEO.og.foot}`}
       </div>
     </div>,
     {

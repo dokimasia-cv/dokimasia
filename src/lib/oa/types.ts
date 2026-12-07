@@ -150,7 +150,7 @@ export type ScopeChoice = { tier?: Tier; why: string };
 export type DecisionAnswer = { pick?: string; why: string; revealed: boolean; followUp: string };
 export type ExplainAnswer = { answer: string; revealed: boolean };
 export type CustomFeature = { id: string; feature: string; hours: number };
-export type Finding = { id: string; delta: number; message: Msg | string; evidence?: Msg | string };
+export type Finding = { id: string; delta: number; message: Msg; evidence?: Msg | string };
 
 export type Attempt = {
   id: string;

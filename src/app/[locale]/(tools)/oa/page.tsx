@@ -15,9 +15,10 @@ import { TermList } from "@/components/ui";
 import { OA_RULES } from "@/const/oa";
 import { Messages } from "@/i18n/provider";
 import { cardOf, loadBriefs } from "@/lib/oa/briefs";
-import { pageMeta, ROUTES } from "@/lib/seo/meta";
+import { ROUTES, routeMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = pageMeta(ROUTES.oa);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/oa">) =>
+  routeMeta("oa", (await params).locale);
 
 /**
  * The steps panel sits beside the intro on wide screens and after the briefs on narrow ones.

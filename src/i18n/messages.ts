@@ -30,6 +30,7 @@ export const NAMESPACES = [
   "view",
   "certs",
   "ats",
+  "seo",
 ] as const;
 
 /** A namespace name. */

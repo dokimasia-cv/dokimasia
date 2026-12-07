@@ -18,9 +18,10 @@ import type { Namespace } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import { Messages } from "@/i18n/provider";
 import { RULES } from "@/lib/grade";
-import { ORG_ID, pageMeta, ROUTES, url } from "@/lib/seo/meta";
+import { ORG_ID, ROUTES, routeMeta, routeText, url } from "@/lib/seo/meta";
 
-export const metadata = pageMeta(ROUTES.home);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]">) =>
+  routeMeta("home", (await params).locale);
 
 /** Namespaces the workspace and its tabs read in the browser. */
 const WORKSPACE_NS = [
@@ -41,16 +42,17 @@ const SCORE_KEYS = SCORE_ROWS.filter((k) => k !== "match");
 
 /**
  * Structured data for the page: the app and its questions.
+ * @param description - the page description in its language
  * @param faq - the questions in the page's locale
  * @param browser - the browser requirement line
  */
-const ld = (faq: Faq[], browser: string) => ({
+const ld = (description: string, faq: Faq[], browser: string) => ({
   "@graph": [
     {
       "@type": "WebApplication",
       name: NAME,
       url: url(ROUTES.home.path),
-      description: ROUTES.home.description,
+      description,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Any",
       browserRequirements: browser,
@@ -74,7 +76,9 @@ const ld = (faq: Faq[], browser: string) => ({
  * Home: server-rendered intro, the workspace, then how grading works and the FAQ.
  */
 const Home = async ({ params }: PageProps<"/[locale]">) => {
-  setRequestLocale((await params).locale);
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const { description } = await routeText("home", locale);
   const [t, ts, faq] = await Promise.all([
     getTranslations("home"),
     getTranslations("grade.scores"),
@@ -83,7 +87,7 @@ const Home = async ({ params }: PageProps<"/[locale]">) => {
   const scores = SCORE_KEYS.map((k) => ({ name: ts(`${k}.label`), text: ts(`${k}.hint`) }));
   return (
     <>
-      <JsonLd data={ld(faq, t("ld.browser"))} />
+      <JsonLd data={ld(description, faq, t("ld.browser"))} />
       {/* Server-rendered so search engines see what the page is. Collapses to the heading once a resume is open (globals.css). */}
       <header className="intro">
         <h1 className="max-w-[30ch] font-semibold text-xl tracking-tight sm:text-2xl">

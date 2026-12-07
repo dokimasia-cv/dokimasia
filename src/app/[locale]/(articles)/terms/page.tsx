@@ -7,9 +7,10 @@
  */
 import { setRequestLocale } from "next-intl/server";
 import { loadContent } from "@/i18n/content";
-import { pageMeta, ROUTES } from "@/lib/seo/meta";
+import { ROUTES, routeMeta } from "@/lib/seo/meta";
 
-export const metadata = pageMeta(ROUTES.terms);
+export const generateMetadata = async ({ params }: PageProps<"/[locale]/terms">) =>
+  routeMeta("terms", (await params).locale);
 
 /**
  * Renders the locale's copy of the page, or the English one.

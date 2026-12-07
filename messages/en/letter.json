@@ -50,6 +50,8 @@
     "ask": "Ends by asking for a conversation.",
     "noAsk": "Doesn''t ask for the next step. Close by asking to talk.",
     "spelling": "Possible typos.",
-    "capped": "Capped at {cap}: the points above add up to {sum}."
+    "capped": "Capped at {cap}: the points above add up to {sum}.",
+    "skills": "Names skills the post asks for that your resume shows.",
+    "noSkills": "Names none of the skills the post asks for, though your resume shows some."
   }
 }
