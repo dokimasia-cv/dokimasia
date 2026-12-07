@@ -10,7 +10,7 @@ Two features, the portfolio site check and the AI review, need a small Cloudflar
 
 - **Resumes you upload or edit.** Saved in your browser's IndexedDB so they survive a reload. For an uploaded PDF, the file itself is kept too, so you can download it again with its own formatting. Clear them with the delete button or by clearing site data for this page.
 - **Cover letters.** Saved inside the resume they were written with, one per job, in IndexedDB like the resume.
-- **Which resume you had open and your theme choice.** Two `localStorage` entries, `dokimasia:current` and `dokimasia:theme`.
+- **Which resume you had open, your theme, and the open attempt for each practice brief.** Small `localStorage` entries: `dokimasia:current`, `dokimasia:theme` and `dokimasia-oa:current:<brief>`.
 - **OA practice attempts.** What you write in a practice session, your timer and your checklist. Saved in IndexedDB like resumes; delete an attempt from the practice page.
 - **Behavioral practice.** Your stories and the answers you check. Saved in IndexedDB; delete them on the behavioral page.
 - **Settings** like region, document type, career stage, resume language and target job. Stored inside each saved resume.
@@ -48,10 +48,14 @@ Only runs when you press **check** on the portfolio tab.
 
 Only runs when you press **send for review** on the review tab, after a Cloudflare Turnstile check. Opening the review tab loads the Turnstile widget from Cloudflare, which sees your IP address and browser details at that point.
 
-- **Sent:** your headline, work and projects (including their links), schools and degrees, skills, awards, and the grading findings shown on the page.
-- **Not sent:** your name, email, phone, location, website or profiles. The page strips them before sending.
+- **Sent:** your headline and summary, work and projects (including project links), schools and degrees, skills, awards, and the grading findings shown on the page. A finding that quotes a contact detail is left out.
+- **Not sent:** your name, email, phone, location, website or profiles. The page removes them before anything leaves your browser.
 - The Worker passes the text to Cloudflare Workers AI and returns the suggestions. We do not store the text or the result. The Worker keeps a count of reviews per day in Cloudflare KV, filed under a hash of your IP address and the date rather than the address itself. It expires after two days.
 - Turnstile is Cloudflare's bot check; see [Cloudflare's Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
+
+## Render API
+
+The site does not use the Render API at `api.dokimasia.cc`. If you call it yourself, its privacy section is on the [API page](/api/).
 
 ## Contact
 
