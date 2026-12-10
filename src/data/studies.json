@@ -97,7 +97,7 @@
     "venue": "Applied Psychology 56(2) 319-343",
     "doi": "10.1111/j.1464-0597.2007.00288.x",
     "direction": "supports weighting experience, education and activities together",
-    "rules": ["no-work", "gpa"]
+    "rules": ["no-work", "gpa", "identity"]
   },
   {
     "id": "correll2007",
@@ -583,5 +583,45 @@
     "doi": "10.1257/aer.20200961",
     "direction": "supports showing who issued a credential and when, so an employer can check it",
     "rules": ["cert-undated", "cert-expired"]
+  },
+  {
+    "id": "kessler2019",
+    "authors": ["Kessler, J.", "Low, C.", "Sullivan, C."],
+    "year": 2019,
+    "title": "Incentivized Resume Rating: Eliciting Employer Preferences without Deception",
+    "venue": "American Economic Review",
+    "doi": "10.1257/aer.20181714",
+    "direction": "supports crediting leadership roles",
+    "rules": ["identity"]
+  },
+  {
+    "id": "baert2018volunteer",
+    "authors": ["Baert, S.", "Vujić, S."],
+    "year": 2018,
+    "title": "Does it pay to care? Volunteering and employment opportunities",
+    "venue": "Journal of Population Economics",
+    "doi": "10.1007/s00148-017-0682-8",
+    "direction": "supports crediting a volunteer role: volunteers 46.7% more likely to get a positive callback",
+    "rules": ["identity"]
+  },
+  {
+    "id": "kuhn2005",
+    "authors": ["Kuhn, P.", "Weinberger, C."],
+    "year": 2005,
+    "title": "Leadership Skills and Wages",
+    "venue": "Journal of Labor Economics, 23(3), 395-436",
+    "doi": "10.1086/430282",
+    "direction": "supports crediting high-school leadership roles: leaders earn more as adults, net of cognitive skills",
+    "rules": ["identity"]
+  },
+  {
+    "id": "baert2021leadership",
+    "authors": ["Baert, S.", "Verhaest, D."],
+    "year": 2021,
+    "title": "Work Hard or Play Hard? Degree Class, Student Leadership and Employment Opportunities",
+    "venue": "Oxford Bulletin of Economics and Statistics, 83, 1024-1047",
+    "direction": "supports crediting student leadership: about 7% more interview invitations in a 2,800-application correspondence study",
+    "rules": ["identity"],
+    "doi": "10.1111/obes.12424"
   }
 ]

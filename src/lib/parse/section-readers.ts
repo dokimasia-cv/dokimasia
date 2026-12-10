@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { Education, Project, Skill, Work } from "../resume/types";
+import type { Award, Education, Project, Skill, Work } from "../resume/types";
 import { parseDateRange } from "./dates";
 import {
   BULLET,
@@ -24,6 +24,9 @@ import {
   urlOf,
 } from "./entries";
 import type { Line } from "./lines";
+
+// "Riverside, CA": a short city and a two-letter state, safe to cut off the end of a name.
+const CITY_STATE = /^\p{Lu}[\p{L} .'-]{1,24},\s*\p{Lu}{2}$/u;
 
 /**
  * Separate a position from a company when one field holds both.
@@ -106,6 +109,9 @@ const workEntry = (entry: Entry): Work => {
     const titleFirst = ROLE.test(a) && !ROLE.test(fields[1]);
     work.position = titleFirst ? a : fields[1];
     work.name = titleFirst ? fields[1] : a;
+  } else if (range && ROLE.test(a) && a.length <= 40 && !INSTITUTION.test(a)) {
+    // "Babysitter — 2023 – Present": informal work with no employer is still a job title.
+    work.position = a;
   } else {
     work.name = a;
   }
@@ -115,12 +121,18 @@ const workEntry = (entry: Entry): Work => {
     work.name = tail[1];
     location ??= tail[2];
   }
+  // "Sunny's Frozen Yogurt, Riverside, CA": a trailing city and state after a comma.
+  const comma = work.name?.match(/^(.+?),\s+([^,]+,\s*[^,]+)$/);
+  if (comma && CITY_STATE.test(comma[2])) {
+    work.name = comma[1];
+    location ??= comma[2];
+  }
   if (location) work.location = location;
   if (range) {
     work.startDate = range.start;
     if (range.end) work.endDate = range.end;
   }
-  const { summary, highlights, urls } = bodyText(body);
+  const { summary, highlights, urls } = bodyText(body, entry.heads[0].x);
   if (summary) work.summary = summary;
   if (highlights.length) work.highlights = highlights;
   if (urls[0]) work.url = urls[0];
@@ -171,6 +183,11 @@ export const educationFrom = (lines: Line[]): Education[] => {
     const { range, fields } = headFields(entry);
     // "PhD Princeton University" -> "PhD", "Princeton University".
     const all = fields
+      // "Riverside High School, Riverside, CA": drop the city and state before splitting.
+      .map((f) => {
+        const m = f.match(/^(.+?),\s+([^,]+,\s*[^,]+)$/);
+        return m && CITY_STATE.test(m[2]) ? m[1] : f;
+      })
       .flatMap((f) => f.split(/,\s*(?=\p{Lu})/u))
       .flatMap((f) => {
         const m = f.trim().match(DEGREE_PREFIX);
@@ -179,7 +196,9 @@ export const educationFrom = (lines: Line[]): Education[] => {
     const institution = all.find((f) => INSTITUTION.test(f)) ?? all[0];
     const edu: Education = { institution };
     const rest = all.filter((f) => f !== institution);
-    const degree = rest[0] ?? entry.body[0]?.text;
+    // A GPA or honours line under a high-school entry is not a degree.
+    const under = entry.body[0]?.text;
+    const degree = rest[0] ?? (under && !/^(?:GPA|grade|honou?r)/i.test(under) ? under : undefined);
     if (degree) {
       const m = degree.match(/^(.*?)\s+in\s+(.+)$/);
       if (m) {
@@ -310,3 +329,52 @@ export const certificatesFrom = (lines: Line[]): { name: string; date?: string }
   }
   return out;
 };
+
+// The end of "AP Scholar, College Board": an awarding body, not part of the title.
+const AWARDER =
+  /\b(?:board|society|association|foundation|council|club|department|institute|academy|school|college|university|committee|league|federation|inc|ltd|llc|district|county)\.?$/i;
+
+/**
+ * Read awards. Each line is one award: the date ("2025", "(2024)", a leading year or a date
+ * cell) and an awarding body after a comma come out of the title.
+ * @param lines - lines of the section
+ * @returns awards with title, and date and awarder when found
+ */
+export const awardsFrom = (lines: Line[]): Award[] =>
+  lines.flatMap((l) => {
+    // A place in the last cell ("Seoul, S.Korea", "Online") is where, not what.
+    const last = clean(l.cells[l.cells.length - 1].text);
+    const cells =
+      l.cells.length > 1 && (LOCATION.test(last) || /^(?:online|virtual)$/i.test(last))
+        ? l.cells.slice(0, -1)
+        : l.cells;
+    let text = clean(
+      cells
+        .map((c) => c.text)
+        .join(" ")
+        .replace(BULLET, ""),
+    );
+    let date: string | undefined;
+    // "(2024)", "(2020 – 2023)", ", 2025" or "— June 2025" at the end; "2021 2nd Place" at the start.
+    const tail = text.match(/[\s,(—–-]+([^,()—]*\d{4}[^,()]*)\)?$/);
+    const tailRange = tail ? parseDateRange(tail[1]) : null;
+    if (tail && tailRange?.start) {
+      date = tailRange.start;
+      text = clean(text.slice(0, tail.index));
+    } else {
+      const lead = text.match(/^(\d{4})\s+(?=\S)/);
+      if (lead) {
+        date = lead[1];
+        text = text.slice(lead[0].length);
+      }
+    }
+    if (!text) return [];
+    const award: Award = { title: text };
+    const parts = text.split(/,\s+/);
+    if (parts.length === 2 && AWARDER.test(parts[1]) && !/\d/.test(parts[1])) {
+      award.title = parts[0];
+      award.awarder = parts[1];
+    }
+    if (date) award.date = date;
+    return [award];
+  });

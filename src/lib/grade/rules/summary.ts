@@ -14,6 +14,11 @@ import { BASE } from "../types";
 import { W } from "../weights";
 import { finding, rule } from "./types";
 
+// A lead role in a title or a bullet. Words, not seniority: a charge nurse or a club treasurer
+// counts the same as a team lead.
+const LEADS =
+  /\b(?:lead|led|leader|charge|preceptor|precepted|supervisor|supervised|manager|managed|chair|chaired|president|captain|coordinator|coordinated|mentor|mentored|head|treasurer|organizer|organized|founded)\b/i;
+
 const OBJECTIVE =
   /\b(?:seeking|looking for) (?:a|an) (?:challenging|rewarding|entry|position|role|opportunity)|opportunity to (?:grow|utilize|leverage)/i;
 const SOFT_ADJECTIVES =
@@ -128,6 +133,52 @@ export const summaryRules = [
             msg("rules.links.evidence", { n: linked.length }),
           ),
         );
+      // Outside software, projects and links mean little. Volunteering with a role (Baert & Vujić
+      // 2018) and leadership (Kessler, Low & Sullivan 2019) take their place.
+      if (c.field === "general") {
+        const roles = (c.resume.volunteer ?? []).filter((v) => v.organization && v.position);
+        if (roles.length)
+          out.push(
+            finding(
+              "volunteer-role",
+              W["volunteer-role"],
+              msg("rules.volunteer-role.message"),
+              roles.map((v) => `${v.position}, ${v.organization}`).join("; "),
+            ),
+          );
+        const lead = [...allWork(c.resume), ...(c.resume.volunteer ?? [])].find(
+          (e) => LEADS.test(e.position ?? "") || (e.highlights ?? []).some((h) => LEADS.test(h)),
+        );
+        if (lead)
+          out.push(
+            finding(
+              "leadership-role",
+              W["leadership-role"],
+              msg("rules.leadership-role.message"),
+              lead.position,
+            ),
+          );
+      }
+      // Students and new grads: clubs, volunteering and activities with a role are a second
+      // route to the projects-and-links points. The better route counts; it never lowers a score.
+      if ((c.stage === "student" || c.stage === "new-grad") && c.field !== "general") {
+        const roles = (c.resume.volunteer ?? []).filter((v) => v.organization && v.position);
+        const lead = [...allWork(c.resume), ...(c.resume.volunteer ?? [])].some(
+          (e) => LEADS.test(e.position ?? "") || (e.highlights ?? []).some((h) => LEADS.test(h)),
+        );
+        const viaRoles = Math.min(roles.length, 3) * W.project + (lead ? W.links : 0);
+        const viaProjects =
+          Math.min(projects.length, 3) * W.project + (linked.length ? W.links : 0);
+        if (viaRoles > viaProjects)
+          out.push(
+            finding(
+              "student-roles",
+              viaRoles - viaProjects,
+              msg("rules.student-roles.message"),
+              roles.map((v) => `${v.position}, ${v.organization}`).join("; "),
+            ),
+          );
+      }
       if ((c.resume.interests ?? []).some((i) => i.name))
         out.push(finding("interests", W.interests, msg("rules.interests.message")));
       return out;

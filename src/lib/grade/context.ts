@@ -10,6 +10,7 @@
 import type { Region } from "@/lib/resume/types";
 import { detectLanguage, type ResumeLanguage, type Words, wordsFor } from "../lang";
 import type { Resume, Stage } from "../resume/types";
+import { detectField, type Field } from "./field";
 import { REGIONS, type RegionRules } from "./region";
 import { findSkill } from "./skills";
 import { detectStage } from "./stage";
@@ -24,6 +25,8 @@ export type GradeContext = {
   /** The region's key, for its translated name. */
   regionId: Region;
   stage: Stage;
+  /** Field profile: which software-only wins count. */
+  field: Field;
   now: number;
   /** All prose including job titles. */
   corpus: string;
@@ -75,6 +78,9 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
   const hard: string[] = [];
   const soft: string[] = [];
   for (const t of terms) (findSkill(t)?.kind === "soft" ? soft : hard).push(t);
+  // Software skills only: hard counts every listed skill, a nurse's included.
+  const known = hard.filter((h) => findSkill(h)?.kind === "hard").length;
+  const field = opts.field ?? detectField(resume, known);
   const lines = located(resume);
   const text = corpus(resume);
   const language = opts.language ?? detectLanguage(text);
@@ -96,6 +102,7 @@ export const buildContext = (raw: Resume, opts: GradeOptions): GradeContext => {
     region: REGIONS[opts.region] ?? REGIONS.us,
     regionId: opts.region in REGIONS ? opts.region : "us",
     stage,
+    field,
     now,
     corpus: text,
     body: corpus(resume, false),

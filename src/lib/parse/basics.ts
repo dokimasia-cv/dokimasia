@@ -12,7 +12,7 @@ import type { Resume } from "../resume/types";
 import { clean, EMAIL, joinWrapped, ROLE, urlOf } from "./entries";
 import type { Line } from "./lines";
 
-const PHONE = /\+?\d[\d ().-]{7,}\d/;
+const PHONE = /\+?(?:\(\d|\d)[\d ().-]{7,}\d/;
 const SEPARATOR = /^[|•·,]$/;
 
 const NETWORKS: Record<string, string> = {

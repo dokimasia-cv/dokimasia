@@ -9,6 +9,7 @@
 
 import { type Msg, msg } from "@/i18n/msg";
 import type { DocType } from "../resume/types";
+import { OFF, PROFILE_MAX } from "./field";
 import type { Finding, GradeResult, ScoreKey } from "./types";
 import { BASE } from "./types";
 import { W } from "./weights";
@@ -28,6 +29,14 @@ export type Step = {
 export type Path = { key: ScoreKey; score: number; target: number; steps: Step[] };
 
 type Win = { id: string; max: number; how: Msg };
+
+/**
+ * Say whether the student route applies: a student or new grad outside the general field.
+ * @param r - grade result
+ * @returns true when roles can stand in for projects
+ */
+const student = (r: GradeResult) =>
+  (r.stage === "student" || r.stage === "new-grad") && r.field !== "general";
 
 /**
  * List the unscaled best value of every win a score can earn and how to earn it.
@@ -53,16 +62,34 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       { id: "website", max: W.website, how: msg("grade.path.wins.website") },
       {
         id: "profiles",
-        max: 2 * W.profile,
-        how: msg("grade.path.wins.profiles"),
+        max: PROFILE_MAX[r.field] * W.profile,
+        how: msg(`grade.path.wins.profiles.${r.field}`),
       },
     ];
   if (key === "personality") {
     const summary = docType === "cv" || r.stage === "changer";
     return [
       { id: "label", max: W.label, how: msg("grade.path.wins.label") },
-      { id: "projects", max: 3 * W.project, how: msg("grade.path.wins.projects") },
+      {
+        id: "projects",
+        max: 3 * W.project,
+        how: msg(student(r) ? "grade.path.wins.projects-student" : "grade.path.wins.projects"),
+      },
       { id: "links", max: W.links, how: msg("grade.path.wins.links") },
+      ...(r.field === "general"
+        ? [
+            {
+              id: "volunteer-role",
+              max: W["volunteer-role"],
+              how: msg("grade.path.wins.volunteer-role"),
+            },
+            {
+              id: "leadership-role",
+              max: W["leadership-role"],
+              how: msg("grade.path.wins.leadership-role"),
+            },
+          ]
+        : []),
       ...(summary
         ? [
             { id: "summary", max: W.summary, how: msg("grade.path.wins.summary") },
@@ -130,8 +157,20 @@ export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
     const steps: Step[] = real
       .filter((f) => (larp ? f.delta > 0 : f.delta < 0))
       .map((f) => ({ gain: Math.abs(f.delta), text: f.message, evidence: f.evidence, finding: f }));
-    for (const w of wins(key, r, docType)) {
-      const got = real.find((f) => f.id === w.id)?.delta ?? 0;
+    for (const w of wins(key, r, docType).filter((w) => !OFF[r.field].has(w.id))) {
+      // A student's roles top up projects and links: count them against the projects win.
+      // What spills past the projects win covers links.
+      const roles = real.find((f) => f.id === "student-roles")?.delta ?? 0;
+      const own = real.find((f) => f.id === w.id)?.delta ?? 0;
+      const projects = real.find((f) => f.id === "projects")?.delta ?? 0;
+      const room = 3 * W.project * scale - projects;
+      const got =
+        own +
+        (w.id === "projects"
+          ? Math.min(roles, room)
+          : w.id === "links"
+            ? Math.max(0, roles - room)
+            : 0);
       const gap = round1(w.max * scale - got);
       if (gap < 0.5) continue;
       // Say how many bullets still need a number and a method, with an example, rather than

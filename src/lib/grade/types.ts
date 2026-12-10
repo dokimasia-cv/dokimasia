@@ -52,6 +52,8 @@ export type GradeOptions = {
   region: Region;
   docType: DocType;
   stage?: Stage;
+  /** Field profile. Guessed from titles and skills when left out. */
+  field?: import("./field").Field;
   layout?: LayoutFacts;
   now?: number;
   /** Current month as YYYY-MM, for future-date checks. Defaults to the real date, or December of `now`. */
@@ -66,6 +68,8 @@ export type ScoreKey = "ats" | "professionalism" | "personality" | "hirability" 
 
 export type GradeResult = {
   stage: Stage;
+  /** The field the resume was graded as. */
+  field: import("./field").Field;
   /** Early career: real figures count for more. */
   early?: boolean;
   ats?: Score;

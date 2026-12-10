@@ -11,6 +11,7 @@ import { msg } from "@/i18n/msg";
 import { matchScore } from "../jobs/match";
 import type { Resume } from "../resume/types";
 import { buildContext } from "./context";
+import { ceilingCut, type Field, OFF } from "./field";
 import { RULES } from "./rules";
 import { hirabilityCeiling } from "./rules/impact";
 import { personalityCeiling } from "./rules/summary";
@@ -100,6 +101,14 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
         n: skipped,
       }),
     });
+  // A field profile turns software-only checks off, before the clean bonus looks for slips. They stay listed, at 0 points, and each
+  // score is stretched so 100 stays reachable without them.
+  const off = OFF[ctx.field];
+  if (off.size)
+    for (const k of ["professionalism", "personality", "hirability"] as const)
+      by[k] = by[k].map((f) => (off.has(f.id) ? { ...f, delta: 0 } : f));
+  const stretch = (field: Field, key: ScoreKey, ceiling: number) =>
+    100 / (ceiling - ceilingCut(field, key));
   // Most writing checks only take points away, so a clean resume needs a win for being clean
   // or it can never reach 100.
   if (!by.professionalism.some((f) => f.delta < 0))
@@ -120,15 +129,24 @@ export const grade = (resume: Resume, opts: GradeOptions, rules = RULES): GradeR
   }
   return {
     stage: ctx.stage,
+    field: ctx.field,
     early: ctx.early,
     ats: ctx.layout ? total("ats", by.ats) : undefined,
-    professionalism: total("professionalism", by.professionalism),
+    professionalism: total(
+      "professionalism",
+      by.professionalism,
+      stretch(ctx.field, "professionalism", 100),
+    ),
     personality: total(
       "personality",
       by.personality,
-      100 / personalityCeiling(opts.docType, ctx.stage),
+      stretch(ctx.field, "personality", personalityCeiling(opts.docType, ctx.stage)),
     ),
-    hirability: total("hirability", by.hirability, 100 / hirabilityCeiling(ctx.early)),
+    hirability: total(
+      "hirability",
+      by.hirability,
+      stretch(ctx.field, "hirability", hirabilityCeiling(ctx.early)),
+    ),
     larp: total("larp", by.larp),
     match,
     language: ctx.language,

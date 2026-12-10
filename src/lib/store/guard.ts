@@ -88,6 +88,7 @@ const RESUME: Spec = {
       docType: S,
       region: S,
       stage: S,
+      field: S,
       hasPhoto: "b",
       emphasis: [S],
       githubOrgs: [S],

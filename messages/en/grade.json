@@ -46,9 +46,14 @@
       "email-matches-site": "Use an email on the same domain as your website.",
       "location": "Add a city, or a city and country.",
       "website": "Add a personal website.",
-      "profiles": "Link two profiles, such as GitHub and LinkedIn.",
+      "profiles": {
+        "software": "Link two profiles, such as GitHub and LinkedIn.",
+        "design": "Link two profiles, such as LinkedIn and Dribbble or Behance.",
+        "general": "Link your LinkedIn profile."
+      },
       "label": "Add a headline under your name that says what you do.",
       "projects": "Name three projects.",
+      "projects-student": "Name three projects, or three clubs, volunteer roles or activities with your role in each. A leadership role counts too.",
       "links": "Give a project or role a link people can click.",
       "summary": "Add a short summary.",
       "summary-concrete": "Put three specifics in the summary: names, numbers or tools.",
@@ -56,7 +61,9 @@
       "action-verbs": "Start at least 6 in 10 bullets with an action verb.",
       "live-links": "Link a shipped project or product.",
       "xyz": "Add a number and how you got it to {n, plural, one {# more bullet} other {# more bullets}}.",
-      "hard-skills": "List {n} hard skills."
+      "hard-skills": "List {n} hard skills.",
+      "volunteer-role": "Add a volunteer role: the organization and what you did there.",
+      "leadership-role": "Name a time you led: charge shifts, training others, a committee or club role."
     },
     "clean": "Clear every writing and format slip above for the clean bonus.",
     "best": "Every score is at its best.",
