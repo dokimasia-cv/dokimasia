@@ -218,3 +218,44 @@ describe("template layouts", () => {
     expect(r.meta?.dokimasia?.emphasis).toEqual(["Cloudflare Workers"]);
   });
 });
+
+describe("student resumes", () => {
+  const ava = () =>
+    pdfToResume(
+      doc([
+        item("Ava Martinez", 30, 40, 22, true),
+        item("Riverside, CA | ava@example.com | (555) 010-0199", 30, 70),
+        item("Education", 30, 100, 13, true),
+        item("Riverside High School, Riverside, CA — Expected June 2028", 30, 120),
+        item("GPA: 3.8 | Honor Roll", 30, 134),
+        item("Work Experience", 30, 164, 13, true),
+        item("Cashier, Sunny's Frozen Yogurt, Riverside, CA — June 2025 – Present", 30, 184),
+        item("Served 80+ customers per shift with zero drawer errors.", 60, 198),
+        item("Trained 2 new hires on the register.", 60, 212),
+        item("Leadership & Activities", 30, 242, 13, true),
+        item("Treasurer, Key Club — Sept 2025 – Present", 30, 262),
+      ]),
+    );
+  test("role, employer and city on one line split into position, name and location", () => {
+    expect(ava().work?.[0]).toMatchObject({
+      position: "Cashier",
+      name: "Sunny's Frozen Yogurt",
+      location: "Riverside, CA",
+      startDate: "2025-06",
+    });
+  });
+  test("indented lines with no bullet glyph are highlights", () => {
+    expect(ava().work?.[0].highlights).toHaveLength(2);
+  });
+  test("club role reads as a volunteer position", () => {
+    expect(ava().volunteer?.[0]).toMatchObject({ position: "Treasurer", organization: "Key Club" });
+  });
+  test("expected graduation is the end date, and the GPA line is not a degree", () => {
+    const edu = ava().education?.[0];
+    expect(edu).toMatchObject({ institution: "Riverside High School", endDate: "2028-06" });
+    expect(edu?.studyType).toBeUndefined();
+  });
+  test("phone keeps its opening bracket", () => {
+    expect(ava().basics.phone).toBe("(555) 010-0199");
+  });
+});

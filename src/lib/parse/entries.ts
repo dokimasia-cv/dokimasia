@@ -19,7 +19,7 @@ export const BULLET = /^[•●▪◦‣∙·*–-]\s*/;
  * @param s - text to clean
  * @returns the cleaned text
  */
-export const clean = (s: string) => s.replace(/^[·•|,\s]+|[·•|,\s]+$/g, "").trim();
+export const clean = (s: string) => s.replace(/^[·•|,\s]+|[·•|,—–\s]+$/g, "").trim();
 
 /**
  * Find the last cell on a line that holds a date range.
@@ -63,7 +63,7 @@ export const DURATION = /^\d+\s+(?:years?|yrs?|months?|mos?)(?:\s+\d+\s+(?:month
 export const DEGREE_PREFIX =
   /^(PhD|Ph\.D\.|MSc|MS|M\.S\.|MBA|MA|BSc|BS|B\.S\.|BA|BEng|MEng|AS|AA)\s+(.+)$/;
 export const ROLE =
-  /\b(?:engineer|developer|intern|apprentice|trainee|assistant|specialist|manager|analyst|lead|consultant|founder|co-founder|designer|scientist|researcher|director|associate|architect|administrator|technician|cto|ceo|officer|contractor|programmer|tutor|teacher|volunteer|fellow)\b/i;
+  /\b(?:engineer|developer|intern|apprentice|trainee|assistant|specialist|manager|analyst|lead|consultant|founder|co-founder|designer|scientist|researcher|director|associate|architect|administrator|technician|cto|ceo|officer|contractor|programmer|tutor|teacher|volunteer|fellow|cashier|babysitter|nanny|caregiver|barista|server|host|hostess|lifeguard|counselor|coach|clerk|cook|crew|attendant|aide|receptionist|representative|mentor|editor|treasurer|secretary|president|vice president|captain|co-captain|chair|member|coordinator|organizer)\b/i;
 // "Tech Utilised: ...", "Stack: ...": a labelled line inside an entry, not a new entry.
 const LABELLED = /^[\p{L} /&]{2,25}:\s/u;
 export const INSTITUTION =
@@ -196,15 +196,22 @@ export const joinWrapped = (lines: string[]): string => {
 /**
  * Split an entry's body lines into a summary (prose before the first bullet), highlights and bare URLs. Date and duration cells beside bullets are dropped.
  * @param body - the entry's body lines
+ * @param headX - x of the entry's first head line, to read indented lines as bullets
  * @returns the summary, highlights and URLs
  */
 export const bodyText = (
   body: Line[],
+  headX?: number,
 ): { summary?: string; highlights: string[]; urls: string[] } => {
   const summary: string[] = [];
   const highlights: string[] = [];
   const urls: string[] = [];
   let inBullet = false;
+  // Some exports draw list markers as shapes, so the bullets lose their glyph. With no glyph
+  // anywhere in the body, a line indented past the head is a bullet; it continues the last one
+  // when that one has not ended a sentence.
+  const markless = headX !== undefined && body.length > 0 && !body.some((l) => BULLET.test(l.text));
+  const indented = (l: Line) => markless && l.x >= (headX ?? 0) + 8;
   for (const line of body) {
     // Drop date and duration cells that sit beside bullets.
     const kept = line.cells.filter(
@@ -221,6 +228,9 @@ export const bodyText = (
     if (isSubheading(line)) continue;
     if (BULLET.test(text)) {
       highlights.push(rich.replace(BULLET, ""));
+      inBullet = true;
+    } else if (indented(line) && (!inBullet || /[.!?)]$/.test(highlights[highlights.length - 1]))) {
+      highlights.push(rich);
       inBullet = true;
     } else if (inBullet) {
       highlights[highlights.length - 1] = joinWrapped([highlights[highlights.length - 1], rich]);

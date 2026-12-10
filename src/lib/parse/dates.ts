@@ -24,6 +24,11 @@ const RANGE = new RegExp(`(${POINT})\\s*${SEP}\\s*(${POINT}|${OPEN})`, "i");
 const BARE = new RegExp(`(${MONTH}\\s+\\d{4})\\s+(${MONTH}\\s+\\d{4}|${OPEN})`, "i");
 // "since 2021", "seit 03.2021", "desde 2020": an open range with only a start.
 const SINCE = new RegExp(`\\b(?:${alternation(SINCE_WORDS)})\\s+(${POINT})`, "i");
+// "Expected June 2028", "Class of 2028": a graduation date, the end of the range.
+const EXPECTED = new RegExp(
+  `\\b(?:expected|anticipated|graduat(?:ing|ion|es?)|class of)\\s+(?:in\\s+)?(${POINT})`,
+  "i",
+);
 const SINGLE = new RegExp(`^\\s*(${POINT})\\b`, "i");
 
 /**
@@ -67,6 +72,8 @@ export const parseDateRange = (raw: string): DateRange | null => {
   // Short lines only: "Member since 2019" inside a bullet is not a date range.
   const since = s.trim().length <= 30 ? s.match(SINCE) : null;
   if (since) return { start: toIso(since[1]), current: true };
+  const expected = s.match(EXPECTED);
+  if (expected) return { end: toIso(expected[1]), current: false };
   const one = s.match(SINGLE);
   if (one && s.trim().length <= 20) return { start: toIso(one[1]), current: false };
   return null;
@@ -89,7 +96,7 @@ export const yearOf = (iso?: string): number | undefined => {
  */
 export const withoutDates = (s: string): string => {
   const f = foldSame(s);
-  const r = f.match(RANGE) ?? f.match(BARE) ?? f.match(SINCE);
+  const r = f.match(RANGE) ?? f.match(BARE) ?? f.match(SINCE) ?? f.match(EXPECTED);
   return r
     ? `${s.slice(0, r.index)} ${s.slice((r.index ?? 0) + r[0].length)}`.replace(/\s+/g, " ").trim()
     : s;
