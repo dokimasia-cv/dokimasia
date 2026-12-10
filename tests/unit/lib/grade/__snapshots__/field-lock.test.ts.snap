@@ -1,0 +1,154 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`software profile lock > accountant 1`] = `
+{
+  "hirability": [
+    89,
+    [
+      "xyz 17.6",
+      "real-figures 16.5",
+      "action-verbs 5.5",
+      "hard-skills 5.5",
+    ],
+  ],
+  "larp": [
+    0,
+    [],
+  ],
+  "personality": [
+    69,
+    [
+      "label 7.7",
+    ],
+  ],
+  "professionalism": [
+    88,
+    [
+      "email-own-domain 10",
+      "location 3",
+      "profiles 3",
+      "reading-level 0",
+      "cert-buried 0",
+      "clean 12",
+    ],
+  ],
+}
+`;
+
+exports[`software profile lock > designer 1`] = `
+{
+  "hirability": [
+    78,
+    [
+      "xyz 17.6",
+      "action-verbs 5.5",
+      "live-links 5.5",
+      "hard-skills 5.5",
+    ],
+  ],
+  "larp": [
+    2,
+    [
+      "no-baseline 2",
+    ],
+  ],
+  "personality": [
+    85,
+    [
+      "label 7.7",
+      "projects 7.7",
+      "links 7.7",
+    ],
+  ],
+  "professionalism": [
+    97,
+    [
+      "email-own-domain 10",
+      "email-matches-site 5",
+      "location 3",
+      "website 4",
+      "profiles 3",
+      "reading-level 0",
+      "clean 12",
+    ],
+  ],
+}
+`;
+
+exports[`software profile lock > nurse 1`] = `
+{
+  "hirability": [
+    72,
+    [
+      "xyz 17.6",
+      "action-verbs 5.5",
+      "hard-skills 4.4",
+    ],
+  ],
+  "larp": [
+    3,
+    [
+      "no-baseline 3",
+    ],
+  ],
+  "personality": [
+    69,
+    [
+      "label 7.7",
+    ],
+  ],
+  "professionalism": [
+    88,
+    [
+      "email-own-domain 10",
+      "location 3",
+      "profiles 3",
+      "reading-level 0",
+      "clean 12",
+    ],
+  ],
+}
+`;
+
+exports[`software profile lock > sample 1`] = `
+{
+  "hirability": [
+    63,
+    [
+      "xyz 13.2",
+      "weak-opener -6.6",
+      "live-links 5.5",
+      "hard-skills 7.1",
+    ],
+  ],
+  "larp": [
+    14,
+    [
+      "unused-skills 6",
+      "vague 8",
+    ],
+  ],
+  "personality": [
+    79,
+    [
+      "filler -1.5",
+      "summary-resume -4.6",
+      "label 7.7",
+      "projects 7.7",
+      "links 7.7",
+    ],
+  ],
+  "professionalism": [
+    95,
+    [
+      "email-own-domain 10",
+      "phone 0",
+      "location 3",
+      "website 4",
+      "profiles 6",
+      "reading-level 0",
+      "clean 12",
+    ],
+  ],
+}
+`;

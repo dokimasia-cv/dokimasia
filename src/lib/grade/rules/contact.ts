@@ -9,6 +9,7 @@
 
 import { msg } from "@/i18n/msg";
 import type { Resume } from "../../resume/types";
+import { PROFILE_MAX, PROFILE_NETWORKS } from "../field";
 import { W } from "../weights";
 import { capped, finding, rule } from "./types";
 
@@ -183,13 +184,13 @@ export const contactRules = [
         out.push(finding("location", W.location, msg("rules.location.message")));
       if (b.url) out.push(finding("website", W.website, msg("rules.website.message"), b.url));
       const profiles = (b.profiles ?? []).filter((p) =>
-        /github|linkedin|gitlab/i.test(`${p.network} ${p.url}`),
+        PROFILE_NETWORKS[c.field].test(`${p.network} ${p.url}`),
       );
       if (profiles.length)
         out.push(
           finding(
             "profiles",
-            Math.min(profiles.length, 2) * W.profile,
+            Math.min(profiles.length, PROFILE_MAX[c.field]) * W.profile,
             msg("rules.profiles.message"),
             profiles.map((p) => p.url ?? p.username).join(", "),
           ),

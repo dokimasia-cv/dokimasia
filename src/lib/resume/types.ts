@@ -133,6 +133,8 @@ export type Resume = {
       docType?: DocType;
       region?: Region;
       stage?: Stage;
+      /** Field profile to grade as. Guessed from titles and skills when unset. */
+      field?: import("../grade/field").Field;
       /** The language to grade as. Guessed from the text when unset. */
       language?: ResumeLanguage;
       hasPhoto?: boolean;

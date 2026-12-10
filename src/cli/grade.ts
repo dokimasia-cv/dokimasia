@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { english } from "../i18n/english";
 import { previewFixes } from "../lib/edit/fixes";
 import { grade } from "../lib/grade";
+import { isField } from "../lib/grade/field";
 import { isRegion, REGIONS } from "../lib/grade/region";
 import { STAGES } from "../lib/grade/stage";
 import type { DocType, Stage } from "../lib/resume/types";
@@ -35,7 +36,7 @@ const command = COMMANDS.includes(process.argv[2]) ? process.argv.splice(2, 1)[0
 const file = process.argv[2];
 if (!file || file.startsWith("--")) {
   console.error(
-    "usage: grade.mjs [match|fits|letter|skim|stories] resume.json | grade.mjs answer answer.txt --theme <id>; [--region us] [--type resume|cv] [--stage early] [--job job.txt] [--json]",
+    "usage: grade.mjs [match|fits|letter|skim|stories] resume.json | grade.mjs answer answer.txt --theme <id>; [--region us] [--type resume|cv] [--stage early] [--field software|design|general] [--job job.txt] [--json]",
   );
   process.exit(2);
 }
@@ -54,6 +55,8 @@ const region = isRegion(regionArg) ? regionArg : "us";
 const docType: DocType = (arg("type") ?? meta.docType) === "cv" ? "cv" : "resume";
 const stageArg = (arg("stage") ?? meta.stage) as Stage | undefined;
 const stage = stageArg && stageArg in STAGES ? stageArg : undefined;
+const fieldArg = arg("field") ?? meta.field;
+const field = isField(fieldArg) ? fieldArg : undefined;
 
 const asJson = process.argv.includes("--json");
 const jobPath = arg("job");
@@ -110,13 +113,13 @@ if (fixTo) {
   writeFileSync(fixTo, `${JSON.stringify(resume, null, 2)}\n`);
 }
 
-const result = grade(resume, { region, docType, stage, job });
+const result = grade(resume, { region, docType, stage, field, job });
 
 if (asJson) {
   console.log(JSON.stringify({ region, docType, ...result, ...(fixTo ? { fixed } : {}) }, null, 2));
 } else {
   const out = [
-    `Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]}`,
+    `Dokimasia grade · ${REGIONS[region].label} · ${docType} · stage: ${STAGES[result.stage]} · field: ${result.field}`,
     "",
   ];
   out.push(

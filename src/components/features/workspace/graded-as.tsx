@@ -1,6 +1,6 @@
 /**
  * @file src/components/features/workspace/graded-as.tsx
- * @desc Panel of grading options: region, document type, career stage and language.
+ * @desc Panel of grading options: region, document type, career stage, field and language.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
  * @modified Sun Dec 6, 2026
@@ -9,6 +9,7 @@
 
 import { Field, Loading, Panel, Select } from "@/components/ui";
 import { useT } from "@/i18n/client";
+import { FIELD_KEYS, type Field as GradeField } from "@/lib/grade/field";
 import { REGIONS } from "@/lib/grade/region";
 import { STAGE_KEYS } from "@/lib/grade/stage";
 import { LANGUAGES, type ResumeLanguage } from "@/lib/lang";
@@ -22,6 +23,10 @@ type GradedAsProps = {
   stage?: Stage;
   /** Stage the grader detected, shown on the auto option. */
   detected: Stage;
+  /** Chosen field, or undefined for auto. */
+  field?: GradeField;
+  /** Field the grader detected, shown on the auto option. */
+  detectedField: GradeField;
   /** Chosen language, or undefined for auto. */
   language?: ResumeLanguage;
   /** Language the grader read the resume as, shown on the auto option. */
@@ -33,6 +38,7 @@ type GradedAsProps = {
     region?: string;
     docType?: string;
     stage?: string;
+    field?: string;
     language?: string;
   }) => void;
 };
@@ -45,6 +51,8 @@ export const GradedAs = ({
   docType,
   stage,
   detected,
+  field,
+  detectedField,
   language,
   detectedLanguage,
   spell,
@@ -55,7 +63,7 @@ export const GradedAs = ({
   const tr = useT("rules", "language");
   return (
     <Panel title={t("title")}>
-      <div className="grid gap-g3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-g3 sm:grid-cols-2 lg:grid-cols-5">
         <Field label={t("region")}>
           <Select value={region} onChange={(e) => onChange({ region: e.target.value })}>
             {Object.keys(REGIONS).map((key) => (
@@ -82,6 +90,21 @@ export const GradedAs = ({
             {STAGE_KEYS.map((key) => (
               <option key={key} value={key}>
                 {tc(`stages.${key}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t("field")}>
+          <Select
+            value={field ?? "auto"}
+            onChange={(e) =>
+              onChange({ field: e.target.value === "auto" ? undefined : e.target.value })
+            }
+          >
+            <option value="auto">{t("auto", { stage: tc(`fields.${detectedField}`) })}</option>
+            {FIELD_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {tc(`fields.${key}`)}
               </option>
             ))}
           </Select>

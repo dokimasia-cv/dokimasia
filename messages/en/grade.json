@@ -46,7 +46,11 @@
       "email-matches-site": "Use an email on the same domain as your website.",
       "location": "Add a city, or a city and country.",
       "website": "Add a personal website.",
-      "profiles": "Link two profiles, such as GitHub and LinkedIn.",
+      "profiles": {
+        "software": "Link two profiles, such as GitHub and LinkedIn.",
+        "design": "Link two profiles, such as LinkedIn and Dribbble or Behance.",
+        "general": "Link your LinkedIn profile."
+      },
       "label": "Add a headline under your name that says what you do.",
       "projects": "Name three projects.",
       "links": "Give a project or role a link people can click.",

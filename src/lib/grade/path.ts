@@ -9,6 +9,7 @@
 
 import { type Msg, msg } from "@/i18n/msg";
 import type { DocType } from "../resume/types";
+import { OFF, PROFILE_MAX } from "./field";
 import type { Finding, GradeResult, ScoreKey } from "./types";
 import { BASE } from "./types";
 import { W } from "./weights";
@@ -53,8 +54,8 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       { id: "website", max: W.website, how: msg("grade.path.wins.website") },
       {
         id: "profiles",
-        max: 2 * W.profile,
-        how: msg("grade.path.wins.profiles"),
+        max: PROFILE_MAX[r.field] * W.profile,
+        how: msg(`grade.path.wins.profiles.${r.field}`),
       },
     ];
   if (key === "personality") {
@@ -130,7 +131,7 @@ export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
     const steps: Step[] = real
       .filter((f) => (larp ? f.delta > 0 : f.delta < 0))
       .map((f) => ({ gain: Math.abs(f.delta), text: f.message, evidence: f.evidence, finding: f }));
-    for (const w of wins(key, r, docType)) {
+    for (const w of wins(key, r, docType).filter((w) => !OFF[r.field].has(w.id))) {
       const got = real.find((f) => f.id === w.id)?.delta ?? 0;
       const gap = round1(w.max * scale - got);
       if (gap < 0.5) continue;

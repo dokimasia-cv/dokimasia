@@ -101,5 +101,10 @@
     "notObject": "Expected a JSON Resume object.",
     "noBasics": "Missing \"basics\" object. Is this a JSON Resume file?",
     "notArray": "\"{key}\" should be an array."
+  },
+  "fields": {
+    "software": "software",
+    "design": "design & web",
+    "general": "general"
   }
 }

@@ -14,6 +14,7 @@ import { useGrade } from "@/hooks/use-grade";
 import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/navigation";
 import type { LayoutFacts, SpellCheck } from "@/lib/grade";
+import { isField } from "@/lib/grade/field";
 import { isRegion, REGIONS } from "@/lib/grade/region";
 import { loadSpell } from "@/lib/grade/spell";
 import type { DocType, Resume } from "@/lib/resume/types";
@@ -94,6 +95,7 @@ export const SharedView = () => {
     region,
     docType,
     stage: meta.stage,
+    field: isField(meta.field) ? meta.field : undefined,
     layout: layout.facts,
     spell,
     job: meta.job,

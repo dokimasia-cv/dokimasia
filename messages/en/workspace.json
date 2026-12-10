@@ -64,7 +64,8 @@
     "spellFailed": "Spell check didn't load, so spelling isn't graded.",
     "spellLoading": "loading spell check",
     "language": "resume language",
-    "languageNote": "Grammar and spelling checks read English, so they are skipped for this language, along with any word checks it has no lists for yet."
+    "languageNote": "Grammar and spelling checks read English, so they are skipped for this language, along with any word checks it has no lists for yet.",
+    "field": "field"
   },
   "share": {
     "label": "Share a link",
