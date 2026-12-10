@@ -603,5 +603,25 @@
     "doi": "10.1007/s00148-017-0682-8",
     "direction": "supports crediting a volunteer role: volunteers 46.7% more likely to get a positive callback",
     "rules": ["identity"]
+  },
+  {
+    "id": "kuhn2005",
+    "authors": ["Kuhn, P.", "Weinberger, C."],
+    "year": 2005,
+    "title": "Leadership Skills and Wages",
+    "venue": "Journal of Labor Economics, 23(3), 395-436",
+    "doi": "10.1086/430282",
+    "direction": "supports crediting high-school leadership roles: leaders earn more as adults, net of cognitive skills",
+    "rules": ["identity"]
+  },
+  {
+    "id": "baert2021leadership",
+    "authors": ["Baert, S.", "Verhaest, D."],
+    "year": 2021,
+    "title": "Work Hard or Play Hard? Degree Class, Student Leadership and Employment Opportunities",
+    "venue": "Oxford Bulletin of Economics and Statistics, 83, 1024-1047",
+    "direction": "supports crediting student leadership: about 7% more interview invitations in a 2,800-application correspondence study",
+    "rules": ["identity"],
+    "doi": "10.1111/obes.12424"
   }
 ]
