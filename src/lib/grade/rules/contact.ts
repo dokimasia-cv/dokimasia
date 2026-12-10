@@ -191,13 +191,17 @@ export const contactRules = [
           finding(
             "profiles",
             Math.min(profiles.length, PROFILE_MAX[c.field]) * W.profile,
-            msg("rules.profiles.message"),
+            msg("rules.profiles.message", { field: c.field }),
             profiles.map((p) => p.url ?? p.username).join(", "),
           ),
         );
       else
         out.push(
-          finding("profiles-missing", W["profiles-missing"], msg("rules.profiles-missing.message")),
+          finding(
+            "profiles-missing",
+            W["profiles-missing"],
+            msg("rules.profiles-missing.message", { field: c.field }),
+          ),
         );
       return out;
     },

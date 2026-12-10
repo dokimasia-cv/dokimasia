@@ -16,6 +16,7 @@ import { STUDIES } from "../../src/data/studies";
 import { english } from "../../src/i18n/english";
 import { msg } from "../../src/i18n/msg";
 import { RULES } from "../../src/lib/grade";
+import { FIELD_KEYS, OFF, PROFILE_MAX, PROFILE_NETWORKS } from "../../src/lib/grade/field";
 import { REGIONS } from "../../src/lib/grade/region";
 import { STAGES } from "../../src/lib/grade/stage";
 import { W } from "../../src/lib/grade/weights";
@@ -64,6 +65,21 @@ rules.push(
   "## Career stages",
   "",
   ...Object.entries(STAGES).map(([k, v]) => `- \`${k}\`: ${v}`),
+  "",
+  "## Fields",
+  "",
+  "The grader guesses the field from the headline and job titles; `--field` overrides it. A field only turns software-only wins off (they stay listed at 0) and stretches each score so 100 is still reachable. Software is the grader unchanged.",
+  "",
+  ...FIELD_KEYS.map((f) => {
+    const off = [...OFF[f]];
+    const nets = PROFILE_NETWORKS[f].source.replace(/^\/|\/i$/g, "").split("|").join(", ");
+    return `- \`${f}\`: profiles that count: ${nets} (up to ${PROFILE_MAX[f]}).${off.length ? ` Off: ${off.map((o) => `\`${o}\``).join(", ")}.` : ""}`;
+  }),
+  `- In \`general\`, a volunteer role with its organization (\`volunteer-role\`, +${W["volunteer-role"]}) and a leadership role in a title or bullet (\`leadership-role\`, +${W["leadership-role"]}) take the place of projects and links.`,
+  "",
+  "## Student route",
+  "",
+  `Students and new grads in \`software\` and \`design\`: up to 3 volunteer, club or activity roles (+${W.project} each) and a leadership role (+${W.links}) are a second route to the projects-and-links points (\`student-roles\`). The better route counts, so it never lowers a score. Informal work with no employer (babysitting, lawn care) counts as work.`,
   "",
 );
 writeFileSync(join(dest, "references/grading-rules.md"), rules.join("\n"));

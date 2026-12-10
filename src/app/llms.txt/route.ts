@@ -41,6 +41,13 @@ Dokimasia is a free, open-source resume checker. It grades a PDF or JSON Resume 
 ## Code
 
 - [GitHub](${REPO}): source, MIT licence
+- [@dokimasia/render](https://github.com/dokimasia-cv/render): render a JSON Resume to PDF locally with the same templates
+
+## For AI agents
+
+- [Claude Code plugin](https://github.com/dokimasia-cv/skills): the same grader as one local Node script, with skills to review, tailor and rewrite a JSON Resume, write cover letters, find matching jobs and prep behavioral stories. Install with \`/plugin marketplace add dokimasia-cv/skills\`. The resume stays on the machine.
+- The grader adapts to the field (software, design and web, or general) and the career stage, so a nurse or a high-school student is not marked down for having no GitHub.
+- [Render API](${url(ROUTES.api.path)}): POST a JSON Resume to https://api.dokimasia.cc/v1/render and get a PDF back.
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
 };
