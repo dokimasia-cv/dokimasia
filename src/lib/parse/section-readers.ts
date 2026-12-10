@@ -7,7 +7,7 @@
  * @modified Sun Dec 6, 2026
  */
 
-import type { Education, Project, Skill, Work } from "../resume/types";
+import type { Award, Education, Project, Skill, Work } from "../resume/types";
 import { parseDateRange } from "./dates";
 import {
   BULLET,
@@ -329,3 +329,52 @@ export const certificatesFrom = (lines: Line[]): { name: string; date?: string }
   }
   return out;
 };
+
+// The end of "AP Scholar, College Board": an awarding body, not part of the title.
+const AWARDER =
+  /\b(?:board|society|association|foundation|council|club|department|institute|academy|school|college|university|committee|league|federation|inc|ltd|llc|district|county)\.?$/i;
+
+/**
+ * Read awards. Each line is one award: the date ("2025", "(2024)", a leading year or a date
+ * cell) and an awarding body after a comma come out of the title.
+ * @param lines - lines of the section
+ * @returns awards with title, and date and awarder when found
+ */
+export const awardsFrom = (lines: Line[]): Award[] =>
+  lines.flatMap((l) => {
+    // A place in the last cell ("Seoul, S.Korea", "Online") is where, not what.
+    const last = clean(l.cells[l.cells.length - 1].text);
+    const cells =
+      l.cells.length > 1 && (LOCATION.test(last) || /^(?:online|virtual)$/i.test(last))
+        ? l.cells.slice(0, -1)
+        : l.cells;
+    let text = clean(
+      cells
+        .map((c) => c.text)
+        .join(" ")
+        .replace(BULLET, ""),
+    );
+    let date: string | undefined;
+    // "(2024)", "(2020 – 2023)", ", 2025" or "— June 2025" at the end; "2021 2nd Place" at the start.
+    const tail = text.match(/[\s,(—–-]+([^,()—]*\d{4}[^,()]*)\)?$/);
+    const tailRange = tail ? parseDateRange(tail[1]) : null;
+    if (tail && tailRange?.start) {
+      date = tailRange.start;
+      text = clean(text.slice(0, tail.index));
+    } else {
+      const lead = text.match(/^(\d{4})\s+(?=\S)/);
+      if (lead) {
+        date = lead[1];
+        text = text.slice(lead[0].length);
+      }
+    }
+    if (!text) return [];
+    const award: Award = { title: text };
+    const parts = text.split(/,\s+/);
+    if (parts.length === 2 && AWARDER.test(parts[1]) && !/\d/.test(parts[1])) {
+      award.title = parts[0];
+      award.awarder = parts[1];
+    }
+    if (date) award.date = date;
+    return [award];
+  });

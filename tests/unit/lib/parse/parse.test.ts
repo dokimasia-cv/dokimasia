@@ -255,6 +255,23 @@ describe("student resumes", () => {
     expect(edu).toMatchObject({ institution: "Riverside High School", endDate: "2028-06" });
     expect(edu?.studyType).toBeUndefined();
   });
+  test("awards split into title, awarder and date", () => {
+    const r = pdfToResume(
+      doc([
+        item("Ava Martinez", 30, 40, 22, true),
+        item("Honors & Awards", 30, 100, 13, true),
+        item("AP Scholar, College Board, 2025", 30, 120),
+        item("• Forbes 30 Under 30 in Enterprise Technology (2024)", 30, 134),
+        item("2020 Finalist, DEFCON CTF World Final", 30, 148),
+        item("Las Vegas, NV", 400, 148),
+      ]),
+    );
+    expect(r.awards).toEqual([
+      { title: "AP Scholar", awarder: "College Board", date: "2025" },
+      { title: "Forbes 30 Under 30 in Enterprise Technology", date: "2024" },
+      { title: "Finalist, DEFCON CTF World Final", date: "2020" },
+    ]);
+  });
   test("phone keeps its opening bracket", () => {
     expect(ava().basics.phone).toBe("(555) 010-0199");
   });

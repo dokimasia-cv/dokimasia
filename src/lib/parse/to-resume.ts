@@ -16,6 +16,7 @@ import { joinWrapped } from "./entries";
 import { type Line, toLines } from "./lines";
 import { isLinkedIn, readLinkedIn } from "./linkedin";
 import {
+  awardsFrom,
   certificatesFrom,
   educationFrom,
   projectsFrom,
@@ -105,7 +106,7 @@ export const linesToResume = (lines: Line[]): Resume => {
         (resume.certificates ??= []).push(...certificatesFrom(body));
         break;
       case "awards":
-        resume.awards = body.map((l) => ({ title: l.cells[0].text }));
+        resume.awards = awardsFrom(body);
         break;
       default:
         break;
