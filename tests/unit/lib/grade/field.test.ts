@@ -46,3 +46,37 @@ test("design counts Dribbble as a profile", () => {
   const r = grade(load("designer"), US);
   expect(r.professionalism.findings.find((f) => f.id === "profiles")?.delta).toBe(6);
 });
+
+const STUDENT: Resume = {
+  basics: { name: "Sam Lee", label: "Software Engineering Student" },
+  education: [{ institution: "State University", studyType: "BS", area: "CS", endDate: "2028" }],
+  work: [{ position: "Cashier", name: "Corner Cafe", startDate: "2025-06" }],
+  volunteer: [
+    { position: "Treasurer", organization: "Robotics Club", startDate: "2025-09" },
+    { position: "Tutor", organization: "City Library", startDate: "2024" },
+    { position: "Captain", organization: "Varsity Soccer", startDate: "2024" },
+  ],
+};
+
+test("a student's roles are a second route to the project points, never a lower score", () => {
+  const opts = { ...US, stage: "student" } as GradeOptions;
+  const r = grade(STUDENT, opts);
+  // Three roles and a leadership role match three projects and links.
+  expect(r.personality.findings.find((f) => f.id === "student-roles")).toBeDefined();
+  const withProjects = grade(
+    {
+      ...STUDENT,
+      projects: ["a", "b", "c"].map((name) => ({ name, url: `https://${name}.example` })),
+    },
+    opts,
+  );
+  expect(withProjects.personality.findings.find((f) => f.id === "student-roles")).toBeUndefined();
+  expect(withProjects.personality.score).toBe(r.personality.score);
+  const experienced = grade(STUDENT, { ...opts, stage: "experienced" });
+  expect(experienced.personality.score).toBeLessThan(r.personality.score);
+  expect(
+    pathTo100(r, "resume").find((p) => p.key === "personality")?.steps ?? [],
+  ).not.toContainEqual(
+    expect.objectContaining({ text: expect.objectContaining({ key: "grade.path.wins.links" }) }),
+  );
+});

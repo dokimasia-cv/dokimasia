@@ -631,5 +631,8 @@
   },
   "leadership-role": {
     "message": "Leadership role listed."
+  },
+  "student-roles": {
+    "message": "Clubs, volunteering and activities with your role count toward your projects."
   }
 }

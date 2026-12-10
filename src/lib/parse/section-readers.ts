@@ -109,6 +109,9 @@ const workEntry = (entry: Entry): Work => {
     const titleFirst = ROLE.test(a) && !ROLE.test(fields[1]);
     work.position = titleFirst ? a : fields[1];
     work.name = titleFirst ? fields[1] : a;
+  } else if (range && ROLE.test(a) && a.length <= 40 && !INSTITUTION.test(a)) {
+    // "Babysitter — 2023 – Present": informal work with no employer is still a job title.
+    work.position = a;
   } else {
     work.name = a;
   }

@@ -74,7 +74,7 @@ export const ceilingCut = (field: Field, key: ScoreKey): number => {
 };
 
 const SOFTWARE =
-  /\b(?:engineer|developer|programmer|sre|devops|data scientist|machine learning|ml|security analyst|pentester|penetration tester|architect|sysadmin|system administrator)\b/i;
+  /\b(?:software|computer science|engineer|developer|programmer|sre|devops|data scientist|machine learning|ml|security analyst|pentester|penetration tester|architect|sysadmin|system administrator)\b/i;
 const DESIGN =
   /\b(?:designer|ux|ui|illustrator|photographer|art director|animator|front-?end developer|web developer|creative director|motion)\b/i;
 

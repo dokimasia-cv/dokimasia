@@ -53,6 +53,7 @@
       },
       "label": "Add a headline under your name that says what you do.",
       "projects": "Name three projects.",
+      "projects-student": "Name three projects, or three clubs, volunteer roles or activities with your role in each. A leadership role counts too.",
       "links": "Give a project or role a link people can click.",
       "summary": "Add a short summary.",
       "summary-concrete": "Put three specifics in the summary: names, numbers or tools.",

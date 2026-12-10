@@ -159,6 +159,26 @@ export const summaryRules = [
             ),
           );
       }
+      // Students and new grads: clubs, volunteering and activities with a role are a second
+      // route to the projects-and-links points. The better route counts; it never lowers a score.
+      if ((c.stage === "student" || c.stage === "new-grad") && c.field !== "general") {
+        const roles = (c.resume.volunteer ?? []).filter((v) => v.organization && v.position);
+        const lead = [...allWork(c.resume), ...(c.resume.volunteer ?? [])].some(
+          (e) => LEADS.test(e.position ?? "") || (e.highlights ?? []).some((h) => LEADS.test(h)),
+        );
+        const viaRoles = Math.min(roles.length, 3) * W.project + (lead ? W.links : 0);
+        const viaProjects =
+          Math.min(projects.length, 3) * W.project + (linked.length ? W.links : 0);
+        if (viaRoles > viaProjects)
+          out.push(
+            finding(
+              "student-roles",
+              viaRoles - viaProjects,
+              msg("rules.student-roles.message"),
+              roles.map((v) => `${v.position}, ${v.organization}`).join("; "),
+            ),
+          );
+      }
       if ((c.resume.interests ?? []).some((i) => i.name))
         out.push(finding("interests", W.interests, msg("rules.interests.message")));
       return out;
