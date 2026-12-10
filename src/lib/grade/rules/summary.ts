@@ -134,7 +134,7 @@ export const summaryRules = [
           ),
         );
       // Outside software, projects and links mean little. Volunteering with a role (Baert & Vujić
-      // 2018) and leadership (Kessler, Low & Sullivan 2019) take their place.
+      // 2018) and leadership (Kuhn & Weinberger 2005; Baert & Verhaest 2021) take their place.
       if (c.field === "general") {
         const roles = (c.resume.volunteer ?? []).filter((v) => v.organization && v.position);
         if (roles.length)
