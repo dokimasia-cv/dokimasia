@@ -225,6 +225,23 @@
     "carranza2022job": {
       "finding": "Skill certificates that employers could see raised employment from 31% to 36%. Certificates only the job seeker saw had no effect.",
       "population": "6,891 young job seekers in Johannesburg, South Africa"
+    },
+    "kessler2019": {
+      "finding": "Recruiters rated resumes built from randomly chosen parts and were matched to real candidates for it. GPA and past work, top internships most of all, raised their ratings.",
+      "population": "Employers recruiting graduating seniors at one US university"
+    },
+    "baert2018volunteer": {
+      "finding": "Applicants who listed volunteer work were 46.7% more likely to get a positive reply than those who did not.",
+      "population": "Fictitious applications sent to real job openings in Belgium"
+    },
+    "kuhn2005": {
+      "finding": "Men who held leadership roles in high school, such as team captain or club president, earned more as adults, even after accounting for cognitive skills.",
+      "population": "US men followed from high school into work, from three national surveys"
+    },
+    "baert2021leadership": {
+      "finding": "Listing a student leadership role raised the chance of a job interview by about 7%, about the same as a strong degree class.",
+      "population": "2,800 fictitious applications from new university graduates to real openings in Belgium"
     }
-  }
+  },
+  "data": "The parser is tested against the <link>Resume Dataset</link> by Snehaan Bhawal on Kaggle (CC0), about 2,400 resume examples in 24 fields collected from livecareer.com. The resumes are used for testing only and are not stored or shown on this site."
 }
