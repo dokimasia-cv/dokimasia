@@ -4,7 +4,7 @@
  *       project), then a bar with the licence, the author credit, GitHub and the language menu.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
- * @modified Mon Dec 7, 2026
+ * @modified Thu Dec 10, 2026
  */
 import { getTranslations } from "next-intl/server";
 import { Icon } from "@/components/ui";
@@ -19,6 +19,20 @@ const LINK =
 
 /** Inline link inside a sentence. */
 const INLINE = "underline-offset-4 hover:text-fg hover:underline";
+
+type Column = (typeof FOOTER_COLUMNS)[number];
+
+/**
+ * Order a column's links longest label first, so the column tapers. Tools keep the order of the
+ * nav bar at the top of the page.
+ * @param col - the column
+ * @param label - the link's label in the page's language
+ * @returns the links in display order
+ */
+const sorted = (col: Column, label: (key: string) => string) =>
+  col.key === "tools"
+    ? col.links
+    : [...col.links].sort((a, b) => label(b.key).length - label(a.key).length);
 
 /**
  * Bottom of every page.
@@ -48,10 +62,10 @@ export const Footer = async ({ locale }: { locale: string }) => {
               {t(`layout.columns.${col.key}`)}
             </h2>
             <ul className="mt-g3 flex flex-col">
-              {col.links.map((n) => (
+              {sorted(col, (k) => t(`nav.${k}` as never)).map((n) => (
                 <li key={n.href}>
                   <Link className={LINK} href={n.href}>
-                    {t(`nav.${n.key}`)}
+                    {t(`nav.${n.key}` as never)}
                   </Link>
                 </li>
               ))}
