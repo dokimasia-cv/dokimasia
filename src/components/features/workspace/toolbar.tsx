@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useState } from "react";
 import { Button, Field, FileButton, Input, MENU_ITEM, Menu, Select } from "@/components/ui";
 import { RESUME_ACCEPT } from "@/const/workspace";
 import { useT } from "@/i18n/client";
@@ -30,7 +31,7 @@ type ToolbarProps = {
 };
 
 /**
- * Resume picker, name field and actions. From md the actions are buttons;
+ * Resume picker (a text box while renaming) and actions. From md the actions are buttons;
  * below md they fold into an "actions" menu.
  */
 export const Toolbar = ({
@@ -48,25 +49,38 @@ export const Toolbar = ({
   onDelete,
 }: ToolbarProps) => {
   const t = useT("workspace", "toolbar");
+  const [renaming, setRenaming] = useState(false);
   return (
     <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
-      <Field label={t("resume")} className="w-full sm:w-60">
-        <Select value={record.id} onChange={(e) => onSelect(e.target.value)}>
-          {items.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </Select>
+      {/* One field: the picker, which turns into a text box while renaming. */}
+      <Field label={t("resume")} className="w-full sm:w-72">
+        {renaming ? (
+          <Input
+            autoFocus
+            value={record.name}
+            onChange={(e) => onRename(e.target.value)}
+            onBlur={() => setRenaming(false)}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === "Escape") && setRenaming(false)}
+          />
+        ) : (
+          <Select value={record.id} onChange={(e) => onSelect(e.target.value)}>
+            {items.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        )}
       </Field>
-      <Field label={t("name")} className="flex-1 basis-40">
-        <Input value={record.name} onChange={(e) => onRename(e.target.value)} />
-      </Field>
+      <div className="flex-1" />
       <div className="hidden gap-g2 md:flex">
         <FileButton accept={RESUME_ACCEPT} onFile={onFile} busy={busy}>
           {t("upload")}
         </FileButton>
         <Button onClick={onNew}>{t("new")}</Button>
+        <Button onClick={() => setRenaming(true)} aria-pressed={renaming}>
+          {t("rename")}
+        </Button>
         <Button onClick={onDuplicate}>{t("duplicate")}</Button>
         <Button onClick={onShare} aria-expanded={sharing}>
           {t("share")}
@@ -97,6 +111,14 @@ export const Toolbar = ({
         </label>
         <button type="button" className={MENU_ITEM} data-menu-item onClick={onNew}>
           {t("new")}
+        </button>
+        <button
+          type="button"
+          className={MENU_ITEM}
+          data-menu-item
+          onClick={() => setRenaming(true)}
+        >
+          {t("rename")}
         </button>
         <button type="button" className={MENU_ITEM} data-menu-item onClick={onDuplicate}>
           {t("duplicate")}

@@ -111,7 +111,7 @@ export const FindingList = ({
 };
 
 /**
- * Renders the findings of every score as collapsible groups with a count of issues.
+ * Renders the findings of every score as collapsible groups .
  * @param props - the grade and the fix and jump handlers
  */
 export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Actions) => {
@@ -121,8 +121,6 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
       {GROUPS.map((g) => {
         const s = result[g];
         if (!s?.findings.length) return null;
-        const issues = s.findings.filter((f) => sign(g, f).kind === "bad").length;
-        const wins = s.findings.filter((f) => sign(g, f).kind === "good").length;
         return (
           <details key={g} open className="border-line border-t pt-g2 first:border-t-0 first:pt-0">
             <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
@@ -133,10 +131,9 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
                   n: Math.round(s.start ?? s.score - s.findings.reduce((n, f) => n + f.delta, 0)),
                 })}
               </span>
-              <span className="ml-auto text-muted text-xs">
-                {t("findings.counts", { issues, wins })}
-                {g === "larp" && t("findings.larpNote")}
-              </span>
+              {g === "larp" && (
+                <span className="ml-auto text-muted text-xs">{t("findings.larpNote")}</span>
+              )}
             </summary>
             <FindingList
               findings={s.findings}

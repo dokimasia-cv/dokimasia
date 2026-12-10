@@ -142,7 +142,6 @@ export const SharedView = () => {
         resume={resume}
         result={result}
         onChange={setResume}
-        fromExport
         exportFailed={layout.failed}
       />
     </>

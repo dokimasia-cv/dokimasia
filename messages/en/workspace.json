@@ -77,9 +77,9 @@
   },
   "toolbar": {
     "resume": "resume",
-    "name": "name",
     "upload": "upload",
     "new": "new",
+    "rename": "rename",
     "duplicate": "duplicate",
     "share": "share",
     "delete": "delete",

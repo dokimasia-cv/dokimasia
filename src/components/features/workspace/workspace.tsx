@@ -259,7 +259,6 @@ export const Workspace = () => {
         {tab === "grade" && (
           <TabPanel idBase="main" id="grade">
             <GradeView
-              fromExport={fromExport}
               exportFailed={exportFailed}
               onEdit={() => setTab("edit")}
               resume={resume}
