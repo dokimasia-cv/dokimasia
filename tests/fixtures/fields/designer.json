@@ -1,0 +1,79 @@
+{
+  "basics": {
+    "name": "Lena Hartmann",
+    "label": "Product Designer",
+    "email": "hello@lenahartmann.example",
+    "url": "https://lenahartmann.example",
+    "location": { "city": "Austin", "region": "TX", "countryCode": "US" },
+    "profiles": [
+      {
+        "network": "Dribbble",
+        "username": "lenahartmann",
+        "url": "https://dribbble.com/lenahartmann"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "lenahartmann",
+        "url": "https://www.linkedin.com/in/lenahartmann"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Fieldnote Health",
+      "position": "Product Designer",
+      "location": "Austin, TX",
+      "url": "https://lenahartmann.example/fieldnote",
+      "startDate": "2022-01",
+      "highlights": [
+        "Redesigned patient intake on mobile, raising completion from 58% to 81% across 40,000 monthly visits.",
+        "Built a design system of 120 components in Figma with 3 engineers, cutting new screen design time by half.",
+        "Ran 30 usability sessions with clinic staff and turned findings into a scheduling flow that cut booking time 35%.",
+        "Led the visual rebrand for the marketing site, lifting demo requests 22% in the first quarter.",
+        "Partnered with product and engineering to ship 4 major releases a year on a quarterly roadmap."
+      ]
+    },
+    {
+      "name": "Oak & Ember Studio",
+      "position": "Visual Designer",
+      "location": "Austin, TX",
+      "startDate": "2019-06",
+      "endDate": "2021-12",
+      "highlights": [
+        "Designed brand identities and websites for 18 small business clients.",
+        "Produced packaging for a coffee roaster that grew wholesale accounts from 12 to 45.",
+        "Created illustration sets in Illustrator and Procreate for 6 campaigns."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Trailhead",
+      "description": "Hiking trip planner concept, from research to prototype.",
+      "url": "https://lenahartmann.example/trailhead",
+      "highlights": ["Interviewed 12 hikers and tested 3 prototype rounds in Figma."]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Texas at Austin",
+      "area": "Design",
+      "studyType": "Bachelor of Fine Arts",
+      "startDate": "2015-08",
+      "endDate": "2019-05"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Design",
+      "keywords": [
+        "Interaction design",
+        "Visual design",
+        "Prototyping",
+        "Usability testing",
+        "Design systems"
+      ]
+    },
+    { "name": "Tools", "keywords": ["Figma", "Illustrator", "Photoshop", "Procreate", "Webflow"] }
+  ]
+}

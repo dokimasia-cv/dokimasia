@@ -27,6 +27,11 @@ const TITLE_DOMAINS: [RegExp, string[]][] = [
 const YEARS_WITH =
   /(\d{1,2})\+?\s*years?(?:\s+of)?(?:\s+experience)?\s+(?:with|in|using)\s+([A-Za-z][\w.+#-]*(?:\s[A-Z][\w.+#-]*)?)/g;
 const PERCENT = /\b\d+(?:\.\d+)?\s?%/;
+// A percentage that is a level or a rank, not a change ("94% satisfaction score", "99.9% uptime",
+// "top 5%"), needs
+// no baseline.
+const LEVEL =
+  /\btop \d+(?:\.\d+)?\s?%|\d\s?%\s+(?:\w+\s+){0,2}(?:score|rate|ratings?|satisfaction|accuracy|uptime|availability|retention|completion|attendance|occupancy|compliance|on-time|pass rate|coverage)\b/i;
 const BASELINE =
   /\bfrom\b.*\bto\b|\b(?:in|within|over)\s+\d+\s+(?:days?|weeks?|months?|years?)|\bper (?:day|week|month|year)\b|\bvs\.?\b|\bcompared\b/i;
 const SENIOR = /\b(?:senior|sr\.?|lead|principal|staff|head of|director)\b/i;
@@ -104,9 +109,12 @@ export const larpRules = [
       score: "larp",
     },
     (c) => {
-      const described = c.skills.hard.filter(
-        (h) => !TOOLING_DOMAINS.has(findSkill(h)?.domain ?? ""),
-      );
+      // Only dictionary skills: their aliases make a fair match. A free-text skill like "Patient
+      // assessment" or "GAAP" is rarely repeated word for word in a bullet, so it proves nothing.
+      const described = c.skills.hard.filter((h) => {
+        const def = findSkill(h);
+        return def && !TOOLING_DOMAINS.has(def.domain);
+      });
       if (described.length < 5) return [];
       const unused = described.filter((h) => !mentions(c.corpus, h));
       if (unused.length / described.length <= 0.3) return [];
@@ -208,6 +216,7 @@ export const larpRules = [
         (l) =>
           PERCENT.test(l.text) &&
           !BASELINE.test(l.text) &&
+          !LEVEL.test(l.text) &&
           !SCALE.test(l.text) &&
           !implausible(l.text),
       );

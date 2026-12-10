@@ -1,0 +1,81 @@
+{
+  "basics": {
+    "name": "Priya Okafor",
+    "label": "Registered Nurse, Medical-Surgical",
+    "email": "priya.okafor@example.com",
+    "location": { "city": "Columbus", "region": "OH", "countryCode": "US" },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "priyaokafor",
+        "url": "https://www.linkedin.com/in/priyaokafor"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Riverside General Hospital",
+      "position": "Registered Nurse, Med-Surg Unit",
+      "location": "Columbus, OH",
+      "startDate": "2021-06",
+      "highlights": [
+        "Managed care for 5 to 6 patients per 12-hour shift on a 32-bed unit with a 94% patient satisfaction score.",
+        "Cut medication administration errors on the unit 30% by leading a barcode scanning refresher for 40 nurses.",
+        "Precepted 8 new graduate nurses through a 12-week orientation; all 8 passed competency review.",
+        "Coordinated discharge plans with case managers and pharmacists, lowering 30-day readmissions 12% for heart failure patients.",
+        "Served on the falls prevention committee that reduced unit falls from 9 to 4 per year."
+      ]
+    },
+    {
+      "name": "Maple Grove Care Center",
+      "position": "Licensed Practical Nurse",
+      "location": "Dublin, OH",
+      "startDate": "2018-08",
+      "endDate": "2021-05",
+      "highlights": [
+        "Administered medications and wound care for 20 long-term care residents per shift.",
+        "Trained 6 nursing assistants on pressure injury prevention, cutting new pressure injuries 40% in one year.",
+        "Documented assessments in PointClickCare with zero charting deficiencies across 3 state surveys."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Ohio State University",
+      "area": "Nursing",
+      "studyType": "Bachelor of Science in Nursing",
+      "startDate": "2017-08",
+      "endDate": "2021-05"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Registered Nurse License, Ohio",
+      "issuer": "Ohio Board of Nursing",
+      "date": "2021-06"
+    },
+    {
+      "name": "Basic Life Support (BLS)",
+      "issuer": "American Heart Association",
+      "date": "2025-03"
+    },
+    {
+      "name": "Advanced Cardiovascular Life Support (ACLS)",
+      "issuer": "American Heart Association",
+      "date": "2025-03"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Clinical",
+      "keywords": [
+        "Patient assessment",
+        "IV therapy",
+        "Wound care",
+        "Medication administration",
+        "Telemetry monitoring"
+      ]
+    },
+    { "name": "Systems", "keywords": ["Epic", "PointClickCare", "Pyxis"] }
+  ]
+}

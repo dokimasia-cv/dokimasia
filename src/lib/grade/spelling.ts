@@ -20,7 +20,7 @@ const TECH_WORDS = new Set(
     "transpile minified hotfix hotfixes subdomain subdomains changelog stakeholder stakeholders roadmap analytics " +
     "observability scalability uptime downtime failover rollout rollouts walkthrough workflow workflows dashboard " +
     "dashboards ecommerce scalable natively lossy lossless intrinsics classloader classloaders lifecycle frameworks blockchain chatbot chatbots livestream timestamp timestamps " +
-    "architect architected architecting architecture architectures steganographic steganography cryptographic obfuscation obfuscator deobfuscation decompiler disassembler fuzzing fuzzer exploitability"
+    "architect architected architecting architecture architectures rebrand rebranded rebranding steganographic steganography cryptographic obfuscation obfuscator deobfuscation decompiler disassembler fuzzing fuzzer exploitability"
   ).split(" "),
 );
 
