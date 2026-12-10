@@ -80,7 +80,7 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       {
         id: "xyz",
         max: W["quantified-cap"],
-        how: msg("grade.path.wins.xyz", { xyz: W.xyz, metric: W["metric-only"] }),
+        how: msg("grade.path.wins.xyz"),
       },
       {
         id: "real-figures",
@@ -133,14 +133,17 @@ export const pathTo100 = (r: GradeResult, docType: DocType): Path[] => {
     for (const w of wins(key, r, docType)) {
       const got = real.find((f) => f.id === w.id)?.delta ?? 0;
       const gap = round1(w.max * scale - got);
-      if (gap >= 0.5)
+      if (gap < 0.5) continue;
+      // Say how many bullets still need a number and a method, with an example, rather than
+      // a points tally.
+      if (w.id === "xyz") {
+        const n = Math.ceil(gap / scale / W.xyz);
         steps.push({
           gain: gap,
-          text: w.how,
-          evidence: got
-            ? msg("grade.path.earned", { got: round1(got), max: round1(w.max * scale) })
-            : undefined,
+          text: msg("grade.path.wins.xyz", { n }),
+          evidence: msg("grade.path.xyzExample"),
         });
+      } else steps.push({ gain: gap, text: w.how });
     }
     if (key === "professionalism" && !real.some((f) => f.id === "clean"))
       steps.push({

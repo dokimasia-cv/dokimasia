@@ -12,17 +12,15 @@ import type { GradeResult } from "@/lib/grade";
 import { rate } from "./rate";
 
 /**
- * Renders each score with its rating badge and meter, and says when the ATS score comes from the
- * exported PDF or could not be read.
+ * Renders each score with its rating badge and meter, and says when the exported PDF is
+ * still being read or could not be read.
  * @param props - the grade and the export flags
  */
 export const Scores = ({
   result,
-  fromExport,
   exportFailed,
 }: {
   result: GradeResult;
-  fromExport?: boolean;
   exportFailed?: boolean;
 }) => {
   const t = useT("grade");
@@ -37,23 +35,24 @@ export const Scores = ({
           const r = s ? rate(key, s.score) : null;
           return (
             <div key={key}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-g3">
+              {/* Fixed columns, so every number and badge lines up whatever the hint's length. */}
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-g3">
                 <dt className="min-w-0">
                   {label}
                   <span className="block text-muted text-xs">
-                    {!s
-                      ? exportFailed
+                    {s
+                      ? t(`scores.${key}.hint`)
+                      : exportFailed
                         ? t("scores.exportFailed")
-                        : t("scores.exportReading")
-                      : key === "ats" && fromExport
-                        ? t("scores.fromExport")
-                        : t(`scores.${key}.hint`)}
+                        : t("scores.exportReading")}
                   </span>
                 </dt>
-                <dd className="flex shrink-0 items-baseline gap-g2">
+                <dd className="flex items-baseline gap-g2">
                   {s && r ? (
                     <>
-                      <span className="font-semibold text-lg tabular-nums">{s.score}</span>
+                      <span className="w-[3ch] text-right font-semibold text-lg tabular-nums">
+                        {s.score}
+                      </span>
                       <Badge tone={r.tone} className="min-w-[6ch] justify-center">
                         {tc(`rating.${r.word}`)}
                       </Badge>

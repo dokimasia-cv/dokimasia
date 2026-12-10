@@ -26,7 +26,6 @@
     },
     "exportFailed": "could not read the exported pdf; upload yours",
     "exportReading": "reading the exported pdf",
-    "fromExport": "graded on the exported pdf; upload yours to check it",
     "none": "n/a",
     "meter": "{label} score"
   },
@@ -37,8 +36,7 @@
     "fix": "fix",
     "edit": "edit",
     "startsAt": "starts at {n}",
-    "counts": "{issues, plural, one {# issue} other {# issues}} · {wins, plural, one {# win} other {# wins}}",
-    "larpNote": " · added points are bad",
+    "larpNote": "added points are bad",
     "nothingFlagged": "Nothing flagged.",
     "flag": "Flag:"
   },
@@ -57,18 +55,16 @@
       "real-figures": "Name real revenue, users or clients, a different figure in each bullet.",
       "action-verbs": "Start at least 6 in 10 bullets with an action verb.",
       "live-links": "Link a shipped project or product.",
-      "xyz": "Give bullets a number and how you got it: each is worth {xyz}, a number alone {metric}.",
+      "xyz": "Add a number and how you got it to {n, plural, one {# more bullet} other {# more bullets}}.",
       "hard-skills": "List {n} hard skills."
     },
-    "earned": "{got} of {max} earned",
     "clean": "Clear every writing and format slip above for the clean bonus.",
     "best": "Every score is at its best.",
     "to": "to",
-    "done": "done",
     "steps": "{n, plural, one {# step} other {# steps}}",
     "rounding": "Nothing left to earn here; the gap is rounding.",
     "upTo": "up to {n} points",
-    "note": "Gains are the most each step adds. Caps can make the total land below the sum."
+    "xyzExample": "e.g. “Cut page load 40% by caching queries in Redis”, not “Improved performance”."
   },
   "ats": {
     "range": "{start} to {end}",
