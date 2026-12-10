@@ -1,0 +1,79 @@
+{
+  "basics": {
+    "name": "Daniel Reyes",
+    "label": "Senior Staff Accountant, CPA",
+    "email": "daniel.reyes@example.com",
+    "location": { "city": "Denver", "region": "CO", "countryCode": "US" },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "danielreyescpa",
+        "url": "https://www.linkedin.com/in/danielreyescpa"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Summit Freight Logistics",
+      "position": "Senior Staff Accountant",
+      "location": "Denver, CO",
+      "startDate": "2022-03",
+      "highlights": [
+        "Shortened the monthly close from 9 to 5 business days by building reconciliation templates for 14 balance sheet accounts.",
+        "Led the ASC 842 lease adoption for 60 leases, recording $18M in right-of-use assets with no audit adjustments.",
+        "Prepared quarterly financial statements for a $240M revenue company and its lender covenant reports.",
+        "Found $310K in duplicate vendor payments by reconciling AP subledgers against bank activity.",
+        "Coordinated the annual external audit, answering 150 requests and closing it 2 weeks ahead of schedule."
+      ]
+    },
+    {
+      "name": "Hartley & Moss LLP",
+      "position": "Audit Associate",
+      "location": "Denver, CO",
+      "startDate": "2019-09",
+      "endDate": "2022-02",
+      "highlights": [
+        "Audited revenue and inventory for 12 manufacturing and retail clients with revenue from $20M to $400M.",
+        "Tested internal controls over cash disbursements and documented 25 control deficiencies for management letters.",
+        "Trained 5 first-year associates on sampling and workpaper standards."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Colorado Boulder",
+      "area": "Accounting",
+      "studyType": "Master of Science",
+      "startDate": "2018-08",
+      "endDate": "2019-05"
+    },
+    {
+      "institution": "University of Colorado Boulder",
+      "area": "Accounting",
+      "studyType": "Bachelor of Science",
+      "startDate": "2014-08",
+      "endDate": "2018-05"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Certified Public Accountant (CPA)",
+      "issuer": "Colorado State Board of Accountancy",
+      "date": "2020-11"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Accounting",
+      "keywords": [
+        "GAAP",
+        "ASC 842",
+        "ASC 606",
+        "Month-end close",
+        "Account reconciliation",
+        "Financial reporting"
+      ]
+    },
+    { "name": "Software", "keywords": ["NetSuite", "QuickBooks", "Excel", "BlackLine"] }
+  ]
+}

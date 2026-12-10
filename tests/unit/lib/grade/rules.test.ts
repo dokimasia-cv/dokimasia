@@ -6,6 +6,7 @@
  * @modified Sun Dec 6, 2026
  */
 
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { grade } from "@/lib/grade";
 import { detectStage } from "@/lib/grade/stage";
@@ -123,6 +124,14 @@ describe("bullets", () => {
       ),
     ).not.toContain("no-baseline");
   });
+  test("a percent that is a level or a rank needs no baseline", () => {
+    for (const line of [
+      "Kept a 94% patient satisfaction score across 32 beds",
+      "Ran the billing service at 99.97% uptime",
+      "Paper accepted at NeurIPS, top 5% of submissions",
+    ])
+      expect(ids(grade(withWork([job([line])]), US))).not.toContain("no-baseline");
+  });
 });
 
 describe("spelling", () => {
@@ -236,5 +245,18 @@ describe("regions and education", () => {
       US,
     );
     expect(ids(r)).toContain("gpa");
+  });
+});
+
+describe("field fixtures", () => {
+  const load = (name: string) =>
+    JSON.parse(readFileSync(`tests/fixtures/fields/${name}.json`, "utf8")) as Resume;
+  test("free-text skills never count as unused", () => {
+    for (const name of ["nurse", "accountant"])
+      expect(ids(grade(load(name), US))).not.toContain("unused-skills");
+  });
+  test("verbs from outside software count as action verbs", () => {
+    for (const name of ["nurse", "accountant"])
+      expect(ids(grade(load(name), US))).toContain("action-verbs");
   });
 });
