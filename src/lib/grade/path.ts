@@ -64,6 +64,20 @@ const wins = (key: ScoreKey, r: GradeResult, docType: DocType): Win[] => {
       { id: "label", max: W.label, how: msg("grade.path.wins.label") },
       { id: "projects", max: 3 * W.project, how: msg("grade.path.wins.projects") },
       { id: "links", max: W.links, how: msg("grade.path.wins.links") },
+      ...(r.field === "general"
+        ? [
+            {
+              id: "volunteer-role",
+              max: W["volunteer-role"],
+              how: msg("grade.path.wins.volunteer-role"),
+            },
+            {
+              id: "leadership-role",
+              max: W["leadership-role"],
+              how: msg("grade.path.wins.leadership-role"),
+            },
+          ]
+        : []),
       ...(summary
         ? [
             { id: "summary", max: W.summary, how: msg("grade.path.wins.summary") },

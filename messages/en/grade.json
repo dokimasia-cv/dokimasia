@@ -60,7 +60,9 @@
       "action-verbs": "Start at least 6 in 10 bullets with an action verb.",
       "live-links": "Link a shipped project or product.",
       "xyz": "Add a number and how you got it to {n, plural, one {# more bullet} other {# more bullets}}.",
-      "hard-skills": "List {n} hard skills."
+      "hard-skills": "List {n} hard skills.",
+      "volunteer-role": "Add a volunteer role: the organization and what you did there.",
+      "leadership-role": "Name a time you led: charge shifts, training others, a committee or club role."
     },
     "clean": "Clear every writing and format slip above for the clean bonus.",
     "best": "Every score is at its best.",

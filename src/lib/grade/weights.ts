@@ -99,6 +99,9 @@ export const W = {
   "summary-resume": -3,
   project: 5,
   links: 5,
+  // general field only: they stand in for projects and links
+  "volunteer-role": 5, // Baert & Vujić 2018: volunteers 46.7% more likely to get a positive callback
+  "leadership-role": 5, // Kessler, Low & Sullivan 2019; Cole et al. 2007
   interests: 0, // Rivera 2016: hobbies help some groups and hurt others; no flat bonus
   "soft-standalone": -2,
   "soft-standalone-cap": -8,

@@ -64,7 +64,11 @@ export const ceilingCut = (field: Field, key: ScoreKey): number => {
       (PROFILE_MAX.software - PROFILE_MAX[field]) * W.profile
     );
   if (key === "personality")
-    return (off.has("projects") ? 3 * W.project : 0) + (off.has("links") ? W.links : 0);
+    return (
+      (off.has("projects") ? 3 * W.project : 0) +
+      (off.has("links") ? W.links : 0) -
+      (field === "general" ? W["volunteer-role"] + W["leadership-role"] : 0)
+    );
   if (key === "hirability") return off.has("live-links") ? W["live-links"] : 0;
   return 0;
 };

@@ -625,5 +625,11 @@
       "it": "Italian",
       "nl": "Dutch"
     }
+  },
+  "volunteer-role": {
+    "message": "Volunteer role listed."
+  },
+  "leadership-role": {
+    "message": "Leadership role listed."
   }
 }
