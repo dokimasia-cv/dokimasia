@@ -72,7 +72,10 @@ rules.push(
   "",
   ...FIELD_KEYS.map((f) => {
     const off = [...OFF[f]];
-    const nets = PROFILE_NETWORKS[f].source.replace(/^\/|\/i$/g, "").split("|").join(", ");
+    const nets = PROFILE_NETWORKS[f].source
+      .replace(/^\/|\/i$/g, "")
+      .split("|")
+      .join(", ");
     return `- \`${f}\`: profiles that count: ${nets} (up to ${PROFILE_MAX[f]}).${off.length ? ` Off: ${off.map((o) => `\`${o}\``).join(", ")}.` : ""}`;
   }),
   `- In \`general\`, a volunteer role with its organization (\`volunteer-role\`, +${W["volunteer-role"]}) and a leadership role in a title or bullet (\`leadership-role\`, +${W["leadership-role"]}) take the place of projects and links.`,
