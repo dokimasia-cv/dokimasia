@@ -585,16 +585,6 @@
     "rules": ["cert-undated", "cert-expired"]
   },
   {
-    "id": "kessler2019",
-    "authors": ["Kessler, J.", "Low, C.", "Sullivan, C."],
-    "year": 2019,
-    "title": "Incentivized Resume Rating: Eliciting Employer Preferences without Deception",
-    "venue": "American Economic Review",
-    "doi": "10.1257/aer.20181714",
-    "direction": "supports crediting leadership roles",
-    "rules": ["identity"]
-  },
-  {
     "id": "baert2018volunteer",
     "authors": ["Baert, S.", "Vujić, S."],
     "year": 2018,

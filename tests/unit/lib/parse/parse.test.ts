@@ -276,3 +276,18 @@ describe("student resumes", () => {
     expect(ava().basics.phone).toBe("(555) 010-0199");
   });
 });
+
+test("plain headings open sections when nothing in the document is styled", () => {
+  const r = pdfToResume(
+    doc([
+      item("HEALTHCARE RECRUITER", 30, 40, 11),
+      item("Work History", 30, 70, 11),
+      item("April 2000 - Current Healthcare Recruiter | Company Name", 30, 90, 11),
+      item("Managed all phases of recruitment for staff nurses.", 57, 104, 11),
+      item("Education", 30, 130, 11),
+      item("Bachelor of Science in Biology, State University", 30, 150, 11),
+    ]),
+  );
+  expect(r.work?.length).toBe(1);
+  expect(r.education?.length).toBe(1);
+});

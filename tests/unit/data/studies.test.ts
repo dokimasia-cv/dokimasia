@@ -18,3 +18,13 @@ test("every study has a DOI, a unique id and names only real rules", () => {
     for (const r of s.rules) expect(rules.has(r)).toBe(true);
   }
 });
+
+test("every study has a finding and a population for /sources", async () => {
+  const { studies } = (await import("../../../messages/en/sources.json")).default as {
+    studies: Record<string, { finding?: string; population?: string }>;
+  };
+  for (const s of STUDIES) {
+    expect(studies[s.id]?.finding, s.id).toBeTruthy();
+    expect(studies[s.id]?.population, s.id).toBeTruthy();
+  }
+});

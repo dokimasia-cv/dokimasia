@@ -142,8 +142,13 @@ export const splitSections = (lines: Line[]): Sections => {
   const out: Sections = { header: [], sections: [] };
   // Set while under a pair of headings: cells left of `at` go to `left`, the rest to `right`.
   let split: { left: Line[]; right: Line[]; at: number } | undefined;
+  // A document with no styled headings at all (one size, no bold, no caps): a short line that is
+  // exactly a known heading still opens a section, as it would for an ATS reading plain text.
+  const plain = !lines.some((l) => headingName(l, size));
+  const plainName = (l: Line) =>
+    plain && l.cells.length === 1 && l.text.trim().length <= 40 ? (lookup(l.text) ?? null) : null;
   for (const line of lines) {
-    const name = headingName(line, size);
+    const name = headingName(line, size) ?? plainName(line);
     const pair = name ? null : headingPair(line, size);
     if (name) {
       out.sections.push({ name, lines: [] });

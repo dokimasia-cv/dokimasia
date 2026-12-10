@@ -153,6 +153,20 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
           ),
         })}
       </p>
+      <p className="mt-g2 text-muted text-xs">
+        {t.rich("data", {
+          link: (chunks) => (
+            <a
+              href="https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              {chunks}
+            </a>
+          ),
+        })}
+      </p>
     </>
   );
 };

@@ -166,10 +166,10 @@
     "message": "Personal website listed."
   },
   "profiles": {
-    "message": "GitHub/LinkedIn linked."
+    "message": "{field, select, general {LinkedIn linked.} design {Portfolio or profile linked.} other {GitHub/LinkedIn linked.}}"
   },
   "profiles-missing": {
-    "message": "No GitHub or LinkedIn link."
+    "message": "{field, select, general {No LinkedIn link.} design {No Behance, Dribbble, GitHub or LinkedIn link.} other {No GitHub or LinkedIn link.}}"
   },
   "placeholder-link": {
     "title": "Real links",
