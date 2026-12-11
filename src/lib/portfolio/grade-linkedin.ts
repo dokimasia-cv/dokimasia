@@ -4,10 +4,12 @@
  *       resume for missing roles, date and title mismatches.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sun Dec 6, 2026
- * @modified Sun Dec 6, 2026
+ * @modified Fri Dec 11, 2026
  */
 
 import { type Msg, msg } from "@/i18n/msg";
+import { detectLanguage } from "@/lib/lang/detect";
+import { wordsFor } from "@/lib/lang/words";
 import { toScore } from "@/lib/utils/number";
 import { finding } from "../grade/rules/types";
 import type { Finding, Score } from "../grade/types";
@@ -115,14 +117,38 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
   const work = profile.work ?? [];
 
   const headline = basics.label ?? "";
+  const roleText = (w: Work) => [w.summary ?? "", ...(w.highlights ?? [])].join("\n");
+  const lang =
+    profile.meta?.dokimasia?.language ??
+    detectLanguage([headline, basics.summary ?? "", ...work.map(roleText)].join("\n"));
+  const lex = wordsFor(lang);
+  const isTitle = work.some((w) => w.position && norm(w.position) === norm(headline));
   if (!headline) add("no-headline", -10, msg("portfolio.linkedin.noHeadline"));
+  else if (isTitle) add("title-headline", -4, msg("portfolio.linkedin.titleHeadline"), headline);
   else if (words(headline) < 4)
     add("short-headline", -6, msg("portfolio.linkedin.shortHeadline"), headline);
   else add("headline", 6, msg("portfolio.linkedin.headline"), headline);
+  if (headline && !isTitle && /\d/.test(headline))
+    add("headline-proof", 2, msg("portfolio.linkedin.headlineProof"), headline);
 
   if (words(basics.summary) >= 40) add("about", 6, msg("portfolio.linkedin.about"));
   else if (basics.summary) add("short-about", 0, msg("portfolio.linkedin.shortAbout"));
   else add("no-about", -6, msg("portfolio.linkedin.noAbout"));
+  const about = basics.summary ?? "";
+  if (about) {
+    // Roughly what shows before "see more" on a phone.
+    const open = about.slice(0, 200);
+    const first = (basics.name ?? "").trim().split(/\s+/)[0] ?? "";
+    const issues = [
+      ...(first.length > 1 && norm(open.split(/\s+/)[0]) === norm(first) ? [first] : []),
+      ...lex.buzzwords(open),
+    ];
+    if (issues.length)
+      add("weak-about-open", -3, msg("portfolio.linkedin.weakAboutOpen"), issues.join(", "));
+    if (about.length > 1400)
+      add("long-about", -2, msg("portfolio.linkedin.longAbout"), `${about.length}`);
+    if (/\d/.test(about)) add("about-proof", 2, msg("portfolio.linkedin.aboutProof"));
+  }
 
   const slug = basics.profiles?.find((p) => /linkedin/i.test(p.network ?? ""))?.username ?? "";
   if (/-[0-9a-f]{6,}$|\d{5,}$/i.test(slug))
@@ -152,6 +178,34 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
         bare.map((w) => [w.position, w.name].filter(Boolean).join(" at ")).join(", "),
       );
     else add("described", 4, msg("portfolio.linkedin.described"));
+
+    const recent = work.filter((w) => !w.endDate || (months(w.endDate) ?? 0) >= lastEnd - 24);
+    const lines = recent.flatMap((w) => roleText(w).split("\n")).filter((l) => l.trim());
+    const duties = lines
+      .map((l) => lex.weakOpener(l.replace(/^\s*[•●▪◦‣∙*–-]\s*/, "")))
+      .filter(Boolean);
+    if (duties.length)
+      add(
+        "duty-bullets",
+        -Math.min(duties.length * 2, 6),
+        msg("portfolio.linkedin.dutyBullets"),
+        [...new Set(duties)].join(", "),
+      );
+    if (lines.some((l) => /\d/.test(l))) add("measured", 3, msg("portfolio.linkedin.measured"));
+    const nowM = now.getFullYear() * 12 + now.getMonth();
+    const old = work.filter(
+      (w) =>
+        w.endDate &&
+        nowM - (months(w.endDate) ?? nowM) > 120 &&
+        ((w.highlights?.length ?? 0) > 1 || words(w.summary) > 30),
+    );
+    if (old.length)
+      add(
+        "old-detail",
+        -2,
+        msg("portfolio.linkedin.oldDetail"),
+        old.map((w) => [w.position, w.name].filter(Boolean).join(" at ")).join(", "),
+      );
   }
 
   if (profile.skills?.length)
@@ -162,6 +216,9 @@ export const gradeLinkedIn = (profile: Resume, resume: Resume, now = new Date())
       profile.skills.map((s) => s.name).join(", "),
     );
   else add("no-skills", -3, msg("portfolio.linkedin.noSkills"));
+
+  if (basics.email) add("email", 2, msg("portfolio.linkedin.email"));
+  else add("no-email", -2, msg("portfolio.linkedin.noEmail"));
 
   // Against the resume.
   const missing: string[] = [];

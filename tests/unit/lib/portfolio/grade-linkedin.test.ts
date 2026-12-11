@@ -110,3 +110,64 @@ test("company names match across case, parentheticals, domains and typos", () =>
   };
   expect(ids(profileRoles, resume)).not.toContain("missing-roles");
 });
+
+describe("LinkedIn rubric", () => {
+  test("rubric: title-only headline, weak About opening, duty bullets, no email", () => {
+    const p: Resume = {
+      basics: {
+        name: "Ada Lovelace",
+        label: "Senior Engineer",
+        summary: `Ada is a passionate engineer. ${"word ".repeat(300)}`,
+      },
+      work: [
+        {
+          name: "Example Pay",
+          position: "Senior Engineer",
+          startDate: "2024-01",
+          highlights: ["Responsible for the ledger", "Worked on payouts"],
+        },
+        {
+          name: "Old Co",
+          position: "Dev",
+          startDate: "2010-01",
+          endDate: "2014-01",
+          highlights: ["Built a thing", "Built another"],
+        },
+      ],
+    };
+    expect(ids(p, { basics: {} })).toEqual(
+      expect.arrayContaining([
+        "title-headline",
+        "weak-about-open",
+        "long-about",
+        "duty-bullets",
+        "old-detail",
+        "no-email",
+      ]),
+    );
+  });
+
+  test("rubric: proof in headline, About and roles, plus an email", () => {
+    const p: Resume = {
+      basics: {
+        label: "Payments backend for 40 fintechs, cut settlement time 3x",
+        summary: "Your payouts fail at month end. I fix that: 12 teams moved to a new ledger.",
+        email: "ada@example.com",
+      },
+      work: [
+        {
+          name: "Example Pay",
+          position: "Senior Engineer",
+          startDate: "2024-01",
+          highlights: ["Cut failed payouts 80%"],
+        },
+      ],
+    };
+    const got = ids(p, { basics: {} });
+    expect(got).toEqual(
+      expect.arrayContaining(["headline-proof", "about-proof", "measured", "email"]),
+    );
+    expect(got).not.toContain("duty-bullets");
+    expect(got).not.toContain("weak-about-open");
+  });
+});
