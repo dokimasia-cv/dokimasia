@@ -83,7 +83,17 @@
     "consistent": "Your resume''s roles and dates match LinkedIn.",
     "locationMismatch": "Your resume and LinkedIn give different locations.",
     "locationMismatchEvidence": "{city} vs {address}",
-    "capped": "Capped at {cap}: the points above add up to {sum}."
+    "capped": "Capped at {cap}: the points above add up to {sum}.",
+    "titleHeadline": "The headline is just your job title. Say what you work on and for whom, with one piece of proof. You have 220 characters.",
+    "headlineProof": "The headline carries a number as proof.",
+    "weakAboutOpen": "The first lines of About, all most people see before \"see more\", open with your name or a buzzword. Open with the problem you solve.",
+    "longAbout": "The About section runs past 1,400 characters. Few readers get that far; cut to the problem, what you do, one result, and how to reach you.",
+    "aboutProof": "The About section backs a claim with a number.",
+    "dutyBullets": "Recent roles list duties (\"responsible for\", \"worked on\") instead of results. Say what changed.",
+    "measured": "Recent roles give results with numbers.",
+    "oldDetail": "Roles over ten years old are still written out in full. One line each is enough.",
+    "email": "An email is listed in contact info.",
+    "noEmail": "No email in contact info. Recruiters off LinkedIn can''t reach you."
   },
   "github": {
     "active": "Pushed to your or your orgs'' repos in the last 90 days.",
