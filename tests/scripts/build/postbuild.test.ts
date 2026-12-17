@@ -61,7 +61,7 @@ test("policy opens only the configured Worker origin, and Turnstile only with a 
 
 test("redirectPage keeps the hash of a shared link and still redirects without JavaScript", () => {
   const html = redirectPage("/en/view/");
-  const script = html.match(/<script>([^<]*)<\/script>/)?.[1] ?? "";
+  const script = html.match(/<script>([^<]*)<\/script>/i)?.[1] ?? "";
   const location = { search: "?a=1", hash: "#code", replace: (to: string) => to };
   expect(new Function("location", `return ${script}`)(location)).toBe("/en/view/?a=1#code");
   expect(html).toContain('http-equiv="refresh" content="0;url=/en/view/"');
