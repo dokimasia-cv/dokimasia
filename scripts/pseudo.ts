@@ -42,10 +42,10 @@ for (const page of PAGES) {
   const body = html.slice(html.indexOf("<body"));
   const text = decodeEntities(
     body
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
-      .replace(/<code\b[^>]*>[\s\S]*?<\/code\s*>/gi, " ")
-      .replace(/<pre\b[^>]*>[\s\S]*?<\/pre\s*>/gi, " ")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style[^>]*>/gi, " ")
+      .replace(/<code\b[^>]*>[\s\S]*?<\/code[^>]*>/gi, " ")
+      .replace(/<pre\b[^>]*>[\s\S]*?<\/pre[^>]*>/gi, " ")
       .replace(/<[^>]+>/g, "\n"),
   );
   const runs = new Set<string>();
