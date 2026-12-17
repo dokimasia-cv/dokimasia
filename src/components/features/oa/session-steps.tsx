@@ -21,13 +21,13 @@ export const SessionSteps = () => {
     <Panel title={t("title")}>
       <ol className="space-y-g2">
         {STAGES.map((s, i) => (
-          <li key={s} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g3">
+          <li key={s} className="gap-x-g3 grid grid-cols-[2ch_minmax(0,1fr)]">
             <span className="text-muted tabular-nums" aria-hidden="true">
               {i + 1}
             </span>
             <span>
               {to(`stageNames.${s}`)}
-              <span className="block text-muted text-xs">{t(`items.${s}`)}</span>
+              <span className="text-muted block text-xs">{t(`items.${s}`)}</span>
             </span>
           </li>
         ))}

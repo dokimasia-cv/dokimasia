@@ -60,7 +60,7 @@ const Diff = ({ change }: { change: Change }) => {
   return (
     <li className="min-w-0">
       <p className="text-muted">{where}</p>
-      <p className="grid grid-cols-[2ch_minmax(0,1fr)] break-words bg-bad/10 px-g1">
+      <p className="bg-bad/10 px-g1 grid grid-cols-[2ch_minmax(0,1fr)] break-words">
         <span aria-hidden="true" className="text-bad">
           −
         </span>
@@ -71,7 +71,7 @@ const Diff = ({ change }: { change: Change }) => {
           {d.post}
         </del>
       </p>
-      <p className="grid grid-cols-[2ch_minmax(0,1fr)] break-words bg-good/10 px-g1">
+      <p className="bg-good/10 px-g1 grid grid-cols-[2ch_minmax(0,1fr)] break-words">
         <span aria-hidden="true" className="text-good">
           +
         </span>
@@ -136,13 +136,13 @@ export const FixPanel = ({
       <dialog
         ref={dialog}
         aria-labelledby="fix-title"
-        className="m-auto max-h-[min(44rem,calc(100dvh-2rem))] w-[min(46rem,calc(100vw-2rem))] flex-col border border-fg bg-bg p-0 text-fg text-sm shadow-[6px_6px_0_0_var(--line)] outline-none backdrop:bg-black/50 open:flex"
+        className="border-fg bg-bg text-fg m-auto max-h-[min(44rem,calc(100dvh-2rem))] w-[min(46rem,calc(100vw-2rem))] flex-col border p-0 text-sm shadow-[6px_6px_0_0_var(--line)] outline-none backdrop:bg-black/50 open:flex"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
         {open && (
           <>
-            <div className="flex items-start justify-between gap-g4 border-line border-b px-g4 py-g3">
+            <div className="gap-g4 border-line px-g4 py-g3 flex items-start justify-between border-b">
               <div>
                 <h2 id="fix-title" className="font-semibold">
                   {t("fixPanel.title")}
@@ -157,15 +157,15 @@ export const FixPanel = ({
                 <span aria-hidden="true">✕</span>
               </Button>
             </div>
-            <div className="min-h-0 flex-auto space-y-g4 overflow-y-auto px-g4 py-g3">
+            <div className="space-y-g4 px-g4 py-g3 min-h-0 flex-auto overflow-y-auto">
               {groups.map(({ fix, changes }) => {
                 const on = !off.has(fix.id);
                 return (
                   <section key={fix.id} aria-label={t.dynamic(`fixes.${fix.id}`)}>
-                    <label className="flex min-h-10 cursor-pointer items-center gap-g2 sm:min-h-8">
+                    <label className="gap-g2 flex min-h-10 cursor-pointer items-center sm:min-h-8">
                       <input
                         type="checkbox"
-                        className="size-4 accent-fg"
+                        className="accent-fg size-4"
                         checked={on}
                         onChange={(e) =>
                           setOff((prev) => {
@@ -179,7 +179,7 @@ export const FixPanel = ({
                       <span className={cx("min-w-0 flex-1", !on && "text-muted line-through")}>
                         {t.dynamic(`fixes.${fix.id}`)}
                       </span>
-                      <span className="shrink-0 text-muted text-xs tabular-nums">
+                      <span className="text-muted shrink-0 text-xs tabular-nums">
                         {t("fixPanel.changes", { n: changes.length })}
                       </span>
                     </label>
@@ -191,7 +191,7 @@ export const FixPanel = ({
                       </ul>
                       {changes.length > SHOWN && (
                         <details className="mt-g2">
-                          <summary className="disclosure flex min-h-10 items-center text-muted sm:min-h-6">
+                          <summary className="disclosure text-muted flex min-h-10 items-center sm:min-h-6">
                             {t("fixPanel.more", { n: changes.length - SHOWN })}
                           </summary>
                           <ul className="mt-g2 space-y-g2">
@@ -206,7 +206,7 @@ export const FixPanel = ({
                 );
               })}
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-g2 border-line border-t px-g4 py-g3">
+            <div className="gap-g2 border-line px-g4 py-g3 flex flex-wrap items-center justify-end border-t">
               <Button onClick={() => dialog.current?.close()}>{t("fixPanel.cancel")}</Button>
               <Button
                 variant="primary"

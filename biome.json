@@ -59,7 +59,7 @@
             "namedComponents": "arrowFunction"
           }
         },
-        "useSortedClasses": {
+        "useTailwindSortedClasses": {
           "level": "error",
           "fix": "safe"
         }

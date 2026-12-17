@@ -45,9 +45,9 @@ export const ShareDialog = ({ link, onClose }: ShareDialogProps) => {
     <div
       role="dialog"
       aria-label={t("label")}
-      className="mt-g3 flex animate-enter flex-wrap items-center gap-x-g4 gap-y-g2 border border-line px-g3 py-g2"
+      className="mt-g3 animate-enter gap-x-g4 gap-y-g2 border-line px-g3 py-g2 flex flex-wrap items-center border"
     >
-      <p className="min-w-0 flex-1 basis-56 break-words text-sm">
+      <p className="min-w-0 flex-1 basis-56 text-sm break-words">
         {t.rich("about", { code: (chunks) => <code>{chunks}</code> })}
       </p>
       {link === "" && <p className="basis-full text-sm">{t("tooLong")}</p>}
@@ -58,10 +58,10 @@ export const ShareDialog = ({ link, onClose }: ShareDialogProps) => {
           value={link}
           onFocus={(e) => e.currentTarget.select()}
           aria-label={t("field")}
-          className="min-w-0 basis-full border border-line bg-transparent px-g2 py-g1 font-mono text-xs"
+          className="border-line px-g2 py-g1 min-w-0 basis-full border bg-transparent font-mono text-xs"
         />
       )}
-      <div className="flex gap-g2">
+      <div className="gap-g2 flex">
         <Button autoFocus onClick={copy} disabled={!link}>
           {t("copy")}
         </Button>

@@ -280,9 +280,9 @@ const Editor = ({
         <div
           role="toolbar"
           aria-label={t("toolbar")}
-          className="flex flex-wrap items-center gap-x-g4 gap-y-g3 border-line border-b pb-g4"
+          className="gap-x-g4 gap-y-g3 border-line pb-g4 flex flex-wrap items-center border-b"
         >
-          <div className="flex gap-g2">
+          <div className="gap-g2 flex">
             <Button
               aria-disabled={!undoSteps || undefined}
               aria-keyshortcuts="Control+Z Meta+Z"
@@ -307,7 +307,7 @@ const Editor = ({
               toast(t("applied", { n }));
             }}
           />
-          <p className="flex flex-wrap items-center gap-x-g2 text-muted text-xs">
+          <p className="gap-x-g2 text-muted flex flex-wrap items-center text-xs">
             <span className="tabular-nums">{t("words", { n: count })}</span>
             {pages > 0 && (
               <>
@@ -319,7 +319,7 @@ const Editor = ({
               </>
             )}
           </p>
-          <label className="flex items-center gap-g2 sm:ml-auto">
+          <label className="gap-g2 flex items-center sm:ml-auto">
             <span className={LABEL}>
               {docType === "cv" ? t("cvTemplate") : t("resumeTemplate")}
             </span>
@@ -332,7 +332,7 @@ const Editor = ({
               ))}
             </Select>
           </label>
-          <fieldset aria-label={t("export")} className="flex min-w-0 flex-wrap items-center gap-g2">
+          <fieldset aria-label={t("export")} className="gap-g2 flex min-w-0 flex-wrap items-center">
             <span className={LABEL}>{t("exportLabel")}</span>
             {original && !isPublic && (
               <Button
@@ -372,7 +372,7 @@ const Editor = ({
               {t("copyText")}
             </Button>
             <label
-              className="flex min-h-10 cursor-pointer items-center gap-g2 text-xs sm:min-h-0"
+              className="gap-g2 flex min-h-10 cursor-pointer items-center text-xs sm:min-h-0"
               title={t("publicTitle")}
             >
               <input
@@ -414,7 +414,7 @@ const Editor = ({
           ))}
         </fieldset>
 
-        <div className="mt-g5 grid min-w-0 gap-g5 lg:mt-g5 lg:grid-cols-2">
+        <div className="mt-g5 gap-g5 lg:mt-g5 grid min-w-0 lg:grid-cols-2">
           <div className={cx("min-w-0 space-y-g5 lg:block", view !== "form" && "hidden")}>
             {empty && (
               <Panel title={t("start")}>

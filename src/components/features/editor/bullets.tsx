@@ -139,7 +139,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
     // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users reach the same highlight through onFocus below.
     <fieldset
       ref={root}
-      className="min-w-0 space-y-g2 sm:col-span-2"
+      className="space-y-g2 min-w-0 sm:col-span-2"
       aria-label={t("label", { label, what })}
       data-path={path}
       onPointerDown={() => {
@@ -151,10 +151,10 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
       onClick={(e) => heat(e.target)}
       onFocus={(e) => !pressed.current && heat(e.target)}
     >
-      <div className="flex items-baseline justify-between gap-g3">
+      <div className="gap-g3 flex items-baseline justify-between">
         <span className={LABEL}>{label}</span>
         {list.length > 0 && (
-          <span className="hidden text-muted text-xs sm:inline">{t("keys")}</span>
+          <span className="text-muted hidden text-xs sm:inline">{t("keys")}</span>
         )}
       </div>
       <Notes path={path} />
@@ -167,10 +167,10 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
             const long = h.words > WORDS_GOOD && h.words <= WORDS_MAX;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows are controlled inputs; a content key would remount the row on every keystroke.
-              <li key={i} data-row={i} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g2">
+              <li key={i} data-row={i} className="gap-x-g2 grid grid-cols-[2ch_minmax(0,1fr)]">
                 <span
                   aria-hidden="true"
-                  className="pt-g2 text-right text-muted text-xs tabular-nums"
+                  className="pt-g2 text-muted text-right text-xs tabular-nums"
                 >
                   {n}
                 </span>
@@ -192,8 +192,8 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                     onKeyDown={(e) => onKeyDown(e, i)}
                     onPaste={(e) => onPaste(e, i)}
                   />
-                  <div className="flex flex-wrap items-start justify-end gap-x-g2">
-                    <p className="min-w-0 flex-1 basis-full pt-g1 text-muted text-xs sm:basis-0">
+                  <div className="gap-x-g2 flex flex-wrap items-start justify-end">
+                    <p className="pt-g1 text-muted min-w-0 flex-1 basis-full text-xs sm:basis-0">
                       {text.trim() ? (
                         <>
                           <span className="whitespace-nowrap tabular-nums">
@@ -249,7 +249,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                   {hot === i &&
                     text.trim() &&
                     (h.weak || (!h.metric && h.words >= WORDS_MIN) || (h.metric && !h.method)) && (
-                      <div className="mt-g1 space-y-g1 border-edge border-l pl-g2 text-muted text-xs">
+                      <div className="mt-g1 space-y-g1 border-edge pl-g2 text-muted border-l text-xs">
                         {!h.metric && h.words >= WORDS_MIN && <p>{t("tryShape")}</p>}
                         {h.metric && !h.method && <p>{t("sayHow")}</p>}
                         {/* A language with no swap verbs in its lexicon gets the note without them. */}
@@ -263,7 +263,7 @@ export const Bullets = ({ label, what, path, value, current, onChange }: Props) 
                             </summary>
                             <div className="mt-g1 space-y-g1">
                               {groups.map((g) => (
-                                <div key={g.intent} className="flex flex-wrap items-center gap-g1">
+                                <div key={g.intent} className="gap-g1 flex flex-wrap items-center">
                                   <span className="w-[13ch] shrink-0">
                                     {t.dynamic(`intents.${g.intent}`)}
                                   </span>

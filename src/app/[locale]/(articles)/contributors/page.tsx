@@ -44,7 +44,7 @@ const ld = (description: string, name: string, credits: Credits) => ({
 
 /** A person as a link to their GitHub profile. */
 const Card = ({ person, note }: { person: Person; note: string }) => (
-  <li className="border border-line px-g3 py-g2">
+  <li className="border-line px-g3 py-g2 border">
     <a href={person.url} target="_blank" rel="noreferrer" className={`font-medium ${LINK_QUIET}`}>
       {person.login}
     </a>
@@ -79,8 +79,8 @@ const Contributors = async ({ params }: PageProps<"/[locale]/contributors">) => 
       <p className="mt-g3 leading-relaxed">{t("intro")}</p>
 
       <section className="mt-g6">
-        <h2 className="border-line border-t pt-g4 font-semibold text-base">{t("lead")}</h2>
-        <div className="mt-g4 border border-line px-g4 py-g3">
+        <h2 className="border-line pt-g4 border-t text-base font-semibold">{t("lead")}</h2>
+        <div className="mt-g4 border-line px-g4 py-g3 border">
           <a
             href={AUTHOR.url}
             target="_blank"
@@ -94,12 +94,12 @@ const Contributors = async ({ params }: PageProps<"/[locale]/contributors">) => 
       </section>
 
       <section className="mt-g6">
-        <h2 className="border-line border-t pt-g4 font-semibold text-base">{t("translators")}</h2>
+        <h2 className="border-line pt-g4 border-t text-base font-semibold">{t("translators")}</h2>
         {credits.translations.length ? (
           credits.translations.map((tr) => (
             <div key={tr.code} className="mt-g4">
-              <h3 className="font-medium text-sm">{languageName(tr.code, locale)}</h3>
-              <ul className="mt-g2 grid gap-g2 sm:grid-cols-2">
+              <h3 className="text-sm font-medium">{languageName(tr.code, locale)}</h3>
+              <ul className="mt-g2 gap-g2 grid sm:grid-cols-2">
                 {tr.people.map((p) => (
                   <Card key={p.login} person={p} note={commits(p.commits)} />
                 ))}
@@ -113,8 +113,8 @@ const Contributors = async ({ params }: PageProps<"/[locale]/contributors">) => 
 
       {credits.code.length > 0 && (
         <section className="mt-g6">
-          <h2 className="border-line border-t pt-g4 font-semibold text-base">{t("code")}</h2>
-          <ul className="mt-g4 grid gap-g2 sm:grid-cols-2">
+          <h2 className="border-line pt-g4 border-t text-base font-semibold">{t("code")}</h2>
+          <ul className="mt-g4 gap-g2 grid sm:grid-cols-2">
             {credits.code.map((p) => (
               <Card key={p.login} person={p} note={commits(p.commits)} />
             ))}

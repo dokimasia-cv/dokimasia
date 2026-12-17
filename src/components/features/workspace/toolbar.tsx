@@ -51,7 +51,7 @@ export const Toolbar = ({
   const t = useT("workspace", "toolbar");
   const [renaming, setRenaming] = useState(false);
   return (
-    <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
+    <div className="gap-x-g3 gap-y-g2 flex flex-wrap items-end">
       {/* One field: the picker, which turns into a text box while renaming. */}
       <Field label={t("resume")} className="w-full sm:w-72">
         {renaming ? (
@@ -73,7 +73,7 @@ export const Toolbar = ({
         )}
       </Field>
       <div className="flex-1" />
-      <div className="hidden gap-g2 md:flex">
+      <div className="gap-g2 hidden md:flex">
         <FileButton accept={RESUME_ACCEPT} onFile={onFile} busy={busy}>
           {t("upload")}
         </FileButton>

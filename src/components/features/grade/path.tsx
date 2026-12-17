@@ -41,35 +41,35 @@ export const PathTo100 = ({
         <details
           key={p.key}
           open={i === 0}
-          className="border-line border-t pt-g2 first:border-t-0 first:pt-0"
+          className="border-line pt-g2 border-t first:border-t-0 first:pt-0"
         >
-          <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
+          <summary className="disclosure gap-x-g3 flex min-h-10 flex-wrap items-center sm:min-h-8">
             <h3 className="font-semibold">{t(`scores.${p.key}.label`)}</h3>
             <span className="text-muted tabular-nums">
               {p.score} <span aria-hidden="true">→</span>
               <span className="sr-only">{t("path.to")}</span> {p.target}
             </span>
-            <span className="ml-auto text-muted text-xs">
+            <span className="text-muted ml-auto text-xs">
               {t("path.steps", { n: p.steps.length })}
             </span>
           </summary>
           {!p.steps.length && <p className="pb-g3 text-muted text-sm">{t("path.rounding")}</p>}
           <ul className="mt-g2 space-y-g2 pb-g3">
             {keyed(p.steps, (s) => JSON.stringify(s.text)).map(({ key, item: s }) => (
-              <li key={key} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
-                <span className="text-right text-good tabular-nums">
+              <li key={key} className="gap-x-g3 grid grid-cols-[5ch_minmax(0,1fr)]">
+                <span className="text-good text-right tabular-nums">
                   <span aria-hidden="true">+{s.gain}</span>
                   <span className="sr-only">{t("path.upTo", { n: s.gain })}</span>
                 </span>
-                <span className="min-w-0 max-w-prose">
+                <span className="max-w-prose min-w-0">
                   {t.msg(s.text)}
                   {s.evidence && (
-                    <span className="mt-0.5 block break-words border-edge border-l pl-g2 text-muted text-xs">
+                    <span className="border-edge pl-g2 text-muted mt-0.5 block border-l text-xs break-words">
                       {t.msg(s.evidence)}
                     </span>
                   )}
                   {s.finding && ((s.finding.fix && onFix) || (s.finding.path && onJump)) && (
-                    <span className="mt-g1 flex gap-g1">
+                    <span className="mt-g1 gap-g1 flex">
                       {s.finding.fix && onFix && (
                         <button
                           type="button"

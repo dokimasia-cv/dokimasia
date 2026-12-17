@@ -58,7 +58,7 @@ export const DropZone = ({ busy, onFile }: DropZoneProps) => {
         <span>{t("release")}</span>
       ) : (
         <>
-          <span aria-hidden="true" className="text-lg text-muted">
+          <span aria-hidden="true" className="text-muted text-lg">
             ↓
           </span>
           <span>{t("drop")}</span>

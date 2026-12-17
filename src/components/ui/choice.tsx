@@ -17,7 +17,7 @@ type CheckProps = { checked: boolean; onChange: (v: boolean) => void; children: 
  * Checkbox with its label text beside it, the whole row clickable.
  */
 export const Check = ({ checked, onChange, children }: CheckProps) => (
-  <label className="grid cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)] gap-x-g2 py-g2 sm:py-0.5">
+  <label className="gap-x-g2 py-g2 grid cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)] sm:py-0.5">
     <input
       type="checkbox"
       className={BOX}

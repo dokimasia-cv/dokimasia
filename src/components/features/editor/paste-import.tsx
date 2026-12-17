@@ -50,7 +50,7 @@ export const PasteImport = ({
   return (
     <details open={open}>
       <summary className="disclosure flex min-h-10 items-center sm:min-h-8">{t("summary")}</summary>
-      <div className="mt-g2 flex flex-col gap-g2">
+      <div className="mt-g2 gap-g2 flex flex-col">
         <label htmlFor={id} className={cx(HINT)}>
           {t("hint")}
         </label>

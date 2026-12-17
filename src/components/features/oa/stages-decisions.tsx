@@ -68,7 +68,7 @@ const DecisionCard = ({
           onChange={(e) => onChange({ ...answer, why: e.target.value })}
         />
       </Field>
-      <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
+      <div className="mt-g3 gap-x-g4 gap-y-g2 flex flex-wrap items-center">
         {!answer.revealed && (
           <Button
             variant="primary"
@@ -104,11 +104,11 @@ const DecisionCard = ({
                   key={o.id}
                   className={cx("border-l-2 pl-g3", mine ? "border-fg" : "border-line")}
                 >
-                  <h3 className="flex flex-wrap items-center gap-x-g2 gap-y-g1">
+                  <h3 className="gap-x-g2 gap-y-g1 flex flex-wrap items-center">
                     <span className={cx("min-w-0", mine && "font-semibold")}>{o.label}</span>
                     {mine && <Badge>{t("yourPick")}</Badge>}
                   </h3>
-                  <dl className="mt-g2 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[10ch_minmax(0,1fr)]">
+                  <dl className="mt-g2 gap-x-g4 gap-y-g1 grid max-w-prose sm:grid-cols-[10ch_minmax(0,1fr)]">
                     {(["when", "cost", "signals", "edge"] as const).map((k) => (
                       <div key={k} className="contents">
                         <dt className={cx(LABEL, "mt-g1 sm:mt-0")}>
@@ -122,7 +122,7 @@ const DecisionCard = ({
               );
             })}
           </div>
-          <Field label={t("followUpAnInterviewer")} className="mt-g4 border-line border-t pt-g4">
+          <Field label={t("followUpAnInterviewer")} className="mt-g4 border-line pt-g4 border-t">
             <span className="max-w-prose">{d.followUp}</span>
             <Textarea
               rows={4}
@@ -158,7 +158,7 @@ export const Tally = ({
   const t = useT("oa", "decisions");
   return (
     <div className={cx("flex items-center gap-g3", className)}>
-      <p className="shrink-0 text-muted tabular-nums" aria-live="polite">
+      <p className="text-muted shrink-0 tabular-nums" aria-live="polite">
         {t("doneOfTotalWord", { done: done, total: total, word: word })}
       </p>
       <Meter
@@ -190,17 +190,17 @@ export const Cards = ({
 }) => {
   const done = items.filter((i) => i.done).length;
   return (
-    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="min-w-0 space-y-g5 lg:pt-g3">
+    <div className="gap-g5 grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="space-y-g5 lg:pt-g3 min-w-0">
         <Tally className="lg:hidden" done={done} total={items.length} word={word} />
         {children}
       </div>
-      <div className="hidden lg:sticky lg:top-14 lg:block lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
+      <div className="lg:pt-g3 hidden lg:sticky lg:top-14 lg:block lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto">
         <Panel title={title}>
           <Tally done={done} total={items.length} word={word} />
-          <ol className="mt-g4 space-y-g2 border-line border-t pt-g3 text-xs">
+          <ol className="mt-g4 space-y-g2 border-line pt-g3 border-t text-xs">
             {items.map((item, i) => (
-              <li key={item.id} className="grid grid-cols-[2ch_minmax(0,1fr)] gap-x-g2">
+              <li key={item.id} className="gap-x-g2 grid grid-cols-[2ch_minmax(0,1fr)]">
                 <span
                   className={cx("tabular-nums", item.done ? "text-good" : "text-muted")}
                   aria-hidden="true"

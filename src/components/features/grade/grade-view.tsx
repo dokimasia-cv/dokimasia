@@ -98,18 +98,18 @@ export const GradeView = ({
     <div className="space-y-g5">
       {/* The grading options come first: every score below depends on them. */}
       {controls}
-      <div className="grid gap-g5 lg:grid-cols-[21rem_minmax(0,1fr)]">
-        <div className="space-y-g5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
+      <div className="gap-g5 grid lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <div className="space-y-g5 lg:pt-g3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto">
           <Panel title={t("scores")}>
             <Scores result={result} exportFailed={exportFailed} />
           </Panel>
         </div>
 
-        <div className="min-w-0 space-y-g5 lg:pt-g3">
+        <div className="space-y-g5 lg:pt-g3 min-w-0">
           <Panel title={t("findings")}>
             <fieldset
               aria-label={t("showLabel")}
-              className="mb-g4 flex min-w-0 flex-wrap items-center gap-x-g1 gap-y-g2 text-xs"
+              className="mb-g4 gap-x-g1 gap-y-g2 flex min-w-0 flex-wrap items-center text-xs"
             >
               <span className="mr-g2 text-muted">{t("show")}</span>
               {SHOW.map((s) => (
@@ -144,7 +144,7 @@ export const GradeView = ({
           </Panel>
           {/* Reference material, closed until asked for. */}
           <Panel title={t("more")}>
-            <details className="border-line border-b pb-g3">
+            <details className="border-line pb-g3 border-b">
               <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
                 {t("skim")}
               </summary>
@@ -152,7 +152,7 @@ export const GradeView = ({
                 <SkimView resume={resume} />
               </div>
             </details>
-            <details className="border-line border-b py-g3">
+            <details className="border-line py-g3 border-b">
               <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
                 {t("ats")}
               </summary>
@@ -160,7 +160,7 @@ export const GradeView = ({
                 <AtsView key={original ? "pdf" : "none"} resume={resume} original={original} />
               </div>
             </details>
-            <details className="border-line border-b py-g3">
+            <details className="border-line py-g3 border-b">
               <summary className="disclosure flex min-h-10 items-center sm:min-h-8">
                 {t("how", { n: RULES.length })}
               </summary>
@@ -181,7 +181,7 @@ export const GradeView = ({
                 onChange={(e) => setJson(e.target.value)}
               />
               <Alert className="mt-g2">{error}</Alert>
-              <div className="mt-g3 flex flex-wrap gap-g2">
+              <div className="mt-g3 gap-g2 flex flex-wrap">
                 <Button onClick={regrade}>{t("regrade")}</Button>
                 <Button
                   onClick={() => {

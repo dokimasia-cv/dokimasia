@@ -34,7 +34,7 @@ const Page = async ({ params }: PageProps<"/[locale]/view">) => {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "view.page" });
   return (
-    <main className="mx-auto max-w-6xl px-g4 py-g5 sm:py-g6">
+    <main className="px-g4 py-g5 sm:py-g6 mx-auto max-w-6xl">
       <h1 className="text-lg">{t("title")}</h1>
       <Messages ns={["grade", "rules", "workspace", "editor", "view", "jobs", "compare", "certs"]}>
         <SharedView />

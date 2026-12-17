@@ -98,7 +98,7 @@ const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
       <ArticleHeading>{t("rejectHeading")}</ArticleHeading>
       <p className="mt-g3 leading-relaxed">{t("reject")}</p>
       <p className="mt-g3 leading-relaxed">{t("filtersLead")}</p>
-      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
+      <ul className="mt-g2 space-y-g1 pl-g4 list-disc leading-relaxed">
         {FILTERS.map((k) => (
           <li key={k}>{t.rich(`filters.${k}`, { b: (c) => <strong>{c}</strong> })}</li>
         ))}
@@ -106,7 +106,7 @@ const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
 
       <ArticleHeading>{t("parsingHeading")}</ArticleHeading>
       <p className="mt-g3 leading-relaxed">{t("parsing")}</p>
-      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
+      <ul className="mt-g2 space-y-g1 pl-g4 list-disc leading-relaxed">
         {FAILURES.map((k) => (
           <li key={k}>{t(`failures.${k}`)}</li>
         ))}
@@ -125,7 +125,7 @@ const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
       <p className="mt-g3 leading-relaxed">{t("systems")}</p>
       <dl className="mt-g4 border-line border-t">
         {SYSTEMS.map((s) => (
-          <div key={s.id} className="border-line border-b py-g3">
+          <div key={s.id} className="border-line py-g3 border-b">
             <dt className="font-semibold">{s.name}</dt>
             <dd className="mt-g1 text-sm leading-relaxed">{t(`system.${s.id}.who`)}</dd>
             <dd className="mt-g1 text-muted text-sm leading-relaxed">
@@ -144,21 +144,21 @@ const Ats = async ({ params }: PageProps<"/[locale]/ats">) => {
           <li key={board}>
             <span className="font-semibold capitalize">{board}</span>{" "}
             <span className="text-muted tabular-nums">{companies.size}</span>
-            <span className="block text-muted text-sm">{[...companies].sort().join(", ")}</span>
+            <span className="text-muted block text-sm">{[...companies].sort().join(", ")}</span>
           </li>
         ))}
       </ul>
       <p className="mt-g3 text-muted text-xs">{t("snapshotNote")}</p>
 
       <ArticleHeading>{t("doHeading")}</ArticleHeading>
-      <ul className="mt-g2 list-disc space-y-g1 pl-g4 leading-relaxed">
+      <ul className="mt-g2 space-y-g1 pl-g4 list-disc leading-relaxed">
         {TODO.map((k) => (
           <li key={k}>{t(`do.${k}`)}</li>
         ))}
       </ul>
 
       <ArticleHeading>{t("sourcesHeading")}</ArticleHeading>
-      <ul className="mt-g2 list-disc space-y-g1 pl-g4 text-sm">
+      <ul className="mt-g2 space-y-g1 pl-g4 list-disc text-sm">
         {SOURCES.map((s) => (
           <li key={s.id}>
             <a className={A} href={s.href} target="_blank" rel="noreferrer">

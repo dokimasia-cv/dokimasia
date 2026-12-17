@@ -99,24 +99,24 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
           time: (chunks) => <time dateTime={UPDATED.toISOString()}>{chunks}</time>,
         })}
       </p>
-      <nav aria-label={ta("topics")} className="mt-g5 flex flex-wrap gap-g2 text-xs">
+      <nav aria-label={ta("topics")} className="mt-g5 gap-g2 flex flex-wrap text-xs">
         {groups.map(([g, list]) => (
-          <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
+          <a key={g} href={`#${g}`} className="border-line px-g2 py-g1 hover:text-fg border">
             {tg(g)} <span className="text-muted tabular-nums">{list.length}</span>
           </a>
         ))}
       </nav>
       {groups.map(([g, list]) => (
         <section key={g} id={g} className="mt-g6 scroll-mt-g5">
-          <h2 className="border-line border-t pt-g4 font-semibold text-base">{tg(g)}</h2>
-          <ol className="mt-g4 divide-y divide-line">
+          <h2 className="border-line pt-g4 border-t text-base font-semibold">{tg(g)}</h2>
+          <ol className="mt-g4 divide-line divide-y">
             {list.map((s) => (
-              <li key={s.id} id={s.id} className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface">
+              <li key={s.id} id={s.id} className="scroll-mt-g5 py-g4 target:bg-surface first:pt-0">
                 <a
                   href={`https://doi.org/${s.doi}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium leading-snug underline-offset-2 hover:underline"
+                  className="leading-snug font-medium underline-offset-2 hover:underline"
                 >
                   {s.title}
                 </a>
@@ -127,12 +127,12 @@ const Sources = async ({ params }: PageProps<"/[locale]/sources">) => {
                 <p className="mt-g2 text-muted text-xs">
                   {t("studied", { population: st(`studies.${s.id}.population`) })}
                 </p>
-                <ul className="mt-g2 flex flex-wrap gap-g2 text-xs" aria-label={t("backs")}>
+                <ul className="mt-g2 gap-g2 flex flex-wrap text-xs" aria-label={t("backs")}>
                   {s.rules.map((r) => (
                     <li key={r}>
                       <Link
                         href={`/rules/#${r}`}
-                        className="block border border-line px-g2 py-0.5 hover:text-fg"
+                        className="border-line px-g2 hover:text-fg block border py-0.5"
                       >
                         {tr(`${r}.title`)}
                       </Link>

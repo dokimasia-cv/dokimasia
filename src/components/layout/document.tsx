@@ -85,7 +85,7 @@ export const Document = async ({ locale, children }: { locale: string; children:
       <body className="flex min-h-full flex-col font-mono text-sm">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:border focus:border-fg focus:bg-bg focus:px-g3 focus:py-g2"
+          className="focus:border-fg focus:bg-bg focus:px-g3 focus:py-g2 sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:border"
         >
           {t("skip")}
         </a>

@@ -24,8 +24,8 @@ export const FitBreakdown = ({ score, findings }: { score: number; findings: Fin
   const tg = useT("grade");
   const tone = score >= 75 ? "text-good" : score >= 50 ? "text-warn" : "text-bad";
   return (
-    <div className="grid gap-g4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-g5">
-      <p className="flex items-baseline gap-g2">
+    <div className="gap-g4 sm:gap-g5 grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+      <p className="gap-g2 flex items-baseline">
         <span className={cx("font-semibold text-2xl tabular-nums", tone)}>{score}</span>
         <span className="text-muted text-xs">{t("match")}</span>
       </p>
@@ -33,10 +33,10 @@ export const FitBreakdown = ({ score, findings }: { score: number; findings: Fin
         {parts.map((f) => (
           <div
             key={f.id}
-            className="grid grid-cols-[12ch_minmax(0,1fr)_7ch] items-center gap-x-g3 text-xs"
+            className="gap-x-g3 grid grid-cols-[12ch_minmax(0,1fr)_7ch] items-center text-xs"
           >
             <dt className="text-muted">{t.dynamic(`labels.${f.id}`)}</dt>
-            <dd aria-hidden="true" className="h-1.5 bg-line">
+            <dd aria-hidden="true" className="bg-line h-1.5">
               <span
                 className={cx(
                   "block h-full",

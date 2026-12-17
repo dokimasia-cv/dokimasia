@@ -34,13 +34,13 @@ export const ScoreLine = ({ label, name = label, score, hint, className }: Score
   const r = rate(label, score);
   return (
     <div className={cx(className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-g3">
+      <div className="gap-x-g3 flex flex-wrap items-baseline justify-between">
         <p className="min-w-0">
           {name}
-          {hint && <span className="block text-muted text-xs">{hint}</span>}
+          {hint && <span className="text-muted block text-xs">{hint}</span>}
         </p>
-        <p className="flex shrink-0 items-baseline gap-g2">
-          <span className="font-semibold text-lg tabular-nums">{score}</span>
+        <p className="gap-g2 flex shrink-0 items-baseline">
+          <span className="text-lg font-semibold tabular-nums">{score}</span>
           <span className="sr-only">{t("scoreLine.outOf")}</span>
           <Badge tone={r.tone} className="min-w-[6ch] justify-center">
             {tc(`rating.${r.word}`)}

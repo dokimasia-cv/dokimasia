@@ -19,7 +19,7 @@ export const BehavioralAbout = () => {
   const t = useT("behavioral", "about");
   const tb = useT("behavioral");
   return (
-    <div className="mt-g6 grid gap-g5 lg:grid-cols-2">
+    <div className="mt-g6 gap-g5 grid lg:grid-cols-2">
       <Panel title={t("whatTheCheckLooks")}>
         <TermList
           rows={BEHAVIORAL_CHECKS.map((id) => ({
@@ -28,7 +28,7 @@ export const BehavioralAbout = () => {
           }))}
           grid="sm:grid-cols-[11ch_minmax(0,1fr)]"
         />
-        <p className="mt-g3 max-w-prose text-muted text-xs">{t("hedgingAndBlameAre")}</p>
+        <p className="mt-g3 text-muted max-w-prose text-xs">{t("hedgingAndBlameAre")}</p>
       </Panel>
       <Panel title={t("sources")} aside={SOURCES.length}>
         <ul className="space-y-g3 text-sm">
@@ -42,7 +42,7 @@ export const BehavioralAbout = () => {
                 · {s.by}
                 {s.year ? `, ${s.year}` : ""}
               </span>
-              <span className="block text-muted text-xs">{tb.dynamic(`sources.${s.id}`)}</span>
+              <span className="text-muted block text-xs">{tb.dynamic(`sources.${s.id}`)}</span>
             </li>
           ))}
         </ul>

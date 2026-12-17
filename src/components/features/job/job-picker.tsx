@@ -109,7 +109,7 @@ const CompanyCard = ({
     company.stage === "public" && "S&P 500",
   ].filter(Boolean);
   return (
-    <div className="border-line border-t pt-g4">
+    <div className="border-line pt-g4 border-t">
       <p className="text-muted text-xs">{tx("company")}</p>
       <p className="mt-g1">
         {safeHref(company.url) ? (
@@ -138,17 +138,17 @@ const CompanyCard = ({
                 return (
                   <tr key={t.name} className="border-line border-b last:border-b-0">
                     <td className="py-g1 pr-g3">{t.name}</td>
-                    <td className="w-full py-g1 pr-g3" aria-hidden="true">
-                      <span className="block h-1.5 bg-line">
+                    <td className="py-g1 pr-g3 w-full" aria-hidden="true">
+                      <span className="bg-line block h-1.5">
                         <span
-                          className="block h-full bg-muted"
+                          className="bg-muted block h-full"
                           style={{
                             width: `${(t.posts / (company.meta.stackPosts || t.posts)) * 100}%`,
                           }}
                         />
                       </span>
                     </td>
-                    <td className="whitespace-nowrap py-g1 pr-g3 text-muted text-xs tabular-nums">
+                    <td className="py-g1 pr-g3 text-muted text-xs whitespace-nowrap tabular-nums">
                       {tx("inPostsOfStackposts", {
                         posts: t.posts,
                         stackPosts: company.meta.stackPosts,
@@ -274,7 +274,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
     return (
       <div className="space-y-g4">
         <div>
-          <p className="font-semibold text-base">{value.title}</p>
+          <p className="text-base font-semibold">{value.title}</p>
           <p className="text-muted">
             {value.company ?? tx("pastedDescription")}
             {safeHref(value.url) && (
@@ -293,14 +293,14 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
           </p>
         </div>
         {fit?.findings.some((f) => f.max) && (
-          <div className="border-line border-t pt-g4">
+          <div className="border-line pt-g4 border-t">
             <FitBreakdown score={fit.score} findings={fit.findings} />
           </div>
         )}
-        <dl className="space-y-g3 border-line border-t pt-g4">
+        <dl className="space-y-g3 border-line pt-g4 border-t">
           <div>
             <dt className="text-muted text-xs">{tx("required")}</dt>
-            <dd className="mt-g2 flex flex-wrap gap-g2">
+            <dd className="mt-g2 gap-g2 flex flex-wrap">
               {value.req.required.length ? (
                 value.req.required.map((k) => (
                   <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
@@ -313,7 +313,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
           {value.req.certs && (
             <div>
               <dt className="text-muted text-xs">{tx("certifications")}</dt>
-              <dd className="mt-g1 flex flex-wrap gap-g2">
+              <dd className="mt-g1 gap-g2 flex flex-wrap">
                 {value.req.certs.required.map((id) => (
                   <Badge key={id} className="text-fg">
                     {CERT.get(id)?.name ?? id}
@@ -330,7 +330,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
           {value.req.preferred.length > 0 && (
             <div>
               <dt className="text-muted text-xs">{tx("niceToHave2")}</dt>
-              <dd className="mt-g2 flex flex-wrap gap-g2">
+              <dd className="mt-g2 gap-g2 flex flex-wrap">
                 {value.req.preferred.map((k) => (
                   <SkillChip key={k} name={k} state={state(k)} via={viaOf(k)} />
                 ))}
@@ -359,7 +359,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
         </dl>
         {company && <CompanyCard company={company} state={state} />}
         <p className={HINT}>{tx("theMatchScoreAnd")}</p>
-        <div className="flex flex-wrap gap-g2">
+        <div className="gap-g2 flex flex-wrap">
           <Button onClick={() => onChange(undefined)}>{tx("clearJob")}</Button>
           <Button
             onClick={() =>
@@ -379,7 +379,7 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
   return (
     <div className="space-y-g4">
       <p className={HINT}>{tx("pickOneOfYour")}</p>
-      <fieldset aria-label={tx("howToChooseA")} className="flex min-w-0 flex-wrap gap-g2">
+      <fieldset aria-label={tx("howToChooseA")} className="gap-g2 flex min-w-0 flex-wrap">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -421,18 +421,18 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
               <p className="text-muted text-xs">
                 {tx("bestFitsForThis", { listings: listings.length })}
               </p>
-              <ul className="mt-g2 divide-y divide-line border border-line">
+              <ul className="mt-g2 divide-line border-line divide-y border">
                 {fits.map(({ listing: l, score, gaps }) => (
                   <li key={l.id}>
                     <button
                       type="button"
-                      className="grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] gap-x-g3 px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+                      className="gap-x-g3 px-g3 py-g2 hover:bg-surface grid min-h-10 w-full cursor-pointer grid-cols-[4ch_minmax(0,1fr)] text-left focus-visible:-outline-offset-2"
                       onClick={() => pick(l)}
                     >
                       <span className="text-right tabular-nums">{score}</span>
                       <span className="min-w-0">
                         <span className="block">{l.title}</span>
-                        <span className="block text-muted text-xs">
+                        <span className="text-muted block text-xs">
                           {l.company}
                           {l.location ? ` · ${l.location}` : ""}
                           {l.req.years ? tx("yearsMine", { n: l.req.years, mine }) : ""}
@@ -450,16 +450,16 @@ export const JobPicker = ({ value, onChange, resume, opts }: Props) => {
             </div>
           )}
           {shown.length > 0 && (
-            <ul className="max-h-96 divide-y divide-line overflow-y-auto border border-line">
+            <ul className="divide-line border-line max-h-96 divide-y overflow-y-auto border">
               {shown.map((l) => (
                 <li key={l.id}>
                   <button
                     type="button"
-                    className="block min-h-10 w-full cursor-pointer px-g3 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+                    className="px-g3 py-g2 hover:bg-surface block min-h-10 w-full cursor-pointer text-left focus-visible:-outline-offset-2"
                     onClick={() => pick(l)}
                   >
                     <span className="block">{l.title}</span>
-                    <span className="block text-muted text-xs">
+                    <span className="text-muted block text-xs">
                       {l.company}
                       {l.location ? ` · ${l.location}` : ""}
                       {l.req.years ? tx("yearsMine", { n: l.req.years, mine }) : ""}

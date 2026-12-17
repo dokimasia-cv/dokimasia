@@ -139,12 +139,12 @@ export const gradeLetter = (
       claimed.join(", "),
     );
 
-  const NUM = (s: string) =>
+  const hasNumber = (s: string) =>
     QUANTIFIED.test(s) ||
     /\b\d+\s+(?:days?|weeks?|months?|hours?|minutes?|seconds?|people|engineers|services|teams?)\b/i.test(
       s,
     );
-  if (NUM(text)) add("numbers", 6, msg("letter.check.numbers"), all.find(NUM));
+  if (hasNumber(text)) add("numbers", 6, msg("letter.check.numbers"), all.find(hasNumber));
   else add("no-numbers", -3, msg("letter.check.noNumbers"));
 
   if (n < 150)

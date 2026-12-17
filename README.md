@@ -2,7 +2,7 @@
 
 Grade your resume in the browser. Nothing leaves your machine.
 
-The name comes from Athens, where every candidate for public office had to pass a *dokimasia*, a public check of fitness for the post, before taking it up.
+The name comes from Athens, where every candidate for public office had to pass a _dokimasia_, a public check of fitness for the post, before taking it up.
 
 **[dokimasia.cc](https://dokimasia.cc/)**
 

@@ -78,8 +78,8 @@ export const Compare = ({
             const d = s.after - s.before;
             const better = s.key === "larp" ? d < 0 : d > 0;
             return (
-              <div key={s.key} className="border-line border-t pt-g2 first:border-t-0">
-                <p className="flex flex-wrap gap-x-g3">
+              <div key={s.key} className="border-line pt-g2 border-t first:border-t-0">
+                <p className="gap-x-g3 flex flex-wrap">
                   <span className="font-semibold">{s.key}</span>
                   <span className="text-muted tabular-nums">
                     {s.before} <span aria-hidden="true">→</span>
@@ -120,7 +120,7 @@ export const Compare = ({
           </span>
         }
       >
-        <label className="flex items-center gap-g2 text-xs">
+        <label className="gap-g2 flex items-center text-xs">
           <input
             type="checkbox"
             checked={changedOnly}
@@ -128,7 +128,7 @@ export const Compare = ({
           />
           {t("changedLinesOnly")}
         </label>
-        <pre className="mt-g2 max-h-[32rem] overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
+        <pre className="mt-g2 border-line p-g2 max-h-[32rem] overflow-auto border text-xs leading-normal whitespace-pre-wrap">
           {keyed(
             view.lines.filter((l) => !changedOnly || l.op !== "same"),
             (l) => `${l.op}:${l.text}`,

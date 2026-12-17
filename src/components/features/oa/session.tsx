@@ -114,7 +114,7 @@ const PasteForm = ({
   const ok = chars >= MIN_PASTE && minutes > 0;
 
   return (
-    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="gap-g5 grid lg:grid-cols-[minmax(0,1fr)_21rem]">
       <Panel title={tx("pasteYourBrief")}>
         <form
           className="space-y-g4"
@@ -139,7 +139,7 @@ const PasteForm = ({
               placeholder={tx("pasteTheFullAssignment")}
             />
           </Field>
-          <div className="flex flex-wrap items-end gap-g2">
+          <div className="gap-g2 flex flex-wrap items-end">
             <Field label={tx("timeLimit")} className="w-24">
               <Input
                 type="number"
@@ -161,12 +161,12 @@ const PasteForm = ({
               </Select>
             </Field>
             {found && amount === null && unit === null && (
-              <p className="flex min-h-10 items-center text-muted text-xs sm:min-h-8">
+              <p className="text-muted flex min-h-10 items-center text-xs sm:min-h-8">
                 {tx("readFromTheText")}
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-g4 gap-y-g2">
+          <div className="gap-x-g4 gap-y-g2 flex flex-wrap items-center">
             <Button type="submit" variant="primary" disabled={!ok}>
               {tx("startPractice")}
             </Button>
@@ -184,7 +184,7 @@ const PasteForm = ({
         <Panel title={tx("topicsFound")}>
           <div aria-live="polite">
             {topics.length ? (
-              <ul className="flex flex-wrap gap-g2">
+              <ul className="gap-g2 flex flex-wrap">
                 {topics.map((t) => (
                   <li key={t}>
                     <Badge>{topicNames[t]}</Badge>
@@ -261,11 +261,11 @@ export const Session = ({
           {tx("allBriefs")}
         </Link>
       </p>
-      <h1 className="mt-g3 max-w-[40ch] font-semibold text-lg tracking-tight sm:text-xl">
+      <h1 className="mt-g3 max-w-[40ch] text-lg font-semibold tracking-tight sm:text-xl">
         {title}
       </h1>
       {brief && (
-        <p className="mt-g2 flex flex-wrap gap-g2">
+        <p className="mt-g2 gap-g2 flex flex-wrap">
           {isCustom ? (
             <Badge>{tx("pastedBrief")}</Badge>
           ) : (
@@ -278,7 +278,7 @@ export const Session = ({
         </p>
       )}
       {isCustom && !brief && (
-        <p className="mt-g2 max-w-prose text-muted">{tx("runTheSameSeven")}</p>
+        <p className="mt-g2 text-muted max-w-prose">{tx("runTheSameSeven")}</p>
       )}
     </div>
   );
@@ -346,7 +346,7 @@ export const Session = ({
             base && (
               <Panel title={tx("start")} className="max-w-3xl">
                 <p className="max-w-prose leading-relaxed">{base.summary}</p>
-                <dl className="mt-g4 grid max-w-prose grid-cols-[minmax(0,14ch)_minmax(0,1fr)] gap-x-g4 gap-y-g1 border-line border-y py-g3">
+                <dl className="mt-g4 gap-x-g4 gap-y-g1 border-line py-g3 grid max-w-prose grid-cols-[minmax(0,14ch)_minmax(0,1fr)] border-y">
                   <dt className="text-muted">{tx("timeLimit")}</dt>
                   <dd>{base.timeLabel}</dd>
                   <dt className="text-muted">{tx("openQuestions")}</dt>
@@ -356,7 +356,7 @@ export const Session = ({
                   <dt className="text-muted">{tx("decisions")}</dt>
                   <dd className="tabular-nums">{base.decisions.length}</dd>
                 </dl>
-                <p className="mt-g4 max-w-prose text-muted">{tx("sevenStepsReadThe")}</p>
+                <p className="mt-g4 text-muted max-w-prose">{tx("sevenStepsReadThe")}</p>
                 <Button variant="primary" className="mt-g4" onClick={() => begin()}>
                   {tx("startNew", { again: lib.items.length ? "yes" : "no" })}
                 </Button>
@@ -414,20 +414,20 @@ export const Session = ({
     <>
       {header}
       {storage}
-      <div className="sticky top-0 z-10 -mx-g4 mt-g4 border-line border-b bg-bg px-g4 md:mx-0 md:flex md:items-center md:justify-between md:gap-g4 md:px-0">
+      <div className="-mx-g4 mt-g4 border-line bg-bg px-g4 md:gap-g4 sticky top-0 z-10 border-b md:mx-0 md:flex md:items-center md:justify-between md:px-0">
         <Tabs
           idBase="oa"
           label={tx("steps")}
           tabs={tabs}
           value={key}
           onChange={(s) => go(STAGES.indexOf(s), "scroll")}
-          className="-mx-g4 -mb-px min-w-0 border-line border-b px-g4 md:mx-0 md:border-b-0 md:px-0"
+          className="-mx-g4 border-line px-g4 -mb-px min-w-0 border-b md:mx-0 md:border-b-0 md:px-0"
         />
         <Timer
           timer={attempt.timer}
           limit={brief.timeLimit}
           onChange={(timer) => update({ timer })}
-          className="shrink-0 py-g1 md:py-0"
+          className="py-g1 shrink-0 md:py-0"
         />
       </div>
 
@@ -435,7 +435,7 @@ export const Session = ({
         key={attempt.id}
         idBase="oa"
         id={key}
-        className="scroll-mt-28 pt-g5 outline-none md:scroll-mt-g7"
+        className="pt-g5 md:scroll-mt-g7 scroll-mt-28 outline-none"
       >
         <StepHead n={stage + 1} total={STAGES.length} title={key}>
           {tx(`intro.${key}`, { min: MIN_JUSTIFICATION })}
@@ -443,7 +443,7 @@ export const Session = ({
         <View brief={brief} attempt={attempt} update={update} />
       </TabPanel>
 
-      <div className="mt-g6 flex flex-wrap items-center gap-g2 border-line border-t pt-g4">
+      <div className="mt-g6 gap-g2 border-line pt-g4 flex flex-wrap items-center border-t">
         <Button disabled={stage === 0} onClick={() => go(stage - 1, "focus")}>
           <span aria-hidden="true">←</span> {tx("back")}
         </Button>
@@ -460,7 +460,7 @@ export const Session = ({
             {tx("exportDecisionLogMd")}
           </Button>
         )}
-        <span className="ml-auto flex flex-wrap gap-g2">
+        <span className="gap-g2 ml-auto flex flex-wrap">
           <Button aria-expanded={showAttempts} onClick={() => setShowAttempts((v) => !v)}>
             {tx("attemptsItems", { items: lib.items.length })}
           </Button>
@@ -470,7 +470,7 @@ export const Session = ({
         </span>
       </div>
       {showAttempts && (
-        <Panel title={tx("attempts")} className="mt-g5 max-w-3xl animate-enter">
+        <Panel title={tx("attempts")} className="mt-g5 animate-enter max-w-3xl">
           <AttemptList
             items={lib.items}
             currentId={attempt.id}

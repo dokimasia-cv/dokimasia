@@ -31,7 +31,7 @@ const OaPage = async ({ params }: PageProps<"/[locale]/oa">) => {
   ]);
   return (
     <Messages ns={["oa"]}>
-      <div className="grid gap-x-g7 gap-y-g5 py-g4 sm:py-g6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+      <div className="gap-x-g7 gap-y-g5 py-g4 sm:py-g6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
         <div>
           <PageIntro title={t("practiceForTakeHome")} titleWidth="max-w-[24ch]">
             {t("pickABriefOr")}

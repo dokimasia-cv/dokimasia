@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  * prose-width article. MDX typography comes from components/layout/mdx.tsx.
  */
 export const ArticleShell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto max-w-6xl px-g4 py-g6 sm:py-g7">
+  <main className="px-g4 py-g6 sm:py-g7 mx-auto max-w-6xl">
     <article className="max-w-prose">{children}</article>
   </main>
 );
@@ -22,5 +22,5 @@ export const ArticleShell = ({ children }: { children: ReactNode }) => (
  * Frame for the tool pages (resume, oa practice, behavioral): full site width.
  */
 export const ToolShell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto max-w-6xl px-g4 py-g5">{children}</main>
+  <main className="px-g4 py-g5 mx-auto max-w-6xl">{children}</main>
 );

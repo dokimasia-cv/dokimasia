@@ -55,10 +55,10 @@ export const StepHead = ({
   return (
     <div className="mb-g5">
       <h2 className="font-semibold">
-        <span className="font-normal text-muted">{t("step", { n, total })} </span>
+        <span className="text-muted font-normal">{t("step", { n, total })} </span>
         {title}
       </h2>
-      {children && <p className="mt-g2 max-w-prose text-muted leading-relaxed">{children}</p>}
+      {children && <p className="mt-g2 text-muted max-w-prose leading-relaxed">{children}</p>}
     </div>
   );
 };
@@ -89,7 +89,7 @@ export const Locked = ({ children, className }: { children: ReactNode; className
 export const RevealedMark = ({ children }: { children: ReactNode }) => {
   const t = useT("oa", "parts");
   return (
-    <p className="flex flex-wrap items-center gap-x-g2 gap-y-g1 text-muted text-xs">
+    <p className="gap-x-g2 gap-y-g1 text-muted flex flex-wrap items-center text-xs">
       <Badge tone="good">{t("revealed")}</Badge>
       {children}
     </p>

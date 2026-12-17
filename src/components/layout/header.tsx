@@ -33,12 +33,12 @@ export const Header = ({ nav }: { nav: Record<string, string> }) => {
   const t = (k: string): string => nav[k] ?? k;
   return (
     <header className="border-line border-b">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-g4 px-g4 sm:gap-x-g5">
+      <div className="gap-x-g4 px-g4 sm:gap-x-g5 mx-auto flex max-w-6xl flex-wrap items-center">
         <Link
           href="/"
-          className="-ml-g2 inline-flex min-h-12 items-center px-g2 font-semibold tracking-tight"
+          className="-ml-g2 px-g2 inline-flex min-h-12 items-center font-semibold tracking-tight"
         >
-          <span aria-hidden="true" className="mr-[1ch] font-normal text-muted">
+          <span aria-hidden="true" className="text-muted mr-[1ch] font-normal">
             ┌
           </span>
           {/* i18n-ignore: the product name */}
@@ -46,14 +46,14 @@ export const Header = ({ nav }: { nav: Record<string, string> }) => {
         </Link>
         <nav
           aria-label={t("label")}
-          className="order-last -mt-g1 -ml-g2 flex w-full flex-wrap sm:order-none sm:mt-0 sm:ml-0 sm:w-auto"
+          className="-mt-g1 -ml-g2 order-last flex w-full flex-wrap sm:order-none sm:mt-0 sm:ml-0 sm:w-auto"
         >
           {PRIMARY_NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={isActive(path, n.href) ? "page" : undefined}
-              className={`${ITEM} aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-[6px]`}
+              className={`${ITEM} aria-[current=page]:text-fg aria-[current=page]:decoration-accent aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]`}
             >
               {t(n.key)}
             </Link>

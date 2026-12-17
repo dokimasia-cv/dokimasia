@@ -68,12 +68,12 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
         <div className="mt-g3 space-y-g4">
           {keyed(groups, (g) => `${g.kind}:${g.name ?? ""}`).map(({ key, item: g }) => (
             <div key={key}>
-              <h3 className="font-semibold text-xs">{title(g)}</h3>
+              <h3 className="text-xs font-semibold">{title(g)}</h3>
               <dl className="mt-g1 border-line border-t text-sm">
                 {g.fields.map((f) => (
                   <div
                     key={f.id}
-                    className="grid grid-cols-[14ch_minmax(0,1fr)] gap-x-g3 border-line border-b py-g1"
+                    className="gap-x-g3 border-line py-g1 grid grid-cols-[14ch_minmax(0,1fr)] border-b"
                   >
                     <dt className="text-muted">{t.dynamic(`fields.${f.id}`)}</dt>
                     <dd
@@ -101,7 +101,7 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
         <div>
           <fieldset
             aria-label={t("order")}
-            className="flex min-w-0 flex-wrap items-center gap-g1 text-xs"
+            className="gap-g1 flex min-w-0 flex-wrap items-center text-xs"
           >
             {[false, true].map((n) => (
               <button
@@ -123,7 +123,7 @@ export const AtsView = ({ resume, original }: { resume: Resume; original?: Blob 
           <p className={cx(HINT, "mt-g2")}>
             {naive ? t("naiveNote") : dropped ? t("dropped", { n: dropped }) : t("allKept")}
           </p>
-          <pre className="mt-g2 max-h-96 overflow-auto whitespace-pre-wrap border border-line p-g2 text-xs leading-normal">
+          <pre className="mt-g2 border-line p-g2 max-h-96 overflow-auto border text-xs leading-normal whitespace-pre-wrap">
             {naive
               ? read.naive.join("\n")
               : keyed(read.lines, (l) => `${l.page}:${l.text}`).map(({ key, item: l }) => (

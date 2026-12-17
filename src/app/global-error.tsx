@@ -21,11 +21,11 @@ const GlobalError = ({ error, retry }: { error: unknown; retry: () => void }) =>
   const t = (k: "globalTitle" | "body" | "retry") => format(en.error[k]);
   return (
     <html lang="en">
-      <body className="mx-auto max-w-prose space-y-g3 p-g5">
-        <h1 className="font-semibold text-lg">{t("globalTitle")}</h1>
+      <body className="space-y-g3 p-g5 mx-auto max-w-prose">
+        <h1 className="text-lg font-semibold">{t("globalTitle")}</h1>
         <p>{t("body")}</p>
-        <p className="break-words text-xs">{detail}</p>
-        <button type="button" className="border px-g3 py-g1" onClick={retry}>
+        <p className="text-xs break-words">{detail}</p>
+        <button type="button" className="px-g3 py-g1 border" onClick={retry}>
           {t("retry")}
         </button>
       </body>

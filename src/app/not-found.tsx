@@ -21,8 +21,8 @@ const NotFound = async () => {
   const t = await getTranslations({ locale, namespace: "common.notFound" });
   return (
     <Document locale={locale}>
-      <main className="mx-auto max-w-6xl space-y-g3 px-g4 py-g6">
-        <h1 className="font-semibold text-lg">{t("title")}</h1>
+      <main className="space-y-g3 px-g4 py-g6 mx-auto max-w-6xl">
+        <h1 className="text-lg font-semibold">{t("title")}</h1>
         <p className="text-muted">{t("body")}</p>
         <Link className={LINK} href="/">
           {t("home")}

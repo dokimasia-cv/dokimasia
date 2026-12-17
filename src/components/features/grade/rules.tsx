@@ -37,9 +37,9 @@ export const HowWeGrade = () => {
         if (!rules.length) return null;
         return (
           <div key={group}>
-            <h3 className="flex items-baseline gap-g3 border-line border-b pb-g1 font-semibold">
+            <h3 className="gap-g3 border-line pb-g1 flex items-baseline border-b font-semibold">
               {t(`how.groups.${group}`)}
-              <span className="font-normal text-muted text-xs tabular-nums">{rules.length}</span>
+              <span className="text-muted text-xs font-normal tabular-nums">{rules.length}</span>
             </h3>
             <GuideLinks group={group} />
             <ul className="mt-g2 space-y-g3">
@@ -49,7 +49,7 @@ export const HowWeGrade = () => {
                   <span className="ml-g2 text-muted text-xs">
                     {r.meta.score === "flag" ? t("how.flag") : t(`scores.${r.meta.score}.label`)}
                   </span>
-                  <span className="mt-0.5 block text-muted text-xs">
+                  <span className="text-muted mt-0.5 block text-xs">
                     {tr.dynamic(`${r.meta.id}.why`)}
                     {r.meta.source && ` (${r.meta.source})`}
                     {studiesFor(r.meta.id).map((st) => (

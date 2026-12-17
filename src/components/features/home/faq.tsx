@@ -75,7 +75,7 @@ export const FaqList = ({ faq }: { faq: Faq[] }) => (
     {faq.map((f) => (
       <div key={f.id}>
         <dt className="font-medium">{f.q}</dt>
-        <dd className="mt-g1 max-w-prose text-muted leading-relaxed">{f.a}</dd>
+        <dd className="mt-g1 text-muted max-w-prose leading-relaxed">{f.a}</dd>
       </div>
     ))}
   </dl>

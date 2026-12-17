@@ -66,9 +66,9 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
   };
 
   return (
-    <details className="mt-g3 border border-line p-g3">
+    <details className="mt-g3 border-line p-g3 border">
       <summary className="cursor-pointer text-sm">{tt("summary")}</summary>
-      <p className="mt-g2 max-w-prose text-muted text-xs">
+      <p className="mt-g2 text-muted max-w-prose text-xs">
         {tt("about", { doc: docType })}
         {original && ` ${tt("aboutUpload")}`}
       </p>
@@ -78,7 +78,7 @@ export const TemplatePanel = ({ template: t, docType, original, onChange }: Prop
         </Button>
       )}
       <Alert className="mt-g2">{error}</Alert>
-      <div className="mt-g3 grid grid-cols-2 gap-g3 sm:grid-cols-4">
+      <div className="mt-g3 gap-g3 grid grid-cols-2 sm:grid-cols-4">
         <Field label={tt("bodyFont")}>
           <Select
             value={t.font.body}

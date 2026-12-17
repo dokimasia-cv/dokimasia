@@ -54,7 +54,7 @@ const Buttons = ({ f, onFix, onJump }: { f: Finding } & Actions) => {
   const t = useT("grade", "findings");
   if (!(f.fix && onFix) && !(f.path && onJump)) return null;
   return (
-    <span className="mt-g1 flex gap-g1">
+    <span className="mt-g1 gap-g1 flex">
       {f.fix && onFix && (
         <button type="button" className={SMALL} onClick={() => onFix(f)}>
           {t("fix")}
@@ -122,8 +122,8 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
         const s = result[g];
         if (!s?.findings.length) return null;
         return (
-          <details key={g} open className="border-line border-t pt-g2 first:border-t-0 first:pt-0">
-            <summary className="disclosure flex min-h-10 flex-wrap items-center gap-x-g3 sm:min-h-8">
+          <details key={g} open className="border-line pt-g2 border-t first:border-t-0 first:pt-0">
+            <summary className="disclosure gap-x-g3 flex min-h-10 flex-wrap items-center sm:min-h-8">
               <h3 className="font-semibold">{t(`scores.${g}.label`)}</h3>
               <span className="text-muted tabular-nums">{s.score}</span>
               <span className="text-muted text-xs">
@@ -132,7 +132,7 @@ export const Findings = ({ result, onFix, onJump }: { result: GradeResult } & Ac
                 })}
               </span>
               {g === "larp" && (
-                <span className="ml-auto text-muted text-xs">{t("findings.larpNote")}</span>
+                <span className="text-muted ml-auto text-xs">{t("findings.larpNote")}</span>
               )}
             </summary>
             <FindingList
@@ -159,8 +159,8 @@ export const Flags = ({ flags, onJump }: { flags: Finding[] } & Pick<Actions, "o
   return (
     <ul className="space-y-g2">
       {keyed(flags, (f) => f.id).map(({ key, item: f }) => (
-        <li key={key} className="grid grid-cols-[5ch_minmax(0,1fr)] gap-x-g3">
-          <span className="text-right text-warn">
+        <li key={key} className="gap-x-g3 grid grid-cols-[5ch_minmax(0,1fr)]">
+          <span className="text-warn text-right">
             <span aria-hidden="true">[!]</span>
             <span className="sr-only">{t("findings.flag")}</span>
           </span>

@@ -32,9 +32,9 @@ export const Notices = ({ error, saveError, issues }: NoticesProps) => {
       <Alert className="mt-g3">{error}</Alert>
       <Alert className="mt-g3">{saveError && t("saveError")}</Alert>
       {issues.length > 0 && (
-        <div role="status" className="mt-g3 border border-warn px-g3 py-g2">
+        <div role="status" className="mt-g3 border-warn px-g3 py-g2 border">
           <p>{t("misread")}</p>
-          <ul className="mt-g1 list-disc pl-g4 text-muted text-sm">
+          <ul className="mt-g1 pl-g4 text-muted list-disc text-sm">
             {issues.map((i) => (
               <li key={i.key}>{tw.msg(i)}</li>
             ))}

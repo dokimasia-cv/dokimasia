@@ -33,8 +33,7 @@ export type PageResult = SiteFacts | { error: string; status?: number };
 
 /** The gate's verdict: a response to send back, or the caller to carry on with. */
 export type Gate =
-  | { response: Response }
-  | { response?: undefined; origin: string; origins: string[]; ip: string };
+  { response: Response } | { response?: undefined; origin: string; origins: string[]; ip: string };
 
 /**
  * CORS headers.

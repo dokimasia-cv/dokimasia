@@ -155,7 +155,7 @@ export const Review = ({
     <div className="space-y-g5">
       <Panel title={tx("aiReview")}>
         <p className="max-w-prose">{tx("onePassByAn")}</p>
-        <div className="mt-g4 max-w-prose border border-warn p-g3 text-xs leading-relaxed">
+        <div className="mt-g4 border-warn p-g3 max-w-prose border text-xs leading-relaxed">
           <p className="text-warn">
             <span aria-hidden="true">[!] </span>
             {tx("thisIsTheOne")}
@@ -205,12 +205,12 @@ export const Review = ({
             aside={<span className="tabular-nums">{review.bullets.length}</span>}
           >
             {review.bullets.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="divide-line divide-y">
                 {keyed(review.bullets, (b) => b.original).map(({ key, item: b, index: i }) => (
-                  <li key={key} className="max-w-prose py-g4 first:pt-0 last:pb-0">
-                    <p className="grid grid-cols-[2ch_minmax(0,1fr)] text-muted">
+                  <li key={key} className="py-g4 max-w-prose first:pt-0 last:pb-0">
+                    <p className="text-muted grid grid-cols-[2ch_minmax(0,1fr)]">
                       <span aria-hidden="true">−</span>
-                      <span className="line-through decoration-edge">
+                      <span className="decoration-edge line-through">
                         <span className="sr-only">{tx("before")} </span>
                         {b.original}
                       </span>
@@ -224,7 +224,7 @@ export const Review = ({
                         {b.rewrite}
                       </span>
                     </p>
-                    <p className="mt-g2 pl-[2ch] text-muted text-xs">{b.why}</p>
+                    <p className="mt-g2 text-muted pl-[2ch] text-xs">{b.why}</p>
                     <Button
                       variant="small"
                       className="mt-g2 ml-[2ch]"
@@ -242,7 +242,7 @@ export const Review = ({
           </Panel>
           {!!review.questions.length && (
             <Panel title={tx("questionsToAnswer")}>
-              <ul className="max-w-prose list-['?_'] space-y-g2 pl-[2ch] marker:text-muted">
+              <ul className="space-y-g2 marker:text-muted max-w-prose list-['?_'] pl-[2ch]">
                 {keyed(review.questions, (q) => q).map(({ key, item: q }) => (
                   <li key={key}>{q}</li>
                 ))}
@@ -251,7 +251,7 @@ export const Review = ({
           )}
           {!!review.cuts.length && (
             <Panel title={tx("considerCutting")}>
-              <ul className="max-w-prose space-y-g3">
+              <ul className="space-y-g3 max-w-prose">
                 {keyed(review.cuts, (c) => c.text).map(({ key, item: c }) => (
                   <li key={key}>
                     <p>{c.text}</p>
