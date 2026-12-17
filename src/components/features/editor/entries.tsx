@@ -111,24 +111,24 @@ const RowInner = <T,>({
     ? t("entry.whatNamed", { noun: nounName, n: index + 1, name })
     : t("entry.what", { noun: nounName, n: index + 1 });
   return (
-    <li className="min-w-0 border border-line" data-path={path}>
+    <li className="border-line min-w-0 border" data-path={path}>
       <div className={cx("flex items-center gap-g1 pr-g1", open && "bg-surface")}>
         <button
           type="button"
           data-focus
           aria-expanded={open}
           aria-controls={id}
-          className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-g2 px-g2 py-g2 text-left hover:bg-surface focus-visible:-outline-offset-2"
+          className="gap-g2 px-g2 py-g2 hover:bg-surface flex min-h-10 min-w-0 flex-1 cursor-pointer items-center text-left focus-visible:-outline-offset-2"
           onClick={() => setOpen(!open)}
         >
-          <span aria-hidden="true" className="w-[1ch] shrink-0 text-muted">
+          <span aria-hidden="true" className="text-muted w-[1ch] shrink-0">
             {open ? "-" : "+"}
           </span>
           <span className="min-w-0 flex-1">
             <span className={cx("block truncate", !name && "text-muted")}>
               {name || t.dynamic(`nouns.${noun}.new`)}
             </span>
-            {detail && <span className="block truncate text-muted text-xs">{detail}</span>}
+            {detail && <span className="text-muted block truncate text-xs">{detail}</span>}
           </span>
           {notes > 0 && (
             <Badge tone="warn" className="shrink-0">
@@ -161,14 +161,14 @@ const RowInner = <T,>({
         <fieldset
           id={id}
           aria-label={what}
-          className="grid min-w-0 animate-enter gap-x-g3 gap-y-g3 border-line border-t p-g3 sm:grid-cols-2"
+          className="animate-enter gap-x-g3 gap-y-g3 border-line p-g3 grid min-w-0 border-t sm:grid-cols-2"
         >
           <Notes path={path} className={WIDE} />
           <Body item={item} path={path} put={put} what={what} />
           <div className={cx("flex justify-end", WIDE)}>
             <Button
               variant="ghost"
-              className="text-xs! hover:border-bad hover:text-bad"
+              className="hover:border-bad hover:text-bad text-xs!"
               onClick={() => onRemove(index, name || nounName)}
             >
               {t.dynamic(`nouns.${noun}.remove`)}
@@ -237,7 +237,7 @@ const EntriesInner = <T,>({
     [setList, path, toast, t],
   );
   const body = (
-    <div data-path={path} className="min-w-0 space-y-g2">
+    <div data-path={path} className="space-y-g2 min-w-0">
       <Notes path={path} />
       {list.length > 0 ? (
         <ol className="space-y-g2">

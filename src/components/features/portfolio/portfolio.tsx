@@ -107,7 +107,7 @@ export const Portfolio = ({
         ) : (
           <>
             <form
-              className="flex flex-wrap items-end gap-g2"
+              className="gap-g2 flex flex-wrap items-end"
               onSubmit={(e) => {
                 e.preventDefault();
                 checkSite();
@@ -134,14 +134,14 @@ export const Portfolio = ({
             <p className={`${HINT} mt-g2`}>{t("theSiteAddressGoes")}</p>
             {site.status === "error" && <Alert className="mt-g3">{site.error}</Alert>}
             {site.status === "done" && (
-              <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
+              <div className="mt-g4 animate-enter space-y-g3 border-line pt-g4 border-t">
                 <ScoreLine
                   label="site"
                   name={t("site")}
                   score={gradeSite(site.facts, resume).score}
                   className="max-w-sm"
                 />
-                <p className="break-words text-muted text-xs">
+                <p className="text-muted text-xs break-words">
                   {site.facts.url} · {site.facts.status} · {site.facts.ms} {t("ms")}{" "}
                   {Math.round(site.facts.bytes / 1000)} {t("kbHtml")}
                 </p>
@@ -154,7 +154,7 @@ export const Portfolio = ({
 
       <Panel title={t("github")}>
         <form
-          className="flex flex-wrap items-end gap-g2"
+          className="gap-g2 flex flex-wrap items-end"
           onSubmit={(e) => {
             e.preventDefault();
             checkGithub();
@@ -192,7 +192,7 @@ export const Portfolio = ({
         <p className={`${HINT} mt-g2`}>{t("callsThePublicGithub")}</p>
         {gh.status === "error" && <Alert className="mt-g3">{gh.error}</Alert>}
         {gh.status === "done" && (
-          <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
+          <div className="mt-g4 animate-enter space-y-g3 border-line pt-g4 border-t">
             <ScoreLine
               label="github"
               name={t("github")}
@@ -229,7 +229,7 @@ export const Portfolio = ({
       </Panel>
 
       <Panel title={t("linkedin")}>
-        <div className="flex flex-wrap items-center gap-g2">
+        <div className="gap-g2 flex flex-wrap items-center">
           <FileButton
             accept=".pdf,application/pdf"
             onFile={checkLinkedIn}
@@ -242,7 +242,7 @@ export const Portfolio = ({
         <p className={`${HINT} mt-g2 max-w-prose`}>{t("linkedinHasNoPublic")}</p>
         {li.status === "error" && <Alert className="mt-g3">{li.error}</Alert>}
         {li.status === "done" && (
-          <div className="mt-g4 animate-enter space-y-g3 border-line border-t pt-g4">
+          <div className="mt-g4 animate-enter space-y-g3 border-line pt-g4 border-t">
             <ScoreLine
               label="linkedin"
               name={t("linkedin")}

@@ -147,12 +147,12 @@ export const Planner = ({
 
   return (
     <div>
-      <ol className="divide-y divide-line sm:space-y-g2 sm:divide-y-0">
+      <ol className="divide-line sm:space-y-g2 divide-y sm:divide-y-0">
         {spans.map((s, i) => (
           <li
             key={s.id}
             aria-current={i === active ? "step" : undefined}
-            className="grid grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center gap-x-g2 gap-y-g2 py-g3 first:pt-0 sm:grid-cols-[2ch_minmax(0,1fr)_7rem_13rem_auto] sm:py-0"
+            className="gap-x-g2 gap-y-g2 py-g3 grid grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center first:pt-0 sm:grid-cols-[2ch_minmax(0,1fr)_7rem_13rem_auto] sm:py-0"
           >
             <span className={i === active ? "text-accent" : "text-muted"} aria-hidden="true">
               {i === active ? "▶" : "·"}
@@ -163,11 +163,11 @@ export const Planner = ({
               value={s.name}
               onChange={(e) => set(s.id, { name: e.target.value })}
             />
-            <span className="col-start-2 text-muted text-xs tabular-nums sm:order-last sm:col-start-auto">
+            <span className="text-muted col-start-2 text-xs tabular-nums sm:order-last sm:col-start-auto">
               {t.msg(formatOffset(s.startMin, limit))} → {t.msg(formatOffset(s.endMin, limit))}
               {i === active && <span className="text-accent"> {t("now")}</span>}
             </span>
-            <label className="flex items-center gap-g1 sm:col-start-3 sm:row-start-1">
+            <label className="gap-g1 flex items-center sm:col-start-3 sm:row-start-1">
               <Input
                 aria-label={t("phaseShare", { n: i + 1 })}
                 type="number"

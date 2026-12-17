@@ -145,7 +145,7 @@ export const BriefList = ({ briefs }: { briefs: BriefCard[] }) => {
           </span>
         }
       >
-        <div className="grid grid-cols-2 items-end gap-x-g3 gap-y-g2 sm:flex sm:flex-wrap">
+        <div className="gap-x-g3 gap-y-g2 grid grid-cols-2 items-end sm:flex sm:flex-wrap">
           <Field label={tx("track")} className="sm:w-40">
             <Select value={track} onChange={(e) => setTrack(e.target.value as Track | "all")}>
               <option value="all">{tx("allTracks")}</option>
@@ -182,35 +182,35 @@ export const BriefList = ({ briefs }: { briefs: BriefCard[] }) => {
           )}
         </div>
 
-        <ul className="mt-g4 divide-y divide-line border-line border-t">
+        <ul className="mt-g4 divide-line border-line divide-y border-t">
           {shown.map((b) => (
             <li
               key={b.id}
-              className="relative -mx-g4 px-g4 py-g4 transition-colors duration-100 hover:bg-surface sm:-mx-g4 sm:px-g4"
+              className="-mx-g4 px-g4 py-g4 hover:bg-surface sm:-mx-g4 sm:px-g4 relative transition-colors duration-100"
             >
-              <div className="grid gap-x-g5 gap-y-g2 md:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="gap-x-g5 gap-y-g2 grid md:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                   <h3>
                     <Link
-                      className="font-semibold underline decoration-1 decoration-edge underline-offset-4 after:absolute after:inset-0 hover:decoration-fg"
+                      className="decoration-edge hover:decoration-fg font-semibold underline decoration-1 underline-offset-4 after:absolute after:inset-0"
                       href={`/oa/${b.id}/`}
                     >
                       {b.title}
                     </Link>
                   </h3>
-                  <p className="mt-g1 max-w-prose text-muted">{b.summary}</p>
+                  <p className="mt-g1 text-muted max-w-prose">{b.summary}</p>
                 </div>
-                <div className="flex flex-wrap content-start items-center gap-g2 text-xs md:max-w-64 md:justify-end">
+                <div className="gap-g2 flex flex-wrap content-start items-center text-xs md:max-w-64 md:justify-end">
                   <Badge>{to(`tracks.${b.track}`)}</Badge>
                   <Badge>{to(`levels.${b.level}`)}</Badge>
-                  <Badge className="whitespace-normal! max-w-full">{b.timeLabel}</Badge>
-                  <span className="basis-full text-muted md:text-right">
+                  <Badge className="max-w-full whitespace-normal!">{b.timeLabel}</Badge>
+                  <span className="text-muted basis-full md:text-right">
                     {tx("decisionsDecisionsAmbiguitiesOpen", {
                       decisions: b.decisions,
                       ambiguities: b.ambiguities,
                     })}
                   </span>
-                  <span className="flex basis-full flex-wrap items-center gap-g2 md:justify-end">
+                  <span className="gap-g2 flex basis-full flex-wrap items-center md:justify-end">
                     <BriefStatus attempts={byBrief.get(b.id) ?? []} />
                   </span>
                 </div>
@@ -218,7 +218,7 @@ export const BriefList = ({ briefs }: { briefs: BriefCard[] }) => {
             </li>
           ))}
           {!shown.length && (
-            <li className="flex flex-wrap items-center gap-x-g4 gap-y-g2 py-g4 text-muted">
+            <li className="gap-x-g4 gap-y-g2 py-g4 text-muted flex flex-wrap items-center">
               {tx("noBriefMatchesThese")}
               <Button onClick={clear}>{tx("clearFilters")}</Button>
             </li>
@@ -226,14 +226,14 @@ export const BriefList = ({ briefs }: { briefs: BriefCard[] }) => {
         </ul>
       </Panel>
 
-      <div className="grid gap-g5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="gap-g5 grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Panel title={tx("yourOwnBrief")} className="self-start">
           <p className="max-w-prose">{tx("gotATakeHome")}</p>
-          <div className="mt-g4 flex flex-wrap items-center gap-x-g4 gap-y-g2">
+          <div className="mt-g4 gap-x-g4 gap-y-g2 flex flex-wrap items-center">
             <Link className={BUTTON_PRIMARY} href={`/oa/${CUSTOM_ID}/`}>
               {tx("pasteABrief")}
             </Link>
-            <span className="flex flex-wrap items-center gap-g2 text-xs">
+            <span className="gap-g2 flex flex-wrap items-center text-xs">
               <BriefStatus attempts={byBrief.get(CUSTOM_ID) ?? []} />
             </span>
           </div>

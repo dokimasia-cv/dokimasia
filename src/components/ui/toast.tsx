@@ -43,12 +43,12 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-g2"
+        className="gap-g2 pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end"
       >
         {toasts.map((t) => (
           <p
             key={t.id}
-            className="max-w-full animate-enter border border-fg bg-bg px-g3 py-g2 text-sm"
+            className="animate-enter border-fg bg-bg px-g3 py-g2 max-w-full border text-sm"
           >
             <span className="text-good">{ok}</span> <span className="text-muted">·</span> {t.text}
           </p>

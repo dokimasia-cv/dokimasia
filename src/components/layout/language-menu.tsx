@@ -31,7 +31,7 @@ export const LanguageMenu = ({ label }: { label: string }) => {
       onToggle={(e) => setLeft(e.currentTarget.getBoundingClientRect().left < 160)}
     >
       <summary
-        className="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center gap-g1 px-g2 hover:text-fg sm:min-h-8 sm:min-w-0 [&::-webkit-details-marker]:hidden"
+        className="gap-g1 px-g2 hover:text-fg inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center sm:min-h-8 sm:min-w-0 [&::-webkit-details-marker]:hidden"
         aria-label={label}
         title={label}
       >
@@ -40,7 +40,7 @@ export const LanguageMenu = ({ label }: { label: string }) => {
         <span className="hidden sm:inline">{LOCALE_NAMES[locale] ?? locale}</span>
       </summary>
       <ul
-        className={`absolute ${left ? "left-0" : "right-0"} bottom-full z-10 mb-g1 min-w-32 border border-line bg-bg py-g1 shadow-sm`}
+        className={`absolute ${left ? "left-0" : "right-0"} mb-g1 border-line bg-bg py-g1 bottom-full z-10 min-w-32 border shadow-sm`}
       >
         {routing.locales.map((l) => (
           <li key={l}>
@@ -49,7 +49,7 @@ export const LanguageMenu = ({ label }: { label: string }) => {
               hrefLang={l}
               lang={l}
               aria-current={l === locale ? "true" : undefined}
-              className="block px-g3 py-g1 hover:text-fg aria-[current]:font-medium aria-[current]:text-fg"
+              className="px-g3 py-g1 hover:text-fg aria-[current]:text-fg block aria-[current]:font-medium"
             >
               {LOCALE_NAMES[l] ?? l}
             </NextLink>

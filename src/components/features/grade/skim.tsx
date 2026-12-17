@@ -27,14 +27,14 @@ export const SkimView = ({ resume }: { resume: Resume }) => {
   ].filter(Boolean);
   return (
     <div className="space-y-g3">
-      <p className="max-w-prose text-muted text-xs">{t("about")}</p>
-      <div className="border border-line p-g4">
+      <p className="text-muted max-w-prose text-xs">{t("about")}</p>
+      <div className="border-line p-g4 border">
         <p className="font-semibold">
           {s.name || <span className="text-bad">{t("missingName")}</span>}
         </p>
         {keyed(s.roles, (r) => `${r.title}|${r.company ?? ""}|${r.dates}`).map(
           ({ key, item: r }) => (
-            <p key={key} className="mt-g2 flex flex-wrap justify-between gap-x-g3">
+            <p key={key} className="mt-g2 gap-x-g3 flex flex-wrap justify-between">
               <span>
                 {r.title || <span className="text-bad">{t("missingTitle")}</span>}
                 {r.company && <span className="text-muted">, {r.company}</span>}

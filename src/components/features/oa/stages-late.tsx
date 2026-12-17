@@ -97,7 +97,7 @@ export const BuildStage = ({ brief, attempt, update }: StageProps) => {
           onChange={(phases) => update({ phases })}
         />
       </Panel>
-      <div className="grid gap-g5 md:grid-cols-2">
+      <div className="gap-g5 grid md:grid-cols-2">
         <Panel title={tx("yourMusts")}>
           {musts.length ? (
             <ul className="space-y-g2">
@@ -166,8 +166,8 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
   const total = brief.rubric.reduce((s, r) => s + r.weight, 0);
   const handled = brief.traps.filter((t) => attempt.traps[t.id]).length;
   return (
-    <div className="grid gap-g5 lg:grid-cols-[21rem_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
+    <div className="gap-g5 grid lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <div className="lg:pt-g3 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto">
         <Panel title={tx("readiness")}>
           <div aria-live="polite">
             <ScoreLine
@@ -179,12 +179,12 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
           </div>
           <p className={cx(HINT, "mt-g3")}>{tx("aSelfReviewThe")}</p>
           {open.length > 0 ? (
-            <div className="mt-g4 border-line border-t pt-g4 text-xs">
+            <div className="mt-g4 border-line pt-g4 border-t text-xs">
               <h3 className="text-muted">{tx("biggestGaps")}</h3>
               <ul className="mt-g2 space-y-g2">
                 {open.slice(0, 5).map((r) => (
-                  <li key={r.id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
-                    <span className="text-right text-bad tabular-nums">
+                  <li key={r.id} className="gap-x-g2 grid grid-cols-[4ch_minmax(0,1fr)]">
+                    <span className="text-bad text-right tabular-nums">
                       −{Math.round((r.weight / total) * 100)}
                     </span>
                     <span className="break-words">{r.text}</span>
@@ -196,7 +196,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
               )}
             </div>
           ) : (
-            <p className="mt-g4 border-line border-t pt-g4 text-muted text-xs">
+            <p className="mt-g4 border-line pt-g4 text-muted border-t text-xs">
               {tx("everyItemIsTicked")}
             </p>
           )}
@@ -204,7 +204,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
         </Panel>
       </div>
 
-      <div className="min-w-0 space-y-g5 lg:pt-g3">
+      <div className="space-y-g5 lg:pt-g3 min-w-0">
         <Panel title={tx("selfReviewChecklist")}>
           <div className="space-y-g4">
             {RUBRIC_GROUPS.map((g) => {
@@ -215,9 +215,9 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                 <fieldset
                   key={g}
                   aria-labelledby={`rubric-${slug(g)}`}
-                  className="min-w-0 border-line border-t pt-g4 first:border-t-0 first:pt-0"
+                  className="border-line pt-g4 min-w-0 border-t first:border-t-0 first:pt-0"
                 >
-                  <div className="mb-g2 flex items-baseline justify-between gap-g3">
+                  <div className="mb-g2 gap-g3 flex items-baseline justify-between">
                     <h3 id={`rubric-${slug(g)}`} className="font-semibold">
                       {to(`rubricGroups.${g}`)}
                     </h3>
@@ -233,7 +233,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                           onChange={(v) => update({ rubric: { ...attempt.rubric, [r.id]: v } })}
                         >
                           {r.text}{" "}
-                          <span className="whitespace-nowrap text-muted text-xs tabular-nums">
+                          <span className="text-muted text-xs whitespace-nowrap tabular-nums">
                             <span aria-hidden="true">×{r.weight}</span>
                             <span className="sr-only">
                               {tx("weightWeight", { weight: r.weight })}
@@ -257,7 +257,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
             </span>
           }
         >
-          <p className="max-w-prose text-muted">{tx("commonWaysCandidatesLose")}</p>
+          <p className="text-muted max-w-prose">{tx("commonWaysCandidatesLose")}</p>
           <ul className="mt-g3 space-y-g3">
             {brief.traps.map((t) => (
               <li key={t.id}>
@@ -266,7 +266,7 @@ export const ReviewStage = ({ brief, attempt, update }: StageProps) => {
                   onChange={(v) => update({ traps: { ...attempt.traps, [t.id]: v } })}
                 >
                   <span className="block max-w-prose">{t.text}</span>
-                  <span className="mt-0.5 block max-w-prose border-edge border-l pl-g2 text-muted text-xs">
+                  <span className="border-edge pl-g2 text-muted mt-0.5 block max-w-prose border-l text-xs">
                     {t.fix}
                   </span>
                 </Check>
@@ -320,13 +320,13 @@ const ExplainCard = ({
         />
       </Field>
       {a.revealed ? (
-        <div ref={region} tabIndex={-1} className="mt-g4 animate-enter border-line border-t pt-g4">
+        <div ref={region} tabIndex={-1} className="mt-g4 animate-enter border-line pt-g4 border-t">
           <RevealedMark>{tx("aGoodAnswerCovers")}</RevealedMark>
           <p className="mt-g2 max-w-prose">{q.covers}</p>
         </div>
       ) : (
         <>
-          <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
+          <div className="mt-g3 gap-x-g4 gap-y-g2 flex flex-wrap items-center">
             <Button
               variant="primary"
               disabled={chars < MIN_ANSWER}

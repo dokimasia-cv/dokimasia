@@ -25,21 +25,21 @@ CI (`.github/workflows/ci.yml`) runs all of these plus `bun audit`. Run the full
 
 ## Map
 
-| Path | What's there |
-|---|---|
-| `src/app/` | Pages, under `[locale]/`. The root page redirects to `/en/`. `app.tsx` is the main grader UI, `oa/` is assessment practice, `sources/` lists studies, and `privacy/`, `terms/` and `api/` render `content/<locale>/*.mdx`. |
-| `messages/en/` | Every piece of UI text, one JSON file per namespace. See "Text" below and TRANSLATING.md. |
-| `lexicon/` | Per-language word lists the parser and grader read (headings, months, verbs). Loaded by `src/lib/lang/`. |
-| `src/lib/lang/` | Language detection, accent folding (`fold`, `foldSame`) and `wordsFor(lang)`. Use these instead of writing word lists in code. |
-| `src/lib/parse/` | PDF and text to JSON Resume, including layout facts (columns, header text, images). |
-| `src/lib/grade/` | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms. |
-| `src/lib/edit/`, `render/` | Automatic fixes, and export to Markdown and PDF. |
-| `src/lib/store/` | IndexedDB storage. `guard.ts` cleans anything read from a file or from storage. |
-| `src/lib/jobs/` | Job listing parsing and resume-to-job matching. |
-| `src/data/studies.json` | Peer-reviewed studies and the rule ids each one backs. |
-| `src/cli/grade.ts` | The grader as a CLI; `scripts/export/plugin.ts` bundles it into the skills repo. |
-| `worker/` | Optional Cloudflare Worker: portfolio check (`scan.ts`) and AI review (`index.ts`), TypeScript that imports shared code from `src/lib` by relative path (wrangler bundles it). |
-| `scripts/build/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it. |
+| Path                         | What's there                                                                                                                                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                   | Pages, under `[locale]/`. The root page redirects to `/en/`. `app.tsx` is the main grader UI, `oa/` is assessment practice, `sources/` lists studies, and `privacy/`, `terms/` and `api/` render `content/<locale>/*.mdx`. |
+| `messages/en/`               | Every piece of UI text, one JSON file per namespace. See "Text" below and TRANSLATING.md.                                                                                                                                  |
+| `lexicon/`                   | Per-language word lists the parser and grader read (headings, months, verbs). Loaded by `src/lib/lang/`.                                                                                                                   |
+| `src/lib/lang/`              | Language detection, accent folding (`fold`, `foldSame`) and `wordsFor(lang)`. Use these instead of writing word lists in code.                                                                                             |
+| `src/lib/parse/`             | PDF and text to JSON Resume, including layout facts (columns, header text, images).                                                                                                                                        |
+| `src/lib/grade/`             | The grader. `rules/*.ts` hold the rules, `weights.ts` every point value, `region.ts` per-country norms.                                                                                                                    |
+| `src/lib/edit/`, `render/`   | Automatic fixes, and export to Markdown and PDF.                                                                                                                                                                           |
+| `src/lib/store/`             | IndexedDB storage. `guard.ts` cleans anything read from a file or from storage.                                                                                                                                            |
+| `src/lib/jobs/`              | Job listing parsing and resume-to-job matching.                                                                                                                                                                            |
+| `src/data/studies.json`      | Peer-reviewed studies and the rule ids each one backs.                                                                                                                                                                     |
+| `src/cli/grade.ts`           | The grader as a CLI; `scripts/export/plugin.ts` bundles it into the skills repo.                                                                                                                                           |
+| `worker/`                    | Optional Cloudflare Worker: portfolio check (`scan.ts`) and AI review (`index.ts`), TypeScript that imports shared code from `src/lib` by relative path (wrangler bundles it).                                             |
+| `scripts/build/postbuild.ts` | Writes the per-page CSP meta tag and stamps the service worker. Don't add inline scripts without checking it.                                                                                                              |
 
 ## Grading
 

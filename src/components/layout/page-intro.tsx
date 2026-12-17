@@ -30,6 +30,6 @@ export const PageIntro = ({
 }: PageIntroProps) => (
   <div className={className}>
     <h1 className={cx(titleWidth, "font-semibold text-xl tracking-tight sm:text-2xl")}>{title}</h1>
-    {children && <p className="mt-g4 max-w-prose text-muted leading-relaxed">{children}</p>}
+    {children && <p className="mt-g4 text-muted max-w-prose leading-relaxed">{children}</p>}
   </div>
 );

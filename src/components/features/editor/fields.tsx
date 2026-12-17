@@ -68,7 +68,7 @@ export const IconButton = ({
  */
 const Problem = ({ id, children }: { id: string; children: ReactNode }) => {
   return (
-    <p id={id} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2 text-warn text-xs">
+    <p id={id} className="gap-x-g2 text-warn grid grid-cols-[4ch_minmax(0,1fr)] text-xs">
       <span aria-hidden="true" className="text-right">
         !
       </span>
@@ -103,17 +103,17 @@ export const Notes = ({
       {keyed(notes, (n) => n.f.id).map(({ key, item: { f, mark, tone, label } }) => {
         const fix = f.fix ? getFix(f.fix) : undefined;
         return (
-          <li key={key} className="grid grid-cols-[4ch_minmax(0,1fr)] gap-x-g2">
+          <li key={key} className="gap-x-g2 grid grid-cols-[4ch_minmax(0,1fr)]">
             <span className={cx("text-right tabular-nums", TONE[tone])}>
               <span aria-hidden="true">{mark}</span>
               <span className="sr-only">{te.msg(label)}:</span>
             </span>
             <span className="min-w-0">
-              <span className="block text-muted">{te.msg(f.message)}</span>
+              <span className="text-muted block">{te.msg(f.message)}</span>
               {fix && (
                 <Button
                   variant="small"
-                  className="whitespace-normal! mt-g1 text-left"
+                  className="mt-g1 text-left whitespace-normal!"
                   onClick={() => {
                     help.fix(fix.id, f.paths);
                     focusSoon([`[data-path="${focus}"]`]);
@@ -220,7 +220,7 @@ export const DateField = ({
     setDraft(null);
   };
   return (
-    <div className="flex min-w-0 flex-col gap-g1">
+    <div className="gap-g1 flex min-w-0 flex-col">
       <label htmlFor={id} className={LABEL}>
         {label}
       </label>

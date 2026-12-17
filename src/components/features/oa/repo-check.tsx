@@ -66,7 +66,7 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
   return (
     <Panel title={t("submissionCheck")}>
       <form
-        className="flex flex-wrap items-end gap-g2"
+        className="gap-g2 flex flex-wrap items-end"
         onSubmit={(e) => {
           e.preventDefault();
           run();
@@ -90,7 +90,7 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
       <Alert className="mt-g3">{error}</Alert>
       {busy && <Loading className="mt-g3">{t("readingTheRepository")}</Loading>}
       {saved && !busy && (
-        <div className="mt-g4 border-line border-t pt-g4">
+        <div className="mt-g4 border-line pt-g4 border-t">
           <div className="max-w-sm">
             <ScoreLine
               label="repo"
@@ -99,7 +99,7 @@ export const RepoCheck = ({ saved, onSave }: { saved?: Saved; onSave: (r: Saved)
               hint={t("tally", { issues, wins })}
             />
           </div>
-          <p className="mt-g3 break-words text-muted text-xs">
+          <p className="mt-g3 text-muted text-xs break-words">
             {t("checked", {
               url: saved.url,
               date: new Date(saved.checkedAt).toLocaleString(locale),

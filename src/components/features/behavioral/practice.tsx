@@ -153,9 +153,9 @@ const Practice = ({ data }: { data: Data }) => {
   const src = question ? sourceOf(question.source) : null;
 
   return (
-    <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <div className="gap-x-g6 gap-y-g5 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-end gap-g3">
+        <div className="gap-g3 flex flex-wrap items-end">
           <Segmented
             name="level"
             legend={tx("levelLegend")}
@@ -211,7 +211,7 @@ const Practice = ({ data }: { data: Data }) => {
             </p>
 
             {matching.length > 0 && !text && (
-              <div className="mt-g4 flex flex-wrap items-center gap-g2 text-sm">
+              <div className="mt-g4 gap-g2 flex flex-wrap items-center text-sm">
                 <span className="text-muted">{tx("startFromAStory")}</span>
                 {matching.map((s) => (
                   <Button key={s.id} variant="ghost" onClick={() => setText(draftFrom(s))}>
@@ -221,7 +221,7 @@ const Practice = ({ data }: { data: Data }) => {
               </div>
             )}
 
-            <div className="mt-g4 flex flex-wrap items-center gap-g3">
+            <div className="mt-g4 gap-g3 flex flex-wrap items-center">
               <Button onClick={() => setRunning((r) => !r)}>
                 {running ? tx("pause") : seconds ? tx("resume") : tx("startTimer")}
               </Button>
@@ -257,7 +257,7 @@ const Practice = ({ data }: { data: Data }) => {
                 placeholder={tx("whatHappenedWhatYou")}
               />
             </Field>
-            <div className="mt-g3 flex gap-g2">
+            <div className="mt-g3 gap-g2 flex">
               <Button variant="primary" onClick={check} disabled={words < 20}>
                 {tx("checkAnswer")}
               </Button>
@@ -282,7 +282,7 @@ const Practice = ({ data }: { data: Data }) => {
                 </Panel>
                 <Panel title={tx("nowAnswerTheseOut")}>
                   <p className={HINT}>{tx("mostOfABehavioral")}</p>
-                  <ol className="mt-g3 list-decimal space-y-g2 pl-g4">
+                  <ol className="mt-g3 space-y-g2 pl-g4 list-decimal">
                     {Array.from({ length: t.followUps }, (_, i) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: follow-ups are a fixed, ordered list
                       <li key={i}>{th(`${t.id}.followUps.${i}`)}</li>
@@ -296,14 +296,14 @@ const Practice = ({ data }: { data: Data }) => {
         {!question && <Empty className="mt-g5">{tx("noQuestionFitsThat")}</Empty>}
       </div>
 
-      <aside className="min-w-0 space-y-g5 self-start">
+      <aside className="space-y-g5 min-w-0 self-start">
         <Panel title={tx("pastAnswers")} aside={past.length || undefined}>
           {past.length ? (
             <ul className="space-y-g2">
               {past.map((a) => (
-                <li key={a.id} className="flex items-center gap-g2">
+                <li key={a.id} className="gap-g2 flex items-center">
                   <span className="tabular-nums">{a.score}</span>
-                  <span className="min-w-0 flex-1 truncate text-muted text-xs">
+                  <span className="text-muted min-w-0 flex-1 truncate text-xs">
                     {new Date(a.at).toLocaleDateString()} · {a.level}
                     {a.seconds ? ` · ${clock(a.seconds)}` : ""}
                   </span>
@@ -345,11 +345,11 @@ const Coverage = ({ stories }: { stories: Story[] }) => {
   const tb = useT("behavioral");
   return (
     <Panel title={tx("storyCoverage")} aside={stories.length || undefined}>
-      <ul className="grid grid-cols-2 gap-x-g4 gap-y-g1">
+      <ul className="gap-x-g4 gap-y-g1 grid grid-cols-2">
         {THEMES.map((t) => {
           const n = stories.filter((s) => s.themes.includes(t.id)).length;
           return (
-            <li key={t.id} className="flex justify-between gap-g2">
+            <li key={t.id} className="gap-g2 flex justify-between">
               <span className={cx("min-w-0", !n && "text-muted")}>
                 {tb.dynamic(`themes.${t.id}.name`)}
               </span>
@@ -384,9 +384,9 @@ const Stories = ({ data }: { data: Data }) => {
   };
 
   return (
-    <div className="grid gap-x-g6 gap-y-g5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div className="min-w-0 space-y-g4">
-        <div className="flex flex-wrap items-center gap-g3">
+    <div className="gap-x-g6 gap-y-g5 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="space-y-g4 min-w-0">
+        <div className="gap-g3 flex flex-wrap items-center">
           <Button variant="primary" onClick={() => add(newStory())}>
             {tx("newStory")}
           </Button>
@@ -398,15 +398,15 @@ const Stories = ({ data }: { data: Data }) => {
             key={s.id}
             open={open === s.id}
             onToggle={(e) => e.currentTarget.open && setOpen(s.id)}
-            className="border border-line"
+            className="border-line border"
           >
-            <summary className="flex cursor-pointer flex-wrap items-center gap-g2 px-g3 py-g2">
+            <summary className="gap-g2 px-g3 py-g2 flex cursor-pointer flex-wrap items-center">
               <span className="min-w-0 flex-1 font-medium">{s.title || tx("untitled")}</span>
               {s.themes.map((t) => (
                 <Badge key={t}>{tb.dynamic(`themes.${themeOf(t).id}.name`)}</Badge>
               ))}
             </summary>
-            <div className="space-y-g4 border-line border-t px-g3 py-g4">
+            <div className="space-y-g4 border-line px-g3 py-g4 border-t">
               <Field label={tx("title")}>
                 <Input
                   value={s.title}
@@ -467,7 +467,7 @@ const Stories = ({ data }: { data: Data }) => {
           </details>
         ))}
       </div>
-      <aside className="min-w-0 space-y-g5 self-start">
+      <aside className="space-y-g5 min-w-0 self-start">
         <Coverage stories={data.stories} />
         <Panel title={tx("ideasFromYourResume")}>
           {!lib.ready ? null : !resume ? (
@@ -483,7 +483,7 @@ const Stories = ({ data }: { data: Data }) => {
                 <li key={i.bullet}>
                   <p className="text-muted text-xs">{i.title}</p>
                   <p className="break-words">{i.bullet}</p>
-                  <div className="mt-g1 flex flex-wrap items-center gap-g1">
+                  <div className="mt-g1 gap-g1 flex flex-wrap items-center">
                     {i.themes.slice(0, 3).map((t) => (
                       <Badge key={t}>{tb.dynamic(`themes.${themeOf(t).id}.name`)}</Badge>
                     ))}

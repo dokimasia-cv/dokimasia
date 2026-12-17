@@ -18,7 +18,7 @@ type TextProps = { children: ReactNode; className?: string };
  * @param props.label - text next to the spinner
  */
 export const Spinner = ({ label }: { label?: string }) => (
-  <span className="inline-flex items-center gap-g2">
+  <span className="gap-g2 inline-flex items-center">
     <span className="spinner" aria-hidden="true" />
     {label}
   </span>

@@ -92,10 +92,10 @@ const Home = async ({ params }: PageProps<"/[locale]">) => {
       <JsonLd data={ld(description, faq, t("ld.browser"))} />
       {/* Server-rendered so search engines see what the page is. Collapses to the heading once a resume is open (globals.css). */}
       <header className="intro">
-        <h1 className="max-w-[30ch] font-semibold text-xl tracking-tight sm:text-2xl">
+        <h1 className="max-w-[30ch] text-xl font-semibold tracking-tight sm:text-2xl">
           {t("intro.title")}
         </h1>
-        <p className="intro-more mt-g4 max-w-prose text-muted leading-relaxed">
+        <p className="intro-more mt-g4 text-muted max-w-prose leading-relaxed">
           {t.rich("intro.body", {
             rules: RULES.length,
             regions: REGION_COUNT,
@@ -113,13 +113,13 @@ const Home = async ({ params }: PageProps<"/[locale]">) => {
         <Workspace />
       </Messages>
 
-      <div className="intro-more mt-g7 grid gap-g6 border-line border-t pt-g5 lg:grid-cols-2">
+      <div className="intro-more mt-g7 gap-g6 border-line pt-g5 grid border-t lg:grid-cols-2">
         <section aria-labelledby="how">
-          <h2 id="how" className="font-semibold text-base">
+          <h2 id="how" className="text-base font-semibold">
             {t("how.title")}
           </h2>
           <TermList rows={scores} grid="grid-cols-[16ch_minmax(0,1fr)]" className="mt-g4" />
-          <p className="mt-g4 max-w-prose text-muted leading-relaxed">
+          <p className="mt-g4 text-muted max-w-prose leading-relaxed">
             {t.rich("how.body", {
               link: (chunks) => (
                 <Link className={LINK} href="/rules/">
@@ -131,7 +131,7 @@ const Home = async ({ params }: PageProps<"/[locale]">) => {
         </section>
 
         <section aria-labelledby="faq">
-          <h2 id="faq" className="font-semibold text-base">
+          <h2 id="faq" className="text-base font-semibold">
             {t("faqTitle")}
           </h2>
           <FaqList faq={faq} />

@@ -63,7 +63,7 @@ export const GradedAs = ({
   const tr = useT("rules", "language");
   return (
     <Panel title={t("title")}>
-      <div className="grid gap-g3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="gap-g3 grid sm:grid-cols-2 lg:grid-cols-5">
         <Field label={t("region")}>
           <Select value={region} onChange={(e) => onChange({ region: e.target.value })}>
             {Object.keys(REGIONS).map((key) => (

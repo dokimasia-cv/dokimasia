@@ -4,12 +4,12 @@ Every piece of text on the site lives in a locale folder. You never need to touc
 
 ## What to translate
 
-| Folder | What it holds | Format |
-| --- | --- | --- |
-| `messages/en/*.json` | Buttons, labels, findings, articles, page titles. One file per area of the site. | ICU messages |
-| `messages/en/briefs/*.json` | The take-home practice briefs, one file per brief, plus `_pool.json` for the shared decisions and traps. | Plain text |
-| `content/en/*.mdx` | Long pages: privacy, terms and the Render API docs. | MDX (Markdown) |
-| `lexicon/<code>.json` | Words the site reads and grades resumes with in your language. | Word lists |
+| Folder                      | What it holds                                                                                            | Format         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | -------------- |
+| `messages/en/*.json`        | Buttons, labels, findings, articles, page titles. One file per area of the site.                         | ICU messages   |
+| `messages/en/briefs/*.json` | The take-home practice briefs, one file per brief, plus `_pool.json` for the shared decisions and traps. | Plain text     |
+| `content/en/*.mdx`          | Long pages: privacy, terms and the Render API docs.                                                      | MDX (Markdown) |
+| `lexicon/<code>.json`       | Words the site reads and grades resumes with in your language.                                           | Word lists     |
 
 ## Starting a locale
 

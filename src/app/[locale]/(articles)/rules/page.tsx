@@ -92,9 +92,9 @@ const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
           time: (chunks) => <time dateTime={UPDATED.toISOString()}>{chunks}</time>,
         })}
       </p>
-      <nav aria-label={ta("topics")} className="mt-g5 flex flex-wrap gap-g2 text-xs">
+      <nav aria-label={ta("topics")} className="mt-g5 gap-g2 flex flex-wrap text-xs">
         {GROUPS.map((g) => (
-          <a key={g} href={`#${g}`} className="border border-line px-g2 py-g1 hover:text-fg">
+          <a key={g} href={`#${g}`} className="border-line px-g2 py-g1 hover:text-fg border">
             {tg(g)}{" "}
             <span className="text-muted tabular-nums">
               {RULES.filter((r) => r.meta.group === g).length}
@@ -107,9 +107,9 @@ const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
         if (!rules.length) return null;
         return (
           <section key={g} id={g} className="mt-g6 scroll-mt-g5">
-            <h2 className="border-line border-t pt-g4 font-semibold text-base">{tg(g)}</h2>
+            <h2 className="border-line pt-g4 border-t text-base font-semibold">{tg(g)}</h2>
             <GuideLinks group={g} />
-            <ol className="mt-g4 divide-y divide-line">
+            <ol className="mt-g4 divide-line divide-y">
               {rules.map((r) => {
                 const points = POINTS.get(r.meta.id) ?? [];
                 const studies = studiesFor(r.meta.id);
@@ -117,9 +117,9 @@ const Rules = async ({ params }: PageProps<"/[locale]/rules">) => {
                   <li
                     key={r.meta.id}
                     id={r.meta.id}
-                    className="scroll-mt-g5 py-g4 first:pt-0 target:bg-surface"
+                    className="scroll-mt-g5 py-g4 target:bg-surface first:pt-0"
                   >
-                    <h3 className="font-medium leading-snug">{tr(`${r.meta.id}.title`)}</h3>
+                    <h3 className="leading-snug font-medium">{tr(`${r.meta.id}.title`)}</h3>
                     <p className="mt-g1 text-sm leading-relaxed">{tr(`${r.meta.id}.why`)}</p>
                     <p className="mt-g2 text-muted text-xs">
                       {t(`scores.${r.meta.score}`)}

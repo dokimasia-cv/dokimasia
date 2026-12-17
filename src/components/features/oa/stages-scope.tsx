@@ -91,16 +91,16 @@ const ScopeRow = ({
   const needsWhy = choice?.tier === "cut" && !choice.why.trim();
   return (
     <li className="space-y-g2 py-g4">
-      <div className="grid items-center gap-x-g4 gap-y-g2 sm:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="gap-x-g4 gap-y-g2 grid items-center sm:grid-cols-[minmax(0,1fr)_15rem]">
         {custom ? (
-          <div className="flex items-center gap-g2">
+          <div className="gap-g2 flex items-center">
             <Input
               aria-label={t("featureLabel", { n: index + 1 })}
               placeholder={t("featureTheBriefAsks")}
               value={s.feature}
               onChange={(e) => onFeature({ feature: e.target.value })}
             />
-            <label className="flex shrink-0 items-center gap-g1">
+            <label className="gap-g1 flex shrink-0 items-center">
               <Input
                 aria-label={t("hoursFor", { name })}
                 type="number"
@@ -117,7 +117,7 @@ const ScopeRow = ({
         ) : (
           <p className="min-w-0 break-words">
             {s.feature}{" "}
-            <span className="whitespace-nowrap text-muted tabular-nums">~{hours(s.hours)}</span>
+            <span className="text-muted whitespace-nowrap tabular-nums">~{hours(s.hours)}</span>
           </p>
         )}
         <Segmented
@@ -129,7 +129,7 @@ const ScopeRow = ({
           onChange={(tier) => onChoice({ tier })}
         />
       </div>
-      <div className="flex gap-g2">
+      <div className="gap-g2 flex">
         <Input
           aria-label={t("whyFor", { name })}
           aria-required={choice?.tier === "cut"}
@@ -151,13 +151,13 @@ const ScopeRow = ({
         )}
       </div>
       {revealed && (
-        <p className="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-g3 pt-g1">
+        <p className="gap-x-g3 pt-g1 grid grid-cols-[9ch_minmax(0,1fr)]">
           <span>
             <Badge tone={same ? "good" : "warn"}>{same ? t("same") : t("differs")}</Badge>
           </span>
           <span className="max-w-prose">
             {t("ourTake")} <span className="font-semibold">{s.tier}</span>
-            <span className="mt-0.5 block border-edge border-l pl-g2 text-muted text-xs">
+            <span className="border-edge pl-g2 text-muted mt-0.5 block border-l text-xs">
               {s.why}
             </span>
           </span>
@@ -197,7 +197,7 @@ const ScopeTake = ({
     return (
       <Panel title={t("ourTake2")}>
         <Locked>{t("ourTierAndReason", { scope: brief.scope.length })}</Locked>
-        <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
+        <div className="mt-g3 gap-x-g4 gap-y-g2 flex flex-wrap items-center">
           <Button variant="primary" disabled={!ready} onClick={onReveal}>
             {t("revealOurTake")}
           </Button>
@@ -221,21 +221,21 @@ const ScopeTake = ({
             <p className="mt-g3 max-w-prose">
               {t("diffOfScopeDiffer", { diff: diff.length, scope: brief.scope.length })}
             </p>
-            <ul className="mt-g4 space-y-g3 border-line border-t pt-g3 text-xs">
+            <ul className="mt-g4 space-y-g3 border-line pt-g3 border-t text-xs">
               {diff.map((d) => (
                 <li key={d.item.id}>
                   <span className="text-muted">
-                    {t("you")} <span className="font-semibold text-fg">{d.yours}</span> {t("ours")}{" "}
-                    <span className="font-semibold text-fg">{d.ours}</span>
+                    {t("you")} <span className="text-fg font-semibold">{d.yours}</span> {t("ours")}{" "}
+                    <span className="text-fg font-semibold">{d.ours}</span>
                   </span>
                   <span className="block max-w-prose break-words">
                     {d.item.feature}{" "}
-                    <span className="whitespace-nowrap text-muted tabular-nums">
+                    <span className="text-muted whitespace-nowrap tabular-nums">
                       ~{hours(d.item.hours)}
                     </span>
                   </span>
                   {attempt.scope[d.item.id]?.why.trim() && (
-                    <span className="mt-0.5 block break-words border-edge border-l pl-g2 text-muted">
+                    <span className="border-edge pl-g2 text-muted mt-0.5 block border-l break-words">
                       {t("youWhy", { why: attempt.scope[d.item.id].why })}
                     </span>
                   )}
@@ -247,7 +247,7 @@ const ScopeTake = ({
           <p className="mt-g3">{t("yourSplitMatchesOurs")}</p>
         )}
         {totals.over > 0 && (
-          <p className="mt-g4 max-w-prose text-bad">
+          <p className="mt-g4 text-bad max-w-prose">
             {t("yourMustsAreHours", { hours: hours(totals.over) })}
           </p>
         )}
@@ -284,10 +284,10 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
   const revealed = attempt.scopeRevealed && !isCustom;
 
   return (
-    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="min-w-0 lg:pt-g3">
+    <div className="gap-g5 grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="lg:pt-g3 min-w-0">
         <Panel title={t("scopeAgainstTheClock")} className="pb-0! sm:pb-0!">
-          <div className="max-w-prose space-y-g2">
+          <div className="space-y-g2 max-w-prose">
             {brief.scopeNote && <p>{brief.scopeNote}</p>}
             <p className="text-muted">
               {t("sortEveryFeatureInto")}
@@ -296,7 +296,7 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
           </div>
 
           {brief.scope.length > 0 ? (
-            <ul className="mt-g4 divide-y divide-line border-line border-t">
+            <ul className="mt-g4 divide-line border-line divide-y border-t">
               {brief.scope.map((s, i) => (
                 <ScopeRow
                   key={s.id}
@@ -312,31 +312,31 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
               ))}
             </ul>
           ) : (
-            <p className="mt-g4 border-line border-t py-g4 text-muted">{t("noFeaturesYetAdd")}</p>
+            <p className="mt-g4 border-line py-g4 text-muted border-t">{t("noFeaturesYetAdd")}</p>
           )}
 
           {isCustom && (
-            <div className="border-line border-t py-g4">
+            <div className="border-line py-g4 border-t">
               <Button onClick={addFeature}>{t("addFeature")}</Button>
             </div>
           )}
 
           {/* Small screens: pinned to the bottom of the screen while the list is longer than it. Large ones use the side panel. */}
           <div
-            className="sticky bottom-0 z-[5] -mx-g4 flex flex-wrap items-center gap-x-g4 gap-y-g1 border-edge border-t bg-bg px-g4 py-g2 text-xs tabular-nums sm:-mx-g4 sm:px-g4 lg:hidden"
+            className="-mx-g4 gap-x-g4 gap-y-g1 border-edge bg-bg px-g4 py-g2 sm:-mx-g4 sm:px-g4 sticky bottom-0 z-[5] flex flex-wrap items-center border-t text-xs tabular-nums lg:hidden"
             role="status"
             aria-label={t("scopeTotals")}
           >
             <BudgetLine totals={totals} />
             <BudgetMeter totals={totals} className="hidden w-28! sm:block" />
-            <span className="hidden text-muted min-[420px]:inline">
+            <span className="text-muted hidden min-[420px]:inline">
               {t("shouldHours", { hours: hours(totals.should) })}
             </span>
-            <span className="hidden text-muted min-[480px]:inline">
+            <span className="text-muted hidden min-[480px]:inline">
               {t("cutHours", { hours: hours(totals.cut) })}
             </span>
             {unsorted > 0 && (
-              <span className="ml-auto text-muted">
+              <span className="text-muted ml-auto">
                 {t("unsortedToSort", { unsorted: unsorted })}
               </span>
             )}
@@ -345,14 +345,14 @@ export const ScopeStage = ({ brief, attempt, update }: StageProps) => {
         </Panel>
       </div>
 
-      <div className="min-w-0 space-y-g5 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto lg:pt-g3">
+      <div className="space-y-g5 lg:pt-g3 min-w-0 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:self-start lg:overflow-y-auto">
         <Panel title={t("budget")} className="hidden lg:block">
           <div aria-live="polite">
-            <p className="flex flex-wrap items-center justify-between gap-g2 tabular-nums">
+            <p className="gap-g2 flex flex-wrap items-center justify-between tabular-nums">
               <BudgetLine totals={totals} />
             </p>
             <BudgetMeter totals={totals} className="mt-g2" />
-            <dl className="mt-g4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-g4 gap-y-g1 border-line border-t pt-g3 tabular-nums">
+            <dl className="mt-g4 gap-x-g4 gap-y-g1 border-line pt-g3 grid grid-cols-[minmax(0,1fr)_auto] border-t tabular-nums">
               <dt className="text-muted">{t("should")}</dt>
               <dd className="text-right">{hours(totals.should)}</dd>
               <dt className="text-muted">{t("cut")}</dt>

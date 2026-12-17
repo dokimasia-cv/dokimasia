@@ -33,7 +33,7 @@ export const Menu = ({ label, className, children }: MenuProps) => (
     <summary className={cx(BUTTON, "list-none [&::-webkit-details-marker]:hidden")}>
       {label}
     </summary>
-    <div className="absolute right-0 z-20 mt-g1 flex w-48 flex-col border border-edge bg-bg p-g1 shadow-[4px_4px_0_0_var(--line)]">
+    <div className="mt-g1 border-edge bg-bg p-g1 absolute right-0 z-20 flex w-48 flex-col border shadow-[4px_4px_0_0_var(--line)]">
       {children}
     </div>
   </details>

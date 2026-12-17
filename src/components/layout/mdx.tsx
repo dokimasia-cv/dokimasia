@@ -14,18 +14,18 @@ import { ArticleTitle } from "./article";
 /** Styled elements MDX renders in place of the plain HTML ones. */
 export const MDX_COMPONENTS: MDXComponents = {
   h1: (p) => <ArticleTitle {...p} />,
-  h2: (p) => <h2 className="mt-g6 border-line border-t pt-g4 font-semibold text-base" {...p} />,
+  h2: (p) => <h2 className="mt-g6 border-line pt-g4 border-t text-base font-semibold" {...p} />,
   h3: (p) => <h3 className="mt-g5 font-semibold" {...p} />,
   p: (p) => <p className="mt-g3 leading-relaxed" {...p} />,
   ul: (p) => (
     <ul
-      className="mt-g3 list-['-_'] space-y-g2 pl-[2ch] leading-relaxed marker:text-muted"
+      className="mt-g3 space-y-g2 marker:text-muted list-['-_'] pl-[2ch] leading-relaxed"
       {...p}
     />
   ),
   ol: (p) => (
     <ol
-      className="mt-g3 list-decimal space-y-g2 pl-[3ch] leading-relaxed marker:text-muted"
+      className="mt-g3 space-y-g2 marker:text-muted list-decimal pl-[3ch] leading-relaxed"
       {...p}
     />
   ),
@@ -40,9 +40,9 @@ export const MDX_COMPONENTS: MDXComponents = {
   // Fenced code blocks: the inline code style is undone for the code inside.
   pre: (p) => (
     <pre
-      className="mt-g3 overflow-x-auto border border-line bg-surface p-g3 text-xs leading-relaxed [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0"
+      className="mt-g3 border-line bg-surface p-g3 overflow-x-auto border text-xs leading-relaxed [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0"
       {...p}
     />
   ),
-  code: (p) => <code className="border border-line bg-surface px-g1 text-xs" {...p} />,
+  code: (p) => <code className="border-line bg-surface px-g1 border text-xs" {...p} />,
 };

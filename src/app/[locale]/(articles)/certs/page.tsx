@@ -131,9 +131,9 @@ const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
         })}
         {named.size > 0 && t("listingsNote", { n: listings.length })}
       </p>
-      <nav aria-label={t("fieldsLabel")} className="mt-g5 flex flex-wrap gap-g2 text-xs">
+      <nav aria-label={t("fieldsLabel")} className="mt-g5 gap-g2 flex flex-wrap text-xs">
         {FIELDS.map((f) => (
-          <a key={f} href={`#${f}`} className="border border-line px-g2 py-g1 hover:text-fg">
+          <a key={f} href={`#${f}`} className="border-line px-g2 py-g1 hover:text-fg border">
             {t(`fields.${f}`)}{" "}
             <span className="text-muted tabular-nums">
               {CERTS.filter((c) => c.field === f).length}
@@ -146,17 +146,17 @@ const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
         if (!certs.length) return null;
         return (
           <section key={f} id={f} className="mt-g6 scroll-mt-g5">
-            <h2 className="border-line border-t pt-g4 font-semibold text-base">
+            <h2 className="border-line pt-g4 border-t text-base font-semibold">
               {t(`fields.${f}`)}
             </h2>
-            <ol className="mt-g4 divide-y divide-line">
+            <ol className="mt-g4 divide-line divide-y">
               {certs.map((c) => (
                 <li
                   key={c.id}
                   id={c.id}
-                  className="scroll-mt-g5 py-g3 first:pt-0 target:bg-surface"
+                  className="scroll-mt-g5 py-g3 target:bg-surface first:pt-0"
                 >
-                  <h3 className="font-medium leading-snug">
+                  <h3 className="leading-snug font-medium">
                     <a
                       href={c.url}
                       target="_blank"
@@ -166,7 +166,7 @@ const Certs = async ({ params }: PageProps<"/[locale]/certs">) => {
                       {c.name}
                     </a>
                     {c.signal === "required" && (
-                      <span className="ml-g2 border border-line px-g2 py-0.5 font-normal text-xs">
+                      <span className="ml-g2 border-line px-g2 border py-0.5 text-xs font-normal">
                         {t("requiredBadge")}
                       </span>
                     )}

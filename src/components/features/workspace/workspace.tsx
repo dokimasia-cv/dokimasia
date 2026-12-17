@@ -246,7 +246,7 @@ export const Workspace = () => {
       {busy && <Loading className="mt-g3">{t("readingFile")}</Loading>}
       {notices}
 
-      <div className="sticky top-0 z-10 -mx-g4 mt-g4 flex items-center justify-between gap-g4 border-line border-b bg-bg px-g4 sm:mx-0 sm:px-0">
+      <div className="-mx-g4 mt-g4 gap-g4 border-line bg-bg px-g4 sticky top-0 z-10 flex items-center justify-between border-b sm:mx-0 sm:px-0">
         <Tabs
           idBase="main"
           label={t("tabs.label")}

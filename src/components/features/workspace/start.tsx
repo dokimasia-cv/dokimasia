@@ -49,10 +49,10 @@ export const Start = ({ busy, onFile, onSample, onBlank, onPaste, notices }: Sta
     };
   });
   return (
-    <div className="grid gap-x-g7 gap-y-g5 py-g4 sm:py-g6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+    <div className="gap-x-g7 gap-y-g5 py-g4 sm:py-g6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
       <div className="order-last lg:order-none lg:col-start-1">
         <TermList rows={rows} className="max-w-prose" />
-        <p className="mt-g4 max-w-prose text-muted text-xs">
+        <p className="mt-g4 text-muted max-w-prose text-xs">
           {t.rich("start.aiNote", {
             link: (chunks) => (
               <Link className={LINK} href="/privacy/">
@@ -67,7 +67,7 @@ export const Start = ({ busy, onFile, onSample, onBlank, onPaste, notices }: Sta
         <DropZone busy={busy} onFile={onFile} />
         {notices}
         <p className="mt-g4 text-muted text-xs">{t("start.noResume")}</p>
-        <div className="mt-g2 flex flex-wrap gap-g2">
+        <div className="mt-g2 gap-g2 flex flex-wrap">
           <Button onClick={onSample}>{t("start.sample")}</Button>
           <Button onClick={onBlank}>{t("start.blank")}</Button>
         </div>

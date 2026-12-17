@@ -42,10 +42,10 @@ export const Footer = async ({ locale }: { locale: string }) => {
   const t = await getTranslations({ locale, namespace: "common" });
   return (
     <footer className="mt-g8 border-line border-t text-sm">
-      <div className="mx-auto grid max-w-6xl grid-cols-3 gap-x-g4 gap-y-g6 px-g4 py-g6 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-x-g6">
+      <div className="gap-x-g4 gap-y-g6 px-g4 py-g6 lg:gap-x-g6 mx-auto grid max-w-6xl grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="col-span-3 max-w-[36ch] lg:col-span-1">
           <Link href="/" className="inline-flex items-center font-semibold tracking-tight">
-            <span aria-hidden="true" className="mr-[1ch] font-normal text-muted">
+            <span aria-hidden="true" className="text-muted mr-[1ch] font-normal">
               ┌
             </span>
             {/* i18n-ignore: the product name */}
@@ -55,8 +55,8 @@ export const Footer = async ({ locale }: { locale: string }) => {
         </div>
         {FOOTER_COLUMNS.map((col) => (
           <nav key={col.key} aria-label={t(`layout.columns.${col.key}`)}>
-            <h2 className="font-medium text-xs">
-              <span aria-hidden="true" className="mr-[1ch] text-muted">
+            <h2 className="text-xs font-medium">
+              <span aria-hidden="true" className="text-muted mr-[1ch]">
                 ┌
               </span>
               {t(`layout.columns.${col.key}`)}
@@ -74,7 +74,7 @@ export const Footer = async ({ locale }: { locale: string }) => {
         ))}
       </div>
       <div className="border-line border-t">
-        <div className="mx-auto flex max-w-6xl flex-col gap-g3 px-g4 py-g4 text-muted text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="gap-g3 px-g4 py-g4 text-muted mx-auto flex max-w-6xl flex-col text-xs sm:flex-row sm:items-center sm:justify-between">
           <p className="leading-relaxed">
             {t.rich("layout.openSource", {
               link: (chunks) => (
@@ -92,7 +92,7 @@ export const Footer = async ({ locale }: { locale: string }) => {
           </p>
           <div className="-mx-g2 flex items-center">
             <a
-              className="inline-flex min-h-10 min-w-10 items-center justify-center px-g2 hover:text-fg sm:min-h-8"
+              className="px-g2 hover:text-fg inline-flex min-h-10 min-w-10 items-center justify-center sm:min-h-8"
               href={REPO}
               target="_blank"
               rel="noreferrer"

@@ -103,7 +103,7 @@ export const SharedView = () => {
 
   if (error)
     return (
-      <div className="mt-g5 max-w-prose space-y-g3">
+      <div className="mt-g5 space-y-g3 max-w-prose">
         <Alert>{error}</Alert>
         <p>
           <Link className={LINK} href="/">
@@ -127,9 +127,9 @@ export const SharedView = () => {
     <>
       <div
         role="note"
-        className="mt-g4 mb-g5 flex flex-wrap items-center gap-x-g4 gap-y-g2 border border-line px-g3 py-g2 text-sm"
+        className="mt-g4 mb-g5 gap-x-g4 gap-y-g2 border-line px-g3 py-g2 flex flex-wrap items-center border text-sm"
       >
-        <p className="min-w-0 flex-1 basis-72 text-muted">{t("thisResumeCameInside")}</p>
+        <p className="text-muted min-w-0 flex-1 basis-72">{t("thisResumeCameInside")}</p>
         {saved ? (
           <Link className={LINK} href="/">
             {t("openMyLibrary")}

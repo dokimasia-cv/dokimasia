@@ -19,10 +19,10 @@ const ErrorPage = ({ error, retry }: { error: unknown; retry: () => void }) => {
   const t = useT("common", "error");
   const detail = error instanceof Error ? error.message : String(error);
   return (
-    <div role="alert" className="max-w-prose space-y-g3 py-g6">
-      <h2 className="font-semibold text-lg">{t("title")}</h2>
+    <div role="alert" className="space-y-g3 py-g6 max-w-prose">
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
       <p className="text-muted">{t("body")}</p>
-      <p className="break-words text-muted text-xs">{detail}</p>
+      <p className="text-muted text-xs break-words">{detail}</p>
       <Button onClick={retry}>{t("retry")}</Button>
     </div>
   );

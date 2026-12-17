@@ -36,10 +36,10 @@ export const Scores = ({
           return (
             <div key={key}>
               {/* Fixed columns, so every number and badge lines up whatever the hint's length. */}
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-g3">
+              <div className="gap-x-g3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline">
                 <dt className="min-w-0">
                   {label}
-                  <span className="block text-muted text-xs">
+                  <span className="text-muted block text-xs">
                     {s
                       ? t(`scores.${key}.hint`)
                       : exportFailed
@@ -47,10 +47,10 @@ export const Scores = ({
                         : t("scores.exportReading")}
                   </span>
                 </dt>
-                <dd className="flex items-baseline gap-g2">
+                <dd className="gap-g2 flex items-baseline">
                   {s && r ? (
                     <>
-                      <span className="w-[3ch] text-right font-semibold text-lg tabular-nums">
+                      <span className="w-[3ch] text-right text-lg font-semibold tabular-nums">
                         {s.score}
                       </span>
                       <Badge tone={r.tone} className="min-w-[6ch] justify-center">

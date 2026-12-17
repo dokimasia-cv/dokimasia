@@ -54,7 +54,7 @@ export const Confirm = ({
       }}
     >
       <p className="min-w-0 flex-1 basis-56 break-words">{children}</p>
-      <div className="flex gap-g2">
+      <div className="gap-g2 flex">
         <Button variant={tone === "danger" ? "danger" : "default"} autoFocus onClick={onConfirm}>
           {action}
         </Button>

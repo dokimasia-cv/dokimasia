@@ -82,9 +82,9 @@ const SectionOrder = memo(
         <div data-path="meta.dokimasia.sectionOrder" className="space-y-g2">
           <p className={HINT}>{t("order.hint")}</p>
           <Notes path="meta.dokimasia.sectionOrder" />
-          <ol className="flex flex-wrap gap-g2">
+          <ol className="gap-g2 flex flex-wrap">
             {shown.map((key, i) => (
-              <li key={key} data-order={key} className="flex items-center border border-line pl-g2">
+              <li key={key} data-order={key} className="border-line pl-g2 flex items-center border">
                 <span className="mr-g1">
                   <span className="text-muted tabular-nums">{i + 1}</span> {t(`sections.${key}`)}
                 </span>
@@ -126,7 +126,7 @@ const MoreSections = memo(
     return (
       <Panel title={t("more.title")}>
         <p className={LABEL}>{t("more.hint")}</p>
-        <div className="mt-g2 flex flex-wrap gap-g2">
+        <div className="mt-g2 gap-g2 flex flex-wrap">
           {keys.map((key) => (
             <Button
               key={key}
@@ -189,7 +189,7 @@ export const ResumeForm = ({ resume, update }: { resume: Resume; update: Update 
   const has = (k: SectionKey) => !!resume[k]?.length;
   const shown = SECTIONS.filter((k) => CORE.includes(k) || has(k));
   return (
-    <div className="min-w-0 space-y-g5">
+    <div className="space-y-g5 min-w-0">
       <BasicsFields
         basics={resume.basics}
         emphasis={resume.meta?.dokimasia?.emphasis}

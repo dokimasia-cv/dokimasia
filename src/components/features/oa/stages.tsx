@@ -35,11 +35,11 @@ export const BriefStage = ({ brief }: StageProps) => {
         className={cx("grid items-start gap-g5", !custom && "lg:grid-cols-[minmax(0,1fr)_21rem]")}
       >
         <Panel title={t("theBrief")}>
-          <div className="max-w-prose space-y-g5 leading-relaxed">
+          <div className="space-y-g5 max-w-prose leading-relaxed">
             {brief.sections.map((s) => (
               <section key={s.heading}>
                 <h3 className="font-semibold">{s.heading}</h3>
-                {s.body && <p className="mt-g2 whitespace-pre-wrap break-words">{s.body}</p>}
+                {s.body && <p className="mt-g2 break-words whitespace-pre-wrap">{s.body}</p>}
                 {s.items && <DotList className="mt-g2" items={s.items} />}
               </section>
             ))}
@@ -87,7 +87,7 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
   const spotted = brief.ambiguities.filter((a) => attempt.spotted[a.id]).length;
   const region = useRevealFocus<HTMLDivElement>(open);
   return (
-    <div className="max-w-3xl space-y-g5">
+    <div className="space-y-g5 max-w-3xl">
       <Panel title={t("yourAssumptions")}>
         <Field label={t("whatTheBriefLeaves")}>
           <Textarea
@@ -98,7 +98,7 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
             placeholder={t("theBriefDoesNot")}
           />
         </Field>
-        <div className="mt-g3 flex flex-wrap items-center gap-x-g4 gap-y-g2">
+        <div className="mt-g3 gap-x-g4 gap-y-g2 flex flex-wrap items-center">
           {!open && (
             <Button
               variant="primary"
@@ -132,7 +132,7 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
         {open ? (
           <div ref={region} tabIndex={-1} className={REGION}>
             <RevealedMark>{t("tickTheOnesYou")}</RevealedMark>
-            <ul className="mt-g4 divide-y divide-line">
+            <ul className="mt-g4 divide-line divide-y">
               {brief.ambiguities.map((a) => (
                 <li key={a.id} className="py-g4 first:pt-0 last:pb-0">
                   <Check
@@ -141,7 +141,7 @@ export const ClarifyStage = ({ brief, attempt, update }: StageProps) => {
                   >
                     {a.question}
                   </Check>
-                  <dl className="mt-g2 ml-g5 grid max-w-prose gap-x-g4 gap-y-g1 sm:grid-cols-[16ch_minmax(0,1fr)]">
+                  <dl className="mt-g2 ml-g5 gap-x-g4 gap-y-g1 grid max-w-prose sm:grid-cols-[16ch_minmax(0,1fr)]">
                     <dt className={LABEL}>{t("whyItMatters")}</dt>
                     <dd>{a.why}</dd>
                     <dt className={cx(LABEL, "mt-g2 sm:mt-0")}>{t("strongCandidate")}</dt>

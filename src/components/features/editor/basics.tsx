@@ -76,7 +76,7 @@ export const BasicsFields = memo(
     return (
       <>
         <Panel title={te("sections.contact")}>
-          <div className="grid gap-x-g3 gap-y-g3 sm:grid-cols-2" data-path="basics">
+          <div className="gap-x-g3 gap-y-g3 grid sm:grid-cols-2" data-path="basics">
             <Text label={tf("name")} autoComplete="name" {...f("name")} />
             <Text label={tf("headline")} {...f("label")} placeholder={tf("backendEngineer")} />
             <Text

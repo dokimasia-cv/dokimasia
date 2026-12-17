@@ -56,7 +56,7 @@ export const AttemptStatus = ({ a }: { a: Attempt }) => {
         })}
       </span>
       {hasReview(a) ? (
-        <span className="flex items-center gap-g2">
+        <span className="gap-g2 flex items-center">
           <span className="text-muted">{t("readiness")}</span>{" "}
           <span className="tabular-nums">{a.readiness}</span>
           <Badge tone={rate("readiness", a.readiness).tone}>
@@ -97,23 +97,23 @@ export const AttemptList = ({
   const list = useRef<HTMLUListElement>(null);
   if (!items.length) return <Empty>{empty ?? t("none")}</Empty>;
   return (
-    <ul ref={list} tabIndex={-1} className="divide-y divide-line outline-none">
+    <ul ref={list} tabIndex={-1} className="divide-line divide-y outline-none">
       {items.map((a) => {
         const date = attemptDate(a, locale);
         const name = title ? `${title(a)}, ${date}` : date;
         return (
           <li key={a.id} className="py-g2 first:pt-0 last:pb-0">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-g4">
+            <div className="gap-x-g4 grid grid-cols-[minmax(0,1fr)_auto] items-center">
               <div className="min-w-0">
                 <p className="break-words">
                   {title && <span className="mr-[1ch]">{title(a)}</span>}
-                  <span className="whitespace-nowrap text-muted tabular-nums">{date}</span>
+                  <span className="text-muted whitespace-nowrap tabular-nums">{date}</span>
                 </p>
-                <p className="flex flex-wrap items-center gap-x-g4 gap-y-g1 text-xs">
+                <p className="gap-x-g4 gap-y-g1 flex flex-wrap items-center text-xs">
                   <AttemptStatus a={a} />
                 </p>
               </div>
-              <div className="flex items-center gap-g1">
+              <div className="gap-g1 flex items-center">
                 {a.id === currentId ? (
                   <Badge>{t("openNow")}</Badge>
                 ) : (

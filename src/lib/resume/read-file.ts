@@ -14,8 +14,7 @@ import { parseResumeJson } from "./validate";
 
 /** A file read into a resume, with the PDF's layout and bytes when it was a PDF. */
 export type ReadFile =
-  | { ok: true; resume: Resume; layout?: LayoutFacts; original?: Blob }
-  | { ok: false; error: Msg };
+  { ok: true; resume: Resume; layout?: LayoutFacts; original?: Blob } | { ok: false; error: Msg };
 
 /**
  * Read a JSON Resume file. Too-large and invalid files come back as errors.

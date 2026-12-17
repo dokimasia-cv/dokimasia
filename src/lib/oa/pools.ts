@@ -187,14 +187,7 @@ export const TRAPS: Record<string, { id: string }> = {
 
 // Generic decisions for pasted briefs, picked by topic.
 export type Topic =
-  | "auth"
-  | "payments"
-  | "search"
-  | "external-api"
-  | "forms"
-  | "lists"
-  | "database"
-  | "deployment";
+  "auth" | "payments" | "search" | "external-api" | "forms" | "lists" | "database" | "deployment";
 
 export const BASE_DECISIONS: DecisionShape[] = [
   {

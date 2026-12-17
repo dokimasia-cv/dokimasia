@@ -132,7 +132,7 @@ export const Letter = ({
     );
 
   return (
-    <div className="grid gap-g5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+    <div className="gap-g5 grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <Panel title={t("coverLetter")}>
         <p className="mb-g4 text-muted text-sm">
           {t("for")} <span className="text-fg">{job.title}</span>
@@ -143,7 +143,7 @@ export const Letter = ({
             </>
           )}
         </p>
-        <div className="flex flex-wrap items-end gap-x-g3 gap-y-g2">
+        <div className="gap-x-g3 gap-y-g2 flex flex-wrap items-end">
           <Field label={t("hiringManagerOptional")} className="flex-1 basis-48">
             <Input
               value={manager}
@@ -178,7 +178,7 @@ export const Letter = ({
           placeholder={t("startFromADraft")}
           onChange={(e) => set({ text: e.target.value })}
         />
-        <div className="mt-g3 flex flex-wrap items-center gap-g2">
+        <div className="mt-g3 gap-g2 flex flex-wrap items-center">
           <Button
             variant="primary"
             busy={busy}
@@ -190,7 +190,7 @@ export const Letter = ({
           <Button disabled={!text.trim()} onClick={copy}>
             {t("copyText")}
           </Button>
-          <span className="ml-auto text-muted text-xs tabular-nums">
+          <span className="text-muted ml-auto text-xs tabular-nums">
             {t("wordsWords", { words: words })}
           </span>
         </div>
@@ -198,9 +198,9 @@ export const Letter = ({
         <Alert className="mt-g3">{error}</Alert>
       </Panel>
 
-      <Panel title={t("checks")} className="lg:sticky lg:top-g7">
+      <Panel title={t("checks")} className="lg:top-g7 lg:sticky">
         {text.trim() ? (
-          <p className="flex items-baseline gap-g2">
+          <p className="gap-g2 flex items-baseline">
             <span className={cx("font-semibold text-2xl tabular-nums", toneClass(tone))}>
               {score.score}
             </span>
@@ -212,7 +212,7 @@ export const Letter = ({
         {shown.length > 0 && (
           <div className="mt-g4">
             <p className="text-muted text-xs">{t("skillsTheyAskFor")}</p>
-            <div className="mt-g2 flex flex-wrap gap-g1">
+            <div className="mt-g2 gap-g1 flex flex-wrap">
               {shown.map((s) => {
                 const c = covers(text, s);
                 return (
