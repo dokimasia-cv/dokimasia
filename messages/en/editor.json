@@ -250,7 +250,8 @@
     "fonts": {
       "helvetica": "Helvetica (sans)",
       "times": "Times (serif)",
-      "courier": "Courier (mono)"
+      "courier": "Courier (mono)",
+      "geist": "Geist (sans, embedded)"
     },
     "customName": "Custom {name}",
     "readError": "Could not read the uploaded PDF: {error}",
